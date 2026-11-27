@@ -9,6 +9,7 @@ export class ItemNumbers extends PageModule<ItemEditAPI> {
     // 用强引用记录 observer 列表，确保 destroy 能清理干净
     private observers: MutationObserver[] = [];
     private observedContainers = new WeakSet<HTMLElement>();
+    private unsubscribers: Array<() => void> = [];
 
     constructor(api: ItemEditAPI) {
         super(api);
@@ -27,17 +28,18 @@ export class ItemNumbers extends PageModule<ItemEditAPI> {
         });
 
         // 监听新增的元素
-        this.api.onSectionAdded((section) => {
-            if (!this.observedContainers.has(section.container)) {
-                this.addNumbersToList(section.container);
-            }
-        });
-
-        this.api.onVariationAdded((variation) => {
-            if (!this.observedContainers.has(variation.container)) {
-                this.addNumbersToList(variation.container);
-            }
-        });
+        this.unsubscribers.push(
+            this.api.onSectionAdded((section) => {
+                if (!this.observedContainers.has(section.container)) {
+                    this.addNumbersToList(section.container);
+                }
+            }),
+            this.api.onVariationAdded((variation) => {
+                if (!this.observedContainers.has(variation.container)) {
+                    this.addNumbersToList(variation.container);
+                }
+            })
+        );
     }
 
     /**
@@ -47,6 +49,8 @@ export class ItemNumbers extends PageModule<ItemEditAPI> {
     destroy(): void {
         this.observers.forEach(observer => observer.disconnect());
         this.observers = [];
+        this.unsubscribers.forEach(unsubscribe => unsubscribe());
+        this.unsubscribers = [];
     }
 
     /**

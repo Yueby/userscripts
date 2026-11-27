@@ -779,5 +779,6 @@ defineExpose({
   font-size: 13px;
   line-height: 1.6;
   margin: 0;
+  white-space: pre-line; /* 让消息里的 \n 换行（删除已保存 Variation 的警告用到） */
 }
 </style>

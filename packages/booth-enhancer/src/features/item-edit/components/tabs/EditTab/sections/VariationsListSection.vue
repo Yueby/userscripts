@@ -501,10 +501,11 @@ function clearAllPageLocks(): void {
 // 组件挂载时启动监听
 // 取消订阅函数（组件卸载时清理）
 let unsubscribeFilesChanged: (() => void) | null = null;
+let unsubscribeVariationAdded: (() => void) | null = null;
 
 onMounted(() => {
-  // 注册 API 回调：监听 variation 添加/删除
-  props.api.onVariationAdded(() => {
+  // 注册 API 回调：监听 variation 添加（卸载时必须取消订阅，否则旧闭包会继续锁输入框）
+  unsubscribeVariationAdded = props.api.onVariationAdded(() => {
     updatePageVariationNames();
     updatePageVariationInputsDisabledState();
     
@@ -548,6 +549,8 @@ onUnmounted(() => {
   clearAllPageLocks();
   unsubscribeFilesChanged?.();
   unsubscribeFilesChanged = null;
+  unsubscribeVariationAdded?.();
+  unsubscribeVariationAdded = null;
 });
 
 // 自动根据文件创建 Variations
@@ -1111,33 +1114,32 @@ async function applyVariations(): Promise<void> {
     toReuse.push({ config, pageIndex: extra.pageIndex });
   }
   
-  // 剩余的 extraOnPage 才是真正多余的，询问用户是否删除
+  // 剩余的 extraOnPage 才是真正多余的，询问用户是否删除。
+  // 其中「已保存」的（页面加载时就有）要特别提醒：删除后购买过它的用户将收不到后续更新。
+  // 实际删除放到最后一步，避免下标前移导致后面的更新写错对象。
   let deletedExtraCount = 0;
+  let confirmedDeleteIndices: number[] = [];
   if (extraOnPage.length > 0) {
     const names = extraOnPage.map(e => e.name).join('、');
+    const savedNames = extraOnPage
+      .filter(e => props.api.isVariationSaved(e.pageIndex))
+      .map(e => e.name);
+    const savedWarning = savedNames.length > 0
+      ? `\n\n⚠ 其中已保存过的：${savedNames.join('、')}。删除后购买过它们的用户将收不到后续更新！`
+      : '';
     const shouldDelete = await props.modal.openModal({
       type: 'delete',
       title: '删除多余 Variation？',
       formData: {
-        message: `页面有 ${extraOnPage.length} 个配置中不存在的 Variation：${names}。是否自动删除？（取消则保留）`
+        message: `页面有 ${extraOnPage.length} 个配置中不存在的 Variation：${names}。是否自动删除？（取消则保留）${savedWarning}`
       }
     });
-    
+
     if (shouldDelete) {
-      // 从后往前删除，避免索引偏移
-      const sortedIndices = extraOnPage.map(e => e.pageIndex).sort((a, b) => b - a);
-      for (const pageIndex of sortedIndices) {
-        const ok = await props.api.removeVariation(pageIndex);
-        if (ok) {
-          deletedExtraCount++;
-        } else {
-          toast.error(`删除页面第 ${pageIndex + 1} 个 Variation 失败`);
-          break;
-        }
-      }
+      confirmedDeleteIndices = extraOnPage.map(e => e.pageIndex);
     }
   }
-  
+
   // ========== 步骤5: 创建缺失的 variation ==========
   let createdCount = 0;
   
@@ -1145,17 +1147,35 @@ async function applyVariations(): Promise<void> {
     toast.info(`准备创建 ${toCreate.length} 个 Variations...`, 2000);
   }
   
+  // 页面上名称为空的 variation 视为"空位"，优先填空位，没有再点击添加。
+  // 单商品首次添加 variation 时，Booth 会一次性生成至少两个，
+  // 不能再假设"新建的一定是最后一个"，否则会跳过第一个、或多建出多余的。
+  const findBlankIndex = (): number =>
+    props.api.variations.findIndex(v => !v.nameInput?.value?.trim());
+
   for (const config of toCreate) {
-    const success = await props.api.addVariation();
-    if (!success) {
-      toast.error(`创建 Variation "${config.name}" 失败`);
-      return;
+    let newIndex = findBlankIndex();
+
+    if (newIndex === -1) {
+      const wasSingleMode = props.api.variations.length === 0;
+      const success = await props.api.addVariation();
+      if (!success) {
+        toast.error(`创建 Variation "${config.name}" 失败`);
+        return;
+      }
+
+      // 单商品 → 多 variation 的转换会批量生成，等列表渲染稳定后再取空位
+      if (wasSingleMode) {
+        await props.api.waitForVariationsSettled();
+      }
+
+      newIndex = findBlankIndex();
+      if (newIndex === -1) {
+        toast.error(`创建 Variation "${config.name}" 失败：未找到新增的空位`);
+        return;
+      }
     }
-    
-    // 获取最新的页面 variations
-    const currentVariations = props.api.variations;
-    const newIndex = currentVariations.length - 1; // 新创建的在最后
-    
+
     // 设置名称和价格
     const targetPrice = getVariationPrice(config);
     props.api.updateVariation(newIndex, {
@@ -1224,6 +1244,19 @@ async function applyVariations(): Promise<void> {
     }
   }
   
+  // ========== 步骤6.5: 最后才删除用户确认过的未保存多余项 ==========
+  // 新建的项追加在末尾、更新不改变顺序，所以步骤 4 里记录的下标此时仍然有效；
+  // 从后往前删，已删项不会影响前面的下标。
+  for (const pageIndex of [...confirmedDeleteIndices].sort((a, b) => b - a)) {
+    const ok = await props.api.removeVariation(pageIndex);
+    if (ok) {
+      deletedExtraCount++;
+    } else {
+      toast.error(`删除页面第 ${pageIndex + 1} 个 Variation 失败`);
+      break;
+    }
+  }
+
   // ========== 步骤7: 显示结果 ==========
   const messages: string[] = [];
   if (createdCount > 0) messages.push(`创建 ${createdCount} 个`);

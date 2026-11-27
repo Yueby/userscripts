@@ -216,10 +216,14 @@ class ToastManager {
     const toast = document.createElement('div');
     toast.className = `booth-toast booth-toast-${type}`;
     
-    toast.innerHTML = `
-      <div class="toast-icon">${this.iconMap[type]}</div>
-      <div class="toast-message">${message}</div>
-    `;
+    // 图标是内部静态 SVG，可用 innerHTML；message 可能含剪贴板/配置里的外部内容，必须按纯文本写入
+    const iconEl = document.createElement('div');
+    iconEl.className = 'toast-icon';
+    iconEl.innerHTML = this.iconMap[type];
+    const messageEl = document.createElement('div');
+    messageEl.className = 'toast-message';
+    messageEl.textContent = message;
+    toast.append(iconEl, messageEl);
 
     container.appendChild(toast);
     this.toasts.add(toast);

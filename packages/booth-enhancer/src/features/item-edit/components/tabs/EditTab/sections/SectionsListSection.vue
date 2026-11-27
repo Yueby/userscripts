@@ -165,6 +165,17 @@ async function applySections(): Promise<void> {
       }
     }
   } else if (diff < 0) {
+    // 页面上的 Section 比配置多：这会删掉页面上已有的内容，必须先确认
+    // （例如新建的配置 sections 为空时，直接应用会把页面上所有 Section 清空）
+    const confirmed = await props.modal.openModal({
+      type: 'delete',
+      title: '删除多余 Section？',
+      formData: {
+        message: `页面上有 ${props.api.sections.length} 个 Section，配置中只有 ${sectionsToApply.length} 个。应用后会删除页面上多出的 ${-diff} 个 Section，是否继续？`
+      }
+    });
+    if (!confirmed) return;
+
     // 删除多余的 sections（从后往前删）
     for (let i = 0; i < -diff; i++) {
       if (!await props.api.removeSection(props.api.sections.length - 1)) {

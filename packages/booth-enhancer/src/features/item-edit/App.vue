@@ -20,7 +20,8 @@ const TagTab = defineAsyncComponent(() => import('./components/tabs/TagTab.vue')
 const ItemTab = defineAsyncComponent(() => import('./components/tabs/ItemTab.vue'));
 const EditTab = defineAsyncComponent(() => import('./components/tabs/EditTab.vue'));
 
-const { 
+const {
+  storage,
   data,
   exportTags, 
   exportItems, 
@@ -327,7 +328,10 @@ function handleEditImport() {
       
       // 将导入的配置应用到当前商品
       config.itemId = props.itemId;
-      
+
+      // 先补齐/迁移旧格式（备份可能来自旧版本），再做后续清理
+      storage.normalizeItemConfig(config);
+
       // 清理无效的文件ID（使用统一的 cleanMissingFileIds）
       const availableFileIds = new Set(props.api.files.map(f => f.id));
       const cleanupResult = cleanMissingFileIds(config, availableFileIds);
@@ -415,6 +419,14 @@ const menuItems = computed<MenuItem[]>(() => {
 onMounted(() => {
   if (sidebarRef.value) {
     toast.setContainer(sidebarRef.value);
+  }
+
+  // 配置读取失败时原始数据已自动备份，告知用户而不是静默用空配置
+  if (storage.loadRecoveryKey) {
+    toast.error(
+      `配置读取失败，已用空配置启动；原始数据已备份在脚本存储「${storage.loadRecoveryKey}」中`,
+      10000
+    );
   }
 });
 

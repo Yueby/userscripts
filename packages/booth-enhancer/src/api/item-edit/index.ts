@@ -22,10 +22,12 @@ export class ItemEditAPI extends BaseAPI<ItemEditAPI> {
 		tagElements: null as TagElements | null,
 	};
 
-	private _newSectionCallback?: (section: ItemEditSectionElement) => void;
-	private _newVariationCallback?: (variation: ItemEditVariationElement) => void;
-	private _sectionRemovedCallback?: (element: HTMLElement) => void;
-	private _variationRemovedCallback?: (element: HTMLElement) => void;
+	private _newSectionCallbacks: Array<
+		(section: ItemEditSectionElement) => void
+	> = [];
+	private _newVariationCallbacks: Array<
+		(variation: ItemEditVariationElement) => void
+	> = [];
 
 	// 临时一次性回调队列（支持并发的 addSection/removeSection 等待方法）
 	private _tempSectionAddedCallbacks: Array<() => void> = [];
@@ -302,7 +304,7 @@ export class ItemEditAPI extends BaseAPI<ItemEditAPI> {
 			deleteButton: this.findDeleteButton(item),
 		};
 
-		this._newSectionCallback?.(sectionElement);
+		this.emitCallbacks(this._newSectionCallbacks, sectionElement);
 
 		// FIFO：先添加的请求先完成
 		const callback = this._tempSectionAddedCallbacks.shift();
@@ -337,7 +339,7 @@ export class ItemEditAPI extends BaseAPI<ItemEditAPI> {
 			dragHandle: this.findDragHandle(item),
 		};
 
-		this._newVariationCallback?.(variationElement);
+		this.emitCallbacks(this._newVariationCallbacks, variationElement);
 
 		// FIFO：先添加的请求先完成
 		const callback = this._tempVariationAddedCallbacks.shift();
@@ -413,15 +415,11 @@ export class ItemEditAPI extends BaseAPI<ItemEditAPI> {
 					const isSection = this.isSectionList(container);
 
 					if (isSection) {
-						this._sectionRemovedCallback?.(node);
-
 						const callback = this._tempSectionRemovedCallbacks.shift();
 						if (callback) {
 							callback();
 						}
 					} else {
-						this._variationRemovedCallback?.(node);
-
 						const callback = this._tempVariationRemovedCallbacks.shift();
 						if (callback) {
 							callback();
@@ -600,17 +598,41 @@ export class ItemEditAPI extends BaseAPI<ItemEditAPI> {
 	/**
 	 * 监听新增的 Section 元素
 	 */
-	onSectionAdded(callback: (section: ItemEditSectionElement) => void): void {
-		this._newSectionCallback = callback;
+	onSectionAdded(
+		callback: (section: ItemEditSectionElement) => void,
+	): () => void {
+		return this.subscribe(this._newSectionCallbacks, callback);
 	}
 
 	/**
 	 * 监听新增的 Variation 元素
+	 * @returns 取消订阅函数（组件卸载时必须调用）
 	 */
 	onVariationAdded(
 		callback: (variation: ItemEditVariationElement) => void,
-	): void {
-		this._newVariationCallback = callback;
+	): () => void {
+		return this.subscribe(this._newVariationCallbacks, callback);
+	}
+
+	private subscribe<T extends (...args: any[]) => void>(
+		list: T[],
+		callback: T,
+	): () => void {
+		list.push(callback);
+		return () => {
+			const idx = list.indexOf(callback);
+			if (idx !== -1) list.splice(idx, 1);
+		};
+	}
+
+	private emitCallbacks<A>(list: Array<(arg: A) => void>, arg: A): void {
+		[...list].forEach((callback) => {
+			try {
+				callback(arg);
+			} catch (error) {
+				console.error("[ItemEditAPI] callback error:", error);
+			}
+		});
 	}
 
 	/**
@@ -828,62 +850,6 @@ export class ItemEditAPI extends BaseAPI<ItemEditAPI> {
 	}
 
 	/**
-	 * 为元素添加输入监听器
-	 */
-	private addInputListeners(
-		elements: (HTMLElement | null | undefined)[],
-		callback: () => void,
-	): void {
-		elements.forEach((element) => {
-			element?.addEventListener("input", () => callback());
-		});
-	}
-
-	/**
-	 * 监听 Section 列表变化
-	 */
-	onSectionsChange(callback: () => void): void {
-		this.sections.forEach((section) => {
-			this.addInputListeners(
-				[section.headlineInput, section.bodyTextarea],
-				callback,
-			);
-		});
-
-		const originalCallback = this._newSectionCallback;
-		this._newSectionCallback = (section) => {
-			this.addInputListeners(
-				[section.headlineInput, section.bodyTextarea],
-				callback,
-			);
-			originalCallback?.(section);
-			callback();
-		};
-	}
-
-	/**
-	 * 监听 Variation 列表变化
-	 */
-	onVariationsChange(callback: () => void): void {
-		this.variations.forEach((variation) => {
-			this.addInputListeners(
-				[variation.nameInput, variation.priceInput],
-				callback,
-			);
-		});
-
-		const originalCallback = this._newVariationCallback;
-		this._newVariationCallback = (variation) => {
-			this.addInputListeners(
-				[variation.nameInput, variation.priceInput],
-				callback,
-			);
-			originalCallback?.(variation);
-			callback();
-		};
-	}
-
-	/**
 	 * 查找 Section 元素内的删除按钮
 	 * @param sectionElement Section 的 li 元素
 	 * @returns 删除按钮或 null
@@ -1035,6 +1001,28 @@ export class ItemEditAPI extends BaseAPI<ItemEditAPI> {
 		}
 
 		return waitPromise;
+	}
+
+	/**
+	 * 等待 Variation 列表数量稳定（连续 quietMs 内数量不再变化）。
+	 * 用于单商品 → 多 Variation 的转换：Booth 会一次性（或分批）渲染出至少两个 Variation，
+	 * 回调在第一个 li 出现时就会触发，此时列表可能还没渲染完。
+	 */
+	async waitForVariationsSettled(quietMs = 400, timeout = 3000): Promise<void> {
+		const start = Date.now();
+		let lastCount = this.variations.length;
+		let lastChange = Date.now();
+
+		while (Date.now() - start < timeout) {
+			await new Promise((resolve) => setTimeout(resolve, 50));
+			const count = this.variations.length;
+			if (count !== lastCount) {
+				lastCount = count;
+				lastChange = Date.now();
+			} else if (Date.now() - lastChange >= quietMs) {
+				return;
+			}
+		}
 	}
 
 	/**
@@ -1224,22 +1212,26 @@ export class ItemEditAPI extends BaseAPI<ItemEditAPI> {
 		return waitPromise;
 	}
 
+	// ===== 已保存 Variation：删除前提醒 =====
+
 	/**
-	 * 删除所有 Variations
-	 * @returns 成功删除的数量
+	 * 该 Variation 元素是否已保存到服务器。
+	 * 删除已保存的 Variation 要特别谨慎：购买者的更新下载权限绑定在 Variation 上，
+	 * 删除后购买过的用户就收不到后续更新了。所以删除前会强提醒，但不禁止。
+	 *
+	 * 判定依据（在真实页面上核对过）：已保存的 Variation 容器 id 是服务器数字 id，
+	 * 如 `variationName-15001561`；页面上新添加、尚未保存的是 `variationName-variation-1`。
+	 * 注意：新建商品时 Booth 会自动建好第 1 个 Variation（数字 id），它同样算已保存。
 	 */
-	deleteAllVariations(): number {
-		let count = 0;
-		// 从后往前删除，避免索引变化问题
-		// 注意：每次删除后 variations length 会变化，所以需要重新获取
-		while (this.variations.length > 0) {
-			if (this.deleteVariationByIndex(this.variations.length - 1)) {
-				count++;
-			} else {
-				break; // 删除失败，避免无限循环
-			}
-		}
-		return count;
+	isVariationSavedElement(element: HTMLElement): boolean {
+		const id = element.querySelector('div[id^="variationName-"]')?.id ?? "";
+		return /^variationName-\d+$/.test(id);
+	}
+
+	/** 按页面下标判断 Variation 是否已保存 */
+	isVariationSaved(index: number): boolean {
+		const variation = this.variations[index];
+		return variation ? this.isVariationSavedElement(variation.element) : false;
 	}
 
 	// ===== Variation 文件管理方法 =====

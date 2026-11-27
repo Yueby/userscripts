@@ -75,7 +75,8 @@ export function parseTemplate(
       const replacementValue = (englishName === 'discountIndicator' && stringValue.trim()) 
         ? stringValue + ' ' 
         : stringValue;
-      result = result.replace(TEMPLATE_REGEX_MAP[chineseName], replacementValue);
+      // 用函数形式替换，避免商品名里的 $& $' 等被当成特殊替换序列
+      result = result.replace(TEMPLATE_REGEX_MAP[chineseName], () => replacementValue);
     }
   });
 
