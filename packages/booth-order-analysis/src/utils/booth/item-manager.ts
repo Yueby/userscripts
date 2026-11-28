@@ -1,7 +1,7 @@
 import * as cheerio from 'cheerio';
+import { shallowRef } from 'vue';
 import type { APIParsedItem, BoothItem, HTMLParsedItem, HTMLParsedVariant } from '../../types/item';
 import { logger } from '../core/logger';
-import { SessionManager } from '../core/session-manager';
 
 /**
  * 商品管理器
@@ -14,8 +14,17 @@ export class ItemManager {
 	private htmlItemsMap: Map<string, HTMLParsedItem> = new Map(); // 新增HTML解析数据存储
 	private boothItemsMap: Map<string, BoothItem> = new Map(); // 统一的BoothItem数据
 	private isInitialized: boolean = false;
+	// 商品数据版本号：每次商品数据重建都会递增，供 Vue computed 和统计缓存感知变化
+	private dataVersion = shallowRef(0);
 
 	private constructor() {}
+
+	/**
+	 * 获取商品数据版本号（响应式，在 computed 中读取会建立依赖）
+	 */
+	getDataVersion(): number {
+		return this.dataVersion.value;
+	}
 
 	/**
 	 * 获取单例实例
@@ -63,7 +72,8 @@ export class ItemManager {
 			let totalPages = 1;
 
 			// 通过 API 获取商品列表和页数信息
-			while (hasMorePages) {
+			const MAX_PAGES = 200; // 防止接口异常时无限翻页
+			while (hasMorePages && page <= MAX_PAGES) {
 				const boothManageUrl = `https://manage.booth.pm/items?page=${page}`;
 
 				const response = await fetch(boothManageUrl);
@@ -136,28 +146,16 @@ export class ItemManager {
 	 */
 	private async loadAllHTMLPages(totalPages: number): Promise<void> {
 		try {
-			const sessionManager = SessionManager.getInstance();
-			const sessionValue = await sessionManager.getValidSession();
-
 			// 并行请求所有页面的 HTML 数据
 			const htmlPromises: Promise<{ content: string; page: number }>[] = [];
 
 			for (let page = 1; page <= totalPages; page++) {
 				const boothManageUrl = page === 1 ? 'https://manage.booth.pm/items' : `https://manage.booth.pm/items?page=${page}`;
 
+				// 同源请求自动携带登录 Cookie；Accept-Encoding/User-Agent/Referer/Cookie 都是禁止手动设置的头
 				const headers: Record<string, string> = {
-					Accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7',
-					'Accept-Language': 'zh-CN,zh;q=0.9,en;q=0.8,en-GB;q=0.7,en-US;q=0.6,ru;q=0.5',
-					'Accept-Encoding': 'gzip, deflate, br, zstd',
-					'Cache-Control': 'max-age=0',
-					'User-Agent': navigator.userAgent,
-					Referer: window.location.origin
+					Accept: 'text/html,application/xhtml+xml'
 				};
-
-				// 如果有 Session，添加到请求头
-				if (sessionValue) {
-					headers['Cookie'] = `_plaza_session_nktz7u=${sessionValue}`;
-				}
 
 				const htmlPromise = fetch(boothManageUrl, {
 					method: 'GET',
@@ -165,7 +163,7 @@ export class ItemManager {
 				}).then(async (response) => {
 					if (!response.ok) {
 						if (response.status === 401) {
-							throw new Error(`[HTML] 第 ${page} 页认证失败 (401): ${sessionValue ? 'Session 已失效' : '请先登录 Booth 账户'}`);
+							throw new Error(`[HTML] 第 ${page} 页认证失败 (401): 请先登录 Booth 账户`);
 						} else {
 							throw new Error(`[HTML] 第 ${page} 页请求失败: HTTP ${response.status}: ${response.statusText}`);
 						}
@@ -392,7 +390,7 @@ export class ItemManager {
 			}
 		});
 
-		// logger.info(`初始化完成: 创建了 ${this.boothItemsMap.size} 个统一的BoothItem`);
+		this.dataVersion.value++;
 	}
 
 	/**
@@ -572,6 +570,7 @@ export class ItemManager {
 		this.htmlItemsMap.clear();
 		this.boothItemsMap.clear();
 		this.isInitialized = false;
+		this.dataVersion.value++;
 	}
 
 	/**

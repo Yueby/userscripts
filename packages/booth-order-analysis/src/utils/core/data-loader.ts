@@ -1,13 +1,14 @@
+import { shallowRef } from 'vue';
 import type { Order } from '../../types/order';
 import { OrderManager } from '../booth/order-manager';
 import { CSVParser } from './csv-parser';
 import { logger } from './logger';
-import { SessionManager } from './session-manager';
 
 // 数据加载器
 export class DataLoader {
 	private static instance: DataLoader;
-	private orders: Order[] = [];
+	// 用 shallowRef 保存，让 Vue computed 在刷新数据后能自动重新计算
+	private ordersRef = shallowRef<Order[]>([]);
 	private isLoading = false;
 	private lastLoadTime: Date | null = null;
 
@@ -22,12 +23,12 @@ export class DataLoader {
 
 	// 获取订单数据
 	getOrders(): Order[] {
-		return this.orders;
+		return this.ordersRef.value;
 	}
 
 	// 检查是否有数据
 	hasData(): boolean {
-		return this.orders.length > 0;
+		return this.ordersRef.value.length > 0;
 	}
 
 	// 检查是否正在加载
@@ -61,14 +62,13 @@ export class DataLoader {
 			const parseResult = CSVParser.parse(csvData.data || '');
 
 			if (parseResult.success && parseResult.data) {
-				this.orders = parseResult.data;
 				this.lastLoadTime = new Date();
-
-				// 数据加载完成后，统一处理所有商品的变体数据
-				this.preprocessAllItemVariants();
+				// 先预处理变体数据，再替换订单，保证界面拿到新订单时缓存已就绪
+				this.preprocessAllItemVariants(parseResult.data);
+				this.ordersRef.value = parseResult.data;
 
 				this.isLoading = false;
-				return { success: true, data: this.orders };
+				return { success: true, data: parseResult.data };
 			} else {
 				this.isLoading = false;
 				return { success: false, error: parseResult.error || '解析CSV数据失败' };
@@ -82,38 +82,15 @@ export class DataLoader {
 	// 改进：下载 CSV 文件，自动添加 Session
 	private async downloadCSV(): Promise<{ success: boolean; data?: string; error?: string }> {
 		try {
-			// 使用 SessionManager 获取有效的 Session
-			const sessionManager = SessionManager.getInstance();
-			const sessionValue = await sessionManager.getValidSession();
-
-			const headers: Record<string, string> = {
-				Accept: 'text/csv,application/csv,text/plain',
-				'Content-Type': 'text/csv; charset=utf-8'
-			};
-
-			// 如果有 Session，添加到请求头
-			if (sessionValue) {
-				headers['Cookie'] = `_plaza_session_nktz7u=${sessionValue}`;
-			} else {
-				logger.warn('未找到有效 Session，将尝试无认证请求');
-			}
-
+			// 同源请求，浏览器自动携带登录 Cookie（Cookie 是禁止手动设置的请求头）
 			const response = await fetch('https://manage.booth.pm/orders/csv', {
 				method: 'GET',
-				headers
+				headers: { Accept: 'text/csv,application/csv,text/plain' },
+				credentials: 'same-origin'
 			});
 
 			if (response.status === 401) {
-				// 如果使用 Session 仍然 401，清除 Session 并提示
-				if (sessionValue) {
-					sessionManager.clearSession();
-					logger.warn('Session 已失效，已清除');
-				}
-
-				return {
-					success: false,
-					error: `认证失败 (401): ${sessionValue ? 'Session 已失效，请重新登录' : '请先登录 Booth 账户'}`
-				};
+				return { success: false, error: '认证失败 (401): 请先登录 Booth 账户' };
 			}
 
 			if (!response.ok) {
@@ -143,37 +120,25 @@ export class DataLoader {
 		}
 	}
 
-	// 获取当前 Session 状态（代理到 SessionManager）
-	public getSessionStatus() {
-		const sessionManager = SessionManager.getInstance();
-		return sessionManager.getSessionStatus();
-	}
-
-	// 手动刷新 Session（代理到 SessionManager）
-	public async refreshSession(): Promise<boolean> {
-		const sessionManager = SessionManager.getInstance();
-		return await sessionManager.refreshSession();
-	}
-
 	// 清除数据
 	clearData(): void {
-		this.orders = [];
+		this.ordersRef.value = [];
 		this.lastLoadTime = null;
 	}
 
 	// 获取数据统计信息
 	getDataStats(): { totalOrders: number; lastLoadTime: string | null } {
 		return {
-			totalOrders: this.orders.length,
+			totalOrders: this.ordersRef.value.length,
 			lastLoadTime: this.lastLoadTime ? this.lastLoadTime.toISOString() : null
 		};
 	}
 
 	// 预处理所有商品的变体数据
-	private preprocessAllItemVariants(): void {
+	private preprocessAllItemVariants(orders: Order[]): void {
 		try {
 			const orderManager = OrderManager.getInstance();
-			orderManager.preprocessAllItemVariants(this.orders);
+			orderManager.preprocessAllItemVariants(orders);
 		} catch (error) {
 			logger.warn('预处理商品变体数据失败:', error);
 		}

@@ -12,7 +12,11 @@ export class OrderManager {
   private static instance: OrderManager;
   private itemManager: ItemManager;
   private variantCache: Map<string, VariantSalesStats[]> = new Map();
-  private lastProcessedOrders: Order[] = [];
+  // 各缓存的有效性标记：订单数组引用 + 商品数据版本号都一致才算命中
+  // （不能只比较订单条数：切换时间段后条数相同但内容不同）
+  private variantCacheKey: { orders: Order[]; itemVersion: number } | null = null;
+  private salesStatsCacheKey: { orders: Order[]; itemVersion: number } | null = null;
+  private itemsWithStatsCacheKey: { orders: Order[]; itemVersion: number } | null = null;
   private cachedItemsWithStats: Array<{
     itemId: string;
     item: BoothItem;
@@ -104,7 +108,7 @@ export class OrderManager {
     orderCount: number;
   }> {
     // 检查缓存
-    if (this.lastProcessedOrders.length === orders.length && this.cachedSalesStats) {
+    if (this.cachedSalesStats && this.isCacheValid(this.salesStatsCacheKey, orders)) {
       return this.cachedSalesStats;
     }
 
@@ -159,69 +163,34 @@ export class OrderManager {
     });
 
     // 更新缓存
-    this.lastProcessedOrders = [...orders];
+    this.salesStatsCacheKey = this.makeCacheKey(orders);
     this.cachedSalesStats = stats;
 
     return stats;
   }
 
   /**
-   * 获取商品的变体销售统计（优化版本，使用缓存）
+   * 缓存是否对当前订单数组和商品数据有效
    */
-  getItemVariantStats(itemId: string, orders: Order[]): VariantSalesStats[] {
-    // 检查是否需要重新处理订单数据
-    if (this.shouldReprocessOrders(orders)) {
-      this.preprocessAllItemVariants(orders);
-      this.lastProcessedOrders = [...orders];
-    }
+  private isCacheValid(key: { orders: Order[]; itemVersion: number } | null, orders: Order[]): boolean {
+    return !!key && key.orders === orders && key.itemVersion === this.itemManager.getDataVersion();
+  }
 
-    // 从缓存中获取变体数据
-    const cachedVariants = this.variantCache.get(itemId);
-    if (cachedVariants) {
-      return cachedVariants;
-    }
-
-    // 如果缓存中没有，则实时分析（这种情况应该很少发生）
-    const currentItem = this.itemManager.getBoothItem(itemId);
-    if (!currentItem) {
-      return [];
-    }
-
-    const variantStats = this.analyzeVariantsFromOrders(itemId, currentItem.name, orders);
-    return variantStats;
+  private makeCacheKey(orders: Order[]): { orders: Order[]; itemVersion: number } {
+    return { orders, itemVersion: this.itemManager.getDataVersion() };
   }
 
   /**
-   * 检查是否需要重新处理订单数据
+   * 获取商品的变体销售统计（优化版本，使用缓存）
    */
-  private shouldReprocessOrders(orders: Order[]): boolean {
-    // 如果订单数据发生变化，需要重新处理
-    if (this.lastProcessedOrders.length !== orders.length) {
-      return true;
+  getItemVariantStats(itemId: string, orders: Order[]): VariantSalesStats[] {
+    // 订单数组或商品数据变化时重新预处理
+    if (!this.isCacheValid(this.variantCacheKey, orders)) {
+      this.preprocessAllItemVariants(orders);
     }
 
-    // 如果缓存为空，需要重新处理
-    if (this.variantCache.size === 0) {
-      return true;
-    }
-
-    // 如果订单数量为0，不需要重新处理
-    if (orders.length === 0) {
-      return false;
-    }
-
-    // 检查是否有新的商品ID（这种情况很少发生）
-    const currentItemIds = new Set(this.itemManager.getAllBoothItemIds());
-    const cachedItemIds = new Set(this.variantCache.keys());
-
-    // 如果有新的商品ID，需要重新处理
-    for (const itemId of currentItemIds) {
-      if (!cachedItemIds.has(itemId)) {
-        return true;
-      }
-    }
-
-    return false;
+    // 从缓存中获取变体数据（没有销量的商品不在缓存里，直接视为无变体销售）
+    return this.variantCache.get(itemId) ?? [];
   }
 
   /**
@@ -354,6 +323,11 @@ export class OrderManager {
    * 在订单分析阶段就完成变体数据的填充，提高后续使用效率
    */
   preprocessAllItemVariants(orders: Order[]): Map<string, VariantSalesStats[]> {
+    // 同一份订单 + 同一份商品数据已处理过，直接复用
+    if (this.isCacheValid(this.variantCacheKey, orders)) {
+      return this.variantCache;
+    }
+
     // 清空之前的缓存
     this.variantCache.clear();
 
@@ -368,6 +342,7 @@ export class OrderManager {
         this.variantCache.set(itemId, variantStats);
       }
     });
+    this.variantCacheKey = this.makeCacheKey(orders);
     return allVariantsMap;
   }
 
@@ -387,7 +362,7 @@ export class OrderManager {
     variantStats: VariantSalesStats[];
   }> {
     // 检查缓存
-    if (this.lastProcessedOrders.length === orders.length && this.cachedItemsWithStats) {
+    if (this.cachedItemsWithStats && this.isCacheValid(this.itemsWithStatsCacheKey, orders)) {
       return this.cachedItemsWithStats;
     }
 
@@ -399,11 +374,8 @@ export class OrderManager {
     // 预计算所有商品的销售统计，避免重复计算
     const allSalesStats = this.getAllItemSalesStats(orders);
 
-    // 预处理所有商品的变体数据（一次性处理，避免重复计算）
-    if (this.shouldReprocessOrders(orders)) {
-      this.preprocessAllItemVariants(orders);
-      this.lastProcessedOrders = [...orders];
-    }
+    // 预处理所有商品的变体数据（内部带缓存，不会重复计算）
+    this.preprocessAllItemVariants(orders);
 
     const result: Array<{
       itemId: string;
@@ -444,7 +416,7 @@ export class OrderManager {
     });
 
     // 更新缓存
-    this.lastProcessedOrders = [...orders];
+    this.itemsWithStatsCacheKey = this.makeCacheKey(orders);
     this.cachedItemsWithStats = result;
 
     return result;

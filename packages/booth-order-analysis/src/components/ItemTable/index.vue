@@ -282,7 +282,10 @@ const filteredOrders = computed(() => {
 const items = computed(() => {
     const itemManager = ItemManager.getInstance();
     const orderManager = OrderManager.getInstance();
-    
+
+    // 读取商品数据版本号，让商品数据（异步加载完成/重新加载）变化时本列表自动重算
+    itemManager.getDataVersion();
+
     // 获取所有基础商品信息
     const allBoothItems = itemManager.getAllBoothItems();
     
