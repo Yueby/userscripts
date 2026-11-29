@@ -97,14 +97,14 @@ const getCurrentDisplayName = () => {
 
 <template>
   <div class="date-filter">
-    <div class="filter-header">
-      <h4>时间筛选</h4>
-      <span class="current-period">{{ getCurrentDisplayName() }}</span>
-    </div>
+    <h4>时间范围</h4>
 
     <div class="filter-controls">
-      <Selector :options="periodOptions" :model-value="selectedPeriod" @update:model-value="handlePeriodChange"
-        class="period-selector" />
+      <!-- Selector 把 class 当成了自己的 prop，不会落到根元素上，所以样式挂在外面这一层 -->
+      <div class="period-selector">
+        <Selector :options="periodOptions" :model-value="selectedPeriod" @update:model-value="handlePeriodChange" />
+      </div>
+      <span class="current-period" :class="{ 'hide-on-phone': selectedPeriod !== 'custom' }">{{ getCurrentDisplayName() }}</span>
 
       <!-- 日期选择器弹窗 -->
       <Modal :visible="showDatePicker" title="选择日期范围" size="small" @close="closeDatePicker"
@@ -133,19 +133,15 @@ const getCurrentDisplayName = () => {
 </template>
 
 <style scoped>
+/* 顶部筛选栏：标题、周期按钮、当前范围排成一行 */
 .date-filter {
-  border-top: 1px solid #e5e7eb;
-  padding-top: 16px;
-}
-
-.filter-header {
   display: flex;
-  justify-content: space-between;
   align-items: center;
-  margin-bottom: 12px;
+  flex-wrap: wrap;
+  gap: 12px;
 }
 
-.filter-header h4 {
+.date-filter h4 {
   margin: 0;
   color: #374151;
   font-size: 13px;
@@ -153,16 +149,17 @@ const getCurrentDisplayName = () => {
 }
 
 .current-period {
-  font-size: 11px;
+  font-size: 12px;
   color: #6b7280;
   background: #f3f4f6;
-  padding: 3px 6px;
-  border-radius: 3px;
+  padding: 2px 8px;
+  border-radius: 4px;
 }
 
 .filter-controls {
   display: flex;
-  flex-direction: column;
+  align-items: center;
+  flex-wrap: wrap;
   gap: 12px;
 }
 
@@ -189,6 +186,7 @@ const getCurrentDisplayName = () => {
 
 .date-input {
   width: 100%;
+  box-sizing: border-box;
   padding: 10px 12px;
   border: 1px solid #d1d5db;
   border-radius: 6px;
@@ -204,9 +202,83 @@ const getCurrentDisplayName = () => {
 }
 
 /* 响应式设计 */
+@media (max-width: 1099px) {
+  .date-filter {
+    gap: 8px 10px;
+  }
+
+  .filter-controls {
+    gap: 8px;
+  }
+}
+
 @media (max-width: 768px) {
+  .date-filter {
+    gap: 6px 8px;
+  }
+
+  /* 手机屏幕高度有限：周期按钮本身已能看出当前选择，标题和范围提示只在自定义日期时才需要 */
+  .date-filter h4 {
+    order: 1;
+    font-size: 12px;
+    display: none;
+  }
+
+  .current-period.hide-on-phone {
+    display: none;
+  }
+
+  /* 手机端拆开内部容器：第一行显示标题与当前范围，第二行横向滚动时间胶囊 */
+  .filter-controls {
+    display: contents;
+  }
+
+  .current-period {
+    order: 2;
+    margin-left: 0;
+    font-size: 11px;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
   .period-selector {
-    font-size: 10px;
+    order: 3;
+    flex-basis: 100%;
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+    font-size: 12px;
+  }
+
+  .period-selector::-webkit-scrollbar {
+    display: none;
+  }
+
+  .period-selector :deep(.selector-controls) {
+    flex-wrap: nowrap;
+    width: max-content;
+    min-width: 100%;
+    box-sizing: border-box;
+    padding: 2px;
+    gap: 2px;
+  }
+
+  .period-selector :deep(.booth-btn) {
+    flex-shrink: 0;
+    padding: 4px 10px;
+    font-size: 12px;
+    min-height: 32px;
+  }
+}
+
+@media (hover: none), (pointer: coarse) {
+  .date-input {
+    font-size: 16px;
+    min-height: 44px;
   }
 }
 </style>

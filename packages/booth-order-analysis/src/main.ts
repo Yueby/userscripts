@@ -185,15 +185,16 @@ async function showVuePanel(): Promise<void> {
   panel.id = 'booth-analysis-panel';
   panel.style.cssText = `
     position: fixed;
-    top: 0;
-    left: 0;
-    width: 100vw;
+    inset: 0;
+    width: 100%;
     height: 100vh;
+    height: 100dvh;
     background: rgba(255, 255, 255, 0.9);
     backdrop-filter: blur(5px);
     z-index: 10000;
     display: flex;
     flex-direction: column;
+    overscroll-behavior: contain;
     opacity: 0;
     transition: opacity 0.3s ease;
   `;
@@ -201,8 +202,11 @@ async function showVuePanel(): Promise<void> {
   const content = document.createElement('div');
   content.style.cssText = `
     flex: 1;
+    min-height: 0;
     overflow-y: auto;
     overflow-x: hidden;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
   `;
 
   panel.appendChild(content);

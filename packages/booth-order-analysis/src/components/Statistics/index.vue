@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, ref, watch } from 'vue';
 import type { Order, OrderStats } from '../../types/order';
 import type { Currency, UserSettings } from '../../types/settings';
 import { DataAnalyzer, type CustomDateRange, type PeriodComparison, type TimePeriod } from '../../utils/analysis/data-analyzer';
@@ -7,12 +7,12 @@ import { CurrencyManager } from '../../utils/currency/currency-manager';
 
 import MaskedText from '../common/MaskedText/index.vue';
 import CoPurchase from './CoPurchase.vue';
-import DateFilter from './DateFilter.vue';
 import HourlyHeatmap from './HourlyHeatmap.vue';
 import ItemRanking from './ItemRanking.vue';
 import PaymentMethodChart from './PaymentMethodChart.vue';
 import RevenueTrendChart from './RevenueTrendChart.vue';
 
+// 概览页：统计卡片 + 各类图表。时间筛选在页面顶部的筛选栏，这里只负责展示
 interface Props {
   statistics: OrderStats;
   comparison?: PeriodComparison | null;
@@ -23,13 +23,9 @@ interface Props {
   userSettings?: UserSettings;
 }
 
-interface Emits {
-  (e: 'update:modelValue', value: TimePeriod): void;
-  (e: 'update:customRange', value: CustomDateRange): void;
-}
-
 const props = defineProps<Props>();
-const emit = defineEmits<Emits>();
+
+const privacyMode = computed(() => props.userSettings?.privacyMode || false);
 
 // 格式化日元显示（主要显示）
 const formatJPY = (amount: number) => {
@@ -88,6 +84,19 @@ const deltas = computed(() => {
   };
 });
 
+// 触屏设备无法悬停查看 title，点击涨跌标记可展开上期明细
+type DeltaKey = 'orders' | 'revenue' | 'netRevenue';
+const expandedDelta = ref<DeltaKey | null>(null);
+
+const toggleDelta = (key: DeltaKey, title?: string) => {
+  if (privacyMode.value || !title) return;
+  expandedDelta.value = expandedDelta.value === key ? null : key;
+};
+
+watch([privacyMode, () => props.comparison], () => {
+  expandedDelta.value = null;
+});
+
 // 计算图表数据
 const revenueTrendData = computed(() => {
   // 在只有一天数据范围的筛选时不显示走势图
@@ -121,114 +130,97 @@ const productRankingData = computed(() => {
 </script>
 
 <template>
-  <div class="statistics-panel">
-    <!-- 上部分：统计信息 -->
-    <div class="stats-section">
-      <h3>统计信息</h3>
-      <div class="stats-grid">
-        <div class="stat-card orders-card">
-          <div class="stat-content">
-            <div class="stat-value">
-              <MaskedText :value="statistics.totalOrders" :masked="userSettings?.privacyMode || false" />
-            </div>
-            <div v-if="deltas?.orders" class="stat-delta" :class="deltas.orders.trend" :title="deltas.orders.title">
-              {{ deltas.orders.text }}<span class="stat-delta-label">较{{ comparison?.label }}</span>
-            </div>
+  <div class="dashboard">
+    <!-- 第一行：核心指标 -->
+    <div class="stats-grid">
+      <div class="stat-card orders-card">
+        <div class="stat-content">
+          <div class="stat-value">
+            <MaskedText :value="statistics.totalOrders" :masked="privacyMode" />
           </div>
-          <div class="stat-label">总订单数</div>
-        </div>
-        <div class="stat-card revenue-card">
-          <div class="stat-content">
-            <div class="stat-value">
-              <MaskedText :value="formatJPY(statistics.totalRevenue)" :masked="userSettings?.privacyMode || false" />
-            </div>
-            <div v-if="!userSettings?.privacyMode && formatConverted(statistics.totalRevenue)" class="stat-converted">{{
-              formatConverted(statistics.totalRevenue) }}</div>
-            <div v-if="deltas?.revenue" class="stat-delta" :class="deltas.revenue.trend" :title="deltas.revenue.title">
-              {{ deltas.revenue.text }}<span class="stat-delta-label">较{{ comparison?.label }}</span>
-            </div>
+          <div v-if="deltas?.orders" class="stat-delta" :class="[deltas.orders.trend, { clickable: !!deltas.orders.title && !privacyMode }]"
+            :title="deltas.orders.title" @click="toggleDelta('orders', deltas.orders.title)">
+            <span class="stat-delta-badge">{{ deltas.orders.text }}</span>
+            <span class="stat-delta-label">较{{ comparison?.label }}</span>
           </div>
-          <div class="stat-label">总收入</div>
-        </div>
-        <div class="stat-card net-revenue-card">
-          <div class="stat-content">
-            <div class="stat-value">
-              <MaskedText :value="formatJPY(statistics.totalNetRevenue)" :masked="userSettings?.privacyMode || false" />
-            </div>
-            <div v-if="!userSettings?.privacyMode && formatConverted(statistics.totalNetRevenue)"
-              class="stat-converted">{{
-                formatConverted(statistics.totalNetRevenue) }}</div>
-            <div v-if="deltas?.netRevenue" class="stat-delta" :class="deltas.netRevenue.trend"
-              :title="deltas.netRevenue.title">
-              {{ deltas.netRevenue.text }}<span class="stat-delta-label">较{{ comparison?.label }}</span>
-            </div>
+          <div v-if="expandedDelta === 'orders' && deltas?.orders?.title && !privacyMode" class="stat-delta-detail">
+            {{ deltas.orders.title }}
           </div>
-          <div class="stat-label">到手收入</div>
         </div>
+        <div class="stat-label">总订单数</div>
+      </div>
+      <div class="stat-card revenue-card">
+        <div class="stat-content">
+          <div class="stat-value">
+            <MaskedText :value="formatJPY(statistics.totalRevenue)" :masked="privacyMode" />
+          </div>
+          <div v-if="!privacyMode && formatConverted(statistics.totalRevenue)" class="stat-converted">{{
+            formatConverted(statistics.totalRevenue) }}</div>
+          <div v-if="deltas?.revenue" class="stat-delta" :class="[deltas.revenue.trend, { clickable: !!deltas.revenue.title && !privacyMode }]"
+            :title="deltas.revenue.title" @click="toggleDelta('revenue', deltas.revenue.title)">
+            <span class="stat-delta-badge">{{ deltas.revenue.text }}</span>
+            <span class="stat-delta-label">较{{ comparison?.label }}</span>
+          </div>
+          <div v-if="expandedDelta === 'revenue' && deltas?.revenue?.title && !privacyMode" class="stat-delta-detail">
+            {{ deltas.revenue.title }}
+          </div>
+        </div>
+        <div class="stat-label">总收入</div>
+      </div>
+      <div class="stat-card net-revenue-card">
+        <div class="stat-content">
+          <div class="stat-value">
+            <MaskedText :value="formatJPY(statistics.totalNetRevenue)" :masked="privacyMode" />
+          </div>
+          <div v-if="!privacyMode && formatConverted(statistics.totalNetRevenue)" class="stat-converted">{{
+            formatConverted(statistics.totalNetRevenue) }}</div>
+          <div v-if="deltas?.netRevenue" class="stat-delta" :class="[deltas.netRevenue.trend, { clickable: !!deltas.netRevenue.title && !privacyMode }]"
+            :title="deltas.netRevenue.title" @click="toggleDelta('netRevenue', deltas.netRevenue.title)">
+            <span class="stat-delta-badge">{{ deltas.netRevenue.text }}</span>
+            <span class="stat-delta-label">较{{ comparison?.label }}</span>
+          </div>
+          <div v-if="expandedDelta === 'netRevenue' && deltas?.netRevenue?.title && !privacyMode" class="stat-delta-detail">
+            {{ deltas.netRevenue.title }}
+          </div>
+        </div>
+        <div class="stat-label">到手收入</div>
       </div>
     </div>
 
-    <!-- 下部分：时间筛选 -->
-    <DateFilter
-      :model-value="modelValue"
-      :custom-range="customRange"
-      :user-settings="userSettings"
-      @update:model-value="(value) => emit('update:modelValue', value)"
-      @update:custom-range="(value) => emit('update:customRange', value)"
-    />
-
-    <!-- 图表和排行榜部分 -->
-    <div v-if="revenueTrendData.length > 0 || paymentMethodData.length > 0 || productRankingData.length > 0"
-      class="charts-section">
-      <div class="charts-grid">
-        <RevenueTrendChart v-if="revenueTrendData.length > 0" :data-points="revenueTrendData"
-          :target-currency="targetCurrency" :privacy-mode="userSettings?.privacyMode || false" />
-        <PaymentMethodChart v-if="paymentMethodData.length > 0" :payment-data="paymentMethodData"
-          :privacy-mode="userSettings?.privacyMode || false" />
-        <ItemRanking v-if="productRankingData.length > 0" :product-data="productRankingData"
-          :target-currency="targetCurrency" :max-items="10" :user-settings="userSettings" />
-      </div>
+    <!-- 第二行：收入走势 + 支付方式 -->
+    <div v-if="revenueTrendData.length > 0 || paymentMethodData.length > 0" class="dash-row dash-row-trend">
+      <RevenueTrendChart v-if="revenueTrendData.length > 0" :data-points="revenueTrendData"
+        :target-currency="targetCurrency" :privacy-mode="privacyMode" />
+      <PaymentMethodChart v-if="paymentMethodData.length > 0" :payment-data="paymentMethodData"
+        :privacy-mode="privacyMode" />
     </div>
 
-    <!-- 时段分布和关联购买 -->
-    <div v-if="orders.length > 0" class="insights-section">
-      <div class="insights-grid">
-        <HourlyHeatmap :orders="orders" :timezone="userSettings?.timezone || 'Asia/Shanghai'"
-          :timezone-name="userSettings?.displayName" :monday-as-first-day="userSettings?.mondayAsFirstDay ?? true"
-          :privacy-mode="userSettings?.privacyMode || false" />
-        <CoPurchase :orders="orders" :privacy-mode="userSettings?.privacyMode || false" />
-      </div>
+    <!-- 第三行：商品排行 + 关联购买 -->
+    <div v-if="productRankingData.length > 0 || orders.length > 0" class="dash-row dash-row-even">
+      <ItemRanking v-if="productRankingData.length > 0" :product-data="productRankingData"
+        :target-currency="targetCurrency" :max-items="10" :user-settings="userSettings" />
+      <CoPurchase v-if="orders.length > 0" :orders="orders" :privacy-mode="privacyMode" />
     </div>
+
+    <!-- 第四行：时段分布 -->
+    <HourlyHeatmap v-if="orders.length > 0" :orders="orders" :timezone="userSettings?.timezone || 'Asia/Shanghai'"
+      :timezone-name="userSettings?.displayName" :monday-as-first-day="userSettings?.mondayAsFirstDay ?? true"
+      :privacy-mode="privacyMode" />
   </div>
 </template>
 
 <style scoped>
-.statistics-panel {
-  background: white;
-  border-radius: 16px;
-  padding: 24px;
-  margin-bottom: 20px;
-  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
-  border: 1px solid #f1f5f9;
+.dashboard {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
 }
 
-/* 上部分：统计信息 */
-.stats-section {
-  margin-bottom: 24px;
-}
-
-.stats-section h3 {
-  margin: 0 0 20px 0;
-  color: #1f2937;
-  font-size: 18px;
-  font-weight: 700;
-  letter-spacing: -0.5px;
-}
-
+/* 第一行：统计卡片 */
 .stats-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-  gap: 20px;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px;
 }
 
 .stat-card {
@@ -244,6 +236,7 @@ const productRankingData = computed(() => {
   flex-direction: column;
   justify-content: space-between;
   min-height: 120px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
 }
 
 .stat-content {
@@ -277,10 +270,6 @@ const productRankingData = computed(() => {
   background: linear-gradient(90deg, #f59e0b, #d97706);
 }
 
-.pending-card::before {
-  background: linear-gradient(90deg, #ef4444, #dc2626);
-}
-
 .stat-card:hover {
   transform: translateY(-2px);
   box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
@@ -312,29 +301,64 @@ const productRankingData = computed(() => {
 
 /* 与上一周期的涨跌 */
 .stat-delta {
-  font-size: 13px;
-  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 4px 6px;
   margin-bottom: 8px;
   cursor: default;
 }
 
-.stat-delta.up {
+.stat-delta-badge {
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.2;
+  padding: 2px 6px;
+  border-radius: 4px;
+  border: 1px solid transparent;
+  white-space: nowrap;
+}
+
+.stat-delta.up .stat-delta-badge {
   color: #059669;
+  background: #ecfdf5;
+  border-color: #d1fae5;
 }
 
-.stat-delta.down {
+.stat-delta.down .stat-delta-badge {
   color: #dc2626;
+  background: #fef2f2;
+  border-color: #fecaca;
 }
 
-.stat-delta.flat {
+.stat-delta.flat .stat-delta-badge {
   color: #6b7280;
+  background: #f3f4f6;
+  border-color: #e5e7eb;
 }
 
 .stat-delta-label {
-  margin-left: 6px;
   font-size: 11px;
   font-weight: 500;
   color: #9ca3af;
+}
+
+.stat-delta.clickable {
+  cursor: pointer;
+}
+
+.stat-delta-detail {
+  font-size: 11px;
+  color: #6b7280;
+  background: #f8fafc;
+  border: 1px solid #e5e7eb;
+  border-radius: 4px;
+  padding: 4px 8px;
+  margin-bottom: 8px;
+  line-height: 1.4;
+  max-width: 100%;
+  word-break: break-word;
 }
 
 .stat-label {
@@ -346,105 +370,138 @@ const productRankingData = computed(() => {
   margin-top: auto;
 }
 
-/* 图表部分 */
-.charts-section {
-  margin-top: 16px;
-  border-top: 1px solid #e5e7eb;
-  padding-top: 16px;
-}
-
-.charts-grid {
+/* 图表行：卡片等高，只有一个时占满整行 */
+.dash-row {
   display: grid;
-  grid-template-columns: 1fr 1fr 1fr;
-  gap: 16px;
-  align-items: start;
-}
-
-.charts-grid>* {
-  height: 300px;
-  min-height: 300px;
-  max-height: 300px;
-}
-
-/* 时段分布和关联购买 */
-.insights-section {
-  margin-top: 16px;
-  padding-top: 16px;
-}
-
-.insights-grid {
-  display: grid;
-  grid-template-columns: 3fr 2fr;
   gap: 16px;
   align-items: stretch;
 }
 
-/* 商品销量排行榜部分 */
-.ranking-section {
-  margin-top: 16px;
-  border-top: 1px solid #e5e7eb;
-  padding-top: 16px;
+.dash-row-trend {
+  grid-template-columns: 3fr 2fr;
 }
 
-/* 当只有一个图表时，让它占满整行 */
-.charts-grid:has(.chart-container:only-child) {
+.dash-row-even {
+  grid-template-columns: 1fr 1fr;
+}
+
+.dash-row:has(> :only-child) {
   grid-template-columns: 1fr;
 }
 
+.dash-row {
+  grid-auto-rows: 340px;
+}
+
+.dash-row > * {
+  min-width: 0;
+  box-sizing: border-box;
+}
+
 /* 响应式设计 */
+@media (max-width: 1099px) {
+  .dash-row-trend,
+  .dash-row-even {
+    grid-template-columns: 1fr;
+  }
+
+  .dash-row {
+    grid-auto-rows: auto;
+  }
+}
+
 @media (max-width: 768px) {
+  .dashboard {
+    gap: 12px;
+  }
+
+  .dash-row {
+    gap: 12px;
+  }
+
   .stats-grid {
-    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-    gap: 16px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
   }
 
   .stat-card {
-    padding: 16px 12px;
+    padding: 12px 8px;
+    min-height: 104px;
   }
 
   .stat-value {
-    font-size: 24px;
+    font-size: clamp(18px, 3.2vw, 24px);
+    word-break: break-word;
   }
 
   .stat-converted {
     font-size: 11px;
-    padding: 3px 8px;
+    padding: 2px 8px;
   }
 
-  .period-selector {
-    font-size: 10px;
+  .stat-delta {
+    gap: 2px 4px;
   }
 
-  .charts-grid,
-  .insights-grid {
+  .stat-delta-badge {
+    font-size: 11px;
+  }
+}
+
+/* 竖屏小手机：改为紧凑横向卡片，省纵向空间且大数字/涨跌不溢出 */
+@media (max-width: 480px) {
+  .stats-grid {
     grid-template-columns: 1fr;
-    gap: 16px;
+    gap: 8px;
   }
 
-  /* 在移动端，ItemRanking需要特殊处理 */
-  .item-ranking {
-    padding: 12px;
+  .stat-card {
+    flex-direction: row-reverse;
+    align-items: center;
+    justify-content: space-between;
+    text-align: right;
+    min-height: auto;
+    padding: 12px 16px;
+    gap: 12px;
   }
 
-  .item-ranking .ranking-header h4 {
+  .stat-label {
+    margin-top: 0;
+    text-align: left;
+    flex-shrink: 0;
     font-size: 13px;
   }
 
-  .item-ranking .ranking-item {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 6px;
+  .stat-content {
+    align-items: flex-end;
+    min-width: 0;
   }
 
-  .item-ranking .product-info {
-    width: 100%;
+  .stat-value {
+    font-size: clamp(20px, 6vw, 24px);
   }
 
-  .item-ranking .sales-data {
-    width: 100%;
-    flex-direction: row;
-    justify-content: space-between;
-    align-items: center;
+  .stat-converted {
+    margin-bottom: 4px;
+  }
+
+  .stat-delta {
+    margin-bottom: 0;
+    justify-content: flex-end;
+  }
+
+  .stat-delta-detail {
+    margin-top: 4px;
+    margin-bottom: 0;
+    text-align: right;
+  }
+}
+
+@media (hover: none), (pointer: coarse) {
+  .stat-card:hover {
+    transform: none;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+    border-color: #e5e7eb;
   }
 }
 </style>

@@ -82,7 +82,6 @@ const getItemUrl = (itemId: string) => {
           :options="sortOptions"
           :model-value="sortType"
           @update:model-value="handleSortChange"
-          class="sort-selector"
         />
       </div>
     </div>
@@ -139,15 +138,14 @@ const getItemUrl = (itemId: string) => {
 <style scoped>
 .item-ranking {
   background: white;
-  border-radius: 12px;
+  border-radius: 8px;
   padding: 16px;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
-  border: 1px solid #f1f5f9;
-  height: 300px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  /* 高度由概览页的网格行决定，与旁边的卡片等高 */
+  height: 100%;
+  box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  min-height: 300px;
-  max-height: 300px;
 }
 
 .ranking-header {
@@ -160,18 +158,14 @@ const getItemUrl = (itemId: string) => {
 
 .ranking-header h4 {
   margin: 0;
-  color: #1f2937;
-  font-size: 14px;
+  color: #374151;
+  font-size: 16px;
   font-weight: 600;
 }
 
 .ranking-controls {
   display: flex;
   align-items: center;
-}
-
-.sort-selector {
-  font-size: 10px;
 }
 
 .ranking-list {
@@ -206,11 +200,11 @@ const getItemUrl = (itemId: string) => {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 6px;
+  padding: 6px 8px;
   background: #f8fafc;
   border-radius: 6px;
   border: 1px solid #e5e7eb;
-  transition: all 0.2s ease;
+  transition: all 0.15s ease;
   flex-shrink: 0;
 }
 
@@ -272,12 +266,6 @@ const getItemUrl = (itemId: string) => {
   justify-content: center;
 }
 
-.product-icon {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
 .product-details {
   flex: 1;
   min-width: 0;
@@ -288,10 +276,10 @@ const getItemUrl = (itemId: string) => {
 }
 
 .product-link {
-  color: #1f2937;
+  color: #374151;
   text-decoration: none;
   font-weight: 500;
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.3;
   display: -webkit-box;
   -webkit-line-clamp: 1;
@@ -321,13 +309,13 @@ const getItemUrl = (itemId: string) => {
 }
 
 .quantity-label {
-  font-size: 9px;
+  font-size: 11px;
   color: #6b7280;
   font-weight: 500;
 }
 
 .quantity-value {
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 700;
   color: #1f2937;
 }
@@ -354,41 +342,55 @@ const getItemUrl = (itemId: string) => {
 }
 
 /* 响应式设计 */
+@media (max-width: 1099px) {
+  .item-ranking {
+    height: auto;
+    max-height: 380px;
+  }
+}
+
 @media (max-width: 768px) {
   .item-ranking {
     padding: 12px;
+    max-height: 360px;
+  }
+
+  .ranking-header {
+    gap: 8px;
   }
 
   .ranking-header h4 {
-    font-size: 13px;
+    font-size: 14px;
+  }
+
+  .ranking-list {
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
   }
 
   .ranking-item {
-    padding: 5px;
-    gap: 6px;
-  }
-
-  .product-icon {
-    width: 24px;
-    height: 24px;
+    padding: 8px;
+    gap: 8px;
   }
 
   .product-link {
-    font-size: 10px;
-  }
-
-  .quantity-value {
-    font-size: 11px;
+    font-size: 13px;
+    -webkit-line-clamp: 2;
   }
 
   .quantity-label {
-    font-size: 8px;
+    font-size: 11px;
   }
 
-  .rank-badge {
-    width: 20px;
-    height: 20px;
-    font-size: 10px;
+  .quantity-value {
+    font-size: 13px;
+    white-space: nowrap;
+  }
+}
+
+@media (hover: none), (pointer: coarse) {
+  .ranking-item:hover {
+    transform: none;
   }
 }
 </style> 

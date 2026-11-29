@@ -222,16 +222,17 @@ onUnmounted(() => {
 
 .chart-content {
   display: flex;
-  gap: 16px;
+  gap: 12px;
   flex: 1;
-  align-items: flex-start;
+  min-height: 0;
+  align-items: center;
 }
 
 .chart-wrapper {
   position: relative;
   height: 180px;
-  width: 65%;
-  flex-shrink: 0;
+  flex: 1 1 56%;
+  min-width: 0;
 }
 
 canvas {
@@ -243,11 +244,12 @@ canvas {
   display: flex;
   flex-direction: column;
   gap: 4px;
-  width: 35%;
-  flex-shrink: 0;
+  flex: 0 1 44%;
+  min-width: 0;
+  max-width: 100%;
   align-items: flex-end;
   justify-content: flex-start;
-  padding: 8px;
+  padding: 4px;
   box-sizing: border-box;
   overflow-y: auto;
   max-height: 100%;
@@ -256,14 +258,14 @@ canvas {
 .legend-item {
   display: flex;
   align-items: center;
-  gap: 4px;
-  padding: 3px 5px;
-  border-radius: 3px;
+  gap: 6px;
+  padding: 4px 6px;
+  border-radius: 4px;
   background: #f9fafb;
-  transition: background 0.2s;
+  transition: background 0.15s ease, border-color 0.15s ease;
   border: 1px solid #e5e7eb;
-  font-size: 10px;
-  white-space: nowrap;
+  max-width: 100%;
+  box-sizing: border-box;
 }
 
 .legend-item:hover {
@@ -281,11 +283,80 @@ canvas {
 .legend-text {
   display: flex;
   align-items: center;
+  min-width: 0;
 }
 
 .legend-label {
   font-size: 11px;
   font-weight: 500;
   color: #374151;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 响应式设计 */
+@media (max-width: 1099px) {
+  .chart-container {
+    height: auto;
+  }
+
+  .chart-wrapper {
+    height: 200px;
+  }
+}
+
+@media (max-width: 768px) {
+  .chart-container {
+    padding: 12px;
+  }
+
+  .chart-header {
+    margin-bottom: 8px;
+  }
+
+  .chart-header h4 {
+    font-size: 14px;
+  }
+
+  .chart-content {
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .chart-wrapper {
+    flex: none;
+    width: 100%;
+    max-width: 220px;
+    height: 180px;
+  }
+
+  .legend-container {
+    flex: none;
+    width: 100%;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 0;
+    overflow: visible;
+  }
+
+  .legend-item {
+    padding: 4px 8px;
+  }
+
+  .legend-label {
+    font-size: 12px;
+  }
+}
+
+@media (max-width: 480px) {
+  .chart-wrapper {
+    max-width: 190px;
+    height: 165px;
+  }
 }
 </style>

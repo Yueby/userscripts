@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue';
 import { ExchangeRateStatus, ItemTable, OrderTable, Settings, Statistics } from './components';
+import Selector, { type SelectorOption } from './components/common/Selector/index.vue';
+import DateFilter from './components/Statistics/DateFilter.vue';
 import type { UserSettings as SettingsType } from './types/settings';
 import { DataAnalyzer, type CustomDateRange, type TimePeriod } from './utils/analysis/data-analyzer';
 import { DataLoader } from './utils/core/data-loader';
@@ -25,8 +27,22 @@ const userSettings = ref<SettingsType>({
 const selectedPeriod = ref<TimePeriod>('all');
 const customRange = ref<CustomDateRange | undefined>();
 
-// 标签页状态
-const activeTab = ref<'orders' | 'items'>('orders');
+// 页面：概览 / 订单列表 / 商品列表
+type PageKey = 'dashboard' | 'orders' | 'items';
+const activePage = ref<PageKey>('dashboard');
+
+// 页面切换沿用项目通用的 Selector 控件（灰色轨道 + 选中蓝底）
+const pageOptions: SelectorOption[] = [
+  { value: 'dashboard', label: '概览' },
+  { value: 'orders', label: '订单列表' },
+  { value: 'items', label: '商品列表' }
+];
+
+const handlePageChange = (value: string | number | (string | number)[]) => {
+  if (typeof value === 'string') {
+    activePage.value = value as PageKey;
+  }
+};
 
 // 获取订单数据（统一使用原始数据）
 const orders = computed(() => {
@@ -109,11 +125,6 @@ const handleCustomRangeChange = (range: CustomDateRange) => {
   customRange.value = range;
 };
 
-// 切换标签页
-const switchTab = (tab: 'orders' | 'items') => {
-  activeTab.value = tab;
-};
-
 // 关闭面板：交给挂载方处理（淡出、卸载 Vue 应用、移除 DOM）
 const emit = defineEmits<{ close: [] }>();
 const closePanel = () => {
@@ -132,6 +143,9 @@ onMounted(() => {
     <div class="header">
       <div class="header-left">
         <h1 class="title">Booth 订单分析</h1>
+        <nav class="page-nav">
+          <Selector :model-value="activePage" :options="pageOptions" @change="handlePageChange" />
+        </nav>
       </div>
       <div class="header-right">
         <ExchangeRateStatus :target-currency="userSettings.targetCurrency" />
@@ -155,50 +169,30 @@ onMounted(() => {
             <path d="M3 21v-5h5"/>
           </svg>
         </button>
-        <button @click="closePanel" class="booth-btn booth-btn-ghost booth-btn-icon booth-btn-sm" title="关闭">
+        <button @click="closePanel" class="booth-btn booth-btn-ghost booth-btn-icon booth-btn-sm close-btn" title="关闭" aria-label="关闭">
           ×
         </button>
       </div>
     </div>
 
-    <!-- 内容区域 -->
+    <!-- 筛选栏：三个页面共用同一个时间范围 -->
+    <div class="filter-bar">
+      <DateFilter :model-value="selectedPeriod" :custom-range="customRange" :user-settings="userSettings"
+        @update:model-value="handlePeriodChange" @update:custom-range="handleCustomRangeChange" />
+    </div>
+
+    <!-- 页面内容 -->
     <div class="content">
-      <Statistics :statistics="statistics" :comparison="comparison" :orders="filteredOrders" :model-value="selectedPeriod" :custom-range="customRange"
-        :target-currency="userSettings.targetCurrency" :user-settings="userSettings" @update:model-value="handlePeriodChange"
-        @update:custom-range="handleCustomRangeChange" />
+      <div class="page">
+        <Statistics v-if="activePage === 'dashboard'" :statistics="statistics" :comparison="comparison"
+          :orders="filteredOrders" :model-value="selectedPeriod" :custom-range="customRange"
+          :target-currency="userSettings.targetCurrency" :user-settings="userSettings" />
 
-      <!-- 标签页导航 -->
-      <div class="tab-navigation">
-        <button 
-          :class="['booth-btn', 'booth-btn-ghost', 'booth-btn-md', { 'booth-btn-primary': activeTab === 'orders' }]" 
-          @click="switchTab('orders')"
-        >
-          订单列表
-        </button>
-        <button 
-          :class="['booth-btn', 'booth-btn-ghost', 'booth-btn-md', { 'booth-btn-primary': activeTab === 'items' }]" 
-          @click="switchTab('items')"
-        >
-          商品列表
-        </button>
-      </div>
+        <OrderTable v-else-if="activePage === 'orders'" :orders="filteredOrders"
+          :target-currency="userSettings.targetCurrency" :user-settings="userSettings" />
 
-      <!-- 标签页内容 -->
-      <div class="tab-content">
-        <OrderTable 
-          v-if="activeTab === 'orders'"
-          :orders="filteredOrders" 
-          :target-currency="userSettings.targetCurrency" 
-          :user-settings="userSettings" 
-        />
-        
-        <ItemTable 
-          v-if="activeTab === 'items'"
-          :user-settings="userSettings"
-          :selected-period="selectedPeriod"
-          :custom-range="customRange"
-          :target-currency="userSettings.targetCurrency"
-        />
+        <ItemTable v-else-if="activePage === 'items'" :user-settings="userSettings" :selected-period="selectedPeriod"
+          :custom-range="customRange" :target-currency="userSettings.targetCurrency" />
       </div>
 
       <Settings :visible="showSettings" @close="closeSettings" @settings-changed="handleSettingsChanged" />
@@ -277,53 +271,124 @@ onMounted(() => {
   padding: 20px;
   overflow-y: auto;
   overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
 }
 
-/* 标签页导航 */
-.tab-navigation {
+/* 页面内容限制最大宽度并居中，超宽屏幕上不会被拉得过长 */
+.page {
+  max-width: 1600px;
+  margin: 0 auto;
+}
+
+/* 顶栏里的页面导航：直接使用项目通用的 Selector 控件，不再自定义样式 */
+.page-nav {
   display: flex;
-  gap: 4px;
-  margin-bottom: 20px;
+  margin-left: 32px;
+}
+
+/* 筛选栏 */
+.filter-bar {
+  flex-shrink: 0;
+  padding: 12px 24px;
+  background: white;
   border-bottom: 1px solid #e5e7eb;
 }
 
-/* 标签页按钮特殊样式 */
-.tab-navigation .booth-btn {
-  border-radius: 6px 6px 0 0;
-  border-bottom: 2px solid transparent;
-  background: none;
-  color: #6b7280;
-}
+/*
+ * 统一响应式断点规范（全项目遵循）：
+ * - Desktop:     >= 1100px
+ * - Tablet:      769px - 1099px (@media (max-width: 1099px))
+ * - Phone:       <= 768px       (@media (max-width: 768px))
+ * - Small phone: <= 480px       (@media (max-width: 480px))
+ */
 
-.tab-navigation .booth-btn:hover {
-  color: #374151;
-  background: #f9fafb;
-  border-bottom-color: #d1d5db;
-}
-
-.tab-navigation .booth-btn.booth-btn-primary {
-  color: #3b82f6;
-  border-bottom-color: #3b82f6;
-  background: #eff6ff;
-}
-
-/* 标签页内容 */
-.tab-content {
-  flex: 1;
-}
-
-/* 响应式设计 */
-@media (max-width: 768px) {
+/* Tablet: 769px - 1099px */
+@media (max-width: 1099px) {
   .header {
     padding: 12px 16px;
+    gap: 12px;
   }
 
   .title {
     font-size: 16px;
+    white-space: nowrap;
+  }
+
+  .page-nav {
+    margin-left: 16px;
+  }
+
+  .filter-bar {
+    padding: 8px 16px;
+  }
+
+  .content {
+    padding: 16px;
+  }
+}
+
+/* Phone: <= 768px */
+@media (max-width: 768px) {
+  .header {
+    flex-wrap: wrap;
+    row-gap: 10px;
+    column-gap: 8px;
+    padding: calc(10px + env(safe-area-inset-top, 0px)) max(12px, env(safe-area-inset-right, 0px)) 10px max(12px, env(safe-area-inset-left, 0px));
+  }
+
+  /* 拆开左侧容器，让标题与右侧操作占第一行，页面导航占第二行 */
+  .header-left {
+    display: contents;
+  }
+
+  .title {
+    order: 1;
+    font-size: 16px;
+    white-space: nowrap;
   }
 
   .header-right {
+    order: 2;
+    margin-left: auto;
     gap: 6px;
+    min-width: 0;
+  }
+
+  .header-right .booth-btn-icon {
+    min-width: 36px;
+    min-height: 36px;
+  }
+
+  .close-btn {
+    font-size: 18px;
+    line-height: 1;
+  }
+
+  /* 手机上导航独占一行，Selector 撑满宽度、三个选项等分 */
+  .page-nav {
+    order: 3;
+    flex-basis: 100%;
+    margin-left: 0;
+  }
+
+  .page-nav :deep(.selector-container),
+  .page-nav :deep(.selector-controls) {
+    display: flex;
+    width: 100%;
+  }
+
+  .page-nav :deep(.selector-controls .booth-btn) {
+    flex: 1;
+    justify-content: center;
+  }
+
+  .filter-bar {
+    padding: 8px max(12px, env(safe-area-inset-right, 0px)) 8px max(12px, env(safe-area-inset-left, 0px));
+  }
+
+  .content {
+    padding: 12px max(12px, env(safe-area-inset-right, 0px)) calc(16px + env(safe-area-inset-bottom, 0px)) max(12px, env(safe-area-inset-left, 0px));
   }
 
   .settings-icon,
@@ -334,9 +399,11 @@ onMounted(() => {
   }
 }
 
+/* Small phone: <= 480px */
 @media (max-width: 480px) {
   .header {
-    padding: 10px 12px;
+    padding: calc(8px + env(safe-area-inset-top, 0px)) max(10px, env(safe-area-inset-right, 0px)) 8px max(10px, env(safe-area-inset-left, 0px));
+    row-gap: 8px;
   }
 
   .title {
@@ -347,11 +414,25 @@ onMounted(() => {
     gap: 4px;
   }
 
+  .header-right .booth-btn-icon {
+    min-width: 32px;
+    min-height: 32px;
+    padding: 4px;
+  }
+
+  .filter-bar {
+    padding: 8px max(10px, env(safe-area-inset-right, 0px)) 8px max(10px, env(safe-area-inset-left, 0px));
+  }
+
+  .content {
+    padding: 10px max(10px, env(safe-area-inset-right, 0px)) calc(14px + env(safe-area-inset-bottom, 0px)) max(10px, env(safe-area-inset-left, 0px));
+  }
+
   .settings-icon,
   .refresh-icon {
     width: 14px;
     height: 14px;
-    flex-shrink: 0;
   }
 }
+
 </style>

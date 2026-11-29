@@ -367,6 +367,92 @@ const displayConfig = {
         </div>
       </template>
     </template>
+
+    <!-- 手机端卡片视图 -->
+    <template #mobile-card="{ item }">
+      <div class="order-card">
+        <div class="order-card-header">
+          <div class="order-card-id">
+            <a
+              v-if="!props.userSettings?.privacyMode"
+              :href="getOrderUrl(item.orderNumber)"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="order-number order-link"
+              title="打开订单详情"
+            >
+              #{{ item.orderNumber }}
+              <svg class="external-link-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M15 3h6v6" />
+                <path d="M10 14 21 3" />
+                <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+              </svg>
+            </a>
+            <span v-else class="order-number">
+              #<MaskedText :value="item.orderNumber" masked />
+            </span>
+            <span class="order-card-payment">
+              <MaskedText :value="item.paymentMethod" :masked="props.userSettings?.privacyMode || false" />
+            </span>
+          </div>
+          <div class="order-card-time">
+            <div class="date-main">
+              <MaskedText
+                :value="formatOriginalDateTime(item.createdAt)"
+                :masked="props.userSettings?.privacyMode || false"
+              />
+            </div>
+            <div v-if="!(props.userSettings?.privacyMode || false) && userSettings && formatConvertedDateTime(item.createdAt, userSettings)" class="date-converted">
+              {{ formatConvertedDateTime(item.createdAt, userSettings) }}
+            </div>
+          </div>
+        </div>
+
+        <div class="order-card-items">
+          <div v-if="item.items && item.items.length > 0" class="item-list">
+            <ItemEntry
+              v-for="itemEntry in item.items"
+              :key="itemEntry.id"
+              :item="itemEntry"
+              :total-sales="itemTotalSales.get(itemEntry.itemId) || 0"
+              size="28px"
+              :privacy-mode="props.userSettings?.privacyMode || false"
+            />
+          </div>
+          <div v-else class="no-items">无商品信息</div>
+        </div>
+
+        <div class="order-card-amounts">
+          <div class="amount-col">
+            <span class="amount-label">金额</span>
+            <span class="amount-value">
+              <MaskedText :value="CurrencyManager.formatJPY(item.totalPrice || 0)" :masked="props.userSettings?.privacyMode || false" />
+            </span>
+            <span v-if="!(props.userSettings?.privacyMode || false) && item.totalPrice && targetCurrency && CurrencyManager.formatConverted(item.totalPrice, targetCurrency as any)" class="amount-sub">
+              {{ CurrencyManager.formatConverted(item.totalPrice, targetCurrency as any) }}
+            </span>
+          </div>
+          <div class="amount-col">
+            <span class="amount-label">手续费</span>
+            <span class="amount-value">
+              <MaskedText :value="formatBoothFeeForOrder(item)" :masked="props.userSettings?.privacyMode || false" />
+            </span>
+            <span v-if="!(props.userSettings?.privacyMode || false) && item.totalPrice && targetCurrency" class="amount-sub">
+              {{ CurrencyManager.formatConverted(calculateBoothFee(item.totalPrice, item.createdAt), targetCurrency as any) }}
+            </span>
+          </div>
+          <div class="amount-col amount-col-net">
+            <span class="amount-label">净收入</span>
+            <span class="amount-value net-highlight">
+              <MaskedText :value="formatNetAmountForOrder(item)" :masked="props.userSettings?.privacyMode || false" />
+            </span>
+            <span v-if="!(props.userSettings?.privacyMode || false) && item.totalPrice && targetCurrency" class="amount-sub">
+              {{ CurrencyManager.formatConverted(calculateNetAmount(item.totalPrice, item.createdAt), targetCurrency as any) }}
+            </span>
+          </div>
+        </div>
+      </div>
+    </template>
   </DataTable>
 </template>
 
@@ -409,6 +495,7 @@ const displayConfig = {
 
 .search-input {
     width: 100%;
+    box-sizing: border-box;
     height: 34px;
     padding: 6px 34px 6px 34px;
     border: 1px solid #d1d5db;
@@ -563,25 +650,155 @@ const displayConfig = {
     width: 100%;
 }
 
+/* 手机端订单卡片样式 */
+.order-card {
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+/* 头部左右各两行：左边订单号 + 支付方式，右边原始时间 + 转换后时间，始终保持左右并排以节省纵向空间 */
+.order-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid #f3f4f6;
+}
+
+.order-card-id {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    min-width: 0;
+}
+
+.order-card-payment {
+    font-size: 11px;
+    line-height: 1.4;
+    color: #6b7280;
+    background: #f3f4f6;
+    padding: 1px 6px;
+    border-radius: 4px;
+    white-space: nowrap;
+}
+
+.order-card-time {
+    flex: 1;
+    min-width: 0;
+    text-align: right;
+}
+
+.order-card-time .date-main {
+    font-size: 13px;
+    font-weight: 600;
+    color: #374151;
+    font-variant-numeric: tabular-nums;
+}
+
+.order-card-time .date-converted {
+    font-size: 11px;
+    line-height: 1.4;
+    margin-top: 2px;
+}
+
+.order-card-items {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.order-card-amounts {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    padding: 6px 8px;
+    background: #f8fafc;
+    border-radius: 6px;
+    border: 1px solid #e5e7eb;
+}
+
+.amount-col {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.amount-col-net {
+    text-align: right;
+}
+
+.amount-label {
+    font-size: 11px;
+    color: #9ca3af;
+}
+
+.amount-value {
+    font-size: 13px;
+    font-weight: 600;
+    color: #374151;
+    word-break: break-all;
+}
+
+.amount-value.net-highlight {
+    color: #059669;
+    font-weight: 700;
+}
+
+.amount-sub {
+    font-size: 11px;
+    color: #6b7280;
+    word-break: break-all;
+}
+
 /* 响应式设计 */
 @media (max-width: 768px) {
     .order-search {
         width: 100%;
-        min-width: 220px;
+        flex: 1 1 200px;
+        min-width: 0;
+    }
+
+    .search-input {
+        height: 38px;
+        font-size: 14px;
     }
 
     .date-cell {
-        align-items: center;
+        align-items: flex-start;
     }
-    
+
     .items {
         max-height: 80px;
     }
-    
+
     .price-cell,
     .booth-fee-cell,
     .net-amount-cell {
         padding-top: 4px;
+    }
+}
+
+@media (hover: none), (pointer: coarse) {
+    .search-input {
+        font-size: 16px;
+        height: 40px;
+    }
+
+    .clear-search {
+        width: 28px;
+        height: 28px;
+        right: 6px;
+        line-height: 26px;
+        font-size: 16px;
     }
 }
 </style>

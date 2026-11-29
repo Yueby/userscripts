@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
+import { useViewport } from '../../composables/useViewport';
 import { ItemManager } from '../../utils/booth/item-manager';
 import ItemIcon from '../common/ItemIcon/index.vue';
 import MaskedText from '../common/MaskedText/index.vue';
@@ -21,6 +22,7 @@ const props = withDefaults(defineProps<Props>(), {
   privacyMode: false
 });
 
+const { isPhone, isCoarsePointer } = useViewport();
 const showTooltip = ref(false);
 const tooltipPosition = ref({ x: 0, y: 0 });
 
@@ -41,16 +43,28 @@ const itemDetails = computed(() => {
   };
 });
 
-// 鼠标悬浮事件
+// 鼠标悬浮事件（桌面端带视口边界钳制，触屏改由点击触发）
 const handleMouseEnter = (event: MouseEvent) => {
+  if (isCoarsePointer.value || isPhone.value) return;
+  const tooltipW = 320;
+  const tooltipH = 240;
+  const x = Math.min(Math.max(12, event.clientX + 10), Math.max(12, window.innerWidth - tooltipW - 12));
+  const y = Math.min(Math.max(12, event.clientY - 10), Math.max(12, window.innerHeight - tooltipH - 12));
+  tooltipPosition.value = { x, y };
   showTooltip.value = true;
-  tooltipPosition.value = {
-    x: event.clientX + 10,
-    y: event.clientY - 10
-  };
 };
 
 const handleMouseLeave = () => {
+  if (isCoarsePointer.value || isPhone.value) return;
+  showTooltip.value = false;
+};
+
+const handleClick = () => {
+  if (!isCoarsePointer.value && !isPhone.value) return;
+  showTooltip.value = !showTooltip.value;
+};
+
+const closeTooltip = () => {
   showTooltip.value = false;
 };
 </script>
@@ -60,39 +74,48 @@ const handleMouseLeave = () => {
     class="item-entry" 
     @mouseenter="handleMouseEnter"
     @mouseleave="handleMouseLeave"
+    @click="handleClick"
   >
     <ItemIcon :itemId="item.itemId" :size="size" :privacy-mode="props.privacyMode" />
     <span class="item-name">
-      <MaskedText :value="item.name" :masked="props.privacyMode" :mask-char="'商品'" /> × 
-      <MaskedText :value="item.quantity" :masked="props.privacyMode" />
+      <MaskedText :value="item.name" :masked="props.privacyMode" :mask-char="'商品'" />
     </span>
+    <span class="item-qty">× <MaskedText :value="item.quantity" :masked="props.privacyMode" /></span>
     
-    <!-- 悬浮气泡提示 -->
+    <!-- 手机端遮罩，点击空白处关闭 -->
+    <div v-if="showTooltip && (isPhone || isCoarsePointer)" class="tooltip-backdrop" @click.stop="closeTooltip"></div>
+
+    <!-- 悬浮气泡提示（手机端以底部浮层展示） -->
     <div 
       v-if="showTooltip" 
       class="tooltip"
-      :style="{
+      :class="{ 'tooltip-sheet': isPhone || isCoarsePointer }"
+      :style="isPhone || isCoarsePointer ? undefined : {
         left: tooltipPosition.x + 'px',
         top: tooltipPosition.y + 'px'
       }"
+      @click.stop
     >
-             <div class="tooltip-header">
-         <img 
-           v-if="!props.privacyMode && itemDetails.iconUrl" 
-           :src="itemDetails.iconUrl" 
-           :alt="itemDetails.name"
-           class="tooltip-icon"
-         />
-         <div v-else-if="props.privacyMode" class="tooltip-icon-placeholder">
-           <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
-             <rect width="32" height="32" rx="4" fill="#f3f4f6"/>
-             <path d="M16 8c-4.42 0-8 3.58-8 8s3.58 8 8 8 8-3.58 8-8-3.58-8-8-8zm0 12c-2.21 0-4-1.79-4-4s1.79-4 4-4 4 1.79 4 4-1.79 4-4 4z" fill="#9ca3af"/>
-           </svg>
-         </div>
-         <div class="tooltip-title">
-           <MaskedText :value="itemDetails.name" :masked="props.privacyMode" :mask-char="'商品'" />
-         </div>
-       </div>
+      <div class="tooltip-header">
+        <img 
+          v-if="!props.privacyMode && itemDetails.iconUrl" 
+          :src="itemDetails.iconUrl" 
+          :alt="itemDetails.name"
+          class="tooltip-icon"
+        />
+        <div v-else-if="props.privacyMode" class="tooltip-icon-placeholder">
+          <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+            <rect width="32" height="32" rx="4" fill="#f3f4f6"/>
+            <path d="M16 8c-4.42 0-8 3.58-8 8s3.58 8 8 8 8-3.58 8-8-3.58-8-8-8zm0 12c-2.21 0-4-1.79-4-4s1.79-4 4-4 4 1.79 4 4-1.79 4-4 4z" fill="#9ca3af"/>
+          </svg>
+        </div>
+        <div class="tooltip-title">
+          <MaskedText :value="itemDetails.name" :masked="props.privacyMode" :mask-char="'商品'" />
+        </div>
+        <button v-if="isPhone || isCoarsePointer" type="button"
+          class="booth-btn booth-btn-ghost booth-btn-icon booth-btn-sm tooltip-close"
+          @click.stop="closeTooltip" aria-label="关闭商品详情">×</button>
+      </div>
       
       <div class="tooltip-content">
                  <div class="tooltip-row">
@@ -161,8 +184,18 @@ const handleMouseLeave = () => {
   word-wrap: break-word;
   word-break: break-word;
   line-height: 1.4;
-  flex: 1;
+  flex: 0 1 auto;
   min-width: 0;
+}
+
+/* 数量单独成块并不换行：商品名过长折行时，数量也不会被甩到下一行 */
+.item-qty {
+  flex-shrink: 0;
+  margin-left: -2px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #6b7280;
+  white-space: nowrap;
 }
 
 /* 气泡提示样式 */
@@ -213,6 +246,36 @@ const handleMouseLeave = () => {
   color: #1f2937;
   line-height: 1.3;
   word-wrap: break-word;
+  flex: 1;
+  min-width: 0;
+}
+
+.tooltip-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(2px);
+  z-index: 9998;
+}
+
+.tooltip-close {
+  font-size: 18px;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.tooltip.tooltip-sheet {
+  left: 12px;
+  right: 12px;
+  bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+  top: auto;
+  min-width: 0;
+  max-width: none;
+  width: auto;
+  max-height: 70dvh;
+  overflow-y: auto;
+  border-radius: 12px;
+  padding: 16px;
 }
 
 .tooltip-content {
@@ -286,15 +349,26 @@ const handleMouseLeave = () => {
 
 /* 响应式设计 */
 @media (max-width: 768px) {
-  .tooltip {
-    min-width: 250px;
-    max-width: 300px;
+  .item-entry {
+    cursor: pointer;
+    padding: 4px 0;
+  }
+
+  .tooltip:not(.tooltip-sheet) {
+    min-width: 240px;
+    max-width: calc(100vw - 24px);
     font-size: 12px;
   }
-  
+
   .tooltip-icon {
     width: 28px;
     height: 28px;
+  }
+}
+
+@media (hover: none), (pointer: coarse) {
+  .item-entry {
+    cursor: pointer;
   }
 }
 </style> 

@@ -68,8 +68,14 @@ defineProps<Props>();
 @media (max-width: 768px) {
   .table-header {
     flex-direction: column;
-    align-items: flex-start;
+    align-items: stretch;
     gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  .table-info {
+    width: 100%;
+    justify-content: space-between;
   }
 }
 </style>

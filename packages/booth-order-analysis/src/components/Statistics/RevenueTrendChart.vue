@@ -15,6 +15,7 @@
 <script setup lang="ts">
 import { Chart, ChartConfiguration, ChartType } from 'chart.js/auto';
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue';
+import { useViewport } from '../../composables/useViewport';
 import type { ChartDataPoint } from '../../utils/analysis/data-analyzer';
 import { DataAnalyzer } from '../../utils/analysis/data-analyzer';
 
@@ -27,6 +28,8 @@ interface Props {
 const props = withDefaults(defineProps<Props>(), {
     privacyMode: false
 });
+
+const { isPhone, isSmallPhone } = useViewport();
 
 const chartCanvas = ref<HTMLCanvasElement>();
 let chart: Chart | null = null;
@@ -65,6 +68,18 @@ const createChartConfig = (): ChartConfiguration => {
     const labels = displayData.value.map(point => DataAnalyzer.formatDateForDisplay(point.date));
     const revenueData = displayData.value.map(point => point.revenue);
     const orderData = displayData.value.map(point => point.orders);
+    const compact = isPhone.value;
+    const veryCompact = isSmallPhone.value;
+
+    const formatCompactJPY = (value: string | number) => {
+        const num = Number(value);
+        if (!compact) return '¥' + num.toLocaleString();
+        if (Math.abs(num) >= 10000) {
+            const wan = num / 10000;
+            return '¥' + (Number.isInteger(wan) ? wan.toFixed(0) : wan.toFixed(1)) + '万';
+        }
+        return '¥' + num.toLocaleString();
+    };
 
     return {
         type: 'line' as ChartType,
@@ -77,6 +92,7 @@ const createChartConfig = (): ChartConfiguration => {
                     borderColor: '#3b82f6',
                     backgroundColor: 'rgba(59, 130, 246, 0.1)',
                     borderWidth: 2,
+                    pointRadius: compact ? 2 : 3,
                     fill: true,
                     tension: 0.4,
                     yAxisID: 'y'
@@ -87,6 +103,7 @@ const createChartConfig = (): ChartConfiguration => {
                     borderColor: '#10b981',
                     backgroundColor: 'rgba(16, 185, 129, 0.1)',
                     borderWidth: 2,
+                    pointRadius: compact ? 2 : 3,
                     fill: false,
                     tension: 0.4,
                     yAxisID: 'y1'
@@ -102,12 +119,13 @@ const createChartConfig = (): ChartConfiguration => {
             },
             plugins: {
                 legend: {
-                    position: 'top' as const,
+                    position: compact ? ('bottom' as const) : ('top' as const),
                     labels: {
                         usePointStyle: true,
-                        padding: 20,
+                        padding: compact ? 10 : 20,
+                        boxWidth: compact ? 8 : 10,
                         font: {
-                            size: 12
+                            size: compact ? 11 : 12
                         }
                     }
                 },
@@ -136,12 +154,21 @@ const createChartConfig = (): ChartConfiguration => {
                 x: {
                     display: true,
                     title: {
-                        display: true,
+                        display: !compact,
                         text: '日期',
                         font: {
                             size: 12
                         }
                     },
+                    // 注意不能写成 `ticks: undefined`：显式的 undefined 会覆盖 chart.js 的默认刻度回调，横轴会变成 0/30/60 的序号
+                    ...(compact ? {
+                        ticks: {
+                            maxTicksLimit: veryCompact ? 5 : 7,
+                            maxRotation: 0,
+                            autoSkip: true,
+                            font: { size: 11 }
+                        }
+                    } : {}),
                     grid: {
                         display: false
                     }
@@ -151,7 +178,7 @@ const createChartConfig = (): ChartConfiguration => {
                     display: true,
                     position: 'left' as const,
                     title: {
-                        display: true,
+                        display: !compact,
                         text: '收入 (JPY)',
                         font: {
                             size: 12
@@ -161,9 +188,8 @@ const createChartConfig = (): ChartConfiguration => {
                         color: 'rgba(0, 0, 0, 0.1)'
                     },
                     ticks: {
-                        callback: function (value) {
-                            return '¥' + Number(value).toLocaleString();
-                        }
+                        ...(compact ? { maxTicksLimit: 5, font: { size: 11 } } : {}),
+                        callback: formatCompactJPY
                     }
                 },
                 y1: {
@@ -171,7 +197,7 @@ const createChartConfig = (): ChartConfiguration => {
                     display: true,
                     position: 'right' as const,
                     title: {
-                        display: true,
+                        display: !compact,
                         text: '订单数量',
                         font: {
                             size: 12
@@ -181,8 +207,9 @@ const createChartConfig = (): ChartConfiguration => {
                         drawOnChartArea: false,
                     },
                     ticks: {
+                        ...(compact ? { maxTicksLimit: 5, font: { size: 11 } } : {}),
                         callback: function (value) {
-                            return value + ' 单';
+                            return compact ? String(value) : value + ' 单';
                         }
                     }
                 }
@@ -220,8 +247,8 @@ const destroyChart = () => {
     }
 };
 
-// 监听数据变化
-watch([() => props.dataPoints, () => props.privacyMode], () => {
+// 监听数据与视口变化
+watch([() => props.dataPoints, () => props.privacyMode, isPhone, isSmallPhone], () => {
     if (chart) {
         updateChart();
     }
@@ -288,5 +315,41 @@ onUnmounted(() => {
 canvas {
     width: 100% !important;
     height: 100% !important;
+}
+
+/* 响应式设计 */
+@media (max-width: 1099px) {
+    .chart-container {
+        height: auto;
+    }
+
+    .chart-wrapper {
+        flex: none;
+        height: 280px;
+    }
+}
+
+@media (max-width: 768px) {
+    .chart-container {
+        padding: 12px;
+    }
+
+    .chart-header {
+        margin-bottom: 8px;
+    }
+
+    .chart-header h4 {
+        font-size: 14px;
+    }
+
+    .chart-wrapper {
+        height: 240px;
+    }
+}
+
+@media (max-width: 480px) {
+    .chart-wrapper {
+        height: 220px;
+    }
 }
 </style>

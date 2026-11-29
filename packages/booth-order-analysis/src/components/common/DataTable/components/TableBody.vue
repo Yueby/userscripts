@@ -33,10 +33,14 @@ const getCellClass = (columnKey: string): string => {
 
 <style scoped>
 .table-content {
-  max-height: 600px;
+  /* 列表页占满屏幕高度：减去顶栏、筛选栏、表头和分页的高度，至少保留 400px */
+  max-height: max(400px, calc(100vh - 400px));
+  max-height: max(400px, calc(100dvh - 400px));
   overflow-y: auto;
   overflow-x: auto;
   min-width: fit-content;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
 }
 
 .table-row {
@@ -76,6 +80,7 @@ const getCellClass = (columnKey: string): string => {
 @media (max-width: 768px) {
   .table-content {
     max-height: 500px;
+    max-height: max(280px, calc(100dvh - 340px));
   }
 
   .table-cell {

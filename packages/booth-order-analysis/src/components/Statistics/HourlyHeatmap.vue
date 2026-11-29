@@ -5,17 +5,27 @@
             <span class="heatmap-info">{{ timezoneLabel }}</span>
         </div>
 
-        <div class="heatmap-grid">
-            <!-- 小时刻度 -->
-            <div class="corner"></div>
-            <div v-for="hour in 24" :key="'h' + hour" class="hour-label">{{ (hour - 1) % 3 === 0 ? hour - 1 : '' }}</div>
+        <div class="heatmap-scroll">
+            <div class="heatmap-grid">
+                <!-- 小时刻度 -->
+                <div class="corner"></div>
+                <div v-for="hour in 24" :key="'h' + hour" class="hour-label">{{ (hour - 1) % 3 === 0 ? hour - 1 : '' }}</div>
 
-            <template v-for="row in rows" :key="row.weekday">
-                <div class="weekday-label">{{ WEEKDAY_NAMES[row.weekday] }}</div>
-                <div v-for="hour in 24" :key="row.weekday + '-' + hour" class="cell"
-                    :style="{ background: cellColor(distribution.matrix[row.weekday][hour - 1]) }"
-                    :title="cellTitle(row.weekday, hour - 1)"></div>
-            </template>
+                <template v-for="row in rows" :key="row.weekday">
+                    <div class="weekday-label">{{ WEEKDAY_NAMES[row.weekday] }}</div>
+                    <div v-for="hour in 24" :key="row.weekday + '-' + hour" class="cell"
+                        :class="{ selected: isCellSelected(row.weekday, hour - 1), clickable: !privacyMode }"
+                        :style="{ background: cellColor(distribution.matrix[row.weekday][hour - 1]) }"
+                        :title="cellTitle(row.weekday, hour - 1)"
+                        @click="selectCell(row.weekday, hour - 1)"></div>
+                </template>
+            </div>
+        </div>
+
+        <div v-if="selectedCaption" class="heatmap-selected">
+            <span>{{ selectedCaption }}</span>
+            <button type="button" class="booth-btn booth-btn-ghost booth-btn-icon booth-btn-sm clear-selected"
+                @click="selectedCell = null" aria-label="关闭选中时段提示">×</button>
         </div>
 
         <div class="heatmap-footer">
@@ -31,7 +41,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, ref, watch } from 'vue';
 import type { Order } from '../../types/order';
 import { DataAnalyzer } from '../../utils/analysis/data-analyzer';
 
@@ -51,6 +61,8 @@ const props = withDefaults(defineProps<Props>(), {
 
 const WEEKDAY_NAMES = ['周一', '周二', '周三', '周四', '周五', '周六', '周日'];
 const LEGEND_LEVELS = [0.1, 0.3, 0.5, 0.75, 1];
+
+const selectedCell = ref<{ weekday: number; hour: number } | null>(null);
 
 const distribution = computed(() => DataAnalyzer.generateHourlyDistribution(props.orders, props.timezone));
 
@@ -77,6 +89,35 @@ const cellTitle = (weekday: number, hour: number) => {
     if (props.privacyMode) return '';
     return `${WEEKDAY_NAMES[weekday]} ${pad(hour)}:00 - ${pad(hour + 1)}:00：${distribution.value.matrix[weekday][hour]} 单`;
 };
+
+const isCellSelected = (weekday: number, hour: number) => {
+    return selectedCell.value?.weekday === weekday && selectedCell.value?.hour === hour;
+};
+
+const selectCell = (weekday: number, hour: number) => {
+    // 隐私模式下不显示具体数字提示
+    if (props.privacyMode) return;
+    if (isCellSelected(weekday, hour)) {
+        selectedCell.value = null;
+    } else {
+        selectedCell.value = { weekday, hour };
+    }
+};
+
+const selectedCaption = computed(() => {
+    if (props.privacyMode || !selectedCell.value) return '';
+    const { weekday, hour } = selectedCell.value;
+    const count = distribution.value.matrix[weekday]?.[hour] ?? 0;
+    return `${WEEKDAY_NAMES[weekday]} ${pad(hour)}:00 - ${pad(hour + 1)}:00：${count} 单`;
+});
+
+watch(() => props.privacyMode, (masked) => {
+    if (masked) selectedCell.value = null;
+});
+
+watch(() => props.orders, () => {
+    selectedCell.value = null;
+});
 </script>
 
 <style scoped>
@@ -87,13 +128,16 @@ const cellTitle = (weekday: number, hour: number) => {
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: 12px;
+    min-width: 0;
 }
 
 .heatmap-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
 }
 
 .heatmap-header h4 {
@@ -111,6 +155,13 @@ const cellTitle = (weekday: number, hour: number) => {
     border-radius: 4px;
 }
 
+.heatmap-scroll {
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-x: contain;
+}
+
 .heatmap-grid {
     display: grid;
     grid-template-columns: 36px repeat(24, minmax(0, 1fr));
@@ -119,7 +170,7 @@ const cellTitle = (weekday: number, hour: number) => {
 }
 
 .hour-label {
-    font-size: 10px;
+    font-size: 11px;
     color: #9ca3af;
     text-align: center;
     white-space: nowrap;
@@ -129,13 +180,60 @@ const cellTitle = (weekday: number, hour: number) => {
 .weekday-label {
     font-size: 12px;
     color: #6b7280;
+    white-space: nowrap;
 }
 
 .cell {
     aspect-ratio: 1 / 1;
     max-height: 26px;
     width: 100%;
-    border-radius: 3px;
+    border-radius: 4px;
+}
+
+.cell.clickable {
+    cursor: pointer;
+}
+
+.cell.clickable:hover:not(.selected) {
+    outline: 1px solid #3b82f6;
+    outline-offset: -1px;
+}
+
+.cell.selected {
+    outline: 2px solid #1d4ed8;
+    outline-offset: -1px;
+    position: relative;
+    z-index: 1;
+}
+
+.heatmap-selected {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 6px 12px;
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+    border-radius: 6px;
+    font-size: 12px;
+    color: #1e40af;
+    font-weight: 500;
+}
+
+.clear-selected {
+    min-width: 24px !important;
+    min-height: 24px !important;
+    padding: 0 !important;
+    color: #3b82f6;
+    font-size: 16px;
+    line-height: 1;
+    flex-shrink: 0;
+}
+
+.clear-selected:hover:not(:disabled) {
+    background: #dbeafe;
+    border-color: #bfdbfe;
+    color: #1d4ed8;
 }
 
 .heatmap-footer {
@@ -143,6 +241,8 @@ const cellTitle = (weekday: number, hour: number) => {
     display: flex;
     justify-content: space-between;
     align-items: center;
+    flex-wrap: wrap;
+    gap: 6px 12px;
     font-size: 12px;
     color: #6b7280;
 }
@@ -150,13 +250,57 @@ const cellTitle = (weekday: number, hour: number) => {
 .legend {
     display: flex;
     align-items: center;
-    gap: 3px;
+    gap: 4px;
+    flex-shrink: 0;
 }
 
 .legend i {
     display: inline-block;
-    width: 14px;
-    height: 10px;
-    border-radius: 2px;
+    width: 12px;
+    height: 12px;
+    border-radius: 4px;
+}
+
+/* 响应式设计 */
+@media (max-width: 768px) {
+    .heatmap-container {
+        padding: 12px;
+    }
+
+    .heatmap-header h4 {
+        font-size: 14px;
+    }
+
+    .heatmap-scroll {
+        padding-bottom: 4px;
+    }
+
+    .heatmap-grid {
+        grid-template-columns: 38px repeat(24, minmax(22px, 1fr));
+        min-width: 600px;
+    }
+
+    .corner,
+    .weekday-label {
+        position: sticky;
+        left: 0;
+        background: white;
+        z-index: 2;
+        padding-right: 4px;
+    }
+
+    .cell {
+        min-height: 22px;
+    }
+
+    .heatmap-footer {
+        font-size: 11px;
+    }
+}
+
+@media (hover: none), (pointer: coarse) {
+    .cell.clickable:hover:not(.selected) {
+        outline: none;
+    }
 }
 </style>

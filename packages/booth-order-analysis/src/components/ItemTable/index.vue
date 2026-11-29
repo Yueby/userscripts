@@ -106,6 +106,84 @@
                 </button>
             </template>
         </template>
+
+        <!-- 手机端卡片视图 -->
+        <template #mobile-card="{ item }">
+            <div class="item-card">
+                <div class="item-card-top">
+                    <ItemIcon :item-id="item.itemId" size="48px" :privacy-mode="props.userSettings?.privacyMode || false" />
+                    <div class="item-card-head">
+                        <div class="item-card-name">
+                            <MaskedText :value="item.item.name" :masked="props.userSettings?.privacyMode || false" mask-char="商品" />
+                        </div>
+                        <div class="item-card-sub">
+                            <span class="item-card-id">
+                                ID: <MaskedText :value="item.itemId" :masked="props.userSettings?.privacyMode || false" />
+                            </span>
+                            <span v-if="item.item.favorites > 0" class="favorites-item">
+                                <svg class="heart-icon" viewBox="0 0 16 16" fill="currentColor">
+                                    <path d="M8 1.314C12.438-3.248 23.534 4.735 8 15-7.534 4.736 3.562-3.248 8 1.314z" />
+                                </svg>
+                                <MaskedText :value="item.item.favorites || 0" :masked="props.userSettings?.privacyMode || false" />
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="item-card-metrics">
+                    <div class="metric-cell">
+                        <span class="metric-label">销量</span>
+                        <span class="metric-value">
+                            <MaskedText :value="getNestedValue(item, 'salesStats.totalQuantity') || 0"
+                                :masked="props.userSettings?.privacyMode || false" />
+                        </span>
+                    </div>
+                    <div class="metric-cell">
+                        <span class="metric-label">总收入</span>
+                        <span class="metric-value">
+                            <MaskedText :value="formatJPY(getNestedValue(item, 'salesStats.totalRevenue') || 0)"
+                                :masked="props.userSettings?.privacyMode || false" />
+                        </span>
+                        <span v-if="!(props.userSettings?.privacyMode || false) && getNestedValue(item, 'salesStats.totalRevenue') && targetCurrency && CurrencyManager.formatConverted(getNestedValue(item, 'salesStats.totalRevenue'), targetCurrency as any)"
+                            class="metric-sub">
+                            {{ CurrencyManager.formatConverted(getNestedValue(item, 'salesStats.totalRevenue'), targetCurrency as any) }}
+                        </span>
+                    </div>
+                    <div class="metric-cell">
+                        <span class="metric-label">手续费</span>
+                        <span class="metric-value">
+                            <MaskedText :value="formatJPY(getNestedValue(item, 'salesStats.totalBoothFee') || 0)"
+                                :masked="props.userSettings?.privacyMode || false" />
+                        </span>
+                    </div>
+                    <div class="metric-cell">
+                        <span class="metric-label">净收入</span>
+                        <span class="metric-value metric-net">
+                            <MaskedText :value="formatJPY(getNestedValue(item, 'salesStats.totalNetRevenue') || 0)"
+                                :masked="props.userSettings?.privacyMode || false" />
+                        </span>
+                        <span v-if="!(props.userSettings?.privacyMode || false) && getNestedValue(item, 'salesStats.totalNetRevenue') && targetCurrency && CurrencyManager.formatConverted(getNestedValue(item, 'salesStats.totalNetRevenue'), targetCurrency as any)"
+                            class="metric-sub">
+                            {{ CurrencyManager.formatConverted(getNestedValue(item, 'salesStats.totalNetRevenue'), targetCurrency as any) }}
+                        </span>
+                    </div>
+                </div>
+
+                <div class="item-card-actions">
+                    <a v-if="!(props.userSettings?.privacyMode || false) && item.item.url" :href="item.item.url"
+                        target="_blank" class="item-link">
+                        查看商品
+                    </a>
+                    <span v-else-if="props.userSettings?.privacyMode || false" class="item-link-masked">****</span>
+                    <span v-else class="no-link">无链接</span>
+
+                    <button class="booth-btn booth-btn-primary booth-btn-md"
+                        :disabled="props.userSettings?.privacyMode || false" @click="showSalesDetails(item)">
+                        查看详情
+                    </button>
+                </div>
+            </div>
+        </template>
     </DataTable>
 
     <!-- 销量详情弹窗 -->
@@ -509,6 +587,7 @@ const formatJPY = (price: number) => {
 
 .item-details {
     flex: 1;
+    min-width: 0;
     display: flex;
     flex-direction: column;
     gap: 8px;
@@ -526,6 +605,7 @@ const formatJPY = (price: number) => {
     color: #374151;
     font-size: 16px;
     font-weight: 600;
+    word-break: break-word;
 }
 
 .item-id {
@@ -751,22 +831,185 @@ const formatJPY = (price: number) => {
     font-style: italic;
 }
 
+/* 手机端商品卡片样式 */
+.item-card {
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.item-card-top {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+}
+
+.item-card-head {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.item-card-name {
+    font-size: 14px;
+    font-weight: 600;
+    color: #1f2937;
+    line-height: 1.35;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    word-break: break-word;
+}
+
+.item-card-sub {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-size: 12px;
+    color: #6b7280;
+}
+
+.item-card-id {
+    background: #f3f4f6;
+    color: #6b7280;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-size: 11px;
+}
+
+.item-card-metrics {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+    padding: 8px;
+    background: #f8fafc;
+    border-radius: 6px;
+    border: 1px solid #e5e7eb;
+}
+
+.metric-cell {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.metric-label {
+    font-size: 11px;
+    color: #9ca3af;
+}
+
+.metric-value {
+    font-size: 13px;
+    font-weight: 600;
+    color: #374151;
+    word-break: break-all;
+}
+
+.metric-value.metric-net {
+    color: #059669;
+    font-weight: 700;
+}
+
+.metric-sub {
+    font-size: 11px;
+    color: #6b7280;
+    word-break: break-all;
+}
+
+.item-card-actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    padding-top: 8px;
+    border-top: 1px solid #f3f4f6;
+}
+
+.item-card-actions .item-link {
+    padding: 6px 10px;
+    border-radius: 6px;
+}
+
 /* 响应式设计 */
 @media (max-width: 768px) {
-    .modal-content {
-        width: 95%;
-        margin: 20px;
+    .sales-details {
+        gap: 16px;
+    }
+
+    .item-info {
+        padding: 12px;
+        gap: 12px;
+    }
+
+    .item-details h4 {
+        font-size: 14px;
+    }
+
+    .sales-summary {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 8px;
+        padding: 12px;
+    }
+
+    .summary-value {
+        font-size: 14px;
+        word-break: break-all;
+    }
+
+    .variant-summary {
+        padding: 12px;
+        margin-bottom: 12px;
+    }
+
+    .summary-stats {
+        gap: 8px 12px;
     }
 
     .variant-item {
         flex-direction: column;
         align-items: flex-start;
-        gap: 8px;
+        gap: 6px;
+        padding: 12px;
     }
 
     .variant-stats {
+        flex-direction: row;
+        flex-wrap: wrap;
+        gap: 4px 12px;
         text-align: left;
         width: 100%;
+        min-width: 0;
+    }
+}
+
+@media (max-width: 480px) {
+    .item-card {
+        padding: 12px;
+    }
+
+    .item-card-metrics {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .sales-summary {
+        grid-template-columns: 1fr;
+    }
+
+    .summary-item {
+        flex-direction: row;
+        justify-content: space-between;
+        align-items: center;
+        padding: 8px 12px;
     }
 }
 </style>

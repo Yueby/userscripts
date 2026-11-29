@@ -108,16 +108,17 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <div class="exchange-rate-status">
-    <div class="status-indicator" :style="{ backgroundColor: getStatusColor() }"></div>
+  <div class="exchange-rate-status" :title="cacheStatus.hasCache ? (cacheStatus.age === 0 ? '汇率刚刚更新' : `汇率更新于 ${formatAge(cacheStatus.age)}`) : '汇率状态'"
+    @click="refreshRates">
+    <div class="status-indicator" :class="{ spinning: isRefreshing }" :style="{ backgroundColor: getStatusColor() }"></div>
     <div class="status-info">
       <span class="rate-info">{{ currentRate }}</span>
       <span v-if="cacheStatus.hasCache" class="update-time">
         {{ cacheStatus.age === 0 ? '刚刚更新' : formatAge(cacheStatus.age) }}
       </span>
     </div>
-    <button @click="refreshRates" :disabled="isRefreshing" class="booth-btn booth-btn-ghost booth-btn-icon booth-btn-sm"
-      title="刷新汇率">
+    <button @click.stop="refreshRates" :disabled="isRefreshing" class="booth-btn booth-btn-ghost booth-btn-icon booth-btn-sm rate-refresh-btn"
+      title="刷新汇率" aria-label="刷新汇率">
       <svg v-if="!isRefreshing" class="refresh-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
         stroke-width="2">
         <path d="M1 4v6h6M23 20v-6h-6" />
@@ -139,6 +140,13 @@ onUnmounted(() => {
   font-size: 11px;
   min-width: 160px;
   border: 1px solid #e5e7eb;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.exchange-rate-status:hover {
+  background: #f1f5f9;
+  border-color: #d1d5db;
 }
 
 .status-indicator {
@@ -157,18 +165,6 @@ onUnmounted(() => {
   min-width: 0;
 }
 
-.status-text {
-  font-weight: 600;
-  color: #374151;
-  font-size: 12px;
-}
-
-.age-text {
-  color: #6b7280;
-  font-size: 11px;
-  white-space: nowrap;
-}
-
 .rate-info {
   color: #059669;
   font-size: 12px;
@@ -178,7 +174,7 @@ onUnmounted(() => {
 
 .update-time {
   color: #6b7280;
-  font-size: 10px;
+  font-size: 11px;
   white-space: nowrap;
 }
 
@@ -186,10 +182,10 @@ onUnmounted(() => {
   width: 12px;
   height: 12px;
   color: #6b7280;
-  transition: color 0.2s;
+  transition: color 0.15s ease;
 }
 
-.refresh-btn:hover:not(:disabled) .refresh-icon {
+.rate-refresh-btn:hover:not(:disabled) .refresh-icon {
   color: #374151;
 }
 
@@ -209,6 +205,58 @@ onUnmounted(() => {
 
   100% {
     transform: rotate(360deg);
+  }
+}
+
+@keyframes pulse {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.3;
+  }
+}
+
+.status-indicator.spinning {
+  animation: pulse 0.8s ease-in-out infinite;
+}
+
+.rate-refresh-btn {
+  min-width: 24px !important;
+  min-height: 24px !important;
+  padding: 4px !important;
+}
+
+@media (max-width: 1099px) {
+  .exchange-rate-status {
+    min-width: 0;
+  }
+}
+
+@media (max-width: 768px) {
+  .exchange-rate-status {
+    gap: 4px;
+    padding: 4px 6px;
+  }
+
+  .update-time {
+    display: none;
+  }
+}
+
+@media (max-width: 480px) {
+  .exchange-rate-status {
+    padding: 4px 6px;
+    gap: 4px;
+  }
+
+  .rate-info {
+    font-size: 11px;
+  }
+
+  /* 窄屏隐藏独立刷新按钮，直接点击汇率标签即可刷新，确保 320px 顶栏不溢出 */
+  .rate-refresh-btn {
+    display: none;
   }
 }
 </style>

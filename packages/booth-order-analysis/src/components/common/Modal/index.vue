@@ -79,6 +79,7 @@ const modalSizeClass = computed(() => {
   border-radius: 8px;
   box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
   max-height: 90vh;
+  max-height: 90dvh;
   overflow: hidden;
   display: flex;
   flex-direction: column;
@@ -103,6 +104,7 @@ const modalSizeClass = computed(() => {
 .modal-full {
   width: 95vw;
   height: 95vh;
+  height: 95dvh;
 }
 
 .modal-header {
@@ -112,6 +114,7 @@ const modalSizeClass = computed(() => {
   padding: 20px;
   border-bottom: 1px solid #e5e7eb;
   background: #f8fafc;
+  flex-shrink: 0;
 }
 
 .modal-title {
@@ -125,6 +128,9 @@ const modalSizeClass = computed(() => {
   padding: 20px;
   overflow-y: auto;
   flex: 1;
+  min-height: 0;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
 }
 
 .modal-footer {
@@ -133,7 +139,9 @@ const modalSizeClass = computed(() => {
   background: #f8fafc;
   display: flex;
   justify-content: flex-end;
+  flex-wrap: wrap;
   gap: 12px;
+  flex-shrink: 0;
 }
 
 /* 动画效果 */
@@ -167,22 +175,54 @@ const modalSizeClass = computed(() => {
 
 /* 响应式设计 */
 @media (max-width: 768px) {
+  .modal-overlay {
+    align-items: flex-end;
+    padding: max(16px, env(safe-area-inset-top, 0px)) 0 0 0;
+  }
+
   .modal-content {
-    margin: 20px;
-    width: calc(100vw - 40px);
-    max-height: calc(100vh - 40px);
+    margin: 0;
+    width: 100%;
+    max-width: 100%;
+    max-height: calc(100vh - 16px);
+    max-height: calc(100dvh - max(16px, env(safe-area-inset-top, 0px)));
+    border-radius: 12px 12px 0 0;
   }
-  
+
+  .modal-full {
+    height: calc(100vh - 16px);
+    height: calc(100dvh - max(16px, env(safe-area-inset-top, 0px)));
+  }
+
   .modal-header {
-    padding: 16px;
-  }
-  
-  .modal-body {
-    padding: 16px;
-  }
-  
-  .modal-footer {
     padding: 12px 16px;
+  }
+
+  .modal-header .booth-btn-icon {
+    min-width: 36px;
+    min-height: 36px;
+    font-size: 18px;
+    line-height: 1;
+  }
+
+  .modal-title {
+    font-size: 16px;
+  }
+
+  .modal-body {
+    padding: 16px 16px calc(16px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .modal-footer {
+    padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px));
+    gap: 8px;
+  }
+}
+
+@media (max-width: 480px) {
+  .modal-footer .booth-btn {
+    flex: 1 1 auto;
+    min-height: 40px;
   }
 }
 </style> 

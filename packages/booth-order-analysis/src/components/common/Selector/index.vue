@@ -113,10 +113,21 @@ const handleOptionClick = (value: string | number) => {
 
 /* 响应式设计 */
 @media (max-width: 768px) {
-  .selector-controls {
-    gap: 1px;
-    padding: 1px;
+  .selector-container {
+    max-width: 100%;
   }
 
+  .selector-controls {
+    gap: 2px;
+    padding: 2px;
+  }
+}
+
+@media (hover: none), (pointer: coarse) {
+  .selector-controls .booth-btn-sm {
+    min-height: 32px;
+    padding: 4px 10px;
+    font-size: 12px;
+  }
 }
 </style>

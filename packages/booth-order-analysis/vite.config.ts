@@ -26,7 +26,7 @@ export default defineConfig({
 					'zh-CN': 'Booth 订单和销售数据分析工具，提供数据可视化和管理功能'
 				},
 				author: 'Yueby',
-				version: '0.1.18',
+				version: '0.1.19',
 				connect: ['api.exchangerate-api.com', 'manage.booth.pm'],
 				grant: ['GM_xmlhttpRequest', 'GM_getValue', 'GM_setValue']
 			},

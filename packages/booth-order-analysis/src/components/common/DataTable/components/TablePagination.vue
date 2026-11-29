@@ -6,7 +6,7 @@
       </button>
 
       <div class="page-numbers">
-        <button v-for="page in getVisiblePages()" :key="page" :class="['booth-btn', 'booth-btn-sm', {
+        <button v-for="(page, idx) in getVisiblePages()" :key="page === -1 ? 'ellipsis-' + idx : page" :class="['booth-btn', 'booth-btn-sm', {
           'booth-btn-primary': currentPage === page,
           'booth-btn-ghost': page === -1,
           'booth-btn-secondary': page !== -1 && currentPage !== page
@@ -30,6 +30,8 @@
 </template>
 
 <script setup lang="ts">
+import { useViewport } from '../../../../composables/useViewport';
+
 interface Props {
   currentPage: number;
   totalPages: number;
@@ -43,21 +45,38 @@ const props = withDefaults(defineProps<Props>(), {
   privacyMode: false
 });
 
-// 获取可见的页码按钮
+const { isPhone, isSmallPhone } = useViewport();
+
+// 获取可见的页码按钮（手机端减少可见页数避免溢出）
 const getVisiblePages = () => {
   const pages: number[] = [];
   const total = props.totalPages;
   const current = props.currentPage;
 
-  if (total <= 7) {
-    // 如果总页数少于等于7，显示所有页码
+  if (isSmallPhone.value) {
+    if (total <= 5) {
+      for (let i = 1; i <= total; i++) pages.push(i);
+      return pages;
+    }
+    if (current <= 2) {
+      return [1, 2, 3, -1, total];
+    }
+    if (current >= total - 1) {
+      return [1, -1, total - 2, total - 1, total];
+    }
+    return [1, -1, current, -1, total];
+  }
+
+  const maxDirect = isPhone.value ? 5 : 7;
+  const delta = isPhone.value ? 1 : 2;
+
+  if (total <= maxDirect) {
     for (let i = 1; i <= total; i++) {
       pages.push(i);
     }
   } else {
-    // 如果总页数大于7，显示当前页附近的页码
-    const start = Math.max(1, current - 2);
-    const end = Math.min(total, current + 2);
+    const start = Math.max(1, current - delta);
+    const end = Math.min(total, current + delta);
 
     // 添加第一页
     if (start > 1) {
@@ -134,7 +153,41 @@ const getVisiblePages = () => {
 /* 响应式设计 */
 @media (max-width: 768px) {
   .pagination {
+    margin-top: 12px;
+    padding-top: 12px;
+  }
+
+  .pagination-controls {
+    gap: 8px;
     flex-wrap: wrap;
+  }
+
+  .page-numbers {
+    gap: 4px;
+  }
+
+  .pagination-controls .booth-btn {
+    min-width: 32px;
+    min-height: 32px;
+    padding: 4px 8px;
+    font-size: 12px;
+  }
+}
+
+@media (max-width: 480px) {
+  .pagination-controls {
+    gap: 4px;
+  }
+
+  .page-numbers {
+    gap: 4px;
+  }
+
+  .pagination-controls .booth-btn {
+    min-width: 32px;
+    min-height: 32px;
+    padding: 4px 6px;
+    font-size: 12px;
   }
 }
 </style>

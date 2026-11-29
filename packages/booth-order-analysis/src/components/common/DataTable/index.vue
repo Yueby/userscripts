@@ -13,8 +13,16 @@
       </TableHeader>
     </slot>
 
-    <!-- 表格容器 -->
-    <div class="table-container" :class="{ 'table-scrollable': scrollable }">
+    <!-- 表格容器（手机端提供 mobile-card 槽位时切换为卡片列表） -->
+    <div v-if="useMobileCards" class="mobile-cards-wrapper">
+      <div v-if="paginatedData.length > 0" class="mobile-card-list">
+        <div v-for="(item, index) in paginatedData" :key="getItemKey(item, index)" class="mobile-card-item">
+          <slot name="mobile-card" :item="item" :index="index" />
+        </div>
+      </div>
+      <TableEmptyState v-else :config="emptyConfig" />
+    </div>
+    <div v-else class="table-container" :class="{ 'table-scrollable': scrollable }">
       <!-- 表头 -->
       <slot name="table-header" :columns="columns">
         <TableHeaderRow :columns="columns" />
@@ -56,7 +64,8 @@
 </template>
 
 <script setup lang="ts">
-import { computed, watch } from 'vue';
+import { computed, useSlots, watch } from 'vue';
+import { useViewport } from '../../../composables/useViewport';
 import TableBody from './components/TableBody.vue';
 import TableCell from './components/TableCell.vue';
 import TableEmptyState from './components/TableEmptyState.vue';
@@ -145,6 +154,9 @@ const { tableClasses, tableInfo, emptyConfig, paginationInfo } = useTableConfig(
 );
 
 // 计算属性
+const slots = useSlots();
+const { isPhone } = useViewport();
+const useMobileCards = computed(() => isPhone.value && Boolean(slots['mobile-card']));
 const privacyMode = computed(() => props.config?.privacyMode || false);
 const scrollable = computed(() => props.config?.scrollable || false);
 const showPagination = computed(() => props.config?.showPagination !== false);
@@ -173,6 +185,7 @@ const handlePageChange = (page: number) => {
   border: 1px solid var(--table-border-color, #e5e7eb);
   border-radius: 6px;
   overflow: hidden;
+  -webkit-overflow-scrolling: touch;
 }
 
 .table-container.table-scrollable {
@@ -182,6 +195,12 @@ const handlePageChange = (page: number) => {
 /* 非滚动模式下也允许横向滚动 */
 .table-container:not(.table-scrollable) {
   overflow-x: auto;
+}
+
+.mobile-card-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
 }
 
 /* 主题变量 */
@@ -195,9 +214,15 @@ const handlePageChange = (page: number) => {
 }
 
 /* 响应式设计 */
-@media (max-width: 768px) {
+@media (max-width: 1099px) {
   .data-table {
     padding: 16px;
+  }
+}
+
+@media (max-width: 768px) {
+  .data-table {
+    padding: 12px;
   }
 }
 </style>

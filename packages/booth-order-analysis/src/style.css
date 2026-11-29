@@ -193,16 +193,46 @@
 
 /* 响应式设计 */
 @media (max-width: 768px) {
+    .booth-btn-sm {
+        padding: 4px 10px;
+        font-size: 12px;
+        min-height: 32px;
+    }
+
     .booth-btn-md {
-        padding: 5px 10px;
-        font-size: 11px;
-        min-height: 28px;
+        padding: 6px 12px;
+        font-size: 13px;
+        min-height: 36px;
     }
 
     .booth-btn-lg {
-        padding: 7px 14px;
-        font-size: 13px;
+        padding: 8px 16px;
+        font-size: 14px;
+        min-height: 40px;
+    }
+}
+
+/* 触屏设备：避免悬停粘滞与过小点击区域 */
+@media (hover: none), (pointer: coarse) {
+    .booth-btn:hover:not(:disabled) {
+        transform: none;
+    }
+
+    .booth-btn-sm {
+        min-height: 32px;
+    }
+
+    .booth-btn-md {
         min-height: 36px;
+    }
+
+    .booth-btn-icon {
+        min-width: 36px;
+        min-height: 36px;
+    }
+
+    .booth-toggle:hover .toggle-slider {
+        transform: none;
     }
 }
 

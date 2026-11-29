@@ -5,6 +5,7 @@ import { DataAnalyzer } from '../../utils/analysis/data-analyzer';
 import { getFeeDescription } from '../../utils/booth/booth-fee-calculator';
 import { CurrencyManager } from '../../utils/currency/currency-manager';
 import { SettingsManager } from '../../utils/settings/settings-manager';
+import Dropdown from '../common/Dropdown/index.vue';
 import Modal from '../common/Modal/index.vue';
 
 interface Props {
@@ -61,9 +62,8 @@ const resetSettings = () => {
 };
 
 // 时区选择变化
-const onTimezoneChange = (event: Event) => {
-  const select = event.target as HTMLSelectElement;
-  const selectedOption = TIMEZONE_OPTIONS.find(option => option.value === select.value);
+const onTimezoneChange = (value: string | number) => {
+  const selectedOption = TIMEZONE_OPTIONS.find(option => option.value === value);
 
   if (selectedOption) {
     settings.value.timezone = selectedOption.value;
@@ -73,6 +73,11 @@ const onTimezoneChange = (event: Event) => {
   // 实时触发设置变化事件
   emit('settings-changed', settings.value);
 };
+
+// 默认时间筛选的可选项（自定义范围没有固定值，不能作为默认）
+const timeFilterOptions = DataAnalyzer.getAvailablePeriods()
+  .filter(period => period.value !== 'custom')
+  .map(period => ({ value: period.value, label: period.label }));
 
 // 获取汇率显示信息
 const getExchangeRateDisplay = computed(() => {
@@ -140,11 +145,10 @@ onMounted(() => {
 
         <div class="setting-item">
           <label for="timezone-select">时区：</label>
-          <select id="timezone-select" v-model="settings.timezone" @change="onTimezoneChange" class="timezone-select">
-            <option v-for="option in TIMEZONE_OPTIONS" :key="option.value" :value="option.value">
-              {{ option.label }}
-            </option>
-          </select>
+          <div class="setting-control">
+            <Dropdown id="timezone-select" v-model="settings.timezone" :options="TIMEZONE_OPTIONS"
+              @change="onTimezoneChange" />
+          </div>
         </div>
 
         <div class="current-time">
@@ -160,12 +164,10 @@ onMounted(() => {
 
         <div class="setting-item">
           <label for="currency-select">目标货币：</label>
-          <select id="currency-select" v-model="settings.targetCurrency" @change="handleCurrencyChange"
-            class="currency-select">
-            <option v-for="option in CURRENCY_OPTIONS" :key="option.value" :value="option.value">
-              {{ option.label }}
-            </option>
-          </select>
+          <div class="setting-control">
+            <Dropdown id="currency-select" v-model="settings.targetCurrency" :options="CURRENCY_OPTIONS"
+              @change="handleCurrencyChange" />
+          </div>
         </div>
 
         <div class="exchange-rate-info">
@@ -218,13 +220,10 @@ onMounted(() => {
 
         <div class="setting-item">
           <label for="default-time-filter">默认时间筛选：</label>
-          <select id="default-time-filter" v-model="settings.defaultTimeFilter" @change="handleDefaultTimeFilterChange"
-            class="time-filter-select">
-            <option v-for="period in DataAnalyzer.getAvailablePeriods().filter(p => p.value !== 'custom')"
-              :key="period.value" :value="period.value">
-              {{ period.label }}
-            </option>
-          </select>
+          <div class="setting-control">
+            <Dropdown id="default-time-filter" v-model="settings.defaultTimeFilter" :options="timeFilterOptions"
+              @change="handleDefaultTimeFilterChange" />
+          </div>
         </div>
 
         <p class="setting-description">
@@ -282,27 +281,8 @@ onMounted(() => {
   flex-shrink: 0;
 }
 
-.timezone-select,
-.currency-select {
+.setting-control {
   flex: 1;
-  padding: 8px 12px;
-  border: 1px solid #d1d5db;
-  border-radius: 6px;
-  font-size: 14px;
-  background: white;
-  color: #374151;
-  min-width: 0;
-  width: 100%;
-}
-
-.time-filter-select {
-  flex: 1;
-  padding: 8px 12px;
-  border: 1px solid #d1d5db;
-  border-radius: 6px;
-  font-size: 14px;
-  background: white;
-  color: #374151;
   min-width: 0;
   width: 100%;
 }
@@ -337,6 +317,51 @@ onMounted(() => {
 
 .setting-actions {
   display: flex;
+  flex-wrap: wrap;
   gap: 12px;
+}
+
+/* 响应式设计 */
+@media (max-width: 768px) {
+  .settings-content {
+    padding: 4px 0;
+  }
+
+  .setting-section {
+    margin-bottom: 16px;
+  }
+
+  .setting-section h3 {
+    font-size: 14px;
+  }
+
+  .setting-description {
+    font-size: 13px;
+    margin-bottom: 12px;
+  }
+
+  .setting-item {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  .setting-control {
+    flex: none;
+  }
+
+  .exchange-rate-info {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+  }
+}
+
+@media (max-width: 480px) {
+  .setting-actions .booth-btn {
+    flex: 1 1 120px;
+    min-height: 40px;
+  }
 }
 </style>
