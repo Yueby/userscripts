@@ -279,9 +279,9 @@ export class ItemManager {
 						try {
 							const $variant = $(variantElement);
 
-							// 解析变体名称 - 第一个div的文本内容
-							const variantNameElement = $variant.find('div').first();
-							const variantName = variantNameElement.text().trim();
+							// 解析变体名称 - 变体标签元素（单变体商品的标签里只有图标，名称为空）
+							// 注意：不能取第一个 div 的文本，那会把价格、库存、销量等整行文字都带进来
+							const variantName = $variant.find('.dashboard-items-variation-label').first().text().trim();
 
 							// 解析变体价格 - 使用精确的CSS选择器
 							const variantPriceElement = $variant.find('.number.price');
@@ -345,7 +345,7 @@ export class ItemManager {
 	private parsePrice(priceText: string): number {
 		// 处理 "1,000 JPY" 格式的价格
 		// 移除货币符号(JPY)和空格，只保留数字和逗号
-		const cleanPrice = priceText.replace(/[^\d,]/g, '').replace(',', '');
+		const cleanPrice = priceText.replace(/[^\d]/g, '');
 		const price = parseFloat(cleanPrice);
 		return isNaN(price) ? 0 : price;
 	}
@@ -365,8 +365,23 @@ export class ItemManager {
 
 		// 遍历API解析的商品数据
 		this.itemsMap.forEach((apiItem, itemId) => {
-			// 尝试找到对应的HTML解析数据
-			const htmlItem = this.findHTMLItemByName(apiItem.name, availableHtmlItems);
+			// 优先按商品ID匹配（HTML 里的商品链接形如 .../items/8978910），商品改名、重名都不影响；
+			// 找不到再退回按名称匹配
+			let htmlItem: HTMLParsedItem | null = null;
+			let matchedHtmlKey: string | undefined;
+			for (const [htmlKey, candidate] of availableHtmlItems) {
+				if (candidate.url.match(/\/items\/(\d+)/)?.[1] === itemId) {
+					htmlItem = candidate;
+					matchedHtmlKey = htmlKey;
+					break;
+				}
+			}
+			if (!htmlItem) {
+				htmlItem = this.findHTMLItemByName(apiItem.name, availableHtmlItems);
+				matchedHtmlKey = htmlItem
+					? Array.from(availableHtmlItems.entries()).find(([, item]) => item === htmlItem)?.[0]
+					: undefined;
+			}
 
 			// 创建统一的BoothItem
 			const boothItem: BoothItem = {
@@ -381,12 +396,9 @@ export class ItemManager {
 
 			this.boothItemsMap.set(itemId, boothItem);
 
-			if (htmlItem) {
-				// 如果匹配成功，从可用列表中移除该HTML商品
-				const matchedHtmlId = Array.from(availableHtmlItems.entries()).find(([, item]) => item.name === apiItem.name)?.[0];
-				if (matchedHtmlId) {
-					availableHtmlItems.delete(matchedHtmlId);
-				}
+			// 匹配成功后从可用列表中移除该HTML商品，避免被重复匹配
+			if (matchedHtmlKey) {
+				availableHtmlItems.delete(matchedHtmlKey);
 			}
 		});
 

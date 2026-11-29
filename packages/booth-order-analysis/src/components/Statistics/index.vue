@@ -2,17 +2,20 @@
 import { computed } from 'vue';
 import type { Order, OrderStats } from '../../types/order';
 import type { Currency, UserSettings } from '../../types/settings';
-import { DataAnalyzer, type CustomDateRange, type TimePeriod } from '../../utils/analysis/data-analyzer';
+import { DataAnalyzer, type CustomDateRange, type PeriodComparison, type TimePeriod } from '../../utils/analysis/data-analyzer';
 import { CurrencyManager } from '../../utils/currency/currency-manager';
 
 import MaskedText from '../common/MaskedText/index.vue';
+import CoPurchase from './CoPurchase.vue';
 import DateFilter from './DateFilter.vue';
+import HourlyHeatmap from './HourlyHeatmap.vue';
 import ItemRanking from './ItemRanking.vue';
 import PaymentMethodChart from './PaymentMethodChart.vue';
 import RevenueTrendChart from './RevenueTrendChart.vue';
 
 interface Props {
   statistics: OrderStats;
+  comparison?: PeriodComparison | null;
   orders: Order[];
   modelValue?: TimePeriod;
   customRange?: CustomDateRange;
@@ -42,6 +45,48 @@ const formatConverted = (amount: number) => {
   const convertedAmount = CurrencyManager.convertFromJPYSync(amount, targetCurrency);
   return CurrencyManager.formatCurrencyWithCode(convertedAmount, targetCurrency);
 };
+
+// 与上一周期的变化（用于统计卡片下方的涨跌标记）
+interface Delta {
+  trend: 'up' | 'down' | 'flat';
+  text: string;   // 如 "▲ 12.3%"
+  title: string;  // 悬停提示：上一周期的具体数值
+}
+
+const calcDelta = (current: number, previous: number, format: (n: number) => string): Delta | null => {
+  if (!props.comparison) return null;
+  if (previous === 0) {
+    // 上一周期没有数据：无法算百分比
+    return current === 0 ? null : { trend: 'up', text: '▲ 新增', title: '' };
+  }
+
+  const diff = current - previous;
+  const pct = (diff / previous) * 100;
+  const pctText = Math.abs(pct) >= 100 ? Math.abs(pct).toFixed(0) : Math.abs(pct).toFixed(1);
+  const trend = diff > 0 ? 'up' : diff < 0 ? 'down' : 'flat';
+  const arrow = trend === 'up' ? '▲' : trend === 'down' ? '▼' : '—';
+  const sign = diff > 0 ? '+' : diff < 0 ? '-' : '';
+
+  return {
+    trend,
+    text: trend === 'flat' ? '— 持平' : `${arrow} ${pctText}%`,
+    // 隐私模式下不暴露具体数值
+    title: props.userSettings?.privacyMode
+      ? ''
+      : `${props.comparison.label}：${format(previous)}（${sign}${format(Math.abs(diff))}）`
+  };
+};
+
+const deltas = computed(() => {
+  const previous = props.comparison?.previous;
+  if (!previous) return null;
+
+  return {
+    orders: calcDelta(props.statistics.totalOrders, previous.totalOrders, n => `${n.toLocaleString()} 单`),
+    revenue: calcDelta(props.statistics.totalRevenue, previous.totalRevenue, formatJPY),
+    netRevenue: calcDelta(props.statistics.totalNetRevenue, previous.totalNetRevenue, formatJPY)
+  };
+});
 
 // 计算图表数据
 const revenueTrendData = computed(() => {
@@ -86,6 +131,9 @@ const productRankingData = computed(() => {
             <div class="stat-value">
               <MaskedText :value="statistics.totalOrders" :masked="userSettings?.privacyMode || false" />
             </div>
+            <div v-if="deltas?.orders" class="stat-delta" :class="deltas.orders.trend" :title="deltas.orders.title">
+              {{ deltas.orders.text }}<span class="stat-delta-label">较{{ comparison?.label }}</span>
+            </div>
           </div>
           <div class="stat-label">总订单数</div>
         </div>
@@ -96,6 +144,9 @@ const productRankingData = computed(() => {
             </div>
             <div v-if="!userSettings?.privacyMode && formatConverted(statistics.totalRevenue)" class="stat-converted">{{
               formatConverted(statistics.totalRevenue) }}</div>
+            <div v-if="deltas?.revenue" class="stat-delta" :class="deltas.revenue.trend" :title="deltas.revenue.title">
+              {{ deltas.revenue.text }}<span class="stat-delta-label">较{{ comparison?.label }}</span>
+            </div>
           </div>
           <div class="stat-label">总收入</div>
         </div>
@@ -107,6 +158,10 @@ const productRankingData = computed(() => {
             <div v-if="!userSettings?.privacyMode && formatConverted(statistics.totalNetRevenue)"
               class="stat-converted">{{
                 formatConverted(statistics.totalNetRevenue) }}</div>
+            <div v-if="deltas?.netRevenue" class="stat-delta" :class="deltas.netRevenue.trend"
+              :title="deltas.netRevenue.title">
+              {{ deltas.netRevenue.text }}<span class="stat-delta-label">较{{ comparison?.label }}</span>
+            </div>
           </div>
           <div class="stat-label">到手收入</div>
         </div>
@@ -132,6 +187,16 @@ const productRankingData = computed(() => {
           :privacy-mode="userSettings?.privacyMode || false" />
         <ItemRanking v-if="productRankingData.length > 0" :product-data="productRankingData"
           :target-currency="targetCurrency" :max-items="10" :user-settings="userSettings" />
+      </div>
+    </div>
+
+    <!-- 时段分布和关联购买 -->
+    <div v-if="orders.length > 0" class="insights-section">
+      <div class="insights-grid">
+        <HourlyHeatmap :orders="orders" :timezone="userSettings?.timezone || 'Asia/Shanghai'"
+          :timezone-name="userSettings?.displayName" :monday-as-first-day="userSettings?.mondayAsFirstDay ?? true"
+          :privacy-mode="userSettings?.privacyMode || false" />
+        <CoPurchase :orders="orders" :privacy-mode="userSettings?.privacyMode || false" />
       </div>
     </div>
   </div>
@@ -245,6 +310,33 @@ const productRankingData = computed(() => {
   min-width: min-content;
 }
 
+/* 与上一周期的涨跌 */
+.stat-delta {
+  font-size: 13px;
+  font-weight: 700;
+  margin-bottom: 8px;
+  cursor: default;
+}
+
+.stat-delta.up {
+  color: #059669;
+}
+
+.stat-delta.down {
+  color: #dc2626;
+}
+
+.stat-delta.flat {
+  color: #6b7280;
+}
+
+.stat-delta-label {
+  margin-left: 6px;
+  font-size: 11px;
+  font-weight: 500;
+  color: #9ca3af;
+}
+
 .stat-label {
   font-size: 13px;
   color: #6b7280;
@@ -272,6 +364,19 @@ const productRankingData = computed(() => {
   height: 300px;
   min-height: 300px;
   max-height: 300px;
+}
+
+/* 时段分布和关联购买 */
+.insights-section {
+  margin-top: 16px;
+  padding-top: 16px;
+}
+
+.insights-grid {
+  display: grid;
+  grid-template-columns: 3fr 2fr;
+  gap: 16px;
+  align-items: stretch;
 }
 
 /* 商品销量排行榜部分 */
@@ -310,7 +415,8 @@ const productRankingData = computed(() => {
     font-size: 10px;
   }
 
-  .charts-grid {
+  .charts-grid,
+  .insights-grid {
     grid-template-columns: 1fr;
     gap: 16px;
   }

@@ -1,7 +1,31 @@
-import type { BoothItem } from '../../types/item';
+import type { BoothItem, HTMLParsedVariant } from '../../types/item';
 import type { Order, OrderItem, VariantSalesStats } from '../../types/order';
 import { calculateBoothFee } from './booth-fee-calculator';
 import { ItemManager } from './item-manager';
+
+// 订单中某一行商品分摊到的金额
+interface AllocatedLine {
+  item: OrderItem;
+  variant: HTMLParsedVariant | null; // 匹配到的商品变体（匹配不到为 null）
+  revenue: number; // 分摊到的订单金额
+  boothFee: number; // 分摊到的手续费
+}
+
+// 销量趋势的统计粒度
+export type TrendGranularity = 'day' | 'week' | 'month';
+
+// 单个商品的销量趋势（每个时间桶一个数据点）
+export interface ItemTrend {
+  buckets: string[];   // 时间桶：日 "YYYY-MM-DD"、周 = 该周第一天的日期、月 "YYYY-MM"
+  quantity: number[];  // 每个桶的总销量
+  revenue: number[];   // 每个桶分摊到该商品的收入
+  // 各变体的销量，按总销量降序；变体太多时尾部合并为 "其他"
+  variants: Array<{ name: string; quantity: number[] }>;
+}
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+// 趋势图最多单独列出的变体数
+const MAX_TREND_VARIANTS = 6;
 
 /**
  * 订单管理器
@@ -67,22 +91,15 @@ export class OrderManager {
     let orderCount = 0;
 
     orders.forEach(order => {
-      order.items?.forEach((item: OrderItem) => {
-        if (item.itemId === itemId) {
-          const quantity = item.quantity || 0;
-          totalQuantity += quantity;
+      // 先快速判断订单里有没有这个商品，避免对无关订单做分摊计算
+      if (!order.items?.some(item => item.itemId === itemId)) return;
 
-          // 按数量比例分配订单金额
-          const totalItemsInOrder = order.items.reduce((sum, orderItem) => sum + (orderItem.quantity || 0), 0);
-          if (totalItemsInOrder > 0) {
-            const itemValue = (quantity / totalItemsInOrder) * order.totalPrice;
-            const orderBoothFee = calculateBoothFee(order.totalPrice, order.createdAt);
-            const itemBoothFee = (quantity / totalItemsInOrder) * orderBoothFee;
-            totalRevenue += itemValue;
-            totalBoothFee += itemBoothFee;
-          }
-          orderCount += 1;
-        }
+      this.allocateOrder(order).forEach(line => {
+        if (line.item.itemId !== itemId) return;
+        totalQuantity += line.item.quantity || 0;
+        totalRevenue += line.revenue;
+        totalBoothFee += line.boothFee;
+        orderCount += 1;
       });
     });
 
@@ -134,26 +151,14 @@ export class OrderManager {
 
     // 统计订单数据
     orders.forEach(order => {
-      order.items?.forEach((item: OrderItem) => {
-        const itemId = item.itemId;
-        const currentStats = stats.get(itemId);
+      this.allocateOrder(order).forEach(line => {
+        const currentStats = stats.get(line.item.itemId);
+        if (!currentStats) return;
 
-        if (currentStats) {
-          const quantity = item.quantity || 0;
-
-          // 按数量比例分配订单金额
-          const totalItemsInOrder = order.items.reduce((sum, orderItem) => sum + (orderItem.quantity || 0), 0);
-          if (totalItemsInOrder > 0) {
-            const itemValue = (quantity / totalItemsInOrder) * order.totalPrice;
-            const orderBoothFee = calculateBoothFee(order.totalPrice, order.createdAt);
-            const itemBoothFee = (quantity / totalItemsInOrder) * orderBoothFee;
-
-            currentStats.totalQuantity += quantity;
-            currentStats.totalRevenue += itemValue;
-            currentStats.totalBoothFee += itemBoothFee;
-            currentStats.orderCount += 1;
-          }
-        }
+        currentStats.totalQuantity += line.item.quantity || 0;
+        currentStats.totalRevenue += line.revenue;
+        currentStats.totalBoothFee += line.boothFee;
+        currentStats.orderCount += 1;
       });
     });
 
@@ -181,6 +186,56 @@ export class OrderManager {
   }
 
   /**
+   * 把订单行（"商品名 (变体名)"）匹配到商品的变体
+   * 只比较行尾的 "(变体名)"，不依赖商品名，所以商品改名（如加 SALE 前缀）后历史订单依然能匹配
+   */
+  private matchVariant(boothItem: BoothItem | null, lineName: string): HTMLParsedVariant | null {
+    if (!boothItem || boothItem.variants.length === 0) return null;
+
+    let best: HTMLParsedVariant | null = null;
+    for (const variant of boothItem.variants) {
+      if (variant.name && lineName.endsWith(`(${variant.name})`)) {
+        // 多个变体名互为后缀时（如 "Sio" 与 "Sio (しお)"）取最长的
+        if (!best || variant.name.length > best.name.length) best = variant;
+      }
+    }
+    if (best) return best;
+
+    // 单变体商品没有变体名，订单行就是商品名
+    return boothItem.variants.length === 1 ? boothItem.variants[0] : null;
+  }
+
+  /**
+   * 把订单总额和手续费分摊到订单内的每个商品行
+   * CSV 里没有单品价格，所以按"变体当前价格 × 数量"的比例分摊；
+   * 只要有一行查不到价格，整单退回按数量比例分摊
+   */
+  private allocateOrder(order: Order): AllocatedLine[] {
+    const items = order.items ?? [];
+    if (items.length === 0) return [];
+
+    const variants = items.map(item => this.matchVariant(this.itemManager.getBoothItem(item.itemId), item.name));
+
+    const quantityWeights = items.map(item => item.quantity || 0);
+    const priceWeights = items.map((item, i) => (item.quantity || 0) * (variants[i]?.price || 0));
+    const hasAllPrices = priceWeights.every(weight => weight > 0);
+    const weights = hasAllPrices ? priceWeights : quantityWeights;
+    const totalWeight = weights.reduce((sum, weight) => sum + weight, 0);
+
+    const orderBoothFee = calculateBoothFee(order.totalPrice, order.createdAt);
+
+    return items.map((item, i) => {
+      const share = totalWeight > 0 ? weights[i] / totalWeight : 0;
+      return {
+        item,
+        variant: variants[i],
+        revenue: share * order.totalPrice,
+        boothFee: share * orderBoothFee
+      };
+    });
+  }
+
+  /**
    * 获取商品的变体销售统计（优化版本，使用缓存）
    */
   getItemVariantStats(itemId: string, orders: Order[]): VariantSalesStats[] {
@@ -194,100 +249,109 @@ export class OrderManager {
   }
 
   /**
-   * 从BoothItem的HTML数据中获取变体信息
-   * 直接从variants中获取变体名称，然后从订单中统计销售数据
+   * 获取商品的销量趋势
+   * 区间从该商品第一笔销售开始，到传入订单的最后一天结束（中间没有销量的时间桶补 0）
+   * @param orders 已按时间段过滤的订单
+   * @param mondayAsFirstDay 按周统计时，一周是否从周一开始
    */
-  private analyzeVariantsFromOrders(itemId: string, mainItemName: string, orders: Order[]): VariantSalesStats[] {
-    const boothItem = this.itemManager.getBoothItem(itemId);
-    if (!boothItem || !boothItem.variants) {
-      return [];
-    }
+  getItemTrend(itemId: string, orders: Order[], granularity: TrendGranularity, mondayAsFirstDay = true): ItemTrend {
+    // 订单 createdAt 是 "YYYY-MM-DD HH:mm:ss"（日本时间），日期运算全部在 UTC 日期上进行
+    const bucketOf = (date: string): string => {
+      if (granularity === 'day') return date;
+      if (granularity === 'month') return date.slice(0, 7);
 
-    const variantStats: VariantSalesStats[] = [];
-    const htmlVariants = boothItem.variants;
+      const ms = Date.parse(`${date}T00:00:00Z`);
+      const dow = new Date(ms).getUTCDay(); // 0=周日
+      const sinceWeekStart = mondayAsFirstDay ? (dow + 6) % 7 : dow;
+      return new Date(ms - sinceWeekStart * DAY_MS).toISOString().slice(0, 10);
+    };
 
-    // 为每个HTML变体计算销售统计
-    htmlVariants.forEach(htmlVariant => {
-      const stats = this.calculateVariantStatsFromOrders(itemId, htmlVariant.name, mainItemName, orders);
-      if (stats.totalQuantity > 0) {
-        variantStats.push(stats);
-      }
-    });
-
-    return variantStats;
-  }
-
-  /**
-   * 判断订单项是否是主商品的变体
-   */
-  private isVariantOfMainItem(item: OrderItem, mainItemId: string, mainItemName: string): boolean {
-    // 如果商品ID相同，直接认为是变体
-    if (item.itemId === mainItemId) {
-      return true;
-    }
-
-    // 如果商品名称包含主商品名称但不等于主商品名称，认为是变体
-    if (item.name.includes(mainItemName) && item.name !== mainItemName) {
-      return true;
-    }
-
-    return false;
-  }
-
-  /**
-   * 从订单数据中计算变体的销售统计
-   * 匹配HTML变体名称和订单中的商品名称
-   * 订单格式: "商品名 (变体名)"
-   */
-  private calculateVariantStatsFromOrders(
-    itemId: string,
-    variantName: string,
-    mainItemName: string,
-    orders: Order[]
-  ): VariantSalesStats {
-    let totalQuantity = 0;
-    let totalRevenue = 0;
-    let totalBoothFee = 0;
-    let orderCount = 0;
-
-    const expectedVariantName = `${mainItemName} (${variantName})`;
+    // 先汇总：桶 -> { 总销量, 收入, 变体名 -> 销量 }
+    type Cell = { quantity: number; revenue: number; byVariant: Map<string, number> };
+    const cells = new Map<string, Cell>();
+    const variantTotals = new Map<string, number>();
+    let firstBucket = null as string | null; // 在回调里赋值，用 as 避免被收窄成 null
+    let lastDate = '';
 
     orders.forEach(order => {
-      order.items?.forEach((item: OrderItem) => {
-        // 检查是否匹配变体
-        if (this.isVariantOfMainItem(item, itemId, mainItemName)) {
-          // 检查订单项名称是否匹配变体格式: "商品名 (变体名)"
-          const orderItemName = item.name;
-          
-          if (orderItemName === expectedVariantName) {
-            const quantity = item.quantity || 0;
-            totalQuantity += quantity;
+      const date = order.createdAt?.split(' ')[0];
+      if (!date) return;
+      if (date > lastDate) lastDate = date;
 
-            // 按数量比例分配订单金额
-            const totalItemsInOrder = order.items.reduce((sum, orderItem) => sum + (orderItem.quantity || 0), 0);
-            if (totalItemsInOrder > 0) {
-              const itemValue = (quantity / totalItemsInOrder) * order.totalPrice;
-              const orderBoothFee = calculateBoothFee(order.totalPrice, order.createdAt);
-              const itemBoothFee = (quantity / totalItemsInOrder) * orderBoothFee;
-              totalRevenue += itemValue;
-              totalBoothFee += itemBoothFee;
-            }
-            orderCount += 1;
-          }
+      if (!order.items?.some(item => item.itemId === itemId)) return;
+
+      this.allocateOrder(order).forEach(line => {
+        if (line.item.itemId !== itemId) return;
+
+        const bucket = bucketOf(date);
+        if (!firstBucket || bucket < firstBucket) firstBucket = bucket;
+
+        let cell = cells.get(bucket);
+        if (!cell) {
+          cell = { quantity: 0, revenue: 0, byVariant: new Map() };
+          cells.set(bucket, cell);
         }
+
+        const quantity = line.item.quantity || 0;
+        const variantName = line.variant?.name || '默认';
+        cell.quantity += quantity;
+        cell.revenue += line.revenue;
+        cell.byVariant.set(variantName, (cell.byVariant.get(variantName) || 0) + quantity);
+        variantTotals.set(variantName, (variantTotals.get(variantName) || 0) + quantity);
       });
     });
 
-    const totalNetRevenue = totalRevenue - totalBoothFee;
+    if (!firstBucket) return { buckets: [], quantity: [], revenue: [], variants: [] };
+
+    // 补齐 firstBucket ~ lastDate 之间所有时间桶
+    const buckets: string[] = [];
+    const lastBucket = bucketOf(lastDate);
+    if (granularity === 'month') {
+      let [year, month] = firstBucket.split('-').map(Number);
+      while (true) {
+        const key = `${year}-${String(month).padStart(2, '0')}`;
+        if (key > lastBucket) break;
+        buckets.push(key);
+        month += 1;
+        if (month > 12) { month = 1; year += 1; }
+      }
+    } else {
+      const step = granularity === 'day' ? DAY_MS : 7 * DAY_MS;
+      for (let ms = Date.parse(`${firstBucket}T00:00:00Z`); ; ms += step) {
+        const key = new Date(ms).toISOString().slice(0, 10);
+        if (key > lastBucket) break;
+        buckets.push(key);
+      }
+    }
+
+    // 变体按总销量降序，超出上限的合并为 "其他"
+    const ranked = [...variantTotals.entries()].sort((a, b) => b[1] - a[1]).map(([name]) => name);
+    const shown = ranked.length > MAX_TREND_VARIANTS ? ranked.slice(0, MAX_TREND_VARIANTS - 1) : ranked;
+    const shownSet = new Set(shown);
+    const hasOthers = ranked.length > shown.length;
+
+    const variants = shown.map(name => ({
+      name,
+      quantity: buckets.map(bucket => cells.get(bucket)?.byVariant.get(name) || 0)
+    }));
+    if (hasOthers) {
+      variants.push({
+        name: '其他',
+        quantity: buckets.map(bucket => {
+          let sum = 0;
+          cells.get(bucket)?.byVariant.forEach((quantity, name) => {
+            if (!shownSet.has(name)) sum += quantity;
+          });
+          return sum;
+        })
+      });
+    }
 
     return {
-      itemId,
-      variantName,
-      totalQuantity,
-      totalRevenue,
-      totalBoothFee,
-      totalNetRevenue,
-      orderCount
+      buckets,
+      quantity: buckets.map(bucket => cells.get(bucket)?.quantity || 0),
+      revenue: buckets.map(bucket => Math.round(cells.get(bucket)?.revenue || 0)),
+      variants
     };
   }
 
@@ -331,15 +395,55 @@ export class OrderManager {
     // 清空之前的缓存
     this.variantCache.clear();
 
-    const allVariantsMap = new Map<string, VariantSalesStats[]>();
-    const allItems = this.itemManager.getAllBoothItems();
+    // 单次遍历订单：itemId -> 变体 -> 统计
+    const statsByItem = new Map<string, Map<HTMLParsedVariant, VariantSalesStats>>();
 
-    allItems.forEach((boothItem, itemId) => {
-      const variantStats = this.analyzeVariantsFromOrders(itemId, boothItem.name, orders);
-      if (variantStats.length > 0) {
-        allVariantsMap.set(itemId, variantStats);
-        // 同时更新缓存
-        this.variantCache.set(itemId, variantStats);
+    orders.forEach(order => {
+      this.allocateOrder(order).forEach(line => {
+        if (!line.variant) return;
+
+        let byVariant = statsByItem.get(line.item.itemId);
+        if (!byVariant) {
+          byVariant = new Map();
+          statsByItem.set(line.item.itemId, byVariant);
+        }
+
+        let stats = byVariant.get(line.variant);
+        if (!stats) {
+          stats = {
+            itemId: line.item.itemId,
+            variantName: line.variant.name,
+            totalQuantity: 0,
+            totalRevenue: 0,
+            totalBoothFee: 0,
+            totalNetRevenue: 0,
+            orderCount: 0
+          };
+          byVariant.set(line.variant, stats);
+        }
+
+        stats.totalQuantity += line.item.quantity || 0;
+        stats.totalRevenue += line.revenue;
+        stats.totalBoothFee += line.boothFee;
+        stats.orderCount += 1;
+      });
+    });
+
+    // 按商品页上的变体顺序输出，只保留有销量的变体
+    const allVariantsMap = new Map<string, VariantSalesStats[]>();
+    statsByItem.forEach((byVariant, itemId) => {
+      const boothItem = this.itemManager.getBoothItem(itemId);
+      const ordered = (boothItem?.variants ?? [])
+        .map(variant => byVariant.get(variant))
+        .filter((stats): stats is VariantSalesStats => !!stats && stats.totalQuantity > 0);
+
+      ordered.forEach(stats => {
+        stats.totalNetRevenue = stats.totalRevenue - stats.totalBoothFee;
+      });
+
+      if (ordered.length > 0) {
+        allVariantsMap.set(itemId, ordered);
+        this.variantCache.set(itemId, ordered);
       }
     });
     this.variantCacheKey = this.makeCacheKey(orders);
@@ -529,4 +633,4 @@ export class OrderManager {
 
     return relationships;
   }
-} 
+} 

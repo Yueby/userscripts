@@ -172,6 +172,9 @@
                 </div>
             </div>
 
+            <ItemTrendChart :key="selectedItem.itemId" :item-id="selectedItem.itemId" :orders="filteredOrders"
+                :monday-as-first-day="userSettings?.mondayAsFirstDay ?? true" />
+
             <div class="variant-sales" v-if="selectedItem.item.variants && selectedItem.item.variants.length > 1">
                 <h5>变体销量详情</h5>
                 <div class="variant-summary">
@@ -213,6 +216,7 @@
                                 <MaskedText
                                     :value="getVariantSalesStats(selectedItem.itemId, htmlVariant.name)?.totalQuantity || 0"
                                     :masked="userSettings?.privacyMode || false" />
+                                <span class="variant-share">（{{ getVariantShare(selectedItem.itemId, htmlVariant.name) }}）</span>
                             </span>
                             <span class="variant-revenue">
                                 收入:
@@ -241,6 +245,7 @@ import { DataLoader } from '../../utils/core/data-loader';
 import { getNestedValue } from '../../utils/core/object-utils';
 import { CurrencyManager } from '../../utils/currency/currency-manager';
 import DataTable from '../common/DataTable/index.vue';
+import ItemTrendChart from './ItemTrendChart.vue';
 import ItemIcon from '../common/ItemIcon/index.vue';
 import MaskedText from '../common/MaskedText/index.vue';
 import Modal from '../common/Modal/index.vue';
@@ -412,6 +417,13 @@ const getVariantTotalRevenue = (itemId: string) => {
 const getVariantSalesStats = (itemId: string, variantName: string) => {
     const variants = getItemVariants(itemId);
     return variants.find(variant => variant.variantName === variantName);
+};
+
+// 变体销量占该商品总销量的比例
+const getVariantShare = (itemId: string, variantName: string) => {
+    const total = getVariantTotalQuantity(itemId);
+    const quantity = getVariantSalesStats(itemId, variantName)?.totalQuantity || 0;
+    return total > 0 ? `${((quantity / total) * 100).toFixed(1)}%` : '0%';
 };
 
 // 显示销量详情
@@ -701,6 +713,10 @@ const formatJPY = (price: number) => {
     font-size: 12px;
     color: #6b7280;
     font-weight: 500;
+}
+
+.variant-share {
+    color: #3b82f6;
 }
 
 .variant-summary {

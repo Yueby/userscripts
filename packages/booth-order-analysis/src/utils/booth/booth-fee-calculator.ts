@@ -13,15 +13,23 @@ const FEE_FIXED_AMOUNT_BEFORE = 22; // 改定前
 const FEE_FIXED_AMOUNT_AFTER = 45; // 改定后
 
 /**
+ * 订单时间（日本时间，格式 "2025-08-02 16:57:21"）是否在费率改定之后
+ * 转成标准 ISO 格式再解析（带空格的格式不是标准格式，部分浏览器解析不了）；
+ * 解析失败时按改定前计算
+ */
+function isAfterFeeChange(orderDateStr: string): boolean {
+  const orderDate = new Date(orderDateStr.trim().replace(' ', 'T') + '+09:00'); // 明确指定为JST时间
+  return orderDate >= FEE_CHANGE_DATE;
+}
+
+/**
  * 计算Booth平台手续费
  * @param price 商品价格（日元）
  * @param orderDateStr 订单日期字符串 (格式: "2025-08-02 16:57:21")
  * @returns 手续费金额
  */
 export function calculateBoothFee(price: number, orderDateStr: string): number {
-  // 直接解析日期字符串
-  const orderDate = new Date(orderDateStr + '+09:00'); // 明确指定为JST时间
-  const isAfterChange = orderDate >= FEE_CHANGE_DATE;
+  const isAfterChange = isAfterFeeChange(orderDateStr);
   const fixedAmount = isAfterChange ? FEE_FIXED_AMOUNT_AFTER : FEE_FIXED_AMOUNT_BEFORE;
 
   // 手续费 = 商品价格 × 5.6% + 固定金额
@@ -72,8 +80,7 @@ export function getFeeDescription(orderDateStr?: string): string {
   if (!orderDateStr) {
     return `5.6% + ¥${FEE_FIXED_AMOUNT_BEFORE} (改定前) / ¥${FEE_FIXED_AMOUNT_AFTER} (2025年10月28日改定后)`;
   }
-  const orderDate = new Date(orderDateStr + '+09:00');
-  const isAfterChange = orderDate >= FEE_CHANGE_DATE;
+  const isAfterChange = isAfterFeeChange(orderDateStr);
   const fixedAmount = isAfterChange ? FEE_FIXED_AMOUNT_AFTER : FEE_FIXED_AMOUNT_BEFORE;
 
   if (isAfterChange) {

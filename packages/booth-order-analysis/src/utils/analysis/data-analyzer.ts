@@ -27,6 +27,31 @@ export interface ProductSalesData {
   averagePrice: number;
 }
 
+// 时段分布：7（星期）× 24（小时）的订单数矩阵
+export interface HourlyDistribution {
+  matrix: number[][];    // matrix[星期][小时]，星期 0=周一 ... 6=周日
+  max: number;           // 单个格子的最大订单数（用于计算颜色深浅）
+  total: number;         // 订单总数
+  peak: { weekday: number; hour: number; count: number } | null; // 订单最集中的时段
+}
+
+// 一起购买的商品组合
+export interface CoPurchasePair {
+  itemIdA: string;
+  itemIdB: string;
+  nameA: string;
+  nameB: string;
+  count: number;         // 同时包含这两个商品的订单数
+  rateA: number;         // 买了 A 的订单里，有多大比例同时买了 B（0~1）
+  rateB: number;         // 买了 B 的订单里，有多大比例同时买了 A（0~1）
+}
+
+export interface CoPurchaseResult {
+  pairs: CoPurchasePair[];
+  multiItemOrders: number; // 包含 2 种及以上不同商品的订单数
+  totalOrders: number;
+}
+
 // 时间周期类型
 export type TimePeriod = 'all' | 'today' | 'yesterday' | 'thisWeek' | 'lastWeek' | 'thisMonth' | 'lastMonth' | 'custom';
 
@@ -40,6 +65,13 @@ export interface CustomDateRange {
 export interface FilterOptions {
   period: TimePeriod;
   customRange?: CustomDateRange;
+}
+
+// 周期对比结果：当前所选周期对应的"上一个周期"的统计
+export interface PeriodComparison {
+  label: string;       // 对比对象的名称，如 "上周同期"
+  partial: boolean;    // 当前周期还没结束（对比的是上一周期的相同时长）
+  previous: OrderStats;
 }
 
 /**
@@ -116,6 +148,83 @@ export class DataAnalyzer {
     }
 
     return filteredOrders;
+  }
+
+  /**
+   * 计算当前所选周期与"上一个周期"的对比
+   * - 今日/昨日/本周/上周/本月/上月：对比前一天/周/月
+   * - 自定义：对比紧邻其前、长度相同的一段时间
+   * - 当前周期还没结束时（今日/本周/本月），上一周期只取相同时长，避免拿不完整的数据和完整周期比
+   * - 全部：没有可对比的对象，返回 null
+   * 日期运算都是日本时间的"墙上时间"（用 UTC 毫秒表示），与订单 createdAt 的时区一致
+   */
+  static getPeriodComparison(orders: Order[], options: FilterOptions, userSettings?: UserSettings): PeriodComparison | null {
+    const { period, customRange } = options;
+    const DAY = 24 * 60 * 60 * 1000;
+
+    const dayMs = (date: string) => Date.parse(`${date}T00:00:00Z`);
+    const monthStartMs = (offset: number) => {
+      const [year, month] = this.getCurrentJSTMonth().split('-').map(Number);
+      return Date.UTC(year, month - 1 + offset, 1);
+    };
+    const today = dayMs(this.getCurrentJSTDate());
+    const weekStart = dayMs(this.getJSTWeekRange(0, userSettings).start);
+
+    let curStart: number, curEnd: number, prevStart: number, prevEnd: number;
+    let label: string;
+
+    switch (period) {
+      case 'today':
+        [curStart, curEnd, prevStart, prevEnd, label] = [today, today + DAY, today - DAY, today, '昨日'];
+        break;
+      case 'yesterday':
+        [curStart, curEnd, prevStart, prevEnd, label] = [today - DAY, today, today - 2 * DAY, today - DAY, '前日'];
+        break;
+      case 'thisWeek':
+        [curStart, curEnd, prevStart, prevEnd, label] = [weekStart, weekStart + 7 * DAY, weekStart - 7 * DAY, weekStart, '上周'];
+        break;
+      case 'lastWeek':
+        [curStart, curEnd, prevStart, prevEnd, label] = [weekStart - 7 * DAY, weekStart, weekStart - 14 * DAY, weekStart - 7 * DAY, '上上周'];
+        break;
+      case 'thisMonth':
+        [curStart, curEnd, prevStart, prevEnd, label] = [monthStartMs(0), monthStartMs(1), monthStartMs(-1), monthStartMs(0), '上月'];
+        break;
+      case 'lastMonth':
+        [curStart, curEnd, prevStart, prevEnd, label] = [monthStartMs(-1), monthStartMs(0), monthStartMs(-2), monthStartMs(-1), '上上月'];
+        break;
+      case 'custom': {
+        if (!customRange?.startDate || !customRange?.endDate) return null;
+        curStart = dayMs(customRange.startDate);
+        curEnd = dayMs(customRange.endDate) + DAY;
+        if (!(curEnd > curStart)) return null;
+        const length = curEnd - curStart;
+        prevStart = curStart - length;
+        prevEnd = curStart;
+        label = `前 ${Math.round(length / DAY)} 天`;
+        break;
+      }
+      default:
+        return null;
+    }
+
+    // 当前周期尚未结束：上一周期只取相同的已过时长
+    const nowWall = Date.parse(formatInTimeZone(new Date(), 'Asia/Tokyo', "yyyy-MM-dd'T'HH:mm:ss") + 'Z');
+    const partial = nowWall < curEnd;
+    if (partial) {
+      if (nowWall <= curStart) return null; // 周期还没开始（自定义了未来的日期）
+      prevEnd = Math.min(prevEnd, prevStart + (nowWall - curStart));
+      label += period === 'today' ? '同时刻' : '同期';
+    }
+
+    // createdAt 是 "YYYY-MM-DD HH:mm:ss" 的日本时间，可以直接按字符串比较
+    const toWallString = (ms: number) => new Date(ms).toISOString().slice(0, 19).replace('T', ' ');
+    const startStr = toWallString(prevStart);
+    const endStr = toWallString(prevEnd);
+    const previousOrders = orders.filter(order =>
+      order.state === 'Completed' && order.createdAt >= startStr && order.createdAt < endStr
+    );
+
+    return { label, partial, previous: this.calculateStats(previousOrders) };
   }
 
   /**
@@ -235,6 +344,112 @@ export class DataAnalyzer {
       .sort((a, b) => b.totalQuantity - a.totalQuantity); // 按销量降序排列
 
     return result;
+  }
+
+  /**
+   * 生成时段分布（按星期和小时统计订单数）
+   * 订单时间是日本时间，这里转换成 timezone 指定的时区后再统计，和用户习惯的时间一致
+   */
+  static generateHourlyDistribution(orders: Order[], timezone: string): HourlyDistribution {
+    const matrix = Array.from({ length: 7 }, () => new Array<number>(24).fill(0));
+    let total = 0;
+
+    // 同一个 Intl 实例复用，逐单创建会慢很多
+    let formatter: Intl.DateTimeFormat | null = null;
+    if (timezone !== 'Asia/Tokyo') {
+      try {
+        formatter = new Intl.DateTimeFormat('en-US', {
+          timeZone: timezone, hourCycle: 'h23',
+          year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit'
+        });
+      } catch {
+        logger.warn('无效的时区，时段分布按日本时间统计:', timezone);
+      }
+    }
+
+    orders.forEach(order => {
+      let dateStr = order.createdAt?.slice(0, 10);
+      let hour = Number(order.createdAt?.slice(11, 13));
+      if (!dateStr || Number.isNaN(hour)) return;
+
+      if (formatter) {
+        const instant = Date.parse(order.createdAt.trim().replace(' ', 'T') + '+09:00');
+        if (Number.isNaN(instant)) return;
+
+        const parts: Record<string, string> = {};
+        formatter.formatToParts(instant).forEach(part => { parts[part.type] = part.value; });
+        dateStr = `${parts.year}-${parts.month}-${parts.day}`;
+        hour = Number(parts.hour);
+      }
+
+      // 星期在日期字符串上算：getUTCDay 0=周日，转成 0=周一
+      const weekday = (new Date(`${dateStr}T00:00:00Z`).getUTCDay() + 6) % 7;
+      matrix[weekday][hour] += 1;
+      total += 1;
+    });
+
+    let max = 0;
+    let peak: HourlyDistribution['peak'] = null;
+    matrix.forEach((row, weekday) => row.forEach((count, hour) => {
+      if (count > max) {
+        max = count;
+        peak = { weekday, hour, count };
+      }
+    }));
+
+    return { matrix, max, total, peak };
+  }
+
+  /**
+   * 统计经常一起购买的商品组合（按商品，不区分变体）
+   * @param limit 返回的组合数量上限
+   */
+  static generateCoPurchasePairs(orders: Order[], limit = 10): CoPurchaseResult {
+    const itemManager = ItemManager.getInstance();
+
+    const orderCountByItem = new Map<string, number>(); // 商品 -> 包含它的订单数
+    const names = new Map<string, string>();            // 商品 -> 订单里出现的名称（兜底用）
+    const pairCounts = new Map<string, { a: string; b: string; count: number }>();
+    let multiItemOrders = 0;
+
+    orders.forEach(order => {
+      // 同一个订单里同商品的多个变体只算一次
+      const itemIds = [...new Set((order.items ?? []).map(item => item.itemId))].sort();
+      (order.items ?? []).forEach(item => { if (!names.has(item.itemId)) names.set(item.itemId, item.name); });
+
+      itemIds.forEach(id => orderCountByItem.set(id, (orderCountByItem.get(id) || 0) + 1));
+      if (itemIds.length < 2) return;
+      multiItemOrders += 1;
+
+      for (let i = 0; i < itemIds.length; i++) {
+        for (let j = i + 1; j < itemIds.length; j++) {
+          const key = `${itemIds[i]}|${itemIds[j]}`;
+          const pair = pairCounts.get(key);
+          if (pair) {
+            pair.count += 1;
+          } else {
+            pairCounts.set(key, { a: itemIds[i], b: itemIds[j], count: 1 });
+          }
+        }
+      }
+    });
+
+    const nameOf = (itemId: string) => itemManager.getItemName(itemId) || names.get(itemId) || itemId;
+
+    const pairs = [...pairCounts.values()]
+      .sort((x, y) => y.count - x.count)
+      .slice(0, limit)
+      .map(pair => ({
+        itemIdA: pair.a,
+        itemIdB: pair.b,
+        nameA: nameOf(pair.a),
+        nameB: nameOf(pair.b),
+        count: pair.count,
+        rateA: pair.count / (orderCountByItem.get(pair.a) || 1),
+        rateB: pair.count / (orderCountByItem.get(pair.b) || 1)
+      }));
+
+    return { pairs, multiItemOrders, totalOrders: orders.length };
   }
 
   /**
@@ -458,71 +673,38 @@ export class DataAnalyzer {
   }
 
   private static getJSTMonthWithOffset(offsetMonths: number): string {
+    // 以日本时间的"当前年月"为基准做月份偏移，避免用浏览器本地时区造成月初/月末错位
+    const [year, month] = this.getCurrentJSTMonth().split('-').map(Number);
+    return new Date(Date.UTC(year, month - 1 + offsetMonths, 1)).toISOString().slice(0, 7);
+  }
+
+  /**
+   * 获取日本时间下的周范围（含首尾）
+   * @param weeksAgo 0=本周，1=上周
+   */
+  private static getJSTWeekRange(weeksAgo: number, userSettings?: UserSettings): { start: string; end: string } {
     const now = new Date();
-    const targetDate = new Date(now.getFullYear(), now.getMonth() + offsetMonths, 1);
-    return formatInTimeZone(targetDate, 'Asia/Tokyo', 'yyyy-MM');
+    const [year, month, day] = formatInTimeZone(now, 'Asia/Tokyo', 'yyyy-MM-dd').split('-').map(Number);
+    const isoDayOfWeek = Number(formatInTimeZone(now, 'Asia/Tokyo', 'i')); // 1=周一 ... 7=周日
+
+    // 根据用户设置决定一周的第一天，计算今天距离本周第一天几天
+    const mondayAsFirstDay = userSettings?.mondayAsFirstDay ?? true;
+    const daysSinceWeekStart = mondayAsFirstDay ? isoDayOfWeek - 1 : isoDayOfWeek % 7;
+
+    // 日期运算全部在 UTC 日期上进行，不受浏览器时区影响
+    const DAY_MS = 24 * 60 * 60 * 1000;
+    const startMs = Date.UTC(year, month - 1, day) - (daysSinceWeekStart + weeksAgo * 7) * DAY_MS;
+    const toDateString = (ms: number) => new Date(ms).toISOString().slice(0, 10);
+
+    return { start: toDateString(startMs), end: toDateString(startMs + 6 * DAY_MS) };
   }
 
   private static getThisWeekJSTRange(userSettings?: UserSettings): { start: string; end: string } {
-    const today = new Date();
-    const dayOfWeek = today.getDay(); // 0=周日, 1=周一, ..., 6=周六
-    
-    // 根据用户设置决定一周的第一天
-    const mondayAsFirstDay = userSettings?.mondayAsFirstDay ?? true;
-    
-    let mondayOffset: number;
-    if (mondayAsFirstDay) {
-      // 以周一作为一周第一天
-      // 如果今天是周日(0)，需要往前推6天到本周一
-      // 如果今天是周一(1)，需要往前推0天
-      // 如果今天是周二(2)，需要往前推1天
-      // 以此类推...
-      mondayOffset = dayOfWeek === 0 ? 6 : dayOfWeek - 1;
-    } else {
-      // 以周日作为一周第一天
-      // 如果今天是周日(0)，需要往前推0天
-      // 如果今天是周一(1)，需要往前推1天
-      // 如果今天是周二(2)，需要往前推2天
-      // 以此类推...
-      mondayOffset = dayOfWeek;
-    }
-    
-    const monday = new Date(today.getTime() - mondayOffset * 24 * 60 * 60 * 1000);
-    const sunday = new Date(monday.getTime() + 6 * 24 * 60 * 60 * 1000);
-    
-    return {
-      start: formatInTimeZone(monday, 'Asia/Tokyo', 'yyyy-MM-dd'),
-      end: formatInTimeZone(sunday, 'Asia/Tokyo', 'yyyy-MM-dd')
-    };
+    return this.getJSTWeekRange(0, userSettings);
   }
 
   private static getLastWeekJSTRange(userSettings?: UserSettings): { start: string; end: string } {
-    const today = new Date();
-    const dayOfWeek = today.getDay(); // 0=周日, 1=周一, ..., 6=周六
-    
-    // 根据用户设置决定一周的第一天
-    const mondayAsFirstDay = userSettings?.mondayAsFirstDay ?? true;
-    
-    let mondayOffset: number;
-    if (mondayAsFirstDay) {
-      // 以周一作为一周第一天
-      mondayOffset = dayOfWeek === 0 ? 6 : dayOfWeek - 1;
-    } else {
-      // 以周日作为一周第一天
-      mondayOffset = dayOfWeek;
-    }
-    
-    // 先找到本周一
-    const thisMonday = new Date(today.getTime() - mondayOffset * 24 * 60 * 60 * 1000);
-    // 再往前推7天找到上周一
-    const lastMonday = new Date(thisMonday.getTime() - 7 * 24 * 60 * 60 * 1000);
-    // 上周日就是上周一加6天
-    const lastSunday = new Date(lastMonday.getTime() + 6 * 24 * 60 * 60 * 1000);
-    
-    return {
-      start: formatInTimeZone(lastMonday, 'Asia/Tokyo', 'yyyy-MM-dd'),
-      end: formatInTimeZone(lastSunday, 'Asia/Tokyo', 'yyyy-MM-dd')
-    };
+    return this.getJSTWeekRange(1, userSettings);
   }
 
   private static parseOrderDate(orderDateStr: string): string {

@@ -6,6 +6,11 @@ import { logger } from '../core/logger';
 let exchangeRates: Partial<Record<Currency, number>> = {};
 let lastUpdateTime: number = 0;
 let updateTime: string | null = null;
+// 最近一次获取是否失败而退回了内置默认汇率（此时不视为"新鲜"缓存，下次调用会重试）
+let usingDefaultRates = false;
+
+// 汇率请求超时（毫秒）
+const REQUEST_TIMEOUT = 10000;
 
 // 汇率API接口
 interface RatesResponse {
@@ -52,29 +57,13 @@ export class CurrencyManager {
   }
 
   /**
-   * 格式化货币显示
-   */
-  static formatCurrency(amount: number, currencyType: Currency): string {
-    const formatters: Record<Currency, Intl.NumberFormat> = {
-      JPY: new Intl.NumberFormat('ja-JP', { style: 'currency', currency: 'JPY' }),
-      CNY: new Intl.NumberFormat('zh-CN', { style: 'currency', currency: 'CNY' }),
-      USD: new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }),
-      EUR: new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR' }),
-      GBP: new Intl.NumberFormat('en-GB', { style: 'currency', currency: 'GBP' }),
-      KRW: new Intl.NumberFormat('ko-KR', { style: 'currency', currency: 'KRW' }),
-      HKD: new Intl.NumberFormat('zh-HK', { style: 'currency', currency: 'HKD' }),
-      TWD: new Intl.NumberFormat('zh-TW', { style: 'currency', currency: 'TWD' })
-    };
-
-    return formatters[currencyType].format(amount);
-  }
-
-  /**
    * 格式化货币显示（带货币代码）
    */
   static formatCurrencyWithCode(amount: number, currencyType: Currency): string {
     const symbol = this.getCurrencySymbol(currencyType);
-    return `${symbol}${amount.toLocaleString()}`;
+    // 日元、韩元没有小数；其他货币最多保留 2 位（分摊后的金额带有小数，不限制会显示成 ¥223,488.333）
+    const fractionDigits = currencyType === 'JPY' || currencyType === 'KRW' ? 0 : 2;
+    return `${symbol}${amount.toLocaleString(undefined, { maximumFractionDigits: fractionDigits })}`;
   }
 
   /**
@@ -122,7 +111,8 @@ export class CurrencyManager {
    */
   static updateExchangeRates(rates: Partial<Record<Currency, number>>): void {
     exchangeRates = { ...exchangeRates, ...rates };
-    lastUpdateTime = Date.now();
+    // 默认汇率不算有效缓存：lastUpdateTime 置 0，状态显示为过期，下次调用会重新请求
+    lastUpdateTime = usingDefaultRates ? 0 : Date.now();
   }
 
   /**
@@ -170,6 +160,10 @@ export class CurrencyManager {
         GM_xmlhttpRequest({
           method: 'GET',
           url: 'https://api.exchangerate-api.com/v4/latest/JPY',
+          timeout: REQUEST_TIMEOUT,
+          ontimeout: function () {
+            reject(new Error('获取汇率超时'));
+          },
           onload: function (response) {
             if (response.status === 200) {
               try {
@@ -204,9 +198,17 @@ export class CurrencyManager {
       };
 
       updateTime = response.date;
+      usingDefaultRates = false;
       return rates;
     } catch (error) {
       logger.error('获取汇率失败:', error);
+      usingDefaultRates = true;
+
+      // 已有之前获取到的汇率就继续用它，比写死的默认值更接近真实汇率
+      if (exchangeRates.CNY) {
+        return { JPY: 1, ...exchangeRates } as Record<Currency, number>;
+      }
+
       // 返回默认汇率
       return {
         JPY: 1,

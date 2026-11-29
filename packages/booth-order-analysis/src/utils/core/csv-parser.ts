@@ -15,16 +15,17 @@ export class CSVParser {
                 transform: (value: string) => value.trim() // 清理数据空格
             });
 
+            // 个别行的列数不一致等只是警告，不应导致整份数据加载失败；
+            // 真正解析不出数据时下面会报错
             if (result.errors.length > 0) {
-                logger.error('CSV解析错误:', result.errors);
-                return {
-                    success: false,
-                    error: `CSV解析错误: ${result.errors.map((e: Papa.ParseError) => e.message).join(', ')}`
-                };
+                logger.warn(`CSV解析出现 ${result.errors.length} 条警告，已忽略:`, result.errors.slice(0, 5));
             }
 
             if (!result.data || result.data.length === 0) {
-                return { success: false, error: 'CSV文件为空或格式错误' };
+                const reason = result.errors.length > 0
+                    ? `: ${result.errors.slice(0, 3).map((e: Papa.ParseError) => e.message).join(', ')}`
+                    : '';
+                return { success: false, error: `CSV文件为空或格式错误${reason}` };
             }
 
             // 获取表头
@@ -112,42 +113,4 @@ export class CSVParser {
             return null;
         }
     }
-
-    /**
-     * 流式解析CSV（用于大数据量）
-     */
-    static parseStream(csvText: string, onChunk: (orders: Order[]) => void, onComplete: () => void, onError: (error: string) => void): void {
-        try {
-            Papa.parse(csvText, {
-                header: true,
-                skipEmptyLines: true,
-                transformHeader: (header: string) => header.trim(),
-                transform: (value: string) => value.trim(),
-                chunk: (results: Papa.ParseResult<Record<string, string>>) => {
-                    const orders: Order[] = [];
-
-                    for (const row of results.data) {
-                        const order = this.parseOrderRow(results.meta.fields || [], row as Record<string, string>);
-                        if (order) {
-                            orders.push(order);
-                        }
-                    }
-
-                    if (orders.length > 0) {
-                        onChunk(orders);
-                    }
-                },
-                complete: () => {
-                    onComplete();
-                },
-                error: (error: Papa.ParseError) => {
-                    logger.error('流式解析错误:', error);
-                    onError(error.message);
-                }
-            } as any);
-        } catch (error) {
-            logger.error('流式解析失败:', error);
-            onError(`流式解析失败: ${error}`);
-        }
-    }
-} 
+}

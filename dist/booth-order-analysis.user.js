@@ -2,26 +2,22 @@
 // @name               Booth Order Analysis
 // @name:zh-CN         Booth 订单分析
 // @namespace          yueby.booth
-// @version            0.1.17
+// @version            0.1.18
 // @author             Yueby
 // @description        A userscript for analyzing Booth orders and sales data
 // @description:zh-CN  Booth 订单和销售数据分析工具，提供数据可视化和管理功能
 // @icon               ./src/assets/icon.svg
 // @match              https://manage.booth.pm/orders*
 // @require            https://cdn.jsdelivr.net/npm/vue@3.5.18/dist/vue.global.prod.js
-// @connect            raw.githubusercontent.com
 // @connect            api.exchangerate-api.com
 // @connect            manage.booth.pm
 // @grant              GM_addStyle
 // @grant              GM_getValue
-// @grant              GM_notification
-// @grant              GM_registerMenuCommand
-// @grant              GM_setClipboard
 // @grant              GM_setValue
 // @grant              GM_xmlhttpRequest
 // ==/UserScript==
 
-(t=>{if(typeof GM_addStyle=="function"){GM_addStyle(t);return}const a=document.createElement("style");a.textContent=t,document.head.append(a)})(' .table-content[data-v-a9fcc20e]{max-height:600px;overflow-y:auto;overflow-x:auto;min-width:fit-content}.table-row[data-v-a9fcc20e]{display:flex;border-bottom:1px solid #f3f4f6;transition:background .2s;min-height:36px;min-width:fit-content}.table-row[data-v-a9fcc20e]:hover{background:var(--table-row-hover, #f9fafb)}.table-cell[data-v-a9fcc20e]{padding:8px 12px;font-size:14px;color:var(--table-text-secondary, #6b7280);border-right:1px solid #f3f4f6;display:flex;align-items:center;justify-content:flex-start;min-height:36px;flex-shrink:0}.table-cell[data-v-a9fcc20e]:last-child{border-right:none}.table-cell[data-v-a9fcc20e]>*{width:auto}@media (max-width: 768px){.table-content[data-v-a9fcc20e]{max-height:500px}.table-cell[data-v-a9fcc20e]{padding:8px;font-size:13px}}.empty-state[data-v-09fe5d20]{padding:60px 20px;text-align:center;color:var(--table-text-muted, #9ca3af)}.empty-icon[data-v-09fe5d20]{font-size:48px;margin-bottom:16px}.empty-text[data-v-09fe5d20]{font-size:16px;font-weight:500;margin-bottom:8px;color:var(--table-text-secondary, #6b7280)}.empty-hint[data-v-09fe5d20]{font-size:14px;color:var(--table-text-muted, #9ca3af)}.table-header[data-v-2985fc97]{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;padding-bottom:8px;border-bottom:1px solid var(--table-border-color, #e5e7eb)}.table-header h3[data-v-2985fc97]{margin:0;color:var(--table-text-primary, #1f2937);font-size:16px;font-weight:700;letter-spacing:-.025em}.table-info[data-v-2985fc97]{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.item-count[data-v-2985fc97]{font-size:13px;color:var(--table-text-secondary, #6b7280);background:#f3f4f6;padding:4px 10px;border-radius:6px;font-weight:500}@media (max-width: 768px){.table-header[data-v-2985fc97]{flex-direction:column;align-items:flex-start;gap:8px}}.table-header-row[data-v-d01cfb85]{display:flex;background:var(--table-header-bg, #f8fafc);border-bottom:1px solid var(--table-border-color, #e5e7eb);min-width:fit-content}.table-header-cell[data-v-d01cfb85]{padding:12px;font-weight:600;color:var(--table-text-primary, #374151);font-size:14px;border-right:1px solid var(--table-border-color, #e5e7eb);flex-shrink:0}.table-header-cell[data-v-d01cfb85]:last-child{border-right:none}@media (max-width: 768px){.table-header-cell[data-v-d01cfb85]{padding:8px;font-size:13px}}.pagination[data-v-8cac1dac]{position:relative;margin-top:16px;padding-top:16px;border-top:1px solid var(--table-border-color, #e5e7eb)}.pagination-controls[data-v-8cac1dac]{display:flex;justify-content:center;align-items:center;gap:8px}.pagination-info[data-v-8cac1dac]{display:flex;justify-content:center;margin-top:8px}.page-info[data-v-8cac1dac]{font-size:12px;color:var(--table-text-secondary, #6b7280);font-weight:500;padding:4px 8px;background:#f8fafc;border-radius:4px;border:1px solid #e5e7eb}.page-current[data-v-8cac1dac],.page-total[data-v-8cac1dac]{color:var(--table-text-primary, #374151);font-weight:600}.page-numbers[data-v-8cac1dac]{display:flex;gap:2px}@media (max-width: 768px){.pagination[data-v-8cac1dac]{flex-wrap:wrap}}.data-table[data-v-d200fb90]{background:#fff;border-radius:8px;padding:20px;box-shadow:0 1px 3px #0000001a}.table-container[data-v-d200fb90]{border:1px solid var(--table-border-color, #e5e7eb);border-radius:6px;overflow:hidden}.table-container.table-scrollable[data-v-d200fb90]{min-width:1200px}.table-container[data-v-d200fb90]:not(.table-scrollable){overflow-x:auto}.data-table[data-v-d200fb90]{--table-border-color: #e5e7eb;--table-header-bg: #f8fafc;--table-row-hover: #f9fafb;--table-text-primary: #374151;--table-text-secondary: #6b7280;--table-text-muted: #9ca3af}@media (max-width: 768px){.data-table[data-v-d200fb90]{padding:16px}}.item-icon-container[data-v-d70e735f]{display:inline-flex;align-items:center;justify-content:center;width:var(--4fe4d4ec);height:var(--4fe4d4ec);border-radius:4px;overflow:hidden;background:#f3f4f6;flex-shrink:0;flex-grow:0;min-width:var(--4fe4d4ec);min-height:var(--4fe4d4ec);max-width:var(--4fe4d4ec);max-height:var(--4fe4d4ec)}.item-icon[data-v-d70e735f]{width:100%;height:100%;object-fit:cover;border-radius:4px}.privacy-icon[data-v-d70e735f]{display:flex;align-items:center;justify-content:center;width:100%;height:100%;background:#f3f4f6;color:#9ca3af}.modal-overlay[data-v-45c66fea]{position:fixed;inset:0;background:#00000080;display:flex;align-items:center;justify-content:center;z-index:1000;-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}.modal-content[data-v-45c66fea]{background:#fff;border-radius:8px;box-shadow:0 10px 25px #0003;max-height:90vh;overflow:hidden;display:flex;flex-direction:column}.modal-small[data-v-45c66fea]{width:400px;max-width:90vw}.modal-medium[data-v-45c66fea]{width:600px;max-width:90vw}.modal-large[data-v-45c66fea]{width:800px;max-width:95vw}.modal-full[data-v-45c66fea]{width:95vw;height:95vh}.modal-header[data-v-45c66fea]{display:flex;justify-content:space-between;align-items:center;padding:20px;border-bottom:1px solid #e5e7eb;background:#f8fafc}.modal-title[data-v-45c66fea]{margin:0;color:#374151;font-size:18px;font-weight:600}.modal-body[data-v-45c66fea]{padding:20px;overflow-y:auto;flex:1}.modal-footer[data-v-45c66fea]{padding:16px 20px;border-top:1px solid #e5e7eb;background:#f8fafc;display:flex;justify-content:flex-end;gap:12px}.modal-overlay[data-v-45c66fea]{animation:fadeIn-45c66fea .2s ease-out}.modal-content[data-v-45c66fea]{animation:slideIn-45c66fea .2s ease-out}@keyframes fadeIn-45c66fea{0%{opacity:0}to{opacity:1}}@keyframes slideIn-45c66fea{0%{opacity:0;transform:translateY(-20px) scale(.95)}to{opacity:1;transform:translateY(0) scale(1)}}@media (max-width: 768px){.modal-content[data-v-45c66fea]{margin:20px;width:calc(100vw - 40px);max-height:calc(100vh - 40px)}.modal-header[data-v-45c66fea],.modal-body[data-v-45c66fea]{padding:16px}.modal-footer[data-v-45c66fea]{padding:12px 16px}}.selector-container[data-v-595fdcdb]{display:inline-flex}.selector-controls[data-v-595fdcdb]{display:flex;align-items:center;gap:2px;padding:1px;background:#f8fafc;border-radius:8px;border:1px solid #e2e8f0;box-shadow:0 1px 2px #0000000d;flex-wrap:wrap;min-height:28px}@media (max-width: 768px){.selector-controls[data-v-595fdcdb]{gap:1px;padding:1px}}.item-link[data-v-09f63352]{color:#3b82f6;text-decoration:none;font-weight:500;transition:color .2s}.item-link[data-v-09f63352]:hover{color:#2563eb;text-decoration:underline}.item-link-masked[data-v-09f63352],.no-link[data-v-09f63352]{color:#9ca3af;font-style:italic}.price-cell[data-v-09f63352]{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;padding-top:8px}.price-main[data-v-09f63352]{font-weight:500;color:#374151}.price-converted[data-v-09f63352]{font-size:12px;color:#6b7280;margin-top:2px}.sales-details[data-v-09f63352]{display:flex;flex-direction:column;gap:20px}.item-info[data-v-09f63352]{display:flex;align-items:flex-start;gap:16px;padding:16px;background:#f8fafc;border-radius:8px;border:1px solid #e5e7eb}.item-details[data-v-09f63352]{flex:1;display:flex;flex-direction:column;gap:8px}.item-header[data-v-09f63352]{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}.item-details h4[data-v-09f63352]{margin:0;color:#374151;font-size:16px;font-weight:600}.item-id[data-v-09f63352]{color:#6b7280;font-size:12px;font-weight:500;background:#f3f4f6;padding:2px 6px;border-radius:4px}.item-meta[data-v-09f63352]{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.meta-left[data-v-09f63352],.meta-right[data-v-09f63352]{display:flex;align-items:center;gap:8px}.item-state[data-v-09f63352]{display:flex;align-items:center;gap:4px;font-size:12px;color:#6b7280;font-weight:500}.state-dot[data-v-09f63352]{width:6px;height:6px;border-radius:50%;background:#10b981;flex-shrink:0}.item-link[data-v-09f63352]{color:#3b82f6;text-decoration:none;font-size:12px;font-weight:500;padding:2px 6px;border-radius:4px;background:#eff6ff;border:1px solid #dbeafe;transition:all .2s}.item-link[data-v-09f63352]:hover{background:#dbeafe;color:#2563eb;text-decoration:none}.favorites-item[data-v-09f63352]{display:flex;align-items:center;gap:4px}.heart-icon[data-v-09f63352]{width:12px;height:12px;color:#ef4444;flex-shrink:0}.favorites-cell[data-v-09f63352]{display:flex;align-items:center;gap:4px;justify-content:center}.no-favorites[data-v-09f63352]{color:#9ca3af;font-style:italic}.sales-summary[data-v-09f63352]{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;padding:16px;background:#f8fafc;border-radius:8px;border:1px solid #e5e7eb}.summary-item[data-v-09f63352]{display:flex;flex-direction:column;gap:4px;padding:8px;background:#fff;border-radius:6px;border:1px solid #e5e7eb}.summary-label[data-v-09f63352]{font-size:11px;color:#6b7280;font-weight:500;text-transform:uppercase;letter-spacing:.5px}.summary-value[data-v-09f63352]{font-size:16px;color:#374151;font-weight:600}.variant-sales h5[data-v-09f63352]{margin:0 0 12px;color:#374151;font-size:14px;font-weight:600;padding-bottom:6px;border-bottom:1px solid #e5e7eb}.variant-list[data-v-09f63352]{display:flex;flex-direction:column;gap:8px}.variant-item[data-v-09f63352]{display:flex;justify-content:space-between;align-items:center;padding:12px;background:#f9fafb;border-radius:6px;border:1px solid #e5e7eb}.variant-info[data-v-09f63352]{display:flex;align-items:center;flex:1}.variant-details[data-v-09f63352]{display:flex;flex-direction:column;gap:2px}.variant-name[data-v-09f63352]{font-size:14px;color:#374151;font-weight:500}.variant-source[data-v-09f63352]{font-size:11px;color:#059669;font-weight:500}.variant-stats[data-v-09f63352]{display:flex;flex-direction:column;gap:4px;text-align:right;min-width:100px}.variant-quantity[data-v-09f63352],.variant-revenue[data-v-09f63352]{font-size:12px;color:#6b7280;font-weight:500}.variant-summary[data-v-09f63352]{background:#f0f9ff;border:1px solid #bae6fd;border-radius:6px;padding:12px;margin-bottom:16px}.summary-stats[data-v-09f63352]{display:flex;gap:16px;flex-wrap:wrap}.summary-stat[data-v-09f63352]{font-size:12px;color:#0369a1;font-weight:500}.summary-stat strong[data-v-09f63352]{color:#0c4a6e;font-weight:600}.no-variants[data-v-09f63352]{text-align:center;padding:20px;color:#9ca3af;font-style:italic}@media (max-width: 768px){.modal-content[data-v-09f63352]{width:95%;margin:20px}.variant-item[data-v-09f63352]{flex-direction:column;align-items:flex-start;gap:8px}.variant-stats[data-v-09f63352]{text-align:left;width:100%}}.item-entry[data-v-f2f1074c]{display:flex;align-items:center;justify-content:flex-start;gap:6px;padding:2px 0;position:relative}.item-name[data-v-f2f1074c]{font-size:13px;color:#374151;word-wrap:break-word;word-break:break-word;line-height:1.4;flex:1;min-width:0}.tooltip[data-v-f2f1074c]{position:fixed;z-index:9999;background:#fff;border:1px solid #e5e7eb;border-radius:8px;box-shadow:0 10px 25px #00000026;padding:12px;min-width:280px;max-width:350px;font-size:13px;animation:tooltipFadeIn-f2f1074c .2s ease-out}.tooltip-header[data-v-f2f1074c]{display:flex;align-items:center;gap:8px;margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid #f3f4f6}.tooltip-icon[data-v-f2f1074c]{width:32px;height:32px;border-radius:4px;object-fit:cover;flex-shrink:0}.tooltip-icon-placeholder[data-v-f2f1074c]{width:32px;height:32px;border-radius:4px;flex-shrink:0;display:flex;align-items:center;justify-content:center;background:#f3f4f6}.tooltip-title[data-v-f2f1074c]{font-weight:600;color:#1f2937;line-height:1.3;word-wrap:break-word}.tooltip-content[data-v-f2f1074c]{display:flex;flex-direction:column;gap:6px}.tooltip-row[data-v-f2f1074c]{display:flex;align-items:center;gap:8px}.tooltip-label[data-v-f2f1074c]{color:#6b7280;font-size:12px;min-width:50px;flex-shrink:0}.tooltip-value[data-v-f2f1074c]{color:#374151;font-weight:500;word-break:break-all}.sales-highlight[data-v-f2f1074c]{color:#059669;font-weight:600;background:#ecfdf5;padding:2px 6px;border-radius:4px;font-size:12px}.tooltip-link[data-v-f2f1074c]{color:#3b82f6;text-decoration:none;font-weight:500;transition:color .2s}.tooltip-link[data-v-f2f1074c]:hover{color:#2563eb;text-decoration:underline}.favorites-display[data-v-f2f1074c]{display:flex;align-items:center;gap:4px}.heart-icon[data-v-f2f1074c]{width:12px;height:12px;color:#ef4444}@keyframes tooltipFadeIn-f2f1074c{0%{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}@media (max-width: 768px){.tooltip[data-v-f2f1074c]{min-width:250px;max-width:300px;font-size:12px}.tooltip-icon[data-v-f2f1074c]{width:28px;height:28px}}.order-search[data-v-7fc5a7dd]{position:relative;width:min(360px,40vw)}.search-icon[data-v-7fc5a7dd],.search-spinner[data-v-7fc5a7dd]{position:absolute;top:50%;left:10px;width:16px;height:16px;pointer-events:none;transform:translateY(-50%)}.search-icon[data-v-7fc5a7dd]{color:#9ca3af}.search-spinner[data-v-7fc5a7dd]{box-sizing:border-box;border:2px solid #dbeafe;border-top-color:#3b82f6;border-radius:50%;animation:search-spin-7fc5a7dd .7s linear infinite}@keyframes search-spin-7fc5a7dd{to{transform:translateY(-50%) rotate(360deg)}}.search-input[data-v-7fc5a7dd]{width:100%;height:34px;padding:6px 34px;border:1px solid #d1d5db;border-radius:6px;background:#fff;color:#374151;font-size:13px;outline:none;transition:border-color .2s,box-shadow .2s}.search-input[data-v-7fc5a7dd]:focus{border-color:#3b82f6;box-shadow:0 0 0 3px #3b82f61f}.search-input[data-v-7fc5a7dd]::-webkit-search-cancel-button{display:none}.clear-search[data-v-7fc5a7dd]{position:absolute;top:50%;right:8px;width:20px;height:20px;padding:0;border:none;border-radius:50%;background:#e5e7eb;color:#6b7280;line-height:18px;cursor:pointer;transform:translateY(-50%)}.clear-search[data-v-7fc5a7dd]:hover{background:#d1d5db;color:#374151}.order-number[data-v-7fc5a7dd]{font-weight:500;color:#374151}.order-link[data-v-7fc5a7dd]{display:inline-flex;align-items:center;gap:4px;color:#2563eb;text-decoration:none}.order-link[data-v-7fc5a7dd]:hover{color:#1d4ed8;text-decoration:underline}.external-link-icon[data-v-7fc5a7dd]{width:13px;height:13px;flex-shrink:0}.date-cell[data-v-7fc5a7dd]{display:flex;flex-direction:column;align-items:flex-start;gap:3px;width:100%}.date-main[data-v-7fc5a7dd]{font-weight:600;color:#374151;font-size:14px;line-height:1.2}.date-converted[data-v-7fc5a7dd]{font-size:12px;color:#6b7280;font-style:italic;font-weight:400;line-height:1.2}.items[data-v-7fc5a7dd]{display:flex;flex-direction:column;gap:4px;max-height:120px;overflow-y:auto}.item-list[data-v-7fc5a7dd]{display:flex;flex-direction:column;gap:4px}.no-items[data-v-7fc5a7dd]{color:#9ca3af;font-style:italic;font-size:12px}.payment-method[data-v-7fc5a7dd]{font-weight:500;color:#374151}.price-cell[data-v-7fc5a7dd]{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;padding-top:8px;gap:3px;width:100%}.price-main[data-v-7fc5a7dd]{font-weight:600;color:#374151;font-size:14px;line-height:1.2}.price-converted[data-v-7fc5a7dd]{font-size:12px;color:#6b7280;font-weight:400;line-height:1.2}.booth-fee-cell[data-v-7fc5a7dd],.net-amount-cell[data-v-7fc5a7dd]{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;padding-top:8px;gap:3px;width:100%}@media (max-width: 768px){.order-search[data-v-7fc5a7dd]{width:100%;min-width:220px}.date-cell[data-v-7fc5a7dd]{align-items:center}.items[data-v-7fc5a7dd]{max-height:80px}.price-cell[data-v-7fc5a7dd],.booth-fee-cell[data-v-7fc5a7dd],.net-amount-cell[data-v-7fc5a7dd]{padding-top:4px}}.settings-content[data-v-7495013f]{padding:24px}.setting-section[data-v-7495013f]{margin-bottom:24px}.setting-section h3[data-v-7495013f]{margin:0 0 8px;color:#374151;font-size:16px;font-weight:600}.setting-description[data-v-7495013f]{margin:0 0 16px;color:#6b7280;font-size:14px;line-height:1.5}.setting-item[data-v-7495013f]{display:flex;align-items:center;gap:12px;margin-bottom:16px}.setting-item label[data-v-7495013f]{font-size:14px;color:#374151;font-weight:500;flex-shrink:0}.timezone-select[data-v-7495013f],.currency-select[data-v-7495013f],.time-filter-select[data-v-7495013f]{flex:1;padding:8px 12px;border:1px solid #d1d5db;border-radius:6px;font-size:14px;background:#fff;color:#374151;min-width:0;width:100%}.current-time[data-v-7495013f],.exchange-rate-info[data-v-7495013f]{font-size:12px;color:#6b7280;background:#f3f4f6;padding:8px 12px;border-radius:4px}.fee-info[data-v-7495013f]{background:#f0f9ff;border:1px solid #bfdbfe;border-radius:6px;padding:12px;margin-top:8px}.fee-info p[data-v-7495013f]{margin:0;font-size:13px;color:#1e40af;line-height:1.6}.fee-info p[data-v-7495013f]:not(:last-child){margin-bottom:8px}.setting-actions[data-v-7495013f]{display:flex;gap:12px}.date-filter[data-v-b0951009]{border-top:1px solid #e5e7eb;padding-top:16px}.filter-header[data-v-b0951009]{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.filter-header h4[data-v-b0951009]{margin:0;color:#374151;font-size:13px;font-weight:600}.current-period[data-v-b0951009]{font-size:11px;color:#6b7280;background:#f3f4f6;padding:3px 6px;border-radius:3px}.filter-controls[data-v-b0951009]{display:flex;flex-direction:column;gap:12px}.period-selector[data-v-b0951009]{font-size:11px}.date-picker-content[data-v-b0951009]{padding:0}.date-input-group[data-v-b0951009]{margin-bottom:16px}.date-input-group label[data-v-b0951009]{display:block;font-size:14px;color:#374151;font-weight:500;margin-bottom:6px}.date-input[data-v-b0951009]{width:100%;padding:10px 12px;border:1px solid #d1d5db;border-radius:6px;font-size:14px;background:#fff;color:#374151}.date-input[data-v-b0951009]:focus{outline:none;border-color:#3b82f6;box-shadow:0 0 0 3px #3b82f61a}@media (max-width: 768px){.period-selector[data-v-b0951009]{font-size:10px}}.item-ranking[data-v-86224ee7]{background:#fff;border-radius:12px;padding:16px;box-shadow:0 2px 4px #0000000d;border:1px solid #f1f5f9;height:300px;display:flex;flex-direction:column;min-height:300px;max-height:300px}.ranking-header[data-v-86224ee7]{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-shrink:0}.ranking-header h4[data-v-86224ee7]{margin:0;color:#1f2937;font-size:14px;font-weight:600}.ranking-controls[data-v-86224ee7]{display:flex;align-items:center}.sort-selector[data-v-86224ee7]{font-size:10px}.ranking-list[data-v-86224ee7]{display:flex;flex-direction:column;gap:6px;flex:1;overflow-y:auto;overflow-x:hidden;padding-right:4px}.ranking-list[data-v-86224ee7]::-webkit-scrollbar{width:4px}.ranking-list[data-v-86224ee7]::-webkit-scrollbar-track{background:#f1f5f9;border-radius:2px}.ranking-list[data-v-86224ee7]::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:2px}.ranking-list[data-v-86224ee7]::-webkit-scrollbar-thumb:hover{background:#94a3b8}.ranking-item[data-v-86224ee7]{display:flex;align-items:center;gap:8px;padding:6px;background:#f8fafc;border-radius:6px;border:1px solid #e5e7eb;transition:all .2s ease;flex-shrink:0}.ranking-item[data-v-86224ee7]:hover{background:#f1f5f9;border-color:#d1d5db;transform:translateY(-1px)}.rank-badge[data-v-86224ee7]{width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:11px;color:#fff;flex-shrink:0}.rank-1[data-v-86224ee7]{background:linear-gradient(135deg,#fbbf24,#f59e0b)}.rank-2[data-v-86224ee7]{background:linear-gradient(135deg,#9ca3af,#6b7280)}.rank-3[data-v-86224ee7]{background:linear-gradient(135deg,#cd7f32,#b8860b)}.rank-4[data-v-86224ee7],.rank-5[data-v-86224ee7],.rank-6[data-v-86224ee7],.rank-7[data-v-86224ee7],.rank-8[data-v-86224ee7],.rank-9[data-v-86224ee7],.rank-10[data-v-86224ee7]{background:linear-gradient(135deg,#e5e7eb,#d1d5db);color:#6b7280}.product-info[data-v-86224ee7]{display:flex;align-items:center;gap:8px;flex:1;min-width:0}.product-icon[data-v-86224ee7]{width:28px;height:28px;border-radius:4px;overflow:hidden;flex-shrink:0;background:#f3f4f6;display:flex;align-items:center;justify-content:center}.product-icon[data-v-86224ee7]{display:flex;align-items:center;justify-content:center}.product-details[data-v-86224ee7]{flex:1;min-width:0}.product-name[data-v-86224ee7]{margin-bottom:0}.product-link[data-v-86224ee7]{color:#1f2937;text-decoration:none;font-weight:500;font-size:11px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}.product-link[data-v-86224ee7]:hover{color:#3b82f6;text-decoration:underline}.sales-data[data-v-86224ee7]{display:flex;flex-direction:column;gap:2px;align-items:flex-end;flex-shrink:0}.quantity[data-v-86224ee7]{display:flex;flex-direction:column;align-items:flex-end;gap:1px}.quantity-label[data-v-86224ee7]{font-size:9px;color:#6b7280;font-weight:500}.quantity-value[data-v-86224ee7]{font-size:12px;font-weight:700;color:#1f2937}.empty-state[data-v-86224ee7]{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;color:#6b7280;flex:1}.empty-icon[data-v-86224ee7]{font-size:24px;margin-bottom:8px}.empty-text[data-v-86224ee7]{font-size:12px;font-weight:500}@media (max-width: 768px){.item-ranking[data-v-86224ee7]{padding:12px}.ranking-header h4[data-v-86224ee7]{font-size:13px}.ranking-item[data-v-86224ee7]{padding:5px;gap:6px}.product-icon[data-v-86224ee7]{width:24px;height:24px}.product-link[data-v-86224ee7]{font-size:10px}.quantity-value[data-v-86224ee7]{font-size:11px}.quantity-label[data-v-86224ee7]{font-size:8px}.rank-badge[data-v-86224ee7]{width:20px;height:20px;font-size:10px}}.chart-container[data-v-93af1781]{background:#fff;border-radius:8px;padding:16px;box-shadow:0 1px 3px #0000001a;margin-bottom:0;height:100%;display:flex;flex-direction:column}.chart-header[data-v-93af1781]{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.chart-header h4[data-v-93af1781]{margin:0;color:#374151;font-size:16px;font-weight:600}.chart-info[data-v-93af1781]{display:flex;align-items:center;gap:8px}.total-orders[data-v-93af1781]{font-size:12px;color:#6b7280;background:#f3f4f6;padding:2px 6px;border-radius:4px}.chart-content[data-v-93af1781]{display:flex;gap:16px;flex:1;align-items:flex-start}.chart-wrapper[data-v-93af1781]{position:relative;height:180px;width:65%;flex-shrink:0}canvas[data-v-93af1781]{width:100%!important;height:100%!important}.legend-container[data-v-93af1781]{display:flex;flex-direction:column;gap:4px;width:35%;flex-shrink:0;align-items:flex-end;justify-content:flex-start;padding:8px;box-sizing:border-box;overflow-y:auto;max-height:100%}.legend-item[data-v-93af1781]{display:flex;align-items:center;gap:4px;padding:3px 5px;border-radius:3px;background:#f9fafb;transition:background .2s;border:1px solid #e5e7eb;font-size:10px;white-space:nowrap}.legend-item[data-v-93af1781]:hover{background:#f3f4f6;border-color:#d1d5db}.legend-color[data-v-93af1781]{width:10px;height:10px;border-radius:50%;flex-shrink:0}.legend-text[data-v-93af1781]{display:flex;align-items:center}.legend-label[data-v-93af1781]{font-size:11px;font-weight:500;color:#374151}.chart-container[data-v-a06a6628]{background:#fff;border-radius:8px;padding:16px;box-shadow:0 1px 3px #0000001a;margin-bottom:0;height:100%;display:flex;flex-direction:column}.chart-header[data-v-a06a6628]{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.chart-header h4[data-v-a06a6628]{margin:0;color:#374151;font-size:16px;font-weight:600}.chart-info[data-v-a06a6628]{display:flex;align-items:center;gap:8px}.data-points[data-v-a06a6628]{font-size:12px;color:#6b7280;background:#f3f4f6;padding:2px 6px;border-radius:4px}.chart-wrapper[data-v-a06a6628]{position:relative;height:250px;width:100%;flex:1}canvas[data-v-a06a6628]{width:100%!important;height:100%!important}.statistics-panel[data-v-b96e3217]{background:#fff;border-radius:16px;padding:24px;margin-bottom:20px;box-shadow:0 4px 6px #0000000d;border:1px solid #f1f5f9}.stats-section[data-v-b96e3217]{margin-bottom:24px}.stats-section h3[data-v-b96e3217]{margin:0 0 20px;color:#1f2937;font-size:18px;font-weight:700;letter-spacing:-.5px}.stats-grid[data-v-b96e3217]{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:20px}.stat-card[data-v-b96e3217]{background:linear-gradient(135deg,#fff,#f8fafc);border:1px solid #e5e7eb;border-radius:12px;padding:20px 16px;text-align:center;transition:all .3s ease;position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;min-height:120px}.stat-content[data-v-b96e3217]{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center}.stat-card[data-v-b96e3217]:before{content:"";position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,#3b82f6,#10b981)}.orders-card[data-v-b96e3217]:before{background:linear-gradient(90deg,#3b82f6,#1d4ed8)}.revenue-card[data-v-b96e3217]:before{background:linear-gradient(90deg,#10b981,#059669)}.net-revenue-card[data-v-b96e3217]:before{background:linear-gradient(90deg,#f59e0b,#d97706)}.pending-card[data-v-b96e3217]:before{background:linear-gradient(90deg,#ef4444,#dc2626)}.stat-card[data-v-b96e3217]:hover{transform:translateY(-2px);box-shadow:0 8px 25px #0000001a;border-color:#d1d5db}.stat-value[data-v-b96e3217]{font-size:28px;font-weight:800;color:#1f2937;margin-bottom:4px;line-height:1.2;letter-spacing:-.5px}.stat-converted[data-v-b96e3217]{font-size:12px;font-weight:600;color:#6b7280;margin-bottom:8px;background:#6b72801a;padding:4px 10px;border-radius:16px;display:inline-block;border:1px solid rgba(107,114,128,.2);width:fit-content;min-width:min-content}.stat-label[data-v-b96e3217]{font-size:13px;color:#6b7280;font-weight:500;text-transform:uppercase;letter-spacing:.5px;margin-top:auto}.charts-section[data-v-b96e3217]{margin-top:16px;border-top:1px solid #e5e7eb;padding-top:16px}.charts-grid[data-v-b96e3217]{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;align-items:start}.charts-grid[data-v-b96e3217]>*{height:300px;min-height:300px;max-height:300px}.ranking-section[data-v-b96e3217]{margin-top:16px;border-top:1px solid #e5e7eb;padding-top:16px}.charts-grid[data-v-b96e3217]:has(.chart-container:only-child){grid-template-columns:1fr}@media (max-width: 768px){.stats-grid[data-v-b96e3217]{grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:16px}.stat-card[data-v-b96e3217]{padding:16px 12px}.stat-value[data-v-b96e3217]{font-size:24px}.stat-converted[data-v-b96e3217]{font-size:11px;padding:3px 8px}.period-selector[data-v-b96e3217]{font-size:10px}.charts-grid[data-v-b96e3217]{grid-template-columns:1fr;gap:16px}.item-ranking[data-v-b96e3217]{padding:12px}.item-ranking .ranking-header h4[data-v-b96e3217]{font-size:13px}.item-ranking .ranking-item[data-v-b96e3217]{flex-direction:column;align-items:flex-start;gap:6px}.item-ranking .product-info[data-v-b96e3217]{width:100%}.item-ranking .sales-data[data-v-b96e3217]{width:100%;flex-direction:row;justify-content:space-between;align-items:center}}.exchange-rate-status[data-v-edd46e6c]{display:flex;align-items:center;gap:8px;padding:3px 6px;background:#f8fafc;border-radius:4px;font-size:11px;min-width:160px;border:1px solid #e5e7eb}.status-indicator[data-v-edd46e6c]{width:6px;height:6px;border-radius:50%;flex-shrink:0}.status-info[data-v-edd46e6c]{display:flex;flex-direction:row;align-items:center;gap:4px;flex:1;min-width:0}.status-text[data-v-edd46e6c]{font-weight:600;color:#374151;font-size:12px}.age-text[data-v-edd46e6c]{color:#6b7280;font-size:11px;white-space:nowrap}.rate-info[data-v-edd46e6c]{color:#059669;font-size:12px;font-weight:600;white-space:nowrap}.update-time[data-v-edd46e6c]{color:#6b7280;font-size:10px;white-space:nowrap}.refresh-icon[data-v-edd46e6c]{width:12px;height:12px;color:#6b7280;transition:color .2s}.refresh-btn:hover:not(:disabled) .refresh-icon[data-v-edd46e6c]{color:#374151}.spinner[data-v-edd46e6c]{width:12px;height:12px;border:2px solid #d1d5db;border-top:2px solid #6b7280;border-radius:50%;animation:spin-edd46e6c 1s linear infinite}@keyframes spin-edd46e6c{0%{transform:rotate(0)}to{transform:rotate(360deg)}}.analysis-content[data-v-44f36af5]{width:100%;height:100%;display:flex;flex-direction:column}.header[data-v-44f36af5]{display:flex;justify-content:space-between;align-items:center;padding:16px 24px;background:#f8fafccc;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid rgba(229,231,235,.6);flex-shrink:0}.header-left[data-v-44f36af5]{display:flex;align-items:center}.title[data-v-44f36af5]{margin:0;font-size:18px;font-weight:600;color:#374151}.header-right[data-v-44f36af5]{display:flex;gap:8px;align-items:center}.settings-icon[data-v-44f36af5]{width:18px;height:18px}.refresh-icon[data-v-44f36af5]{width:18px;height:18px;flex-shrink:0}.refresh-icon.loading[data-v-44f36af5]{animation:spin-44f36af5 1s linear infinite;transform-origin:center}@keyframes spin-44f36af5{0%{transform:rotate(0)}to{transform:rotate(360deg)}}.content[data-v-44f36af5]{flex:1;padding:20px;overflow-y:auto;overflow-x:hidden}.tab-navigation[data-v-44f36af5]{display:flex;gap:4px;margin-bottom:20px;border-bottom:1px solid #e5e7eb}.tab-navigation .booth-btn[data-v-44f36af5]{border-radius:6px 6px 0 0;border-bottom:2px solid transparent;background:none;color:#6b7280}.tab-navigation .booth-btn[data-v-44f36af5]:hover{color:#374151;background:#f9fafb;border-bottom-color:#d1d5db}.tab-navigation .booth-btn.booth-btn-primary[data-v-44f36af5]{color:#3b82f6;border-bottom-color:#3b82f6;background:#eff6ff}.tab-content[data-v-44f36af5]{flex:1}@media (max-width: 768px){.header[data-v-44f36af5]{padding:12px 16px}.title[data-v-44f36af5]{font-size:16px}.header-right[data-v-44f36af5]{gap:6px}.settings-icon[data-v-44f36af5],.refresh-icon[data-v-44f36af5]{width:16px;height:16px;flex-shrink:0}}@media (max-width: 480px){.header[data-v-44f36af5]{padding:10px 12px}.title[data-v-44f36af5]{font-size:14px}.header-right[data-v-44f36af5]{gap:4px}.settings-icon[data-v-44f36af5],.refresh-icon[data-v-44f36af5]{width:14px;height:14px;flex-shrink:0}}.booth-btn{display:inline-flex;align-items:center;justify-content:center;border:none;border-radius:6px;font-weight:500;cursor:pointer;transition:all .15s ease;text-decoration:none;white-space:nowrap;-webkit-user-select:none;user-select:none;position:relative;overflow:hidden;background:#f3f4f6;color:#374151;border:1px solid #d1d5db}.booth-btn:hover:not(:disabled){background:#e5e7eb;border-color:#9ca3af;transform:translateY(-1px)}.booth-btn:active:not(:disabled){background:#d1d5db;transform:translateY(1px)}.booth-btn-sm{padding:4px 8px;font-size:11px;min-height:24px}.booth-btn-md{padding:6px 12px;font-size:12px;min-height:32px}.booth-btn-lg{padding:8px 16px;font-size:14px;min-height:40px}.booth-btn-primary{background:#3b82f6;color:#fff;box-shadow:0 1px 3px #3b82f64d}.booth-btn-primary:hover:not(:disabled){background:#2563eb;box-shadow:0 2px 4px #3b82f666}.booth-btn-primary:active:not(:disabled){background:#1d4ed8;transform:translateY(1px)}.booth-btn-secondary{background:#f3f4f6;color:#374151;border:1px solid #d1d5db}.booth-btn-secondary:hover:not(:disabled){background:#e5e7eb;border-color:#9ca3af}.booth-btn-secondary:active:not(:disabled){background:#d1d5db;transform:translateY(1px)}.booth-btn-success{background:#10b981;color:#fff;box-shadow:0 1px 3px #10b9814d}.booth-btn-success:hover:not(:disabled){background:#059669;box-shadow:0 2px 4px #10b98166}.booth-btn-success:active:not(:disabled){background:#047857;transform:translateY(1px)}.booth-btn-danger{background:#ef4444;color:#fff;box-shadow:0 1px 3px #ef44444d}.booth-btn-danger:hover:not(:disabled){background:#dc2626;box-shadow:0 2px 4px #ef444466}.booth-btn-danger:active:not(:disabled){background:#b91c1c;transform:translateY(1px)}.booth-btn-ghost{background:transparent;color:#64748b;border:1px solid transparent}.booth-btn-ghost:hover:not(:disabled){background:#f1f5f9;color:#475569;border-color:#e2e8f0}.booth-btn-ghost:active:not(:disabled){background:#e2e8f0;transform:translateY(1px)}.booth-btn:disabled{background:#f3f4f6;color:#9ca3af;cursor:not-allowed;box-shadow:none;opacity:.6}.booth-btn:disabled:hover{background:#f3f4f6;color:#9ca3af;box-shadow:none;transform:none}.booth-btn-group{display:inline-flex;border-radius:6px;overflow:hidden;box-shadow:0 1px 2px #0000000d}.booth-btn-group .booth-btn{border-radius:0;border-right:1px solid rgba(255,255,255,.2)}.booth-btn-group .booth-btn:first-child{border-top-left-radius:6px;border-bottom-left-radius:6px}.booth-btn-group .booth-btn:last-child{border-top-right-radius:6px;border-bottom-right-radius:6px;border-right:none}.booth-btn-icon{padding:6px;min-width:32px;min-height:32px}.booth-btn-icon.booth-btn-sm{padding:4px;min-width:24px;min-height:24px}.booth-btn-icon.booth-btn-lg{padding:8px;min-width:40px;min-height:40px}@media (max-width: 768px){.booth-btn-md{padding:5px 10px;font-size:11px;min-height:28px}.booth-btn-lg{padding:7px 14px;font-size:13px;min-height:36px}}.booth-btn{transition:all .15s ease}.booth-btn:focus{outline:none;box-shadow:0 0 0 3px #3b82f61a}.booth-btn:focus:not(:focus-visible){box-shadow:none}.booth-btn-loading{position:relative;color:transparent}.booth-btn-loading:after{content:"";position:absolute;top:50%;left:50%;width:16px;height:16px;margin:-8px 0 0 -8px;border:2px solid transparent;border-top-color:currentColor;border-radius:50%;animation:booth-btn-spin .6s linear infinite}@keyframes booth-btn-spin{to{transform:rotate(360deg)}}.booth-toggle{display:flex;align-items:center;gap:12px;cursor:pointer;position:relative}.booth-toggle input[type=checkbox]{position:absolute;opacity:0;width:0;height:0}.booth-toggle .toggle-slider{position:relative;width:44px;height:24px;background:#d1d5db;border-radius:12px;transition:all .15s ease}.booth-toggle .toggle-slider:before{content:"";position:absolute;top:2px;left:2px;width:20px;height:20px;background:#fff;border-radius:50%;transition:transform .3s;box-shadow:0 2px 4px #0003}.booth-toggle input[type=checkbox]:checked+.toggle-slider{background:#10b981}.booth-toggle input[type=checkbox]:checked+.toggle-slider:before{transform:translate(20px)}.booth-toggle .toggle-label{font-size:14px;color:#374151;font-weight:500}.booth-toggle:hover .toggle-slider{background:#9ca3af;transform:translateY(-1px)}.booth-toggle:hover .toggle-label{color:#1f2937}.booth-toggle input[type=checkbox]:active+.toggle-slider{transform:translateY(1px)}.booth-toggle input[type=checkbox]:active+.toggle-slider:before{transform:translate(2px)}.booth-toggle input[type=checkbox]:checked:active+.toggle-slider:before{transform:translate(20px)}.booth-toggle-sm .toggle-slider{width:36px;height:20px}.booth-toggle-sm .toggle-slider:before{width:16px;height:16px}.booth-toggle-sm input[type=checkbox]:checked+.toggle-slider:before{transform:translate(16px)}.booth-toggle-lg .toggle-slider{width:52px;height:28px}.booth-toggle-lg .toggle-slider:before{width:24px;height:24px}.booth-toggle-lg input[type=checkbox]:checked+.toggle-slider:before{transform:translate(24px)}#booth-analysis-button{position:relative;overflow:hidden}#booth-analysis-button .button-text{transition:opacity .3s ease}#booth-analysis-button.loading .button-text{opacity:1;margin-left:24px}#booth-analysis-button .loading-spinner{position:absolute;top:50%;left:12px;transform:translateY(-50%)}#booth-analysis-button .spinner{width:16px;height:16px;border:2px solid rgba(59,130,246,.3);border-top:2px solid #3b82f6;border-radius:50%;animation:spin 1s linear infinite}@keyframes spin{0%{transform:rotate(0)}to{transform:rotate(360deg)}} ');
+(a=>{if(typeof GM_addStyle=="function"){GM_addStyle(a);return}const t=document.createElement("style");t.textContent=a,document.head.append(t)})(' .table-content[data-v-a9fcc20e]{max-height:600px;overflow-y:auto;overflow-x:auto;min-width:fit-content}.table-row[data-v-a9fcc20e]{display:flex;border-bottom:1px solid #f3f4f6;transition:background .2s;min-height:36px;min-width:fit-content}.table-row[data-v-a9fcc20e]:hover{background:var(--table-row-hover, #f9fafb)}.table-cell[data-v-a9fcc20e]{padding:8px 12px;font-size:14px;color:var(--table-text-secondary, #6b7280);border-right:1px solid #f3f4f6;display:flex;align-items:center;justify-content:flex-start;min-height:36px;flex-shrink:0}.table-cell[data-v-a9fcc20e]:last-child{border-right:none}.table-cell[data-v-a9fcc20e]>*{width:auto}@media (max-width: 768px){.table-content[data-v-a9fcc20e]{max-height:500px}.table-cell[data-v-a9fcc20e]{padding:8px;font-size:13px}}.empty-state[data-v-09fe5d20]{padding:60px 20px;text-align:center;color:var(--table-text-muted, #9ca3af)}.empty-icon[data-v-09fe5d20]{font-size:48px;margin-bottom:16px}.empty-text[data-v-09fe5d20]{font-size:16px;font-weight:500;margin-bottom:8px;color:var(--table-text-secondary, #6b7280)}.empty-hint[data-v-09fe5d20]{font-size:14px;color:var(--table-text-muted, #9ca3af)}.table-header[data-v-2985fc97]{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;padding-bottom:8px;border-bottom:1px solid var(--table-border-color, #e5e7eb)}.table-header h3[data-v-2985fc97]{margin:0;color:var(--table-text-primary, #1f2937);font-size:16px;font-weight:700;letter-spacing:-.025em}.table-info[data-v-2985fc97]{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.item-count[data-v-2985fc97]{font-size:13px;color:var(--table-text-secondary, #6b7280);background:#f3f4f6;padding:4px 10px;border-radius:6px;font-weight:500}@media (max-width: 768px){.table-header[data-v-2985fc97]{flex-direction:column;align-items:flex-start;gap:8px}}.table-header-row[data-v-d01cfb85]{display:flex;background:var(--table-header-bg, #f8fafc);border-bottom:1px solid var(--table-border-color, #e5e7eb);min-width:fit-content}.table-header-cell[data-v-d01cfb85]{padding:12px;font-weight:600;color:var(--table-text-primary, #374151);font-size:14px;border-right:1px solid var(--table-border-color, #e5e7eb);flex-shrink:0}.table-header-cell[data-v-d01cfb85]:last-child{border-right:none}@media (max-width: 768px){.table-header-cell[data-v-d01cfb85]{padding:8px;font-size:13px}}.pagination[data-v-8cac1dac]{position:relative;margin-top:16px;padding-top:16px;border-top:1px solid var(--table-border-color, #e5e7eb)}.pagination-controls[data-v-8cac1dac]{display:flex;justify-content:center;align-items:center;gap:8px}.pagination-info[data-v-8cac1dac]{display:flex;justify-content:center;margin-top:8px}.page-info[data-v-8cac1dac]{font-size:12px;color:var(--table-text-secondary, #6b7280);font-weight:500;padding:4px 8px;background:#f8fafc;border-radius:4px;border:1px solid #e5e7eb}.page-current[data-v-8cac1dac],.page-total[data-v-8cac1dac]{color:var(--table-text-primary, #374151);font-weight:600}.page-numbers[data-v-8cac1dac]{display:flex;gap:2px}@media (max-width: 768px){.pagination[data-v-8cac1dac]{flex-wrap:wrap}}.data-table[data-v-d200fb90]{background:#fff;border-radius:8px;padding:20px;box-shadow:0 1px 3px #0000001a}.table-container[data-v-d200fb90]{border:1px solid var(--table-border-color, #e5e7eb);border-radius:6px;overflow:hidden}.table-container.table-scrollable[data-v-d200fb90]{min-width:1200px}.table-container[data-v-d200fb90]:not(.table-scrollable){overflow-x:auto}.data-table[data-v-d200fb90]{--table-border-color: #e5e7eb;--table-header-bg: #f8fafc;--table-row-hover: #f9fafb;--table-text-primary: #374151;--table-text-secondary: #6b7280;--table-text-muted: #9ca3af}@media (max-width: 768px){.data-table[data-v-d200fb90]{padding:16px}}.selector-container[data-v-595fdcdb]{display:inline-flex}.selector-controls[data-v-595fdcdb]{display:flex;align-items:center;gap:2px;padding:1px;background:#f8fafc;border-radius:8px;border:1px solid #e2e8f0;box-shadow:0 1px 2px #0000000d;flex-wrap:wrap;min-height:28px}@media (max-width: 768px){.selector-controls[data-v-595fdcdb]{gap:1px;padding:1px}}.trend-chart[data-v-dd31363d]{padding:16px;background:#f8fafc;border-radius:8px;border:1px solid #e5e7eb}.trend-header[data-v-dd31363d]{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.trend-header h5[data-v-dd31363d]{margin:0;color:#374151;font-size:14px;font-weight:600}.trend-wrapper[data-v-dd31363d]{position:relative;height:260px;width:100%}.trend-empty[data-v-dd31363d]{text-align:center;padding:24px;color:#9ca3af;font-size:13px}canvas[data-v-dd31363d]{width:100%!important;height:100%!important}.item-icon-container[data-v-d70e735f]{display:inline-flex;align-items:center;justify-content:center;width:var(--4fe4d4ec);height:var(--4fe4d4ec);border-radius:4px;overflow:hidden;background:#f3f4f6;flex-shrink:0;flex-grow:0;min-width:var(--4fe4d4ec);min-height:var(--4fe4d4ec);max-width:var(--4fe4d4ec);max-height:var(--4fe4d4ec)}.item-icon[data-v-d70e735f]{width:100%;height:100%;object-fit:cover;border-radius:4px}.privacy-icon[data-v-d70e735f]{display:flex;align-items:center;justify-content:center;width:100%;height:100%;background:#f3f4f6;color:#9ca3af}.modal-overlay[data-v-45c66fea]{position:fixed;inset:0;background:#00000080;display:flex;align-items:center;justify-content:center;z-index:1000;-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}.modal-content[data-v-45c66fea]{background:#fff;border-radius:8px;box-shadow:0 10px 25px #0003;max-height:90vh;overflow:hidden;display:flex;flex-direction:column}.modal-small[data-v-45c66fea]{width:400px;max-width:90vw}.modal-medium[data-v-45c66fea]{width:600px;max-width:90vw}.modal-large[data-v-45c66fea]{width:800px;max-width:95vw}.modal-full[data-v-45c66fea]{width:95vw;height:95vh}.modal-header[data-v-45c66fea]{display:flex;justify-content:space-between;align-items:center;padding:20px;border-bottom:1px solid #e5e7eb;background:#f8fafc}.modal-title[data-v-45c66fea]{margin:0;color:#374151;font-size:18px;font-weight:600}.modal-body[data-v-45c66fea]{padding:20px;overflow-y:auto;flex:1}.modal-footer[data-v-45c66fea]{padding:16px 20px;border-top:1px solid #e5e7eb;background:#f8fafc;display:flex;justify-content:flex-end;gap:12px}.modal-overlay[data-v-45c66fea]{animation:fadeIn-45c66fea .2s ease-out}.modal-content[data-v-45c66fea]{animation:slideIn-45c66fea .2s ease-out}@keyframes fadeIn-45c66fea{0%{opacity:0}to{opacity:1}}@keyframes slideIn-45c66fea{0%{opacity:0;transform:translateY(-20px) scale(.95)}to{opacity:1;transform:translateY(0) scale(1)}}@media (max-width: 768px){.modal-content[data-v-45c66fea]{margin:20px;width:calc(100vw - 40px);max-height:calc(100vh - 40px)}.modal-header[data-v-45c66fea],.modal-body[data-v-45c66fea]{padding:16px}.modal-footer[data-v-45c66fea]{padding:12px 16px}}.item-link[data-v-7f3f471d]{color:#3b82f6;text-decoration:none;font-weight:500;transition:color .2s}.item-link[data-v-7f3f471d]:hover{color:#2563eb;text-decoration:underline}.item-link-masked[data-v-7f3f471d],.no-link[data-v-7f3f471d]{color:#9ca3af;font-style:italic}.price-cell[data-v-7f3f471d]{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;padding-top:8px}.price-main[data-v-7f3f471d]{font-weight:500;color:#374151}.price-converted[data-v-7f3f471d]{font-size:12px;color:#6b7280;margin-top:2px}.sales-details[data-v-7f3f471d]{display:flex;flex-direction:column;gap:20px}.item-info[data-v-7f3f471d]{display:flex;align-items:flex-start;gap:16px;padding:16px;background:#f8fafc;border-radius:8px;border:1px solid #e5e7eb}.item-details[data-v-7f3f471d]{flex:1;display:flex;flex-direction:column;gap:8px}.item-header[data-v-7f3f471d]{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}.item-details h4[data-v-7f3f471d]{margin:0;color:#374151;font-size:16px;font-weight:600}.item-id[data-v-7f3f471d]{color:#6b7280;font-size:12px;font-weight:500;background:#f3f4f6;padding:2px 6px;border-radius:4px}.item-meta[data-v-7f3f471d]{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.meta-left[data-v-7f3f471d],.meta-right[data-v-7f3f471d]{display:flex;align-items:center;gap:8px}.item-state[data-v-7f3f471d]{display:flex;align-items:center;gap:4px;font-size:12px;color:#6b7280;font-weight:500}.state-dot[data-v-7f3f471d]{width:6px;height:6px;border-radius:50%;background:#10b981;flex-shrink:0}.item-link[data-v-7f3f471d]{color:#3b82f6;text-decoration:none;font-size:12px;font-weight:500;padding:2px 6px;border-radius:4px;background:#eff6ff;border:1px solid #dbeafe;transition:all .2s}.item-link[data-v-7f3f471d]:hover{background:#dbeafe;color:#2563eb;text-decoration:none}.favorites-item[data-v-7f3f471d]{display:flex;align-items:center;gap:4px}.heart-icon[data-v-7f3f471d]{width:12px;height:12px;color:#ef4444;flex-shrink:0}.favorites-cell[data-v-7f3f471d]{display:flex;align-items:center;gap:4px;justify-content:center}.no-favorites[data-v-7f3f471d]{color:#9ca3af;font-style:italic}.sales-summary[data-v-7f3f471d]{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;padding:16px;background:#f8fafc;border-radius:8px;border:1px solid #e5e7eb}.summary-item[data-v-7f3f471d]{display:flex;flex-direction:column;gap:4px;padding:8px;background:#fff;border-radius:6px;border:1px solid #e5e7eb}.summary-label[data-v-7f3f471d]{font-size:11px;color:#6b7280;font-weight:500;text-transform:uppercase;letter-spacing:.5px}.summary-value[data-v-7f3f471d]{font-size:16px;color:#374151;font-weight:600}.variant-sales h5[data-v-7f3f471d]{margin:0 0 12px;color:#374151;font-size:14px;font-weight:600;padding-bottom:6px;border-bottom:1px solid #e5e7eb}.variant-list[data-v-7f3f471d]{display:flex;flex-direction:column;gap:8px}.variant-item[data-v-7f3f471d]{display:flex;justify-content:space-between;align-items:center;padding:12px;background:#f9fafb;border-radius:6px;border:1px solid #e5e7eb}.variant-info[data-v-7f3f471d]{display:flex;align-items:center;flex:1}.variant-details[data-v-7f3f471d]{display:flex;flex-direction:column;gap:2px}.variant-name[data-v-7f3f471d]{font-size:14px;color:#374151;font-weight:500}.variant-source[data-v-7f3f471d]{font-size:11px;color:#059669;font-weight:500}.variant-stats[data-v-7f3f471d]{display:flex;flex-direction:column;gap:4px;text-align:right;min-width:100px}.variant-quantity[data-v-7f3f471d],.variant-revenue[data-v-7f3f471d]{font-size:12px;color:#6b7280;font-weight:500}.variant-share[data-v-7f3f471d]{color:#3b82f6}.variant-summary[data-v-7f3f471d]{background:#f0f9ff;border:1px solid #bae6fd;border-radius:6px;padding:12px;margin-bottom:16px}.summary-stats[data-v-7f3f471d]{display:flex;gap:16px;flex-wrap:wrap}.summary-stat[data-v-7f3f471d]{font-size:12px;color:#0369a1;font-weight:500}.summary-stat strong[data-v-7f3f471d]{color:#0c4a6e;font-weight:600}.no-variants[data-v-7f3f471d]{text-align:center;padding:20px;color:#9ca3af;font-style:italic}@media (max-width: 768px){.modal-content[data-v-7f3f471d]{width:95%;margin:20px}.variant-item[data-v-7f3f471d]{flex-direction:column;align-items:flex-start;gap:8px}.variant-stats[data-v-7f3f471d]{text-align:left;width:100%}}.item-entry[data-v-f2f1074c]{display:flex;align-items:center;justify-content:flex-start;gap:6px;padding:2px 0;position:relative}.item-name[data-v-f2f1074c]{font-size:13px;color:#374151;word-wrap:break-word;word-break:break-word;line-height:1.4;flex:1;min-width:0}.tooltip[data-v-f2f1074c]{position:fixed;z-index:9999;background:#fff;border:1px solid #e5e7eb;border-radius:8px;box-shadow:0 10px 25px #00000026;padding:12px;min-width:280px;max-width:350px;font-size:13px;animation:tooltipFadeIn-f2f1074c .2s ease-out}.tooltip-header[data-v-f2f1074c]{display:flex;align-items:center;gap:8px;margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid #f3f4f6}.tooltip-icon[data-v-f2f1074c]{width:32px;height:32px;border-radius:4px;object-fit:cover;flex-shrink:0}.tooltip-icon-placeholder[data-v-f2f1074c]{width:32px;height:32px;border-radius:4px;flex-shrink:0;display:flex;align-items:center;justify-content:center;background:#f3f4f6}.tooltip-title[data-v-f2f1074c]{font-weight:600;color:#1f2937;line-height:1.3;word-wrap:break-word}.tooltip-content[data-v-f2f1074c]{display:flex;flex-direction:column;gap:6px}.tooltip-row[data-v-f2f1074c]{display:flex;align-items:center;gap:8px}.tooltip-label[data-v-f2f1074c]{color:#6b7280;font-size:12px;min-width:50px;flex-shrink:0}.tooltip-value[data-v-f2f1074c]{color:#374151;font-weight:500;word-break:break-all}.sales-highlight[data-v-f2f1074c]{color:#059669;font-weight:600;background:#ecfdf5;padding:2px 6px;border-radius:4px;font-size:12px}.tooltip-link[data-v-f2f1074c]{color:#3b82f6;text-decoration:none;font-weight:500;transition:color .2s}.tooltip-link[data-v-f2f1074c]:hover{color:#2563eb;text-decoration:underline}.favorites-display[data-v-f2f1074c]{display:flex;align-items:center;gap:4px}.heart-icon[data-v-f2f1074c]{width:12px;height:12px;color:#ef4444}@keyframes tooltipFadeIn-f2f1074c{0%{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}@media (max-width: 768px){.tooltip[data-v-f2f1074c]{min-width:250px;max-width:300px;font-size:12px}.tooltip-icon[data-v-f2f1074c]{width:28px;height:28px}}.order-search[data-v-7fc5a7dd]{position:relative;width:min(360px,40vw)}.search-icon[data-v-7fc5a7dd],.search-spinner[data-v-7fc5a7dd]{position:absolute;top:50%;left:10px;width:16px;height:16px;pointer-events:none;transform:translateY(-50%)}.search-icon[data-v-7fc5a7dd]{color:#9ca3af}.search-spinner[data-v-7fc5a7dd]{box-sizing:border-box;border:2px solid #dbeafe;border-top-color:#3b82f6;border-radius:50%;animation:search-spin-7fc5a7dd .7s linear infinite}@keyframes search-spin-7fc5a7dd{to{transform:translateY(-50%) rotate(360deg)}}.search-input[data-v-7fc5a7dd]{width:100%;height:34px;padding:6px 34px;border:1px solid #d1d5db;border-radius:6px;background:#fff;color:#374151;font-size:13px;outline:none;transition:border-color .2s,box-shadow .2s}.search-input[data-v-7fc5a7dd]:focus{border-color:#3b82f6;box-shadow:0 0 0 3px #3b82f61f}.search-input[data-v-7fc5a7dd]::-webkit-search-cancel-button{display:none}.clear-search[data-v-7fc5a7dd]{position:absolute;top:50%;right:8px;width:20px;height:20px;padding:0;border:none;border-radius:50%;background:#e5e7eb;color:#6b7280;line-height:18px;cursor:pointer;transform:translateY(-50%)}.clear-search[data-v-7fc5a7dd]:hover{background:#d1d5db;color:#374151}.order-number[data-v-7fc5a7dd]{font-weight:500;color:#374151}.order-link[data-v-7fc5a7dd]{display:inline-flex;align-items:center;gap:4px;color:#2563eb;text-decoration:none}.order-link[data-v-7fc5a7dd]:hover{color:#1d4ed8;text-decoration:underline}.external-link-icon[data-v-7fc5a7dd]{width:13px;height:13px;flex-shrink:0}.date-cell[data-v-7fc5a7dd]{display:flex;flex-direction:column;align-items:flex-start;gap:3px;width:100%}.date-main[data-v-7fc5a7dd]{font-weight:600;color:#374151;font-size:14px;line-height:1.2}.date-converted[data-v-7fc5a7dd]{font-size:12px;color:#6b7280;font-style:italic;font-weight:400;line-height:1.2}.items[data-v-7fc5a7dd]{display:flex;flex-direction:column;gap:4px;max-height:120px;overflow-y:auto}.item-list[data-v-7fc5a7dd]{display:flex;flex-direction:column;gap:4px}.no-items[data-v-7fc5a7dd]{color:#9ca3af;font-style:italic;font-size:12px}.payment-method[data-v-7fc5a7dd]{font-weight:500;color:#374151}.price-cell[data-v-7fc5a7dd]{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;padding-top:8px;gap:3px;width:100%}.price-main[data-v-7fc5a7dd]{font-weight:600;color:#374151;font-size:14px;line-height:1.2}.price-converted[data-v-7fc5a7dd]{font-size:12px;color:#6b7280;font-weight:400;line-height:1.2}.booth-fee-cell[data-v-7fc5a7dd],.net-amount-cell[data-v-7fc5a7dd]{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;padding-top:8px;gap:3px;width:100%}@media (max-width: 768px){.order-search[data-v-7fc5a7dd]{width:100%;min-width:220px}.date-cell[data-v-7fc5a7dd]{align-items:center}.items[data-v-7fc5a7dd]{max-height:80px}.price-cell[data-v-7fc5a7dd],.booth-fee-cell[data-v-7fc5a7dd],.net-amount-cell[data-v-7fc5a7dd]{padding-top:4px}}.settings-content[data-v-7495013f]{padding:24px}.setting-section[data-v-7495013f]{margin-bottom:24px}.setting-section h3[data-v-7495013f]{margin:0 0 8px;color:#374151;font-size:16px;font-weight:600}.setting-description[data-v-7495013f]{margin:0 0 16px;color:#6b7280;font-size:14px;line-height:1.5}.setting-item[data-v-7495013f]{display:flex;align-items:center;gap:12px;margin-bottom:16px}.setting-item label[data-v-7495013f]{font-size:14px;color:#374151;font-weight:500;flex-shrink:0}.timezone-select[data-v-7495013f],.currency-select[data-v-7495013f],.time-filter-select[data-v-7495013f]{flex:1;padding:8px 12px;border:1px solid #d1d5db;border-radius:6px;font-size:14px;background:#fff;color:#374151;min-width:0;width:100%}.current-time[data-v-7495013f],.exchange-rate-info[data-v-7495013f]{font-size:12px;color:#6b7280;background:#f3f4f6;padding:8px 12px;border-radius:4px}.fee-info[data-v-7495013f]{background:#f0f9ff;border:1px solid #bfdbfe;border-radius:6px;padding:12px;margin-top:8px}.fee-info p[data-v-7495013f]{margin:0;font-size:13px;color:#1e40af;line-height:1.6}.fee-info p[data-v-7495013f]:not(:last-child){margin-bottom:8px}.setting-actions[data-v-7495013f]{display:flex;gap:12px}.copurchase-container[data-v-43e31f30]{background:#fff;border-radius:8px;padding:16px;box-shadow:0 1px 3px #0000001a;display:flex;flex-direction:column;gap:10px;min-width:0}.copurchase-header[data-v-43e31f30]{display:flex;justify-content:space-between;align-items:center}.copurchase-header h4[data-v-43e31f30]{margin:0;color:#374151;font-size:16px;font-weight:600}.copurchase-info[data-v-43e31f30]{font-size:12px;color:#6b7280;background:#f3f4f6;padding:2px 6px;border-radius:4px}.copurchase-empty[data-v-43e31f30]{text-align:center;padding:24px;color:#9ca3af;font-size:13px}.pair-list[data-v-43e31f30]{display:flex;flex-direction:column;gap:6px;max-height:260px;overflow-y:auto}.pair-row[data-v-43e31f30]{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:6px 8px;background:#f9fafb;border:1px solid #e5e7eb;border-radius:6px}.pair-items[data-v-43e31f30]{display:flex;flex-direction:column;gap:4px;min-width:0;flex:1}.pair-item[data-v-43e31f30]{display:flex;align-items:center;gap:8px;min-width:0}.pair-name[data-v-43e31f30]{font-size:12px;color:#374151;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pair-stats[data-v-43e31f30]{display:flex;flex-direction:column;align-items:flex-end;gap:2px;flex-shrink:0}.pair-count[data-v-43e31f30]{font-size:14px;font-weight:700;color:#1f2937}.pair-rate[data-v-43e31f30]{font-size:11px;color:#6b7280;cursor:default}.date-filter[data-v-b0951009]{border-top:1px solid #e5e7eb;padding-top:16px}.filter-header[data-v-b0951009]{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.filter-header h4[data-v-b0951009]{margin:0;color:#374151;font-size:13px;font-weight:600}.current-period[data-v-b0951009]{font-size:11px;color:#6b7280;background:#f3f4f6;padding:3px 6px;border-radius:3px}.filter-controls[data-v-b0951009]{display:flex;flex-direction:column;gap:12px}.period-selector[data-v-b0951009]{font-size:11px}.date-picker-content[data-v-b0951009]{padding:0}.date-input-group[data-v-b0951009]{margin-bottom:16px}.date-input-group label[data-v-b0951009]{display:block;font-size:14px;color:#374151;font-weight:500;margin-bottom:6px}.date-input[data-v-b0951009]{width:100%;padding:10px 12px;border:1px solid #d1d5db;border-radius:6px;font-size:14px;background:#fff;color:#374151}.date-input[data-v-b0951009]:focus{outline:none;border-color:#3b82f6;box-shadow:0 0 0 3px #3b82f61a}@media (max-width: 768px){.period-selector[data-v-b0951009]{font-size:10px}}.heatmap-container[data-v-e22ce214]{background:#fff;border-radius:8px;padding:16px;box-shadow:0 1px 3px #0000001a;display:flex;flex-direction:column;gap:10px}.heatmap-header[data-v-e22ce214]{display:flex;justify-content:space-between;align-items:center}.heatmap-header h4[data-v-e22ce214]{margin:0;color:#374151;font-size:16px;font-weight:600}.heatmap-info[data-v-e22ce214]{font-size:12px;color:#6b7280;background:#f3f4f6;padding:2px 6px;border-radius:4px}.heatmap-grid[data-v-e22ce214]{display:grid;grid-template-columns:36px repeat(24,minmax(0,1fr));gap:3px;align-items:center}.hour-label[data-v-e22ce214]{font-size:10px;color:#9ca3af;text-align:center;white-space:nowrap;overflow:visible}.weekday-label[data-v-e22ce214]{font-size:12px;color:#6b7280}.cell[data-v-e22ce214]{aspect-ratio:1 / 1;max-height:26px;width:100%;border-radius:3px}.heatmap-footer[data-v-e22ce214]{margin-top:auto;display:flex;justify-content:space-between;align-items:center;font-size:12px;color:#6b7280}.legend[data-v-e22ce214]{display:flex;align-items:center;gap:3px}.legend i[data-v-e22ce214]{display:inline-block;width:14px;height:10px;border-radius:2px}.item-ranking[data-v-86224ee7]{background:#fff;border-radius:12px;padding:16px;box-shadow:0 2px 4px #0000000d;border:1px solid #f1f5f9;height:300px;display:flex;flex-direction:column;min-height:300px;max-height:300px}.ranking-header[data-v-86224ee7]{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-shrink:0}.ranking-header h4[data-v-86224ee7]{margin:0;color:#1f2937;font-size:14px;font-weight:600}.ranking-controls[data-v-86224ee7]{display:flex;align-items:center}.sort-selector[data-v-86224ee7]{font-size:10px}.ranking-list[data-v-86224ee7]{display:flex;flex-direction:column;gap:6px;flex:1;overflow-y:auto;overflow-x:hidden;padding-right:4px}.ranking-list[data-v-86224ee7]::-webkit-scrollbar{width:4px}.ranking-list[data-v-86224ee7]::-webkit-scrollbar-track{background:#f1f5f9;border-radius:2px}.ranking-list[data-v-86224ee7]::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:2px}.ranking-list[data-v-86224ee7]::-webkit-scrollbar-thumb:hover{background:#94a3b8}.ranking-item[data-v-86224ee7]{display:flex;align-items:center;gap:8px;padding:6px;background:#f8fafc;border-radius:6px;border:1px solid #e5e7eb;transition:all .2s ease;flex-shrink:0}.ranking-item[data-v-86224ee7]:hover{background:#f1f5f9;border-color:#d1d5db;transform:translateY(-1px)}.rank-badge[data-v-86224ee7]{width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:11px;color:#fff;flex-shrink:0}.rank-1[data-v-86224ee7]{background:linear-gradient(135deg,#fbbf24,#f59e0b)}.rank-2[data-v-86224ee7]{background:linear-gradient(135deg,#9ca3af,#6b7280)}.rank-3[data-v-86224ee7]{background:linear-gradient(135deg,#cd7f32,#b8860b)}.rank-4[data-v-86224ee7],.rank-5[data-v-86224ee7],.rank-6[data-v-86224ee7],.rank-7[data-v-86224ee7],.rank-8[data-v-86224ee7],.rank-9[data-v-86224ee7],.rank-10[data-v-86224ee7]{background:linear-gradient(135deg,#e5e7eb,#d1d5db);color:#6b7280}.product-info[data-v-86224ee7]{display:flex;align-items:center;gap:8px;flex:1;min-width:0}.product-icon[data-v-86224ee7]{width:28px;height:28px;border-radius:4px;overflow:hidden;flex-shrink:0;background:#f3f4f6;display:flex;align-items:center;justify-content:center}.product-icon[data-v-86224ee7]{display:flex;align-items:center;justify-content:center}.product-details[data-v-86224ee7]{flex:1;min-width:0}.product-name[data-v-86224ee7]{margin-bottom:0}.product-link[data-v-86224ee7]{color:#1f2937;text-decoration:none;font-weight:500;font-size:11px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}.product-link[data-v-86224ee7]:hover{color:#3b82f6;text-decoration:underline}.sales-data[data-v-86224ee7]{display:flex;flex-direction:column;gap:2px;align-items:flex-end;flex-shrink:0}.quantity[data-v-86224ee7]{display:flex;flex-direction:column;align-items:flex-end;gap:1px}.quantity-label[data-v-86224ee7]{font-size:9px;color:#6b7280;font-weight:500}.quantity-value[data-v-86224ee7]{font-size:12px;font-weight:700;color:#1f2937}.empty-state[data-v-86224ee7]{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;color:#6b7280;flex:1}.empty-icon[data-v-86224ee7]{font-size:24px;margin-bottom:8px}.empty-text[data-v-86224ee7]{font-size:12px;font-weight:500}@media (max-width: 768px){.item-ranking[data-v-86224ee7]{padding:12px}.ranking-header h4[data-v-86224ee7]{font-size:13px}.ranking-item[data-v-86224ee7]{padding:5px;gap:6px}.product-icon[data-v-86224ee7]{width:24px;height:24px}.product-link[data-v-86224ee7]{font-size:10px}.quantity-value[data-v-86224ee7]{font-size:11px}.quantity-label[data-v-86224ee7]{font-size:8px}.rank-badge[data-v-86224ee7]{width:20px;height:20px;font-size:10px}}.chart-container[data-v-93af1781]{background:#fff;border-radius:8px;padding:16px;box-shadow:0 1px 3px #0000001a;margin-bottom:0;height:100%;display:flex;flex-direction:column}.chart-header[data-v-93af1781]{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.chart-header h4[data-v-93af1781]{margin:0;color:#374151;font-size:16px;font-weight:600}.chart-info[data-v-93af1781]{display:flex;align-items:center;gap:8px}.total-orders[data-v-93af1781]{font-size:12px;color:#6b7280;background:#f3f4f6;padding:2px 6px;border-radius:4px}.chart-content[data-v-93af1781]{display:flex;gap:16px;flex:1;align-items:flex-start}.chart-wrapper[data-v-93af1781]{position:relative;height:180px;width:65%;flex-shrink:0}canvas[data-v-93af1781]{width:100%!important;height:100%!important}.legend-container[data-v-93af1781]{display:flex;flex-direction:column;gap:4px;width:35%;flex-shrink:0;align-items:flex-end;justify-content:flex-start;padding:8px;box-sizing:border-box;overflow-y:auto;max-height:100%}.legend-item[data-v-93af1781]{display:flex;align-items:center;gap:4px;padding:3px 5px;border-radius:3px;background:#f9fafb;transition:background .2s;border:1px solid #e5e7eb;font-size:10px;white-space:nowrap}.legend-item[data-v-93af1781]:hover{background:#f3f4f6;border-color:#d1d5db}.legend-color[data-v-93af1781]{width:10px;height:10px;border-radius:50%;flex-shrink:0}.legend-text[data-v-93af1781]{display:flex;align-items:center}.legend-label[data-v-93af1781]{font-size:11px;font-weight:500;color:#374151}.chart-container[data-v-a06a6628]{background:#fff;border-radius:8px;padding:16px;box-shadow:0 1px 3px #0000001a;margin-bottom:0;height:100%;display:flex;flex-direction:column}.chart-header[data-v-a06a6628]{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.chart-header h4[data-v-a06a6628]{margin:0;color:#374151;font-size:16px;font-weight:600}.chart-info[data-v-a06a6628]{display:flex;align-items:center;gap:8px}.data-points[data-v-a06a6628]{font-size:12px;color:#6b7280;background:#f3f4f6;padding:2px 6px;border-radius:4px}.chart-wrapper[data-v-a06a6628]{position:relative;height:250px;width:100%;flex:1}canvas[data-v-a06a6628]{width:100%!important;height:100%!important}.statistics-panel[data-v-622a5636]{background:#fff;border-radius:16px;padding:24px;margin-bottom:20px;box-shadow:0 4px 6px #0000000d;border:1px solid #f1f5f9}.stats-section[data-v-622a5636]{margin-bottom:24px}.stats-section h3[data-v-622a5636]{margin:0 0 20px;color:#1f2937;font-size:18px;font-weight:700;letter-spacing:-.5px}.stats-grid[data-v-622a5636]{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:20px}.stat-card[data-v-622a5636]{background:linear-gradient(135deg,#fff,#f8fafc);border:1px solid #e5e7eb;border-radius:12px;padding:20px 16px;text-align:center;transition:all .3s ease;position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;min-height:120px}.stat-content[data-v-622a5636]{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center}.stat-card[data-v-622a5636]:before{content:"";position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,#3b82f6,#10b981)}.orders-card[data-v-622a5636]:before{background:linear-gradient(90deg,#3b82f6,#1d4ed8)}.revenue-card[data-v-622a5636]:before{background:linear-gradient(90deg,#10b981,#059669)}.net-revenue-card[data-v-622a5636]:before{background:linear-gradient(90deg,#f59e0b,#d97706)}.pending-card[data-v-622a5636]:before{background:linear-gradient(90deg,#ef4444,#dc2626)}.stat-card[data-v-622a5636]:hover{transform:translateY(-2px);box-shadow:0 8px 25px #0000001a;border-color:#d1d5db}.stat-value[data-v-622a5636]{font-size:28px;font-weight:800;color:#1f2937;margin-bottom:4px;line-height:1.2;letter-spacing:-.5px}.stat-converted[data-v-622a5636]{font-size:12px;font-weight:600;color:#6b7280;margin-bottom:8px;background:#6b72801a;padding:4px 10px;border-radius:16px;display:inline-block;border:1px solid rgba(107,114,128,.2);width:fit-content;min-width:min-content}.stat-delta[data-v-622a5636]{font-size:13px;font-weight:700;margin-bottom:8px;cursor:default}.stat-delta.up[data-v-622a5636]{color:#059669}.stat-delta.down[data-v-622a5636]{color:#dc2626}.stat-delta.flat[data-v-622a5636]{color:#6b7280}.stat-delta-label[data-v-622a5636]{margin-left:6px;font-size:11px;font-weight:500;color:#9ca3af}.stat-label[data-v-622a5636]{font-size:13px;color:#6b7280;font-weight:500;text-transform:uppercase;letter-spacing:.5px;margin-top:auto}.charts-section[data-v-622a5636]{margin-top:16px;border-top:1px solid #e5e7eb;padding-top:16px}.charts-grid[data-v-622a5636]{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;align-items:start}.charts-grid[data-v-622a5636]>*{height:300px;min-height:300px;max-height:300px}.insights-section[data-v-622a5636]{margin-top:16px;padding-top:16px}.insights-grid[data-v-622a5636]{display:grid;grid-template-columns:3fr 2fr;gap:16px;align-items:stretch}.ranking-section[data-v-622a5636]{margin-top:16px;border-top:1px solid #e5e7eb;padding-top:16px}.charts-grid[data-v-622a5636]:has(.chart-container:only-child){grid-template-columns:1fr}@media (max-width: 768px){.stats-grid[data-v-622a5636]{grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:16px}.stat-card[data-v-622a5636]{padding:16px 12px}.stat-value[data-v-622a5636]{font-size:24px}.stat-converted[data-v-622a5636]{font-size:11px;padding:3px 8px}.period-selector[data-v-622a5636]{font-size:10px}.charts-grid[data-v-622a5636],.insights-grid[data-v-622a5636]{grid-template-columns:1fr;gap:16px}.item-ranking[data-v-622a5636]{padding:12px}.item-ranking .ranking-header h4[data-v-622a5636]{font-size:13px}.item-ranking .ranking-item[data-v-622a5636]{flex-direction:column;align-items:flex-start;gap:6px}.item-ranking .product-info[data-v-622a5636]{width:100%}.item-ranking .sales-data[data-v-622a5636]{width:100%;flex-direction:row;justify-content:space-between;align-items:center}}.exchange-rate-status[data-v-edd46e6c]{display:flex;align-items:center;gap:8px;padding:3px 6px;background:#f8fafc;border-radius:4px;font-size:11px;min-width:160px;border:1px solid #e5e7eb}.status-indicator[data-v-edd46e6c]{width:6px;height:6px;border-radius:50%;flex-shrink:0}.status-info[data-v-edd46e6c]{display:flex;flex-direction:row;align-items:center;gap:4px;flex:1;min-width:0}.status-text[data-v-edd46e6c]{font-weight:600;color:#374151;font-size:12px}.age-text[data-v-edd46e6c]{color:#6b7280;font-size:11px;white-space:nowrap}.rate-info[data-v-edd46e6c]{color:#059669;font-size:12px;font-weight:600;white-space:nowrap}.update-time[data-v-edd46e6c]{color:#6b7280;font-size:10px;white-space:nowrap}.refresh-icon[data-v-edd46e6c]{width:12px;height:12px;color:#6b7280;transition:color .2s}.refresh-btn:hover:not(:disabled) .refresh-icon[data-v-edd46e6c]{color:#374151}.spinner[data-v-edd46e6c]{width:12px;height:12px;border:2px solid #d1d5db;border-top:2px solid #6b7280;border-radius:50%;animation:spin-edd46e6c 1s linear infinite}@keyframes spin-edd46e6c{0%{transform:rotate(0)}to{transform:rotate(360deg)}}.analysis-content[data-v-f948cf04]{width:100%;height:100%;display:flex;flex-direction:column}.header[data-v-f948cf04]{display:flex;justify-content:space-between;align-items:center;padding:16px 24px;background:#f8fafccc;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid rgba(229,231,235,.6);flex-shrink:0}.header-left[data-v-f948cf04]{display:flex;align-items:center}.title[data-v-f948cf04]{margin:0;font-size:18px;font-weight:600;color:#374151}.header-right[data-v-f948cf04]{display:flex;gap:8px;align-items:center}.settings-icon[data-v-f948cf04]{width:18px;height:18px}.refresh-icon[data-v-f948cf04]{width:18px;height:18px;flex-shrink:0}.refresh-icon.loading[data-v-f948cf04]{animation:spin-f948cf04 1s linear infinite;transform-origin:center}@keyframes spin-f948cf04{0%{transform:rotate(0)}to{transform:rotate(360deg)}}.content[data-v-f948cf04]{flex:1;padding:20px;overflow-y:auto;overflow-x:hidden}.tab-navigation[data-v-f948cf04]{display:flex;gap:4px;margin-bottom:20px;border-bottom:1px solid #e5e7eb}.tab-navigation .booth-btn[data-v-f948cf04]{border-radius:6px 6px 0 0;border-bottom:2px solid transparent;background:none;color:#6b7280}.tab-navigation .booth-btn[data-v-f948cf04]:hover{color:#374151;background:#f9fafb;border-bottom-color:#d1d5db}.tab-navigation .booth-btn.booth-btn-primary[data-v-f948cf04]{color:#3b82f6;border-bottom-color:#3b82f6;background:#eff6ff}.tab-content[data-v-f948cf04]{flex:1}@media (max-width: 768px){.header[data-v-f948cf04]{padding:12px 16px}.title[data-v-f948cf04]{font-size:16px}.header-right[data-v-f948cf04]{gap:6px}.settings-icon[data-v-f948cf04],.refresh-icon[data-v-f948cf04]{width:16px;height:16px;flex-shrink:0}}@media (max-width: 480px){.header[data-v-f948cf04]{padding:10px 12px}.title[data-v-f948cf04]{font-size:14px}.header-right[data-v-f948cf04]{gap:4px}.settings-icon[data-v-f948cf04],.refresh-icon[data-v-f948cf04]{width:14px;height:14px;flex-shrink:0}}.booth-btn{display:inline-flex;align-items:center;justify-content:center;border:none;border-radius:6px;font-weight:500;cursor:pointer;transition:all .15s ease;text-decoration:none;white-space:nowrap;-webkit-user-select:none;user-select:none;position:relative;overflow:hidden;background:#f3f4f6;color:#374151;border:1px solid #d1d5db}.booth-btn:hover:not(:disabled){background:#e5e7eb;border-color:#9ca3af;transform:translateY(-1px)}.booth-btn:active:not(:disabled){background:#d1d5db;transform:translateY(1px)}.booth-btn-sm{padding:4px 8px;font-size:11px;min-height:24px}.booth-btn-md{padding:6px 12px;font-size:12px;min-height:32px}.booth-btn-lg{padding:8px 16px;font-size:14px;min-height:40px}.booth-btn-primary{background:#3b82f6;color:#fff;box-shadow:0 1px 3px #3b82f64d}.booth-btn-primary:hover:not(:disabled){background:#2563eb;box-shadow:0 2px 4px #3b82f666}.booth-btn-primary:active:not(:disabled){background:#1d4ed8;transform:translateY(1px)}.booth-btn-secondary{background:#f3f4f6;color:#374151;border:1px solid #d1d5db}.booth-btn-secondary:hover:not(:disabled){background:#e5e7eb;border-color:#9ca3af}.booth-btn-secondary:active:not(:disabled){background:#d1d5db;transform:translateY(1px)}.booth-btn-success{background:#10b981;color:#fff;box-shadow:0 1px 3px #10b9814d}.booth-btn-success:hover:not(:disabled){background:#059669;box-shadow:0 2px 4px #10b98166}.booth-btn-success:active:not(:disabled){background:#047857;transform:translateY(1px)}.booth-btn-danger{background:#ef4444;color:#fff;box-shadow:0 1px 3px #ef44444d}.booth-btn-danger:hover:not(:disabled){background:#dc2626;box-shadow:0 2px 4px #ef444466}.booth-btn-danger:active:not(:disabled){background:#b91c1c;transform:translateY(1px)}.booth-btn-ghost{background:transparent;color:#64748b;border:1px solid transparent}.booth-btn-ghost:hover:not(:disabled){background:#f1f5f9;color:#475569;border-color:#e2e8f0}.booth-btn-ghost:active:not(:disabled){background:#e2e8f0;transform:translateY(1px)}.booth-btn:disabled{background:#f3f4f6;color:#9ca3af;cursor:not-allowed;box-shadow:none;opacity:.6}.booth-btn:disabled:hover{background:#f3f4f6;color:#9ca3af;box-shadow:none;transform:none}.booth-btn-group{display:inline-flex;border-radius:6px;overflow:hidden;box-shadow:0 1px 2px #0000000d}.booth-btn-group .booth-btn{border-radius:0;border-right:1px solid rgba(255,255,255,.2)}.booth-btn-group .booth-btn:first-child{border-top-left-radius:6px;border-bottom-left-radius:6px}.booth-btn-group .booth-btn:last-child{border-top-right-radius:6px;border-bottom-right-radius:6px;border-right:none}.booth-btn-icon{padding:6px;min-width:32px;min-height:32px}.booth-btn-icon.booth-btn-sm{padding:4px;min-width:24px;min-height:24px}.booth-btn-icon.booth-btn-lg{padding:8px;min-width:40px;min-height:40px}@media (max-width: 768px){.booth-btn-md{padding:5px 10px;font-size:11px;min-height:28px}.booth-btn-lg{padding:7px 14px;font-size:13px;min-height:36px}}.booth-btn{transition:all .15s ease}.booth-btn:focus{outline:none;box-shadow:0 0 0 3px #3b82f61a}.booth-btn:focus:not(:focus-visible){box-shadow:none}.booth-btn-loading{position:relative;color:transparent}.booth-btn-loading:after{content:"";position:absolute;top:50%;left:50%;width:16px;height:16px;margin:-8px 0 0 -8px;border:2px solid transparent;border-top-color:currentColor;border-radius:50%;animation:booth-btn-spin .6s linear infinite}@keyframes booth-btn-spin{to{transform:rotate(360deg)}}.booth-toggle{display:flex;align-items:center;gap:12px;cursor:pointer;position:relative}.booth-toggle input[type=checkbox]{position:absolute;opacity:0;width:0;height:0}.booth-toggle .toggle-slider{position:relative;width:44px;height:24px;background:#d1d5db;border-radius:12px;transition:all .15s ease}.booth-toggle .toggle-slider:before{content:"";position:absolute;top:2px;left:2px;width:20px;height:20px;background:#fff;border-radius:50%;transition:transform .3s;box-shadow:0 2px 4px #0003}.booth-toggle input[type=checkbox]:checked+.toggle-slider{background:#10b981}.booth-toggle input[type=checkbox]:checked+.toggle-slider:before{transform:translate(20px)}.booth-toggle .toggle-label{font-size:14px;color:#374151;font-weight:500}.booth-toggle:hover .toggle-slider{background:#9ca3af;transform:translateY(-1px)}.booth-toggle:hover .toggle-label{color:#1f2937}.booth-toggle input[type=checkbox]:active+.toggle-slider{transform:translateY(1px)}.booth-toggle input[type=checkbox]:active+.toggle-slider:before{transform:translate(2px)}.booth-toggle input[type=checkbox]:checked:active+.toggle-slider:before{transform:translate(20px)}.booth-toggle-sm .toggle-slider{width:36px;height:20px}.booth-toggle-sm .toggle-slider:before{width:16px;height:16px}.booth-toggle-sm input[type=checkbox]:checked+.toggle-slider:before{transform:translate(16px)}.booth-toggle-lg .toggle-slider{width:52px;height:28px}.booth-toggle-lg .toggle-slider:before{width:24px;height:24px}.booth-toggle-lg input[type=checkbox]:checked+.toggle-slider:before{transform:translate(24px)}#booth-analysis-button{position:relative;overflow:hidden}#booth-analysis-button .button-text{transition:opacity .3s ease}#booth-analysis-button.loading .button-text{opacity:1;margin-left:24px}#booth-analysis-button .loading-spinner{position:absolute;top:50%;left:12px;transform:translateY(-50%)}#booth-analysis-button .spinner{width:16px;height:16px;border:2px solid rgba(59,130,246,.3);border-top:2px solid #3b82f6;border-radius:50%;animation:spin 1s linear infinite}@keyframes spin{0%{transform:rotate(0)}to{transform:rotate(360deg)}} ');
 
 (function (vue) {
   'use strict';
@@ -2347,9 +2343,12 @@
   const FEE_RATE = 0.056;
   const FEE_FIXED_AMOUNT_BEFORE = 22;
   const FEE_FIXED_AMOUNT_AFTER = 45;
+  function isAfterFeeChange(orderDateStr) {
+    const orderDate = /* @__PURE__ */ new Date(orderDateStr.trim().replace(" ", "T") + "+09:00");
+    return orderDate >= FEE_CHANGE_DATE;
+  }
   function calculateBoothFee(price, orderDateStr) {
-    const orderDate = /* @__PURE__ */ new Date(orderDateStr + "+09:00");
-    const isAfterChange = orderDate >= FEE_CHANGE_DATE;
+    const isAfterChange = isAfterFeeChange(orderDateStr);
     const fixedAmount = isAfterChange ? FEE_FIXED_AMOUNT_AFTER : FEE_FIXED_AMOUNT_BEFORE;
     const fee = Math.ceil(price * FEE_RATE) + fixedAmount;
     return fee;
@@ -2370,8 +2369,7 @@
     if (!orderDateStr) {
       return `5.6% + ¥${FEE_FIXED_AMOUNT_BEFORE} (改定前) / ¥${FEE_FIXED_AMOUNT_AFTER} (2025年10月28日改定后)`;
     }
-    const orderDate = /* @__PURE__ */ new Date(orderDateStr + "+09:00");
-    const isAfterChange = orderDate >= FEE_CHANGE_DATE;
+    const isAfterChange = isAfterFeeChange(orderDateStr);
     const fixedAmount = isAfterChange ? FEE_FIXED_AMOUNT_AFTER : FEE_FIXED_AMOUNT_BEFORE;
     if (isAfterChange) {
       return `5.6% + ¥${fixedAmount} (2025年10月28日改定后)`;
@@ -16219,8 +16217,7 @@
             variantElements.each((_variantIndex, variantElement) => {
               try {
                 const $variant = $2(variantElement);
-                const variantNameElement = $variant.find("div").first();
-                const variantName = variantNameElement.text().trim();
+                const variantName = $variant.find(".dashboard-items-variation-label").first().text().trim();
                 const variantPriceElement = $variant.find(".number.price");
                 const priceTextNodes = variantPriceElement.contents().filter(function() {
                   return this.type === "text";
@@ -16267,7 +16264,7 @@
      * 解析价格字符串为数字
      */
     parsePrice(priceText) {
-      const cleanPrice = priceText.replace(/[^\d,]/g, "").replace(",", "");
+      const cleanPrice = priceText.replace(/[^\d]/g, "");
       const price = parseFloat(cleanPrice);
       return isNaN(price) ? 0 : price;
     }
@@ -16282,7 +16279,19 @@
         availableHtmlItems.set(htmlId, { ...htmlItem });
       });
       this.itemsMap.forEach((apiItem, itemId) => {
-        const htmlItem = this.findHTMLItemByName(apiItem.name, availableHtmlItems);
+        let htmlItem = null;
+        let matchedHtmlKey;
+        for (const [htmlKey, candidate] of availableHtmlItems) {
+          if (candidate.url.match(/\/items\/(\d+)/)?.[1] === itemId) {
+            htmlItem = candidate;
+            matchedHtmlKey = htmlKey;
+            break;
+          }
+        }
+        if (!htmlItem) {
+          htmlItem = this.findHTMLItemByName(apiItem.name, availableHtmlItems);
+          matchedHtmlKey = htmlItem ? Array.from(availableHtmlItems.entries()).find(([, item]) => item === htmlItem)?.[0] : void 0;
+        }
         const boothItem = {
           id: apiItem.id,
           name: apiItem.name,
@@ -16293,11 +16302,8 @@
           variants: htmlItem?.variants || []
         };
         this.boothItemsMap.set(itemId, boothItem);
-        if (htmlItem) {
-          const matchedHtmlId = Array.from(availableHtmlItems.entries()).find(([, item]) => item.name === apiItem.name)?.[0];
-          if (matchedHtmlId) {
-            availableHtmlItems.delete(matchedHtmlId);
-          }
+        if (matchedHtmlKey) {
+          availableHtmlItems.delete(matchedHtmlKey);
         }
       });
       this.dataVersion.value++;
@@ -16525,6 +16531,74 @@
       return filteredOrders;
     }
     /**
+     * 计算当前所选周期与"上一个周期"的对比
+     * - 今日/昨日/本周/上周/本月/上月：对比前一天/周/月
+     * - 自定义：对比紧邻其前、长度相同的一段时间
+     * - 当前周期还没结束时（今日/本周/本月），上一周期只取相同时长，避免拿不完整的数据和完整周期比
+     * - 全部：没有可对比的对象，返回 null
+     * 日期运算都是日本时间的"墙上时间"（用 UTC 毫秒表示），与订单 createdAt 的时区一致
+     */
+    static getPeriodComparison(orders, options, userSettings) {
+      const { period, customRange } = options;
+      const DAY = 24 * 60 * 60 * 1e3;
+      const dayMs = (date) => Date.parse(`${date}T00:00:00Z`);
+      const monthStartMs = (offset) => {
+        const [year, month] = this.getCurrentJSTMonth().split("-").map(Number);
+        return Date.UTC(year, month - 1 + offset, 1);
+      };
+      const today = dayMs(this.getCurrentJSTDate());
+      const weekStart = dayMs(this.getJSTWeekRange(0, userSettings).start);
+      let curStart, curEnd, prevStart, prevEnd;
+      let label;
+      switch (period) {
+        case "today":
+          [curStart, curEnd, prevStart, prevEnd, label] = [today, today + DAY, today - DAY, today, "昨日"];
+          break;
+        case "yesterday":
+          [curStart, curEnd, prevStart, prevEnd, label] = [today - DAY, today, today - 2 * DAY, today - DAY, "前日"];
+          break;
+        case "thisWeek":
+          [curStart, curEnd, prevStart, prevEnd, label] = [weekStart, weekStart + 7 * DAY, weekStart - 7 * DAY, weekStart, "上周"];
+          break;
+        case "lastWeek":
+          [curStart, curEnd, prevStart, prevEnd, label] = [weekStart - 7 * DAY, weekStart, weekStart - 14 * DAY, weekStart - 7 * DAY, "上上周"];
+          break;
+        case "thisMonth":
+          [curStart, curEnd, prevStart, prevEnd, label] = [monthStartMs(0), monthStartMs(1), monthStartMs(-1), monthStartMs(0), "上月"];
+          break;
+        case "lastMonth":
+          [curStart, curEnd, prevStart, prevEnd, label] = [monthStartMs(-1), monthStartMs(0), monthStartMs(-2), monthStartMs(-1), "上上月"];
+          break;
+        case "custom": {
+          if (!customRange?.startDate || !customRange?.endDate) return null;
+          curStart = dayMs(customRange.startDate);
+          curEnd = dayMs(customRange.endDate) + DAY;
+          if (!(curEnd > curStart)) return null;
+          const length = curEnd - curStart;
+          prevStart = curStart - length;
+          prevEnd = curStart;
+          label = `前 ${Math.round(length / DAY)} 天`;
+          break;
+        }
+        default:
+          return null;
+      }
+      const nowWall = Date.parse(formatInTimeZone(/* @__PURE__ */ new Date(), "Asia/Tokyo", "yyyy-MM-dd'T'HH:mm:ss") + "Z");
+      const partial = nowWall < curEnd;
+      if (partial) {
+        if (nowWall <= curStart) return null;
+        prevEnd = Math.min(prevEnd, prevStart + (nowWall - curStart));
+        label += period === "today" ? "同时刻" : "同期";
+      }
+      const toWallString = (ms) => new Date(ms).toISOString().slice(0, 19).replace("T", " ");
+      const startStr = toWallString(prevStart);
+      const endStr = toWallString(prevEnd);
+      const previousOrders = orders.filter(
+        (order) => order.state === "Completed" && order.createdAt >= startStr && order.createdAt < endStr
+      );
+      return { label, partial, previous: this.calculateStats(previousOrders) };
+    }
+    /**
      * 生成收入走势图数据
      */
     static generateRevenueTrendData(orders) {
@@ -16604,6 +16678,98 @@
         };
       }).sort((a, b) => b.totalQuantity - a.totalQuantity);
       return result;
+    }
+    /**
+     * 生成时段分布（按星期和小时统计订单数）
+     * 订单时间是日本时间，这里转换成 timezone 指定的时区后再统计，和用户习惯的时间一致
+     */
+    static generateHourlyDistribution(orders, timezone) {
+      const matrix = Array.from({ length: 7 }, () => new Array(24).fill(0));
+      let total = 0;
+      let formatter = null;
+      if (timezone !== "Asia/Tokyo") {
+        try {
+          formatter = new Intl.DateTimeFormat("en-US", {
+            timeZone: timezone,
+            hourCycle: "h23",
+            year: "numeric",
+            month: "2-digit",
+            day: "2-digit",
+            hour: "2-digit"
+          });
+        } catch {
+          logger.warn("无效的时区，时段分布按日本时间统计:", timezone);
+        }
+      }
+      orders.forEach((order) => {
+        let dateStr = order.createdAt?.slice(0, 10);
+        let hour = Number(order.createdAt?.slice(11, 13));
+        if (!dateStr || Number.isNaN(hour)) return;
+        if (formatter) {
+          const instant = Date.parse(order.createdAt.trim().replace(" ", "T") + "+09:00");
+          if (Number.isNaN(instant)) return;
+          const parts = {};
+          formatter.formatToParts(instant).forEach((part) => {
+            parts[part.type] = part.value;
+          });
+          dateStr = `${parts.year}-${parts.month}-${parts.day}`;
+          hour = Number(parts.hour);
+        }
+        const weekday = ((/* @__PURE__ */ new Date(`${dateStr}T00:00:00Z`)).getUTCDay() + 6) % 7;
+        matrix[weekday][hour] += 1;
+        total += 1;
+      });
+      let max = 0;
+      let peak = null;
+      matrix.forEach((row, weekday) => row.forEach((count, hour) => {
+        if (count > max) {
+          max = count;
+          peak = { weekday, hour, count };
+        }
+      }));
+      return { matrix, max, total, peak };
+    }
+    /**
+     * 统计经常一起购买的商品组合（按商品，不区分变体）
+     * @param limit 返回的组合数量上限
+     */
+    static generateCoPurchasePairs(orders, limit = 10) {
+      const itemManager2 = ItemManager.getInstance();
+      const orderCountByItem = /* @__PURE__ */ new Map();
+      const names2 = /* @__PURE__ */ new Map();
+      const pairCounts = /* @__PURE__ */ new Map();
+      let multiItemOrders = 0;
+      orders.forEach((order) => {
+        const itemIds = [...new Set((order.items ?? []).map((item) => item.itemId))].sort();
+        (order.items ?? []).forEach((item) => {
+          if (!names2.has(item.itemId)) names2.set(item.itemId, item.name);
+        });
+        itemIds.forEach((id) => orderCountByItem.set(id, (orderCountByItem.get(id) || 0) + 1));
+        if (itemIds.length < 2) return;
+        multiItemOrders += 1;
+        for (let i = 0; i < itemIds.length; i++) {
+          for (let j = i + 1; j < itemIds.length; j++) {
+            const key = `${itemIds[i]}|${itemIds[j]}`;
+            const pair = pairCounts.get(key);
+            if (pair) {
+              pair.count += 1;
+            } else {
+              pairCounts.set(key, { a: itemIds[i], b: itemIds[j], count: 1 });
+            }
+          }
+        }
+      });
+      const nameOf = (itemId) => itemManager2.getItemName(itemId) || names2.get(itemId) || itemId;
+      const pairs = [...pairCounts.values()].sort((x, y) => y.count - x.count).slice(0, limit).map((pair) => ({
+        itemIdA: pair.a,
+        itemIdB: pair.b,
+        nameA: nameOf(pair.a),
+        nameB: nameOf(pair.b),
+        count: pair.count,
+        rateA: pair.count / (orderCountByItem.get(pair.a) || 1),
+        rateB: pair.count / (orderCountByItem.get(pair.b) || 1)
+      }));
+      return { pairs, multiItemOrders, totalOrders: orders.length };
     }
     /**
      * 获取时间周期的显示名称
@@ -16801,44 +16967,29 @@
       return formatInTimeZone(now, "Asia/Tokyo", "yyyy-MM");
     }
     static getJSTMonthWithOffset(offsetMonths) {
+      const [year, month] = this.getCurrentJSTMonth().split("-").map(Number);
+      return new Date(Date.UTC(year, month - 1 + offsetMonths, 1)).toISOString().slice(0, 7);
+    }
+    /**
+     * 获取日本时间下的周范围（含首尾）
+     * @param weeksAgo 0=本周，1=上周
+     */
+    static getJSTWeekRange(weeksAgo, userSettings) {
       const now = /* @__PURE__ */ new Date();
-      const targetDate = new Date(now.getFullYear(), now.getMonth() + offsetMonths, 1);
-      return formatInTimeZone(targetDate, "Asia/Tokyo", "yyyy-MM");
+      const [year, month, day] = formatInTimeZone(now, "Asia/Tokyo", "yyyy-MM-dd").split("-").map(Number);
+      const isoDayOfWeek = Number(formatInTimeZone(now, "Asia/Tokyo", "i"));
+      const mondayAsFirstDay = userSettings?.mondayAsFirstDay ?? true;
+      const daysSinceWeekStart = mondayAsFirstDay ? isoDayOfWeek - 1 : isoDayOfWeek % 7;
+      const DAY_MS2 = 24 * 60 * 60 * 1e3;
+      const startMs = Date.UTC(year, month - 1, day) - (daysSinceWeekStart + weeksAgo * 7) * DAY_MS2;
+      const toDateString = (ms) => new Date(ms).toISOString().slice(0, 10);
+      return { start: toDateString(startMs), end: toDateString(startMs + 6 * DAY_MS2) };
     }
     static getThisWeekJSTRange(userSettings) {
-      const today = /* @__PURE__ */ new Date();
-      const dayOfWeek = today.getDay();
-      const mondayAsFirstDay = userSettings?.mondayAsFirstDay ?? true;
-      let mondayOffset;
-      if (mondayAsFirstDay) {
-        mondayOffset = dayOfWeek === 0 ? 6 : dayOfWeek - 1;
-      } else {
-        mondayOffset = dayOfWeek;
-      }
-      const monday = new Date(today.getTime() - mondayOffset * 24 * 60 * 60 * 1e3);
-      const sunday = new Date(monday.getTime() + 6 * 24 * 60 * 60 * 1e3);
-      return {
-        start: formatInTimeZone(monday, "Asia/Tokyo", "yyyy-MM-dd"),
-        end: formatInTimeZone(sunday, "Asia/Tokyo", "yyyy-MM-dd")
-      };
+      return this.getJSTWeekRange(0, userSettings);
     }
     static getLastWeekJSTRange(userSettings) {
-      const today = /* @__PURE__ */ new Date();
-      const dayOfWeek = today.getDay();
-      const mondayAsFirstDay = userSettings?.mondayAsFirstDay ?? true;
-      let mondayOffset;
-      if (mondayAsFirstDay) {
-        mondayOffset = dayOfWeek === 0 ? 6 : dayOfWeek - 1;
-      } else {
-        mondayOffset = dayOfWeek;
-      }
-      const thisMonday = new Date(today.getTime() - mondayOffset * 24 * 60 * 60 * 1e3);
-      const lastMonday = new Date(thisMonday.getTime() - 7 * 24 * 60 * 60 * 1e3);
-      const lastSunday = new Date(lastMonday.getTime() + 6 * 24 * 60 * 60 * 1e3);
-      return {
-        start: formatInTimeZone(lastMonday, "Asia/Tokyo", "yyyy-MM-dd"),
-        end: formatInTimeZone(lastSunday, "Asia/Tokyo", "yyyy-MM-dd")
-      };
+      return this.getJSTWeekRange(1, userSettings);
     }
     static parseOrderDate(orderDateStr) {
       try {
@@ -16848,6 +16999,8 @@
       }
     }
   }
+  const DAY_MS = 24 * 60 * 60 * 1e3;
+  const MAX_TREND_VARIANTS = 6;
   class OrderManager {
     static instance;
     itemManager;
@@ -16880,20 +17033,13 @@
       let totalBoothFee = 0;
       let orderCount = 0;
       orders.forEach((order) => {
-        order.items?.forEach((item) => {
-          if (item.itemId === itemId) {
-            const quantity = item.quantity || 0;
-            totalQuantity += quantity;
-            const totalItemsInOrder = order.items.reduce((sum, orderItem) => sum + (orderItem.quantity || 0), 0);
-            if (totalItemsInOrder > 0) {
-              const itemValue = quantity / totalItemsInOrder * order.totalPrice;
-              const orderBoothFee = calculateBoothFee(order.totalPrice, order.createdAt);
-              const itemBoothFee = quantity / totalItemsInOrder * orderBoothFee;
-              totalRevenue += itemValue;
-              totalBoothFee += itemBoothFee;
-            }
-            orderCount += 1;
-          }
+        if (!order.items?.some((item) => item.itemId === itemId)) return;
+        this.allocateOrder(order).forEach((line) => {
+          if (line.item.itemId !== itemId) return;
+          totalQuantity += line.item.quantity || 0;
+          totalRevenue += line.revenue;
+          totalBoothFee += line.boothFee;
+          orderCount += 1;
         });
       });
       const totalNetRevenue = totalRevenue - totalBoothFee;
@@ -16924,22 +17070,13 @@
         });
       });
       orders.forEach((order) => {
-        order.items?.forEach((item) => {
-          const itemId = item.itemId;
-          const currentStats = stats.get(itemId);
-          if (currentStats) {
-            const quantity = item.quantity || 0;
-            const totalItemsInOrder = order.items.reduce((sum, orderItem) => sum + (orderItem.quantity || 0), 0);
-            if (totalItemsInOrder > 0) {
-              const itemValue = quantity / totalItemsInOrder * order.totalPrice;
-              const orderBoothFee = calculateBoothFee(order.totalPrice, order.createdAt);
-              const itemBoothFee = quantity / totalItemsInOrder * orderBoothFee;
-              currentStats.totalQuantity += quantity;
-              currentStats.totalRevenue += itemValue;
-              currentStats.totalBoothFee += itemBoothFee;
-              currentStats.orderCount += 1;
-            }
-          }
+        this.allocateOrder(order).forEach((line) => {
+          const currentStats = stats.get(line.item.itemId);
+          if (!currentStats) return;
+          currentStats.totalQuantity += line.item.quantity || 0;
+          currentStats.totalRevenue += line.revenue;
+          currentStats.totalBoothFee += line.boothFee;
+          currentStats.orderCount += 1;
         });
       });
       stats.forEach((stat) => {
@@ -16959,6 +17096,46 @@
       return { orders, itemVersion: this.itemManager.getDataVersion() };
     }
     /**
+     * 把订单行（"商品名 (变体名)"）匹配到商品的变体
+     * 只比较行尾的 "(变体名)"，不依赖商品名，所以商品改名（如加 SALE 前缀）后历史订单依然能匹配
+     */
+    matchVariant(boothItem, lineName) {
+      if (!boothItem || boothItem.variants.length === 0) return null;
+      let best = null;
+      for (const variant of boothItem.variants) {
+        if (variant.name && lineName.endsWith(`(${variant.name})`)) {
+          if (!best || variant.name.length > best.name.length) best = variant;
+        }
+      }
+      if (best) return best;
+      return boothItem.variants.length === 1 ? boothItem.variants[0] : null;
+    }
+    /**
+     * 把订单总额和手续费分摊到订单内的每个商品行
+     * CSV 里没有单品价格，所以按"变体当前价格 × 数量"的比例分摊；
+     * 只要有一行查不到价格，整单退回按数量比例分摊
+     */
+    allocateOrder(order) {
+      const items = order.items ?? [];
+      if (items.length === 0) return [];
+      const variants = items.map((item) => this.matchVariant(this.itemManager.getBoothItem(item.itemId), item.name));
+      const quantityWeights = items.map((item) => item.quantity || 0);
+      const priceWeights = items.map((item, i) => (item.quantity || 0) * (variants[i]?.price || 0));
+      const hasAllPrices = priceWeights.every((weight) => weight > 0);
+      const weights = hasAllPrices ? priceWeights : quantityWeights;
+      const totalWeight = weights.reduce((sum, weight) => sum + weight, 0);
+      const orderBoothFee = calculateBoothFee(order.totalPrice, order.createdAt);
+      return items.map((item, i) => {
+        const share = totalWeight > 0 ? weights[i] / totalWeight : 0;
+        return {
+          item,
+          variant: variants[i],
+          revenue: share * order.totalPrice,
+          boothFee: share * orderBoothFee
+        };
+      });
+    }
+    /**
      * 获取商品的变体销售统计（优化版本，使用缓存）
      */
     getItemVariantStats(itemId, orders) {
@@ -16968,76 +17145,94 @@
       return this.variantCache.get(itemId) ?? [];
     }
     /**
-     * 从BoothItem的HTML数据中获取变体信息
-     * 直接从variants中获取变体名称，然后从订单中统计销售数据
+     * 获取商品的销量趋势
+     * 区间从该商品第一笔销售开始，到传入订单的最后一天结束（中间没有销量的时间桶补 0）
+     * @param orders 已按时间段过滤的订单
+     * @param mondayAsFirstDay 按周统计时，一周是否从周一开始
      */
-    analyzeVariantsFromOrders(itemId, mainItemName, orders) {
-      const boothItem = this.itemManager.getBoothItem(itemId);
-      if (!boothItem || !boothItem.variants) {
-        return [];
-      }
-      const variantStats = [];
-      const htmlVariants = boothItem.variants;
-      htmlVariants.forEach((htmlVariant) => {
-        const stats = this.calculateVariantStatsFromOrders(itemId, htmlVariant.name, mainItemName, orders);
-        if (stats.totalQuantity > 0) {
-          variantStats.push(stats);
-        }
-      });
-      return variantStats;
-    }
-    /**
-     * 判断订单项是否是主商品的变体
-     */
-    isVariantOfMainItem(item, mainItemId, mainItemName) {
-      if (item.itemId === mainItemId) {
-        return true;
-      }
-      if (item.name.includes(mainItemName) && item.name !== mainItemName) {
-        return true;
-      }
-      return false;
-    }
-    /**
-     * 从订单数据中计算变体的销售统计
-     * 匹配HTML变体名称和订单中的商品名称
-     * 订单格式: "商品名 (变体名)"
-     */
-    calculateVariantStatsFromOrders(itemId, variantName, mainItemName, orders) {
-      let totalQuantity = 0;
-      let totalRevenue = 0;
-      let totalBoothFee = 0;
-      let orderCount = 0;
-      const expectedVariantName = `${mainItemName} (${variantName})`;
+    getItemTrend(itemId, orders, granularity, mondayAsFirstDay = true) {
+      const bucketOf = (date) => {
+        if (granularity === "day") return date;
+        if (granularity === "month") return date.slice(0, 7);
+        const ms = Date.parse(`${date}T00:00:00Z`);
+        const dow = new Date(ms).getUTCDay();
+        const sinceWeekStart = mondayAsFirstDay ? (dow + 6) % 7 : dow;
+        return new Date(ms - sinceWeekStart * DAY_MS).toISOString().slice(0, 10);
+      };
+      const cells = /* @__PURE__ */ new Map();
+      const variantTotals = /* @__PURE__ */ new Map();
+      let firstBucket = null;
+      let lastDate = "";
       orders.forEach((order) => {
-        order.items?.forEach((item) => {
-          if (this.isVariantOfMainItem(item, itemId, mainItemName)) {
-            const orderItemName = item.name;
-            if (orderItemName === expectedVariantName) {
-              const quantity = item.quantity || 0;
-              totalQuantity += quantity;
-              const totalItemsInOrder = order.items.reduce((sum, orderItem) => sum + (orderItem.quantity || 0), 0);
-              if (totalItemsInOrder > 0) {
-                const itemValue = quantity / totalItemsInOrder * order.totalPrice;
-                const orderBoothFee = calculateBoothFee(order.totalPrice, order.createdAt);
-                const itemBoothFee = quantity / totalItemsInOrder * orderBoothFee;
-                totalRevenue += itemValue;
-                totalBoothFee += itemBoothFee;
-              }
-              orderCount += 1;
-            }
+        const date = order.createdAt?.split(" ")[0];
+        if (!date) return;
+        if (date > lastDate) lastDate = date;
+        if (!order.items?.some((item) => item.itemId === itemId)) return;
+        this.allocateOrder(order).forEach((line) => {
+          if (line.item.itemId !== itemId) return;
+          const bucket = bucketOf(date);
+          if (!firstBucket || bucket < firstBucket) firstBucket = bucket;
+          let cell = cells.get(bucket);
+          if (!cell) {
+            cell = { quantity: 0, revenue: 0, byVariant: /* @__PURE__ */ new Map() };
+            cells.set(bucket, cell);
           }
+          const quantity = line.item.quantity || 0;
+          const variantName = line.variant?.name || "默认";
+          cell.quantity += quantity;
+          cell.revenue += line.revenue;
+          cell.byVariant.set(variantName, (cell.byVariant.get(variantName) || 0) + quantity);
+          variantTotals.set(variantName, (variantTotals.get(variantName) || 0) + quantity);
         });
       });
-      const totalNetRevenue = totalRevenue - totalBoothFee;
+      if (!firstBucket) return { buckets: [], quantity: [], revenue: [], variants: [] };
+      const buckets = [];
+      const lastBucket = bucketOf(lastDate);
+      if (granularity === "month") {
+        let [year, month] = firstBucket.split("-").map(Number);
+        while (true) {
+          const key = `${year}-${String(month).padStart(2, "0")}`;
+          if (key > lastBucket) break;
+          buckets.push(key);
+          month += 1;
+          if (month > 12) {
+            month = 1;
+            year += 1;
+          }
+        }
+      } else {
+        const step = granularity === "day" ? DAY_MS : 7 * DAY_MS;
+        for (let ms = Date.parse(`${firstBucket}T00:00:00Z`); ; ms += step) {
+          const key = new Date(ms).toISOString().slice(0, 10);
+          if (key > lastBucket) break;
+          buckets.push(key);
+        }
+      }
+      const ranked = [...variantTotals.entries()].sort((a, b) => b[1] - a[1]).map(([name]) => name);
+      const shown = ranked.length > MAX_TREND_VARIANTS ? ranked.slice(0, MAX_TREND_VARIANTS - 1) : ranked;
+      const shownSet = new Set(shown);
+      const hasOthers = ranked.length > shown.length;
+      const variants = shown.map((name) => ({
+        name,
+        quantity: buckets.map((bucket) => cells.get(bucket)?.byVariant.get(name) || 0)
+      }));
+      if (hasOthers) {
+        variants.push({
+          name: "其他",
+          quantity: buckets.map((bucket) => {
+            let sum = 0;
+            cells.get(bucket)?.byVariant.forEach((quantity, name) => {
+              if (!shownSet.has(name)) sum += quantity;
+            });
+            return sum;
+          })
+        });
+      }
       return {
-        itemId,
-        variantName,
-        totalQuantity,
-        totalRevenue,
-        totalBoothFee,
-        totalNetRevenue,
-        orderCount
+        buckets,
+        quantity: buckets.map((bucket) => cells.get(bucket)?.quantity || 0),
+        revenue: buckets.map((bucket) => Math.round(cells.get(bucket)?.revenue || 0)),
+        variants
       };
     }
     /**
@@ -17063,13 +17258,44 @@
         return this.variantCache;
       }
       this.variantCache.clear();
+      const statsByItem = /* @__PURE__ */ new Map();
+      orders.forEach((order) => {
+        this.allocateOrder(order).forEach((line) => {
+          if (!line.variant) return;
+          let byVariant = statsByItem.get(line.item.itemId);
+          if (!byVariant) {
+            byVariant = /* @__PURE__ */ new Map();
+            statsByItem.set(line.item.itemId, byVariant);
+          }
+          let stats = byVariant.get(line.variant);
+          if (!stats) {
+            stats = {
+              itemId: line.item.itemId,
+              variantName: line.variant.name,
+              totalQuantity: 0,
+              totalRevenue: 0,
+              totalBoothFee: 0,
+              totalNetRevenue: 0,
+              orderCount: 0
+            };
+            byVariant.set(line.variant, stats);
+          }
+          stats.totalQuantity += line.item.quantity || 0;
+          stats.totalRevenue += line.revenue;
+          stats.totalBoothFee += line.boothFee;
+          stats.orderCount += 1;
+        });
+      });
       const allVariantsMap = /* @__PURE__ */ new Map();
-      const allItems = this.itemManager.getAllBoothItems();
-      allItems.forEach((boothItem, itemId) => {
-        const variantStats = this.analyzeVariantsFromOrders(itemId, boothItem.name, orders);
-        if (variantStats.length > 0) {
-          allVariantsMap.set(itemId, variantStats);
-          this.variantCache.set(itemId, variantStats);
+      statsByItem.forEach((byVariant, itemId) => {
+        const boothItem = this.itemManager.getBoothItem(itemId);
+        const ordered = (boothItem?.variants ?? []).map((variant) => byVariant.get(variant)).filter((stats) => !!stats && stats.totalQuantity > 0);
+        ordered.forEach((stats) => {
+          stats.totalNetRevenue = stats.totalRevenue - stats.totalBoothFee;
+        });
+        if (ordered.length > 0) {
+          allVariantsMap.set(itemId, ordered);
+          this.variantCache.set(itemId, ordered);
         }
       });
       this.variantCacheKey = this.makeCacheKey(orders);
@@ -17815,14 +18041,11 @@
           // 清理数据空格
         });
         if (result.errors.length > 0) {
-          logger.error("CSV解析错误:", result.errors);
-          return {
-            success: false,
-            error: `CSV解析错误: ${result.errors.map((e) => e.message).join(", ")}`
-          };
+          logger.warn(`CSV解析出现 ${result.errors.length} 条警告，已忽略:`, result.errors.slice(0, 5));
         }
         if (!result.data || result.data.length === 0) {
-          return { success: false, error: "CSV文件为空或格式错误" };
+          const reason = result.errors.length > 0 ? `: ${result.errors.slice(0, 3).map((e) => e.message).join(", ")}` : "";
+          return { success: false, error: `CSV文件为空或格式错误${reason}` };
         }
         const headers = result.meta.fields || [];
         if (headers.length === 0) {
@@ -17892,41 +18115,6 @@
       } catch (error) {
         logger.error("解析订单行失败:", error);
         return null;
-      }
-    }
-    /**
-     * 流式解析CSV（用于大数据量）
-     */
-    static parseStream(csvText, onChunk, onComplete, onError) {
-      try {
-        Papa.parse(csvText, {
-          header: true,
-          skipEmptyLines: true,
-          transformHeader: (header) => header.trim(),
-          transform: (value) => value.trim(),
-          chunk: (results) => {
-            const orders = [];
-            for (const row of results.data) {
-              const order = this.parseOrderRow(results.meta.fields || [], row);
-              if (order) {
-                orders.push(order);
-              }
-            }
-            if (orders.length > 0) {
-              onChunk(orders);
-            }
-          },
-          complete: () => {
-            onComplete();
-          },
-          error: (error) => {
-            logger.error("流式解析错误:", error);
-            onError(error.message);
-          }
-        });
-      } catch (error) {
-        logger.error("流式解析失败:", error);
-        onError(`流式解析失败: ${error}`);
       }
     }
   }
@@ -18055,6 +18243,8 @@
   let exchangeRates = {};
   let lastUpdateTime = 0;
   let updateTime = null;
+  let usingDefaultRates = false;
+  const REQUEST_TIMEOUT = 1e4;
   class CurrencyManager {
     /**
      * 从JPY转换到目标货币
@@ -18083,27 +18273,12 @@
       return jpyAmount * rate;
     }
     /**
-     * 格式化货币显示
-     */
-    static formatCurrency(amount, currencyType) {
-      const formatters2 = {
-        JPY: new Intl.NumberFormat("ja-JP", { style: "currency", currency: "JPY" }),
-        CNY: new Intl.NumberFormat("zh-CN", { style: "currency", currency: "CNY" }),
-        USD: new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }),
-        EUR: new Intl.NumberFormat("de-DE", { style: "currency", currency: "EUR" }),
-        GBP: new Intl.NumberFormat("en-GB", { style: "currency", currency: "GBP" }),
-        KRW: new Intl.NumberFormat("ko-KR", { style: "currency", currency: "KRW" }),
-        HKD: new Intl.NumberFormat("zh-HK", { style: "currency", currency: "HKD" }),
-        TWD: new Intl.NumberFormat("zh-TW", { style: "currency", currency: "TWD" })
-      };
-      return formatters2[currencyType].format(amount);
-    }
-    /**
      * 格式化货币显示（带货币代码）
      */
     static formatCurrencyWithCode(amount, currencyType) {
       const symbol = this.getCurrencySymbol(currencyType);
-      return `${symbol}${amount.toLocaleString()}`;
+      const fractionDigits = currencyType === "JPY" || currencyType === "KRW" ? 0 : 2;
+      return `${symbol}${amount.toLocaleString(void 0, { maximumFractionDigits: fractionDigits })}`;
     }
     /**
      * 获取货币符号
@@ -18146,7 +18321,7 @@
      */
     static updateExchangeRates(rates) {
       exchangeRates = { ...exchangeRates, ...rates };
-      lastUpdateTime = Date.now();
+      lastUpdateTime = usingDefaultRates ? 0 : Date.now();
     }
     /**
      * 获取缓存的汇率
@@ -18186,6 +18361,10 @@
           _GM_xmlhttpRequest({
             method: "GET",
             url: "https://api.exchangerate-api.com/v4/latest/JPY",
+            timeout: REQUEST_TIMEOUT,
+            ontimeout: function() {
+              reject(new Error("获取汇率超时"));
+            },
             onload: function(response2) {
               if (response2.status === 200) {
                 try {
@@ -18218,9 +18397,14 @@
           TWD: response.rates.TWD || 0
         };
         updateTime = response.date;
+        usingDefaultRates = false;
         return rates;
       } catch (error) {
         logger.error("获取汇率失败:", error);
+        usingDefaultRates = true;
+        if (exchangeRates.CNY) {
+          return { JPY: 1, ...exchangeRates };
+        }
         return {
           JPY: 1,
           CNY: 0.048,
@@ -18255,9 +18439,9 @@
       updateTime = null;
     }
   }
-  const _hoisted_1$j = { key: 0 };
-  const _hoisted_2$h = { key: 1 };
-  const _sfc_main$l = /* @__PURE__ */ vue.defineComponent({
+  const _hoisted_1$m = { key: 0 };
+  const _hoisted_2$k = { key: 1 };
+  const _sfc_main$o = /* @__PURE__ */ vue.defineComponent({
     __name: "TableCell",
     props: {
       item: {},
@@ -18274,18 +18458,18 @@
         return value;
       };
       return (_ctx, _cache) => {
-        return _ctx.column.render ? (vue.openBlock(), vue.createElementBlock("span", _hoisted_1$j, [
+        return _ctx.column.render ? (vue.openBlock(), vue.createElementBlock("span", _hoisted_1$m, [
           (vue.openBlock(), vue.createBlock(vue.resolveDynamicComponent(_ctx.column.render), {
             item: _ctx.item,
             column: _ctx.column,
             "privacy-mode": _ctx.privacyMode
           }, null, 8, ["item", "column", "privacy-mode"]))
-        ])) : (vue.openBlock(), vue.createElementBlock("span", _hoisted_2$h, vue.toDisplayString(getCellValue()), 1));
+        ])) : (vue.openBlock(), vue.createElementBlock("span", _hoisted_2$k, vue.toDisplayString(getCellValue()), 1));
       };
     }
   });
-  const _hoisted_1$i = { class: "table-content" };
-  const _sfc_main$k = /* @__PURE__ */ vue.defineComponent({
+  const _hoisted_1$l = { class: "table-content" };
+  const _sfc_main$n = /* @__PURE__ */ vue.defineComponent({
     __name: "TableBody",
     props: {
       data: {},
@@ -18298,7 +18482,7 @@
         return `cell-${columnKey}`;
       };
       return (_ctx, _cache) => {
-        return vue.openBlock(), vue.createElementBlock("div", _hoisted_1$i, [
+        return vue.openBlock(), vue.createElementBlock("div", _hoisted_1$l, [
           (vue.openBlock(true), vue.createElementBlock(vue.Fragment, null, vue.renderList(_ctx.data, (item, index2) => {
             return vue.openBlock(), vue.createElementBlock("div", {
               key: _ctx.getItemKey(item, index2),
@@ -18315,7 +18499,7 @@
                     column,
                     index: index2
                   }, () => [
-                    vue.createVNode(_sfc_main$l, {
+                    vue.createVNode(_sfc_main$o, {
                       item,
                       column,
                       "privacy-mode": _ctx.privacyMode
@@ -18336,28 +18520,28 @@
     }
     return target;
   };
-  const TableBody = /* @__PURE__ */ _export_sfc(_sfc_main$k, [["__scopeId", "data-v-a9fcc20e"]]);
-  const _hoisted_1$h = { class: "empty-state" };
-  const _hoisted_2$g = { class: "empty-icon" };
-  const _hoisted_3$g = { class: "empty-text" };
-  const _hoisted_4$e = { class: "empty-hint" };
-  const _sfc_main$j = /* @__PURE__ */ vue.defineComponent({
+  const TableBody = /* @__PURE__ */ _export_sfc(_sfc_main$n, [["__scopeId", "data-v-a9fcc20e"]]);
+  const _hoisted_1$k = { class: "empty-state" };
+  const _hoisted_2$j = { class: "empty-icon" };
+  const _hoisted_3$j = { class: "empty-text" };
+  const _hoisted_4$h = { class: "empty-hint" };
+  const _sfc_main$m = /* @__PURE__ */ vue.defineComponent({
     __name: "TableEmptyState",
     props: {
       config: {}
     },
     setup(__props) {
       return (_ctx, _cache) => {
-        return vue.openBlock(), vue.createElementBlock("div", _hoisted_1$h, [
-          vue.createElementVNode("div", _hoisted_2$g, vue.toDisplayString(_ctx.config.icon), 1),
-          vue.createElementVNode("div", _hoisted_3$g, vue.toDisplayString(_ctx.config.text), 1),
-          vue.createElementVNode("div", _hoisted_4$e, vue.toDisplayString(_ctx.config.hint), 1)
+        return vue.openBlock(), vue.createElementBlock("div", _hoisted_1$k, [
+          vue.createElementVNode("div", _hoisted_2$j, vue.toDisplayString(_ctx.config.icon), 1),
+          vue.createElementVNode("div", _hoisted_3$j, vue.toDisplayString(_ctx.config.text), 1),
+          vue.createElementVNode("div", _hoisted_4$h, vue.toDisplayString(_ctx.config.hint), 1)
         ]);
       };
     }
   });
-  const TableEmptyState = /* @__PURE__ */ _export_sfc(_sfc_main$j, [["__scopeId", "data-v-09fe5d20"]]);
-  const _sfc_main$i = /* @__PURE__ */ vue.defineComponent({
+  const TableEmptyState = /* @__PURE__ */ _export_sfc(_sfc_main$m, [["__scopeId", "data-v-09fe5d20"]]);
+  const _sfc_main$l = /* @__PURE__ */ vue.defineComponent({
     __name: "index",
     props: {
       value: {},
@@ -18389,11 +18573,11 @@
       };
     }
   });
-  const MaskedText = /* @__PURE__ */ _export_sfc(_sfc_main$i, [["__scopeId", "data-v-38e65878"]]);
-  const _hoisted_1$g = { class: "table-header" };
-  const _hoisted_2$f = { class: "table-info" };
-  const _hoisted_3$f = { class: "item-count" };
-  const _sfc_main$h = /* @__PURE__ */ vue.defineComponent({
+  const MaskedText = /* @__PURE__ */ _export_sfc(_sfc_main$l, [["__scopeId", "data-v-38e65878"]]);
+  const _hoisted_1$j = { class: "table-header" };
+  const _hoisted_2$i = { class: "table-info" };
+  const _hoisted_3$i = { class: "item-count" };
+  const _sfc_main$k = /* @__PURE__ */ vue.defineComponent({
     __name: "TableHeader",
     props: {
       title: {},
@@ -18402,10 +18586,10 @@
     },
     setup(__props) {
       return (_ctx, _cache) => {
-        return vue.openBlock(), vue.createElementBlock("div", _hoisted_1$g, [
+        return vue.openBlock(), vue.createElementBlock("div", _hoisted_1$j, [
           vue.createElementVNode("h3", null, vue.toDisplayString(_ctx.title), 1),
-          vue.createElementVNode("div", _hoisted_2$f, [
-            vue.createElementVNode("span", _hoisted_3$f, [
+          vue.createElementVNode("div", _hoisted_2$i, [
+            vue.createElementVNode("span", _hoisted_3$i, [
               vue.createVNode(MaskedText, {
                 value: _ctx.info.totalItems,
                 masked: _ctx.privacyMode
@@ -18418,16 +18602,16 @@
       };
     }
   });
-  const TableHeader = /* @__PURE__ */ _export_sfc(_sfc_main$h, [["__scopeId", "data-v-2985fc97"]]);
-  const _hoisted_1$f = { class: "table-header-row" };
-  const _sfc_main$g = /* @__PURE__ */ vue.defineComponent({
+  const TableHeader = /* @__PURE__ */ _export_sfc(_sfc_main$k, [["__scopeId", "data-v-2985fc97"]]);
+  const _hoisted_1$i = { class: "table-header-row" };
+  const _sfc_main$j = /* @__PURE__ */ vue.defineComponent({
     __name: "TableHeaderRow",
     props: {
       columns: {}
     },
     setup(__props) {
       return (_ctx, _cache) => {
-        return vue.openBlock(), vue.createElementBlock("div", _hoisted_1$f, [
+        return vue.openBlock(), vue.createElementBlock("div", _hoisted_1$i, [
           (vue.openBlock(true), vue.createElementBlock(vue.Fragment, null, vue.renderList(_ctx.columns, (column) => {
             return vue.openBlock(), vue.createElementBlock("div", {
               key: column.key,
@@ -18439,21 +18623,21 @@
       };
     }
   });
-  const TableHeaderRow = /* @__PURE__ */ _export_sfc(_sfc_main$g, [["__scopeId", "data-v-d01cfb85"]]);
-  const _hoisted_1$e = { class: "pagination" };
-  const _hoisted_2$e = { class: "pagination-controls" };
-  const _hoisted_3$e = ["disabled"];
-  const _hoisted_4$d = { class: "page-numbers" };
-  const _hoisted_5$c = ["onClick"];
-  const _hoisted_6$a = ["disabled"];
-  const _hoisted_7$a = { class: "pagination-info" };
-  const _hoisted_8$9 = {
+  const TableHeaderRow = /* @__PURE__ */ _export_sfc(_sfc_main$j, [["__scopeId", "data-v-d01cfb85"]]);
+  const _hoisted_1$h = { class: "pagination" };
+  const _hoisted_2$h = { class: "pagination-controls" };
+  const _hoisted_3$h = ["disabled"];
+  const _hoisted_4$g = { class: "page-numbers" };
+  const _hoisted_5$e = ["onClick"];
+  const _hoisted_6$c = ["disabled"];
+  const _hoisted_7$c = { class: "pagination-info" };
+  const _hoisted_8$b = {
     key: 0,
     class: "page-info"
   };
-  const _hoisted_9$8 = { class: "page-current" };
-  const _hoisted_10$6 = { class: "page-total" };
-  const _sfc_main$f = /* @__PURE__ */ vue.defineComponent({
+  const _hoisted_9$a = { class: "page-current" };
+  const _hoisted_10$8 = { class: "page-total" };
+  const _sfc_main$i = /* @__PURE__ */ vue.defineComponent({
     __name: "TablePagination",
     props: {
       currentPage: {},
@@ -18495,16 +18679,16 @@
         return pages;
       };
       return (_ctx, _cache) => {
-        return vue.openBlock(), vue.createElementBlock("div", _hoisted_1$e, [
-          vue.createElementVNode("div", _hoisted_2$e, [
+        return vue.openBlock(), vue.createElementBlock("div", _hoisted_1$h, [
+          vue.createElementVNode("div", _hoisted_2$h, [
             vue.createElementVNode("button", {
               onClick: _cache[0] || (_cache[0] = //@ts-ignore
               (...args) => _ctx.goToPrevPage && _ctx.goToPrevPage(...args)),
               disabled: _ctx.currentPage === 1,
               class: "booth-btn booth-btn-secondary booth-btn-sm",
               title: "上一页"
-            }, " ‹ ", 8, _hoisted_3$e),
-            vue.createElementVNode("div", _hoisted_4$d, [
+            }, " ‹ ", 8, _hoisted_3$h),
+            vue.createElementVNode("div", _hoisted_4$g, [
               (vue.openBlock(true), vue.createElementBlock(vue.Fragment, null, vue.renderList(getVisiblePages(), (page) => {
                 return vue.openBlock(), vue.createElementBlock("button", {
                   key: page,
@@ -18514,7 +18698,7 @@
                     "booth-btn-secondary": page !== -1 && _ctx.currentPage !== page
                   }]),
                   onClick: ($event) => page === -1 ? null : _ctx.goToPage(page)
-                }, vue.toDisplayString(page === -1 ? "..." : _ctx.privacyMode ? "***" : page), 11, _hoisted_5$c);
+                }, vue.toDisplayString(page === -1 ? "..." : _ctx.privacyMode ? "***" : page), 11, _hoisted_5$e);
               }), 128))
             ]),
             vue.createElementVNode("button", {
@@ -18523,14 +18707,14 @@
               disabled: _ctx.currentPage === _ctx.totalPages,
               class: "booth-btn booth-btn-secondary booth-btn-sm",
               title: "下一页"
-            }, " › ", 8, _hoisted_6$a)
+            }, " › ", 8, _hoisted_6$c)
           ]),
-          vue.createElementVNode("div", _hoisted_7$a, [
-            _ctx.totalPages > 0 ? (vue.openBlock(), vue.createElementBlock("span", _hoisted_8$9, [
+          vue.createElementVNode("div", _hoisted_7$c, [
+            _ctx.totalPages > 0 ? (vue.openBlock(), vue.createElementBlock("span", _hoisted_8$b, [
               _cache[2] || (_cache[2] = vue.createTextVNode(" 第 ", -1)),
-              vue.createElementVNode("span", _hoisted_9$8, vue.toDisplayString(_ctx.privacyMode ? "***" : _ctx.currentPage), 1),
+              vue.createElementVNode("span", _hoisted_9$a, vue.toDisplayString(_ctx.privacyMode ? "***" : _ctx.currentPage), 1),
               _cache[3] || (_cache[3] = vue.createTextVNode(" 页，共 ", -1)),
-              vue.createElementVNode("span", _hoisted_10$6, vue.toDisplayString(_ctx.privacyMode ? "***" : _ctx.totalPages), 1),
+              vue.createElementVNode("span", _hoisted_10$8, vue.toDisplayString(_ctx.privacyMode ? "***" : _ctx.totalPages), 1),
               _cache[4] || (_cache[4] = vue.createTextVNode(" 页 ", -1))
             ])) : vue.createCommentVNode("", true)
           ])
@@ -18538,7 +18722,7 @@
       };
     }
   });
-  const TablePagination = /* @__PURE__ */ _export_sfc(_sfc_main$f, [["__scopeId", "data-v-8cac1dac"]]);
+  const TablePagination = /* @__PURE__ */ _export_sfc(_sfc_main$i, [["__scopeId", "data-v-8cac1dac"]]);
   function useTableConfig(data2, display, config, currentPage, totalPages, goToPage, goToPrevPage, goToNextPage) {
     const tableClasses = vue.computed(() => {
       const classes = ["data-table"];
@@ -18633,7 +18817,7 @@
       maskNumber
     };
   }
-  const _sfc_main$e = /* @__PURE__ */ vue.defineComponent({
+  const _sfc_main$h = /* @__PURE__ */ vue.defineComponent({
     __name: "index",
     props: {
       data: {},
@@ -18726,7 +18910,7 @@
                     column,
                     index: index2
                   }, () => [
-                    vue.createVNode(_sfc_main$l, {
+                    vue.createVNode(_sfc_main$o, {
                       item,
                       column,
                       "privacy-mode": privacyMode.value
@@ -18755,1880 +18939,7 @@
       };
     }
   });
-  const DataTable = /* @__PURE__ */ _export_sfc(_sfc_main$e, [["__scopeId", "data-v-d200fb90"]]);
-  const _hoisted_1$d = { class: "item-icon-container" };
-  const _hoisted_2$d = ["src", "alt"];
-  const _hoisted_3$d = {
-    key: 1,
-    class: "privacy-icon"
-  };
-  const _hoisted_4$c = ["width", "height"];
-  const _sfc_main$d = /* @__PURE__ */ vue.defineComponent({
-    __name: "index",
-    props: {
-      itemId: {},
-      items: {},
-      size: { default: "32px" },
-      alt: { default: "商品图标" },
-      privacyMode: { type: Boolean, default: false }
-    },
-    setup(__props) {
-      vue.useCssVars((_ctx) => ({
-        "4fe4d4ec": _ctx.size
-      }));
-      const props = __props;
-      const iconUrl = vue.ref("");
-      const iconSize = vue.computed(() => {
-        const size = parseInt(props.size);
-        return size;
-      });
-      const loadIcon = () => {
-        if (!props.itemId && (!props.items || props.items.length === 0)) {
-          iconUrl.value = "";
-          return;
-        }
-        let targetItemId = props.itemId;
-        if (!targetItemId && props.items && props.items.length > 0) {
-          targetItemId = props.items[0].itemId;
-        }
-        if (targetItemId) {
-          const itemManager2 = ItemManager.getInstance();
-          const iconUrlFromManager = itemManager2.getItemIcon(targetItemId);
-          iconUrl.value = iconUrlFromManager;
-        } else {
-          iconUrl.value = "";
-        }
-      };
-      const onImageError = () => {
-        iconUrl.value = "";
-      };
-      vue.watch(() => [props.itemId, props.items], () => {
-        loadIcon();
-      }, { deep: true });
-      vue.onMounted(() => {
-        loadIcon();
-      });
-      return (_ctx, _cache) => {
-        return vue.openBlock(), vue.createElementBlock("div", _hoisted_1$d, [
-          !props.privacyMode && iconUrl.value ? (vue.openBlock(), vue.createElementBlock("img", {
-            key: 0,
-            src: iconUrl.value,
-            alt: _ctx.alt,
-            onError: onImageError,
-            class: "item-icon"
-          }, null, 40, _hoisted_2$d)) : (vue.openBlock(), vue.createElementBlock("div", _hoisted_3$d, [
-            (vue.openBlock(), vue.createElementBlock("svg", {
-              width: iconSize.value,
-              height: iconSize.value,
-              viewBox: "0 0 16 16",
-              fill: "none"
-            }, _cache[0] || (_cache[0] = [
-              vue.createElementVNode("rect", {
-                width: "16",
-                height: "16",
-                rx: "2",
-                fill: "#f3f4f6"
-              }, null, -1),
-              vue.createElementVNode("path", {
-                d: "M8 3c-2.76 0-5 2.24-5 5s2.24 5 5 5 5-2.24 5-5-2.24-5-5-5zm0 7.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z",
-                fill: "#9ca3af"
-              }, null, -1)
-            ]), 8, _hoisted_4$c))
-          ]))
-        ]);
-      };
-    }
-  });
-  const ItemIcon = /* @__PURE__ */ _export_sfc(_sfc_main$d, [["__scopeId", "data-v-d70e735f"]]);
-  const _hoisted_1$c = { class: "modal-header" };
-  const _hoisted_2$c = { class: "modal-title" };
-  const _hoisted_3$c = ["title"];
-  const _hoisted_4$b = { class: "modal-body" };
-  const _hoisted_5$b = {
-    key: 0,
-    class: "modal-footer"
-  };
-  const _sfc_main$c = /* @__PURE__ */ vue.defineComponent({
-    __name: "index",
-    props: {
-      visible: { type: Boolean },
-      title: { default: "" },
-      closeButtonTitle: { default: "关闭" },
-      closeOnOverlayClick: { type: Boolean, default: true },
-      size: { default: "medium" }
-    },
-    emits: ["close", "update:visible"],
-    setup(__props, { emit: __emit }) {
-      const props = __props;
-      const emit = __emit;
-      const slots = vue.useSlots();
-      const handleClose = () => {
-        emit("close");
-        emit("update:visible", false);
-      };
-      const handleOverlayClick = () => {
-        if (props.closeOnOverlayClick) {
-          handleClose();
-        }
-      };
-      const modalSizeClass = vue.computed(() => {
-        return `modal-${props.size}`;
-      });
-      return (_ctx, _cache) => {
-        return _ctx.visible ? (vue.openBlock(), vue.createElementBlock("div", {
-          key: 0,
-          class: "modal-overlay",
-          onClick: handleOverlayClick
-        }, [
-          vue.createElementVNode("div", {
-            class: vue.normalizeClass(["modal-content", modalSizeClass.value]),
-            onClick: _cache[0] || (_cache[0] = vue.withModifiers(() => {
-            }, ["stop"]))
-          }, [
-            vue.createElementVNode("div", _hoisted_1$c, [
-              vue.createElementVNode("h3", _hoisted_2$c, vue.toDisplayString(_ctx.title), 1),
-              vue.createElementVNode("button", {
-                onClick: handleClose,
-                class: "booth-btn booth-btn-ghost booth-btn-icon booth-btn-sm",
-                title: _ctx.closeButtonTitle
-              }, " × ", 8, _hoisted_3$c)
-            ]),
-            vue.createElementVNode("div", _hoisted_4$b, [
-              vue.renderSlot(_ctx.$slots, "default", {}, void 0, true)
-            ]),
-            vue.unref(slots).footer ? (vue.openBlock(), vue.createElementBlock("div", _hoisted_5$b, [
-              vue.renderSlot(_ctx.$slots, "footer", {}, void 0, true)
-            ])) : vue.createCommentVNode("", true)
-          ], 2)
-        ])) : vue.createCommentVNode("", true);
-      };
-    }
-  });
-  const Modal = /* @__PURE__ */ _export_sfc(_sfc_main$c, [["__scopeId", "data-v-45c66fea"]]);
-  const _hoisted_1$b = { class: "selector-container" };
-  const _hoisted_2$b = { class: "selector-controls" };
-  const _hoisted_3$b = ["disabled", "onClick"];
-  const _sfc_main$b = /* @__PURE__ */ vue.defineComponent({
-    __name: "index",
-    props: {
-      options: {},
-      modelValue: {},
-      multiple: { type: Boolean, default: false },
-      allowDeselect: { type: Boolean, default: false },
-      class: { default: "" }
-    },
-    emits: ["update:modelValue", "change"],
-    setup(__props, { emit: __emit }) {
-      const props = __props;
-      const emit = __emit;
-      const isSelected = (value) => {
-        if (props.multiple) {
-          return Array.isArray(props.modelValue) && props.modelValue.includes(value);
-        } else {
-          return props.modelValue === value;
-        }
-      };
-      const handleOptionClick = (value) => {
-        let newValue;
-        if (props.multiple) {
-          const currentValues = Array.isArray(props.modelValue) ? props.modelValue : [];
-          if (currentValues.includes(value)) {
-            if (props.allowDeselect) {
-              newValue = currentValues.filter((v) => v !== value);
-            } else {
-              return;
-            }
-          } else {
-            newValue = [...currentValues, value];
-          }
-        } else {
-          if (props.modelValue === value) {
-            if (props.allowDeselect) {
-              newValue = "";
-            } else {
-              return;
-            }
-          } else {
-            newValue = value;
-          }
-        }
-        emit("update:modelValue", newValue);
-        emit("change", newValue);
-      };
-      return (_ctx, _cache) => {
-        return vue.openBlock(), vue.createElementBlock("div", _hoisted_1$b, [
-          vue.createElementVNode("div", _hoisted_2$b, [
-            (vue.openBlock(true), vue.createElementBlock(vue.Fragment, null, vue.renderList(_ctx.options, (option, index2) => {
-              return vue.openBlock(), vue.createElementBlock("button", {
-                key: option.value,
-                class: vue.normalizeClass(["booth-btn", "booth-btn-sm", {
-                  "booth-btn-primary": isSelected(option.value),
-                  "booth-btn-ghost": !isSelected(option.value),
-                  "disabled": option.disabled
-                }]),
-                disabled: option.disabled,
-                onClick: ($event) => handleOptionClick(option.value)
-              }, vue.toDisplayString(option.label), 11, _hoisted_3$b);
-            }), 128))
-          ])
-        ]);
-      };
-    }
-  });
-  const Selector = /* @__PURE__ */ _export_sfc(_sfc_main$b, [["__scopeId", "data-v-595fdcdb"]]);
-  const _hoisted_1$a = {
-    key: 0,
-    class: "favorites-cell"
-  };
-  const _hoisted_2$a = {
-    key: 1,
-    class: "no-favorites"
-  };
-  const _hoisted_3$a = {
-    key: 5,
-    class: "price-cell"
-  };
-  const _hoisted_4$a = { class: "price-main" };
-  const _hoisted_5$a = {
-    key: 0,
-    class: "price-converted"
-  };
-  const _hoisted_6$9 = {
-    key: 6,
-    class: "price-cell"
-  };
-  const _hoisted_7$9 = { class: "price-main" };
-  const _hoisted_8$8 = {
-    key: 0,
-    class: "price-converted"
-  };
-  const _hoisted_9$7 = {
-    key: 7,
-    class: "price-cell"
-  };
-  const _hoisted_10$5 = { class: "price-main" };
-  const _hoisted_11$5 = {
-    key: 0,
-    class: "price-converted"
-  };
-  const _hoisted_12$5 = ["href"];
-  const _hoisted_13$5 = {
-    key: 1,
-    class: "item-link-masked"
-  };
-  const _hoisted_14$5 = {
-    key: 2,
-    class: "no-link"
-  };
-  const _hoisted_15$5 = ["disabled", "onClick"];
-  const _hoisted_16$4 = {
-    key: 0,
-    class: "sales-details"
-  };
-  const _hoisted_17$3 = { class: "item-info" };
-  const _hoisted_18$3 = { class: "item-icon" };
-  const _hoisted_19$3 = { class: "item-details" };
-  const _hoisted_20$2 = { class: "item-header" };
-  const _hoisted_21$2 = { class: "item-id" };
-  const _hoisted_22$2 = { class: "item-meta" };
-  const _hoisted_23$1 = { class: "meta-left" };
-  const _hoisted_24 = {
-    key: 0,
-    class: "item-state"
-  };
-  const _hoisted_25 = ["href"];
-  const _hoisted_26 = {
-    key: 0,
-    class: "meta-right"
-  };
-  const _hoisted_27 = { class: "favorites-item" };
-  const _hoisted_28 = { class: "sales-summary" };
-  const _hoisted_29 = { class: "summary-item" };
-  const _hoisted_30 = { class: "summary-value" };
-  const _hoisted_31 = { class: "summary-item" };
-  const _hoisted_32 = { class: "summary-value" };
-  const _hoisted_33 = { class: "summary-item" };
-  const _hoisted_34 = { class: "summary-value" };
-  const _hoisted_35 = {
-    key: 0,
-    class: "variant-sales"
-  };
-  const _hoisted_36 = { class: "variant-summary" };
-  const _hoisted_37 = { class: "summary-stats" };
-  const _hoisted_38 = { class: "summary-stat" };
-  const _hoisted_39 = { class: "summary-stat" };
-  const _hoisted_40 = { class: "summary-stat" };
-  const _hoisted_41 = { class: "variant-list" };
-  const _hoisted_42 = { class: "variant-info" };
-  const _hoisted_43 = { class: "variant-details" };
-  const _hoisted_44 = { class: "variant-name" };
-  const _hoisted_45 = {
-    key: 0,
-    class: "variant-source"
-  };
-  const _hoisted_46 = { class: "variant-stats" };
-  const _hoisted_47 = { class: "variant-quantity" };
-  const _hoisted_48 = { class: "variant-revenue" };
-  const _sfc_main$a = /* @__PURE__ */ vue.defineComponent({
-    __name: "index",
-    props: {
-      userSettings: {},
-      selectedPeriod: {},
-      customRange: {},
-      targetCurrency: {}
-    },
-    setup(__props) {
-      const props = __props;
-      const showSalesModal = vue.ref(false);
-      const selectedItem = vue.ref(null);
-      const sortMode = vue.ref("original");
-      const dataLoader2 = DataLoader.getInstance();
-      const orders = vue.computed(() => dataLoader2.getOrders());
-      const filteredOrders = vue.computed(() => {
-        if (orders.value.length === 0) return [];
-        const result = DataAnalyzer.filterOrdersByPeriod(orders.value, {
-          period: props.selectedPeriod || "all",
-          customRange: props.customRange
-        }, props.userSettings);
-        return result;
-      });
-      const items = vue.computed(() => {
-        const itemManager2 = ItemManager.getInstance();
-        const orderManager = OrderManager.getInstance();
-        itemManager2.getDataVersion();
-        const allBoothItems = itemManager2.getAllBoothItems();
-        const salesStatsMap = orderManager.getAllItemSalesStats(filteredOrders.value);
-        const variantStatsMap = orderManager.preprocessAllItemVariants(filteredOrders.value);
-        const result = [];
-        allBoothItems.forEach((boothItem, itemId) => {
-          const salesStats = salesStatsMap.get(itemId) || {
-            totalQuantity: 0,
-            totalRevenue: 0,
-            totalBoothFee: 0,
-            totalNetRevenue: 0,
-            orderCount: 0
-          };
-          const variantStats = variantStatsMap.get(itemId) || [];
-          result.push({
-            itemId,
-            item: boothItem,
-            salesStats,
-            variantStats
-          });
-        });
-        return result;
-      });
-      const sortedItems = vue.computed(() => {
-        if (sortMode.value === "original") {
-          return items.value;
-        } else if (sortMode.value === "sales") {
-          return [...items.value].sort((a, b) => b.salesStats.totalQuantity - a.salesStats.totalQuantity);
-        } else if (sortMode.value === "revenue") {
-          return [...items.value].sort((a, b) => b.salesStats.totalRevenue - a.salesStats.totalRevenue);
-        }
-        return items.value;
-      });
-      const sortOptions = [
-        { value: "original", label: "默认" },
-        { value: "sales", label: "销量" },
-        { value: "revenue", label: "收入" }
-      ];
-      const handleSortChange = (value) => {
-        if (typeof value === "string" || typeof value === "number") {
-          sortMode.value = value;
-        }
-      };
-      const itemColumns = [
-        { key: "itemId", label: "商品ID", width: "80px" },
-        { key: "icon", label: "图标", width: "60px" },
-        { key: "name", label: "商品名称", width: "300px" },
-        { key: "favorites", label: "点赞数", width: "80px" },
-        { key: "totalQuantity", label: "销量", width: "80px" },
-        { key: "totalRevenue", label: "总收入", width: "100px" },
-        { key: "totalBoothFee", label: "手续费", width: "80px" },
-        { key: "totalNetRevenue", label: "净收入", width: "100px" },
-        { key: "link", label: "链接", width: "120px" },
-        { key: "action", label: "操作", width: "100px" }
-      ];
-      const tableConfig = vue.computed(() => ({
-        pageSize: 50,
-        privacyMode: props.userSettings?.privacyMode || false,
-        scrollable: false,
-        showPagination: true,
-        getItemKey: (item) => item.itemId
-      }));
-      const displayConfig = {
-        title: "商品列表",
-        itemLabel: "个商品",
-        emptyIcon: "📦",
-        emptyText: "暂无商品数据",
-        emptyHint: "请先加载数据"
-      };
-      const getItemVariants = (itemId) => {
-        const item = items.value.find((item2) => item2.itemId === itemId);
-        return item?.variantStats || [];
-      };
-      const getVariantTotalQuantity = (itemId) => {
-        const variants = getItemVariants(itemId);
-        return variants.reduce((sum, variant) => sum + variant.totalQuantity, 0);
-      };
-      const getVariantTotalRevenue = (itemId) => {
-        const variants = getItemVariants(itemId);
-        return variants.reduce((sum, variant) => sum + variant.totalRevenue, 0);
-      };
-      const getVariantSalesStats = (itemId, variantName) => {
-        const variants = getItemVariants(itemId);
-        return variants.find((variant) => variant.variantName === variantName);
-      };
-      const showSalesDetails = (item) => {
-        selectedItem.value = item;
-        showSalesModal.value = true;
-      };
-      const closeSalesModal = () => {
-        showSalesModal.value = false;
-        selectedItem.value = null;
-      };
-      const formatJPY = (price) => {
-        return CurrencyManager.formatCurrencyWithCode(price, "JPY");
-      };
-      return (_ctx, _cache) => {
-        return vue.openBlock(), vue.createElementBlock(vue.Fragment, null, [
-          vue.createVNode(DataTable, {
-            data: sortedItems.value,
-            columns: itemColumns,
-            config: tableConfig.value,
-            display: displayConfig
-          }, {
-            "header-controls": vue.withCtx(() => [
-              vue.createVNode(Selector, {
-                modelValue: sortMode.value,
-                "onUpdate:modelValue": _cache[0] || (_cache[0] = ($event) => sortMode.value = $event),
-                options: sortOptions,
-                onChange: handleSortChange
-              }, null, 8, ["modelValue"])
-            ]),
-            cell: vue.withCtx(({ item, column }) => [
-              column.key === "itemId" ? (vue.openBlock(), vue.createBlock(MaskedText, {
-                key: 0,
-                value: item.itemId,
-                masked: props.userSettings?.privacyMode || false
-              }, null, 8, ["value", "masked"])) : column.key === "icon" ? (vue.openBlock(), vue.createBlock(ItemIcon, {
-                key: 1,
-                "item-id": item.itemId,
-                size: "40px",
-                "privacy-mode": props.userSettings?.privacyMode || false
-              }, null, 8, ["item-id", "privacy-mode"])) : column.key === "name" ? (vue.openBlock(), vue.createBlock(MaskedText, {
-                key: 2,
-                value: item.item.name,
-                masked: props.userSettings?.privacyMode || false,
-                "mask-char": "商品"
-              }, null, 8, ["value", "masked"])) : column.key === "favorites" ? (vue.openBlock(), vue.createElementBlock(vue.Fragment, { key: 3 }, [
-                item.item.favorites > 0 ? (vue.openBlock(), vue.createElementBlock("div", _hoisted_1$a, [
-                  _cache[1] || (_cache[1] = vue.createElementVNode("svg", {
-                    class: "heart-icon",
-                    viewBox: "0 0 16 16",
-                    fill: "currentColor"
-                  }, [
-                    vue.createElementVNode("path", { d: "M8 1.314C12.438-3.248 23.534 4.735 8 15-7.534 4.736 3.562-3.248 8 1.314z" })
-                  ], -1)),
-                  vue.createVNode(MaskedText, {
-                    value: item.item.favorites || 0,
-                    masked: props.userSettings?.privacyMode || false
-                  }, null, 8, ["value", "masked"])
-                ])) : (vue.openBlock(), vue.createElementBlock("span", _hoisted_2$a, "-"))
-              ], 64)) : column.key === "totalQuantity" ? (vue.openBlock(), vue.createBlock(MaskedText, {
-                key: 4,
-                value: vue.unref(getNestedValue)(item, "salesStats.totalQuantity") || 0,
-                masked: props.userSettings?.privacyMode || false
-              }, null, 8, ["value", "masked"])) : column.key === "totalRevenue" ? (vue.openBlock(), vue.createElementBlock("div", _hoisted_3$a, [
-                vue.createElementVNode("div", _hoisted_4$a, [
-                  vue.createVNode(MaskedText, {
-                    value: formatJPY(vue.unref(getNestedValue)(item, "salesStats.totalRevenue") || 0),
-                    masked: props.userSettings?.privacyMode || false
-                  }, null, 8, ["value", "masked"])
-                ]),
-                !(props.userSettings?.privacyMode || false) && vue.unref(getNestedValue)(item, "salesStats.totalRevenue") && _ctx.targetCurrency && vue.unref(CurrencyManager).formatConverted(vue.unref(getNestedValue)(item, "salesStats.totalRevenue"), _ctx.targetCurrency) ? (vue.openBlock(), vue.createElementBlock("div", _hoisted_5$a, vue.toDisplayString(vue.unref(CurrencyManager).formatConverted(
-                  vue.unref(getNestedValue)(item, "salesStats.totalRevenue"),
-                  _ctx.targetCurrency
-                )), 1)) : vue.createCommentVNode("", true)
-              ])) : column.key === "totalBoothFee" ? (vue.openBlock(), vue.createElementBlock("div", _hoisted_6$9, [
-                vue.createElementVNode("div", _hoisted_7$9, [
-                  vue.createVNode(MaskedText, {
-                    value: formatJPY(vue.unref(getNestedValue)(item, "salesStats.totalBoothFee") || 0),
-                    masked: props.userSettings?.privacyMode || false
-                  }, null, 8, ["value", "masked"])
-                ]),
-                !(props.userSettings?.privacyMode || false) && vue.unref(getNestedValue)(item, "salesStats.totalBoothFee") && _ctx.targetCurrency && vue.unref(CurrencyManager).formatConverted(vue.unref(getNestedValue)(item, "salesStats.totalBoothFee"), _ctx.targetCurrency) ? (vue.openBlock(), vue.createElementBlock("div", _hoisted_8$8, vue.toDisplayString(vue.unref(CurrencyManager).formatConverted(
-                  vue.unref(getNestedValue)(item, "salesStats.totalBoothFee"),
-                  _ctx.targetCurrency
-                )), 1)) : vue.createCommentVNode("", true)
-              ])) : column.key === "totalNetRevenue" ? (vue.openBlock(), vue.createElementBlock("div", _hoisted_9$7, [
-                vue.createElementVNode("div", _hoisted_10$5, [
-                  vue.createVNode(MaskedText, {
-                    value: formatJPY(vue.unref(getNestedValue)(item, "salesStats.totalNetRevenue") || 0),
-                    masked: props.userSettings?.privacyMode || false
-                  }, null, 8, ["value", "masked"])
-                ]),
-                !(props.userSettings?.privacyMode || false) && vue.unref(getNestedValue)(item, "salesStats.totalNetRevenue") && _ctx.targetCurrency && vue.unref(CurrencyManager).formatConverted(vue.unref(getNestedValue)(item, "salesStats.totalNetRevenue"), _ctx.targetCurrency) ? (vue.openBlock(), vue.createElementBlock("div", _hoisted_11$5, vue.toDisplayString(vue.unref(CurrencyManager).formatConverted(
-                  vue.unref(getNestedValue)(item, "salesStats.totalNetRevenue"),
-                  _ctx.targetCurrency
-                )), 1)) : vue.createCommentVNode("", true)
-              ])) : column.key === "link" ? (vue.openBlock(), vue.createElementBlock(vue.Fragment, { key: 8 }, [
-                !(props.userSettings?.privacyMode || false) && item.item.url ? (vue.openBlock(), vue.createElementBlock("a", {
-                  key: 0,
-                  href: item.item.url,
-                  target: "_blank",
-                  class: "item-link"
-                }, " 查看商品 ", 8, _hoisted_12$5)) : props.userSettings?.privacyMode || false ? (vue.openBlock(), vue.createElementBlock("span", _hoisted_13$5, " **** ")) : (vue.openBlock(), vue.createElementBlock("span", _hoisted_14$5, " 无链接 "))
-              ], 64)) : column.key === "action" ? (vue.openBlock(), vue.createElementBlock("button", {
-                key: 9,
-                class: "booth-btn booth-btn-primary booth-btn-sm",
-                disabled: props.userSettings?.privacyMode || false,
-                onClick: ($event) => showSalesDetails(item)
-              }, " 查看详情 ", 8, _hoisted_15$5)) : vue.createCommentVNode("", true)
-            ]),
-            _: 1
-          }, 8, ["data", "config"]),
-          vue.createVNode(Modal, {
-            visible: showSalesModal.value,
-            title: "销量详情",
-            size: "large",
-            onClose: closeSalesModal
-          }, {
-            default: vue.withCtx(() => [
-              selectedItem.value ? (vue.openBlock(), vue.createElementBlock("div", _hoisted_16$4, [
-                vue.createElementVNode("div", _hoisted_17$3, [
-                  vue.createElementVNode("div", _hoisted_18$3, [
-                    vue.createVNode(ItemIcon, {
-                      "item-id": selectedItem.value.itemId,
-                      size: "60px",
-                      "privacy-mode": _ctx.userSettings?.privacyMode || false
-                    }, null, 8, ["item-id", "privacy-mode"])
-                  ]),
-                  vue.createElementVNode("div", _hoisted_19$3, [
-                    vue.createElementVNode("div", _hoisted_20$2, [
-                      vue.createElementVNode("h4", null, vue.toDisplayString(_ctx.userSettings?.privacyMode ? "商品" : selectedItem.value.item.name), 1),
-                      vue.createElementVNode("span", _hoisted_21$2, "ID: " + vue.toDisplayString(_ctx.userSettings?.privacyMode ? "****" : selectedItem.value.itemId), 1)
-                    ]),
-                    vue.createElementVNode("div", _hoisted_22$2, [
-                      vue.createElementVNode("div", _hoisted_23$1, [
-                        selectedItem.value.item.state ? (vue.openBlock(), vue.createElementBlock("span", _hoisted_24, [
-                          _cache[2] || (_cache[2] = vue.createElementVNode("span", { class: "state-dot" }, null, -1)),
-                          vue.createTextVNode(" " + vue.toDisplayString(_ctx.userSettings?.privacyMode ? "****" : selectedItem.value.item.state), 1)
-                        ])) : vue.createCommentVNode("", true),
-                        !(_ctx.userSettings?.privacyMode || false) && selectedItem.value.item.url ? (vue.openBlock(), vue.createElementBlock("a", {
-                          key: 1,
-                          href: selectedItem.value.item.url,
-                          target: "_blank",
-                          class: "item-link"
-                        }, " 查看商品页面 ", 8, _hoisted_25)) : vue.createCommentVNode("", true)
-                      ]),
-                      selectedItem.value.item.favorites > 0 ? (vue.openBlock(), vue.createElementBlock("div", _hoisted_26, [
-                        vue.createElementVNode("span", _hoisted_27, [
-                          _cache[3] || (_cache[3] = vue.createElementVNode("svg", {
-                            class: "heart-icon",
-                            viewBox: "0 0 16 16",
-                            fill: "currentColor"
-                          }, [
-                            vue.createElementVNode("path", { d: "M8 1.314C12.438-3.248 23.534 4.735 8 15-7.534 4.736 3.562-3.248 8 1.314z" })
-                          ], -1)),
-                          vue.createVNode(MaskedText, {
-                            value: selectedItem.value.item.favorites || 0,
-                            masked: _ctx.userSettings?.privacyMode || false
-                          }, null, 8, ["value", "masked"])
-                        ])
-                      ])) : vue.createCommentVNode("", true)
-                    ])
-                  ])
-                ]),
-                vue.createElementVNode("div", _hoisted_28, [
-                  vue.createElementVNode("div", _hoisted_29, [
-                    _cache[4] || (_cache[4] = vue.createElementVNode("span", { class: "summary-label" }, "总销量:", -1)),
-                    vue.createElementVNode("span", _hoisted_30, [
-                      vue.createVNode(MaskedText, {
-                        value: selectedItem.value.salesStats.totalQuantity,
-                        masked: _ctx.userSettings?.privacyMode || false
-                      }, null, 8, ["value", "masked"])
-                    ])
-                  ]),
-                  vue.createElementVNode("div", _hoisted_31, [
-                    _cache[5] || (_cache[5] = vue.createElementVNode("span", { class: "summary-label" }, "总收入:", -1)),
-                    vue.createElementVNode("span", _hoisted_32, [
-                      vue.createVNode(MaskedText, {
-                        value: formatJPY(selectedItem.value.salesStats.totalRevenue),
-                        masked: _ctx.userSettings?.privacyMode || false
-                      }, null, 8, ["value", "masked"])
-                    ])
-                  ]),
-                  vue.createElementVNode("div", _hoisted_33, [
-                    _cache[6] || (_cache[6] = vue.createElementVNode("span", { class: "summary-label" }, "净收入:", -1)),
-                    vue.createElementVNode("span", _hoisted_34, [
-                      vue.createVNode(MaskedText, {
-                        value: formatJPY(selectedItem.value.salesStats.totalNetRevenue),
-                        masked: _ctx.userSettings?.privacyMode || false
-                      }, null, 8, ["value", "masked"])
-                    ])
-                  ])
-                ]),
-                selectedItem.value.item.variants && selectedItem.value.item.variants.length > 1 ? (vue.openBlock(), vue.createElementBlock("div", _hoisted_35, [
-                  _cache[12] || (_cache[12] = vue.createElementVNode("h5", null, "变体销量详情", -1)),
-                  vue.createElementVNode("div", _hoisted_36, [
-                    vue.createElementVNode("div", _hoisted_37, [
-                      vue.createElementVNode("span", _hoisted_38, [
-                        _cache[7] || (_cache[7] = vue.createTextVNode(" 变体数量: ", -1)),
-                        vue.createElementVNode("strong", null, [
-                          vue.createVNode(MaskedText, {
-                            value: selectedItem.value.item.variants.length,
-                            masked: _ctx.userSettings?.privacyMode || false
-                          }, null, 8, ["value", "masked"])
-                        ])
-                      ]),
-                      vue.createElementVNode("span", _hoisted_39, [
-                        _cache[8] || (_cache[8] = vue.createTextVNode(" 变体总销量: ", -1)),
-                        vue.createElementVNode("strong", null, [
-                          vue.createVNode(MaskedText, {
-                            value: getVariantTotalQuantity(selectedItem.value.itemId),
-                            masked: _ctx.userSettings?.privacyMode || false
-                          }, null, 8, ["value", "masked"])
-                        ])
-                      ]),
-                      vue.createElementVNode("span", _hoisted_40, [
-                        _cache[9] || (_cache[9] = vue.createTextVNode(" 变体总收入: ", -1)),
-                        vue.createElementVNode("strong", null, [
-                          vue.createVNode(MaskedText, {
-                            value: formatJPY(getVariantTotalRevenue(selectedItem.value.itemId)),
-                            masked: _ctx.userSettings?.privacyMode || false
-                          }, null, 8, ["value", "masked"])
-                        ])
-                      ])
-                    ])
-                  ]),
-                  vue.createElementVNode("div", _hoisted_41, [
-                    (vue.openBlock(true), vue.createElementBlock(vue.Fragment, null, vue.renderList(selectedItem.value.item.variants, (htmlVariant) => {
-                      return vue.openBlock(), vue.createElementBlock("div", {
-                        key: htmlVariant.name,
-                        class: "variant-item"
-                      }, [
-                        vue.createElementVNode("div", _hoisted_42, [
-                          vue.createElementVNode("div", _hoisted_43, [
-                            vue.createElementVNode("span", _hoisted_44, vue.toDisplayString(_ctx.userSettings?.privacyMode ? "变体商品" : htmlVariant.name), 1),
-                            !_ctx.userSettings?.privacyMode ? (vue.openBlock(), vue.createElementBlock("span", _hoisted_45, " 变体价格: " + vue.toDisplayString(formatJPY(htmlVariant.price)), 1)) : vue.createCommentVNode("", true)
-                          ])
-                        ]),
-                        vue.createElementVNode("div", _hoisted_46, [
-                          vue.createElementVNode("span", _hoisted_47, [
-                            _cache[10] || (_cache[10] = vue.createTextVNode(" 销量: ", -1)),
-                            vue.createVNode(MaskedText, {
-                              value: getVariantSalesStats(selectedItem.value.itemId, htmlVariant.name)?.totalQuantity || 0,
-                              masked: _ctx.userSettings?.privacyMode || false
-                            }, null, 8, ["value", "masked"])
-                          ]),
-                          vue.createElementVNode("span", _hoisted_48, [
-                            _cache[11] || (_cache[11] = vue.createTextVNode(" 收入: ", -1)),
-                            vue.createVNode(MaskedText, {
-                              value: formatJPY(getVariantSalesStats(selectedItem.value.itemId, htmlVariant.name)?.totalRevenue || 0),
-                              masked: _ctx.userSettings?.privacyMode || false
-                            }, null, 8, ["value", "masked"])
-                          ])
-                        ])
-                      ]);
-                    }), 128))
-                  ])
-                ])) : vue.createCommentVNode("", true)
-              ])) : vue.createCommentVNode("", true)
-            ]),
-            _: 1
-          }, 8, ["visible"])
-        ], 64);
-      };
-    }
-  });
-  const ItemTable = /* @__PURE__ */ _export_sfc(_sfc_main$a, [["__scopeId", "data-v-09f63352"]]);
-  const convertJSTToTargetTimezone = (jstDateTime, targetTimezone) => {
-    try {
-      const jstDate = parseISO(jstDateTime + "+09:00");
-      if (!isValid(jstDate)) {
-        logger.error("无效的JST时间格式:", jstDateTime);
-        return jstDateTime;
-      }
-      const result = formatInTimeZone(jstDate, targetTimezone, "yyyy-MM-dd HH:mm:ss");
-      return result;
-    } catch (error) {
-      logger.error("时区转换失败:", error);
-      return jstDateTime;
-    }
-  };
-  const formatOriginalDateTime = (dateString) => {
-    if (!dateString) return "";
-    const parts = dateString.split(" ");
-    if (parts.length !== 2) return dateString;
-    const [datePart, timePart] = parts;
-    const [year, month, day] = datePart.split("-");
-    const [hour, minute] = timePart.split(":");
-    return `${month}/${day} ${hour}:${minute}`;
-  };
-  const formatConvertedDateTime = (dateString, userSettings) => {
-    if (!dateString || !userSettings) return "";
-    if (userSettings.timezone === "Asia/Tokyo") return "";
-    try {
-      const convertedTime = convertJSTToTargetTimezone(dateString, userSettings.timezone);
-      const [datePart, timePart] = convertedTime.split(" ");
-      const [year, month, day] = datePart.split("-");
-      const [hour, minute] = timePart.split(":");
-      return `${month}/${day} ${hour}:${minute} (${userSettings.displayName})`;
-    } catch (error) {
-      return "";
-    }
-  };
-  const _hoisted_1$9 = { class: "item-name" };
-  const _hoisted_2$9 = { class: "tooltip-header" };
-  const _hoisted_3$9 = ["src", "alt"];
-  const _hoisted_4$9 = {
-    key: 1,
-    class: "tooltip-icon-placeholder"
-  };
-  const _hoisted_5$9 = { class: "tooltip-title" };
-  const _hoisted_6$8 = { class: "tooltip-content" };
-  const _hoisted_7$8 = { class: "tooltip-row" };
-  const _hoisted_8$7 = { class: "tooltip-value" };
-  const _hoisted_9$6 = { class: "tooltip-row" };
-  const _hoisted_10$4 = { class: "tooltip-value" };
-  const _hoisted_11$4 = { class: "tooltip-row" };
-  const _hoisted_12$4 = { class: "tooltip-value" };
-  const _hoisted_13$4 = { class: "tooltip-row" };
-  const _hoisted_14$4 = { class: "tooltip-value sales-highlight" };
-  const _hoisted_15$4 = { class: "tooltip-row" };
-  const _hoisted_16$3 = { class: "tooltip-value favorites-display" };
-  const _hoisted_17$2 = { class: "tooltip-row" };
-  const _hoisted_18$2 = ["href"];
-  const _hoisted_19$2 = {
-    key: 1,
-    class: "tooltip-value"
-  };
-  const _sfc_main$9 = /* @__PURE__ */ vue.defineComponent({
-    __name: "ItemEntry",
-    props: {
-      item: {},
-      size: { default: "20px" },
-      totalSales: { default: 0 },
-      privacyMode: { type: Boolean, default: false }
-    },
-    setup(__props) {
-      const props = __props;
-      const showTooltip = vue.ref(false);
-      const tooltipPosition = vue.ref({ x: 0, y: 0 });
-      const itemDetails = vue.computed(() => {
-        const itemManager2 = ItemManager.getInstance();
-        const itemData = itemManager2.getItem(props.item.itemId);
-        const boothItem = itemManager2.getBoothItem(props.item.itemId);
-        return {
-          name: boothItem?.name || itemData?.name || props.item.name,
-          state: boothItem?.state || itemData?.state || "",
-          stateLabel: boothItem?.state || itemData?.state_label || "",
-          url: boothItem?.url || itemData?.url || "",
-          iconUrl: boothItem?.iconUrl || itemData?.iconUrl || "",
-          totalSales: props.totalSales,
-          favorites: boothItem?.favorites || 0
-        };
-      });
-      const handleMouseEnter = (event) => {
-        showTooltip.value = true;
-        tooltipPosition.value = {
-          x: event.clientX + 10,
-          y: event.clientY - 10
-        };
-      };
-      const handleMouseLeave = () => {
-        showTooltip.value = false;
-      };
-      return (_ctx, _cache) => {
-        return vue.openBlock(), vue.createElementBlock("div", {
-          class: "item-entry",
-          onMouseenter: handleMouseEnter,
-          onMouseleave: handleMouseLeave
-        }, [
-          vue.createVNode(ItemIcon, {
-            itemId: _ctx.item.itemId,
-            size: _ctx.size,
-            "privacy-mode": props.privacyMode
-          }, null, 8, ["itemId", "size", "privacy-mode"]),
-          vue.createElementVNode("span", _hoisted_1$9, [
-            vue.createVNode(MaskedText, {
-              value: _ctx.item.name,
-              masked: props.privacyMode,
-              "mask-char": "商品"
-            }, null, 8, ["value", "masked"]),
-            _cache[0] || (_cache[0] = vue.createTextVNode(" × ", -1)),
-            vue.createVNode(MaskedText, {
-              value: _ctx.item.quantity,
-              masked: props.privacyMode
-            }, null, 8, ["value", "masked"])
-          ]),
-          showTooltip.value ? (vue.openBlock(), vue.createElementBlock("div", {
-            key: 0,
-            class: "tooltip",
-            style: vue.normalizeStyle({
-              left: tooltipPosition.value.x + "px",
-              top: tooltipPosition.value.y + "px"
-            })
-          }, [
-            vue.createElementVNode("div", _hoisted_2$9, [
-              !props.privacyMode && itemDetails.value.iconUrl ? (vue.openBlock(), vue.createElementBlock("img", {
-                key: 0,
-                src: itemDetails.value.iconUrl,
-                alt: itemDetails.value.name,
-                class: "tooltip-icon"
-              }, null, 8, _hoisted_3$9)) : props.privacyMode ? (vue.openBlock(), vue.createElementBlock("div", _hoisted_4$9, _cache[1] || (_cache[1] = [
-                vue.createElementVNode("svg", {
-                  width: "32",
-                  height: "32",
-                  viewBox: "0 0 32 32",
-                  fill: "none"
-                }, [
-                  vue.createElementVNode("rect", {
-                    width: "32",
-                    height: "32",
-                    rx: "4",
-                    fill: "#f3f4f6"
-                  }),
-                  vue.createElementVNode("path", {
-                    d: "M16 8c-4.42 0-8 3.58-8 8s3.58 8 8 8 8-3.58 8-8-3.58-8-8-8zm0 12c-2.21 0-4-1.79-4-4s1.79-4 4-4 4 1.79 4 4-1.79 4-4 4z",
-                    fill: "#9ca3af"
-                  })
-                ], -1)
-              ]))) : vue.createCommentVNode("", true),
-              vue.createElementVNode("div", _hoisted_5$9, [
-                vue.createVNode(MaskedText, {
-                  value: itemDetails.value.name,
-                  masked: props.privacyMode,
-                  "mask-char": "商品"
-                }, null, 8, ["value", "masked"])
-              ])
-            ]),
-            vue.createElementVNode("div", _hoisted_6$8, [
-              vue.createElementVNode("div", _hoisted_7$8, [
-                _cache[2] || (_cache[2] = vue.createElementVNode("span", { class: "tooltip-label" }, "商品ID:", -1)),
-                vue.createElementVNode("span", _hoisted_8$7, [
-                  vue.createVNode(MaskedText, {
-                    value: _ctx.item.itemId,
-                    masked: props.privacyMode
-                  }, null, 8, ["value", "masked"])
-                ])
-              ]),
-              vue.createElementVNode("div", _hoisted_9$6, [
-                _cache[3] || (_cache[3] = vue.createElementVNode("span", { class: "tooltip-label" }, "状态:", -1)),
-                vue.createElementVNode("span", _hoisted_10$4, [
-                  vue.createVNode(MaskedText, {
-                    value: itemDetails.value.stateLabel,
-                    masked: props.privacyMode
-                  }, null, 8, ["value", "masked"])
-                ])
-              ]),
-              vue.createElementVNode("div", _hoisted_11$4, [
-                _cache[4] || (_cache[4] = vue.createElementVNode("span", { class: "tooltip-label" }, "订单数量:", -1)),
-                vue.createElementVNode("span", _hoisted_12$4, [
-                  vue.createVNode(MaskedText, {
-                    value: _ctx.item.quantity,
-                    masked: props.privacyMode
-                  }, null, 8, ["value", "masked"])
-                ])
-              ]),
-              vue.createElementVNode("div", _hoisted_13$4, [
-                _cache[5] || (_cache[5] = vue.createElementVNode("span", { class: "tooltip-label" }, "总销量:", -1)),
-                vue.createElementVNode("span", _hoisted_14$4, [
-                  vue.createVNode(MaskedText, {
-                    value: itemDetails.value.totalSales,
-                    masked: props.privacyMode
-                  }, null, 8, ["value", "masked"])
-                ])
-              ]),
-              vue.createElementVNode("div", _hoisted_15$4, [
-                _cache[7] || (_cache[7] = vue.createElementVNode("span", { class: "tooltip-label" }, "点赞数:", -1)),
-                vue.createElementVNode("span", _hoisted_16$3, [
-                  _cache[6] || (_cache[6] = vue.createElementVNode("svg", {
-                    class: "heart-icon",
-                    viewBox: "0 0 16 16",
-                    fill: "currentColor"
-                  }, [
-                    vue.createElementVNode("path", { d: "M8 1.314C12.438-3.248 23.534 4.735 8 15-7.534 4.736 3.562-3.248 8 1.314z" })
-                  ], -1)),
-                  vue.createVNode(MaskedText, {
-                    value: itemDetails.value.favorites,
-                    masked: props.privacyMode
-                  }, null, 8, ["value", "masked"])
-                ])
-              ]),
-              vue.createElementVNode("div", _hoisted_17$2, [
-                _cache[8] || (_cache[8] = vue.createElementVNode("span", { class: "tooltip-label" }, "链接:", -1)),
-                !props.privacyMode && itemDetails.value.url ? (vue.openBlock(), vue.createElementBlock("a", {
-                  key: 0,
-                  href: itemDetails.value.url,
-                  target: "_blank",
-                  class: "tooltip-link"
-                }, " 查看商品 ", 8, _hoisted_18$2)) : props.privacyMode ? (vue.openBlock(), vue.createElementBlock("span", _hoisted_19$2, "****")) : vue.createCommentVNode("", true)
-              ])
-            ])
-          ], 4)) : vue.createCommentVNode("", true)
-        ], 32);
-      };
-    }
-  });
-  const ItemEntry = /* @__PURE__ */ _export_sfc(_sfc_main$9, [["__scopeId", "data-v-f2f1074c"]]);
-  const _hoisted_1$8 = { class: "order-search" };
-  const _hoisted_2$8 = {
-    key: 0,
-    class: "search-spinner",
-    "aria-hidden": "true"
-  };
-  const _hoisted_3$8 = {
-    key: 1,
-    class: "search-icon",
-    viewBox: "0 0 24 24",
-    fill: "none",
-    stroke: "currentColor",
-    "stroke-width": "2"
-  };
-  const _hoisted_4$8 = ["aria-busy"];
-  const _hoisted_5$8 = ["href"];
-  const _hoisted_6$7 = {
-    key: 1,
-    class: "order-number"
-  };
-  const _hoisted_7$7 = {
-    key: 1,
-    class: "date-cell"
-  };
-  const _hoisted_8$6 = { class: "date-main" };
-  const _hoisted_9$5 = {
-    key: 0,
-    class: "date-converted"
-  };
-  const _hoisted_10$3 = {
-    key: 2,
-    class: "items"
-  };
-  const _hoisted_11$3 = {
-    key: 0,
-    class: "item-list"
-  };
-  const _hoisted_12$3 = {
-    key: 1,
-    class: "no-items"
-  };
-  const _hoisted_13$3 = {
-    key: 3,
-    class: "payment-method"
-  };
-  const _hoisted_14$3 = {
-    key: 4,
-    class: "price-cell"
-  };
-  const _hoisted_15$3 = { class: "price-main" };
-  const _hoisted_16$2 = {
-    key: 0,
-    class: "price-converted"
-  };
-  const _hoisted_17$1 = {
-    key: 5,
-    class: "booth-fee-cell"
-  };
-  const _hoisted_18$1 = { class: "price-main" };
-  const _hoisted_19$1 = {
-    key: 0,
-    class: "price-converted"
-  };
-  const _hoisted_20$1 = {
-    key: 6,
-    class: "net-amount-cell"
-  };
-  const _hoisted_21$1 = { class: "price-main" };
-  const _hoisted_22$1 = {
-    key: 0,
-    class: "price-converted"
-  };
-  const SEARCH_DEBOUNCE_MS = 250;
-  const SEARCH_INDEX_CHUNK_SIZE = 200;
-  const _sfc_main$8 = /* @__PURE__ */ vue.defineComponent({
-    __name: "index",
-    props: {
-      orders: {},
-      targetCurrency: {},
-      userSettings: {}
-    },
-    setup(__props) {
-      const props = __props;
-      const searchQuery = vue.ref("");
-      const filteredOrders = vue.shallowRef(props.orders);
-      const isSearching = vue.ref(false);
-      let searchTimer = null;
-      let searchRequestId = 0;
-      let searchIndexVersion = 0;
-      let searchIndexCache = null;
-      let searchIndexPromise = null;
-      const orderColumns = [
-        { key: "orderNumber", label: "订单编号", width: "120px" },
-        { key: "createdAt", label: "订单时间", width: "192px" },
-        { key: "items", label: "商品", width: "300px" },
-        { key: "paymentMethod", label: "支付方式", width: "120px" },
-        { key: "totalPrice", label: "金额", width: "120px" },
-        { key: "boothFee", label: "手续费", width: "120px" },
-        { key: "netAmount", label: "净收入", width: "120px" }
-      ];
-      const formatNetAmountForOrder = (order) => {
-        return formatNetAmount(order.totalPrice, order.createdAt);
-      };
-      const formatBoothFeeForOrder = (order) => {
-        return formatBoothFee(order.totalPrice, order.createdAt);
-      };
-      const getOrderUrl = (orderNumber) => {
-        return `https://manage.booth.pm/orders/${encodeURIComponent(orderNumber)}`;
-      };
-      const createSearchText = (order, targetCurrency, userSettings) => {
-        const boothFee = calculateBoothFee(order.totalPrice, order.createdAt);
-        const netAmount = calculateNetAmount(order.totalPrice, order.createdAt);
-        const convertedDate = userSettings ? formatConvertedDateTime(order.createdAt, userSettings) : "";
-        return [
-          order.orderNumber,
-          order.createdAt,
-          formatOriginalDateTime(order.createdAt),
-          convertedDate,
-          order.paymentMethod,
-          order.totalPrice,
-          CurrencyManager.formatJPY(order.totalPrice),
-          formatBoothFeeForOrder(order),
-          boothFee,
-          formatNetAmountForOrder(order),
-          netAmount,
-          targetCurrency ? CurrencyManager.formatConverted(order.totalPrice, targetCurrency) : "",
-          targetCurrency ? CurrencyManager.formatConverted(boothFee, targetCurrency) : "",
-          targetCurrency ? CurrencyManager.formatConverted(netAmount, targetCurrency) : "",
-          ...(order.items || []).flatMap((item) => [item.itemId, item.name, item.quantity])
-        ].filter((value) => value !== null && value !== void 0).join(" ").toLowerCase();
-      };
-      const getSearchIndex = () => {
-        if (searchIndexCache) {
-          return Promise.resolve(searchIndexCache);
-        }
-        if (searchIndexPromise) {
-          return searchIndexPromise;
-        }
-        const version2 = searchIndexVersion;
-        const orders = props.orders;
-        const targetCurrency = props.targetCurrency;
-        const userSettings = props.userSettings;
-        const entries = [];
-        const indexPromise = new Promise((resolve2) => {
-          let start = 0;
-          const processChunk = () => {
-            if (version2 !== searchIndexVersion) {
-              resolve2([]);
-              return;
-            }
-            const end2 = Math.min(start + SEARCH_INDEX_CHUNK_SIZE, orders.length);
-            for (let index2 = start; index2 < end2; index2++) {
-              const order = orders[index2];
-              entries.push({
-                order,
-                text: createSearchText(order, targetCurrency, userSettings)
-              });
-            }
-            start = end2;
-            if (start < orders.length) {
-              window.setTimeout(processChunk, 0);
-            } else {
-              searchIndexCache = entries;
-              resolve2(entries);
-            }
-          };
-          processChunk();
-        }).finally(() => {
-          if (version2 === searchIndexVersion) {
-            searchIndexPromise = null;
-          }
-        });
-        searchIndexPromise = indexPromise;
-        return indexPromise;
-      };
-      const scheduleSearch = () => {
-        if (searchTimer) {
-          window.clearTimeout(searchTimer);
-        }
-        const requestId = ++searchRequestId;
-        const keywords = searchQuery.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
-        if (keywords.length === 0) {
-          isSearching.value = false;
-          filteredOrders.value = props.orders;
-          return;
-        }
-        isSearching.value = true;
-        searchTimer = window.setTimeout(async () => {
-          const searchIndex = await getSearchIndex();
-          if (requestId !== searchRequestId) return;
-          filteredOrders.value = searchIndex.filter(({ text: text2 }) => keywords.every((keyword) => text2.includes(keyword))).map(({ order }) => order);
-          isSearching.value = false;
-        }, SEARCH_DEBOUNCE_MS);
-      };
-      const invalidateSearchIndex = () => {
-        searchIndexVersion++;
-        searchIndexCache = null;
-        searchIndexPromise = null;
-        scheduleSearch();
-      };
-      const itemTotalSales = vue.computed(() => {
-        const totals = /* @__PURE__ */ new Map();
-        props.orders.forEach((order) => {
-          (order.items || []).forEach((item) => {
-            totals.set(item.itemId, (totals.get(item.itemId) || 0) + item.quantity);
-          });
-        });
-        return totals;
-      });
-      vue.watch(searchQuery, scheduleSearch);
-      vue.watch(() => props.orders, invalidateSearchIndex);
-      vue.watch(() => props.targetCurrency, invalidateSearchIndex);
-      vue.watch(() => props.userSettings?.timezone, invalidateSearchIndex);
-      vue.watch(() => props.userSettings?.displayName, invalidateSearchIndex);
-      vue.onBeforeUnmount(() => {
-        searchRequestId++;
-        searchIndexVersion++;
-        if (searchTimer) {
-          window.clearTimeout(searchTimer);
-        }
-      });
-      const tableConfig = vue.computed(() => ({
-        pageSize: 50,
-        privacyMode: props.userSettings?.privacyMode || false,
-        scrollable: false,
-        showPagination: true,
-        getItemKey: (item) => item.orderNumber
-      }));
-      const displayConfig = {
-        title: "订单列表",
-        itemLabel: "条订单",
-        emptyIcon: "📋",
-        emptyText: "暂无订单数据",
-        emptyHint: "请先加载数据或调整筛选条件"
-      };
-      return (_ctx, _cache) => {
-        return vue.openBlock(), vue.createBlock(DataTable, {
-          data: filteredOrders.value,
-          columns: orderColumns,
-          config: tableConfig.value,
-          display: displayConfig
-        }, {
-          "header-controls": vue.withCtx(() => [
-            vue.createElementVNode("div", _hoisted_1$8, [
-              isSearching.value ? (vue.openBlock(), vue.createElementBlock("span", _hoisted_2$8)) : (vue.openBlock(), vue.createElementBlock("svg", _hoisted_3$8, _cache[2] || (_cache[2] = [
-                vue.createElementVNode("circle", {
-                  cx: "11",
-                  cy: "11",
-                  r: "8"
-                }, null, -1),
-                vue.createElementVNode("path", { d: "m21 21-4.35-4.35" }, null, -1)
-              ]))),
-              vue.withDirectives(vue.createElementVNode("input", {
-                "onUpdate:modelValue": _cache[0] || (_cache[0] = ($event) => searchQuery.value = $event),
-                type: "search",
-                class: "search-input",
-                placeholder: "搜索订单号、商品、支付方式、金额…",
-                "aria-label": "搜索订单",
-                "aria-busy": isSearching.value
-              }, null, 8, _hoisted_4$8), [
-                [vue.vModelText, searchQuery.value]
-              ]),
-              searchQuery.value ? (vue.openBlock(), vue.createElementBlock("button", {
-                key: 2,
-                type: "button",
-                class: "clear-search",
-                title: "清空搜索",
-                "aria-label": "清空搜索",
-                onClick: _cache[1] || (_cache[1] = ($event) => searchQuery.value = "")
-              }, " × ")) : vue.createCommentVNode("", true)
-            ])
-          ]),
-          cell: vue.withCtx(({ item, column }) => [
-            column.key === "orderNumber" ? (vue.openBlock(), vue.createElementBlock(vue.Fragment, { key: 0 }, [
-              !props.userSettings?.privacyMode ? (vue.openBlock(), vue.createElementBlock("a", {
-                key: 0,
-                href: getOrderUrl(item.orderNumber),
-                target: "_blank",
-                rel: "noopener noreferrer",
-                class: "order-number order-link",
-                title: "打开订单详情"
-              }, [
-                vue.createTextVNode(vue.toDisplayString(item.orderNumber) + " ", 1),
-                _cache[3] || (_cache[3] = vue.createElementVNode("svg", {
-                  class: "external-link-icon",
-                  viewBox: "0 0 24 24",
-                  fill: "none",
-                  stroke: "currentColor",
-                  "stroke-width": "2"
-                }, [
-                  vue.createElementVNode("path", { d: "M15 3h6v6" }),
-                  vue.createElementVNode("path", { d: "M10 14 21 3" }),
-                  vue.createElementVNode("path", { d: "M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" })
-                ], -1))
-              ], 8, _hoisted_5$8)) : (vue.openBlock(), vue.createElementBlock("span", _hoisted_6$7, [
-                vue.createVNode(MaskedText, {
-                  value: item.orderNumber,
-                  masked: ""
-                }, null, 8, ["value"])
-              ]))
-            ], 64)) : column.key === "createdAt" ? (vue.openBlock(), vue.createElementBlock("div", _hoisted_7$7, [
-              vue.createElementVNode("div", _hoisted_8$6, [
-                vue.createVNode(MaskedText, {
-                  value: vue.unref(formatOriginalDateTime)(item.createdAt),
-                  masked: props.userSettings?.privacyMode || false
-                }, null, 8, ["value", "masked"])
-              ]),
-              !(props.userSettings?.privacyMode || false) && _ctx.userSettings && vue.unref(formatConvertedDateTime)(item.createdAt, _ctx.userSettings) ? (vue.openBlock(), vue.createElementBlock("div", _hoisted_9$5, vue.toDisplayString(vue.unref(formatConvertedDateTime)(item.createdAt, _ctx.userSettings)), 1)) : vue.createCommentVNode("", true)
-            ])) : column.key === "items" ? (vue.openBlock(), vue.createElementBlock("div", _hoisted_10$3, [
-              item.items && item.items.length > 0 ? (vue.openBlock(), vue.createElementBlock("div", _hoisted_11$3, [
-                (vue.openBlock(true), vue.createElementBlock(vue.Fragment, null, vue.renderList(item.items, (itemEntry) => {
-                  return vue.openBlock(), vue.createBlock(ItemEntry, {
-                    key: itemEntry.id,
-                    item: itemEntry,
-                    "total-sales": itemTotalSales.value.get(itemEntry.itemId) || 0,
-                    size: "20px",
-                    "privacy-mode": props.userSettings?.privacyMode || false
-                  }, null, 8, ["item", "total-sales", "privacy-mode"]);
-                }), 128))
-              ])) : (vue.openBlock(), vue.createElementBlock("div", _hoisted_12$3, " 无商品信息 "))
-            ])) : column.key === "paymentMethod" ? (vue.openBlock(), vue.createElementBlock("span", _hoisted_13$3, [
-              vue.createVNode(MaskedText, {
-                value: item.paymentMethod,
-                masked: props.userSettings?.privacyMode || false
-              }, null, 8, ["value", "masked"])
-            ])) : column.key === "totalPrice" ? (vue.openBlock(), vue.createElementBlock("div", _hoisted_14$3, [
-              vue.createElementVNode("div", _hoisted_15$3, [
-                vue.createVNode(MaskedText, {
-                  value: vue.unref(CurrencyManager).formatJPY(item.totalPrice || 0),
-                  masked: props.userSettings?.privacyMode || false
-                }, null, 8, ["value", "masked"])
-              ]),
-              !(props.userSettings?.privacyMode || false) && item.totalPrice && _ctx.targetCurrency && vue.unref(CurrencyManager).formatConverted(item.totalPrice, _ctx.targetCurrency) ? (vue.openBlock(), vue.createElementBlock("div", _hoisted_16$2, vue.toDisplayString(vue.unref(CurrencyManager).formatConverted(item.totalPrice, _ctx.targetCurrency)), 1)) : vue.createCommentVNode("", true)
-            ])) : column.key === "boothFee" ? (vue.openBlock(), vue.createElementBlock("div", _hoisted_17$1, [
-              vue.createElementVNode("div", _hoisted_18$1, [
-                vue.createVNode(MaskedText, {
-                  value: formatBoothFeeForOrder(item),
-                  masked: props.userSettings?.privacyMode || false
-                }, null, 8, ["value", "masked"])
-              ]),
-              !(props.userSettings?.privacyMode || false) && item.totalPrice && _ctx.targetCurrency ? (vue.openBlock(), vue.createElementBlock("div", _hoisted_19$1, vue.toDisplayString(vue.unref(CurrencyManager).formatConverted(vue.unref(calculateBoothFee)(item.totalPrice, item.createdAt), _ctx.targetCurrency)), 1)) : vue.createCommentVNode("", true)
-            ])) : column.key === "netAmount" ? (vue.openBlock(), vue.createElementBlock("div", _hoisted_20$1, [
-              vue.createElementVNode("div", _hoisted_21$1, [
-                vue.createVNode(MaskedText, {
-                  value: formatNetAmountForOrder(item),
-                  masked: props.userSettings?.privacyMode || false
-                }, null, 8, ["value", "masked"])
-              ]),
-              !(props.userSettings?.privacyMode || false) && item.totalPrice && _ctx.targetCurrency ? (vue.openBlock(), vue.createElementBlock("div", _hoisted_22$1, vue.toDisplayString(vue.unref(CurrencyManager).formatConverted(vue.unref(calculateNetAmount)(item.totalPrice, item.createdAt), _ctx.targetCurrency)), 1)) : vue.createCommentVNode("", true)
-            ])) : vue.createCommentVNode("", true)
-          ]),
-          _: 1
-        }, 8, ["data", "config"]);
-      };
-    }
-  });
-  const OrderTable = /* @__PURE__ */ _export_sfc(_sfc_main$8, [["__scopeId", "data-v-7fc5a7dd"]]);
-  const DEFAULT_SETTINGS = {
-    timezone: "Asia/Shanghai",
-    displayName: "中国标准时间",
-    targetCurrency: "CNY",
-    privacyMode: false,
-    mondayAsFirstDay: true,
-    defaultTimeFilter: "all"
-  };
-  const TIMEZONE_OPTIONS = [
-    { value: "Asia/Shanghai", label: "中国标准时间 (UTC+8)" },
-    { value: "Asia/Tokyo", label: "日本标准时间 (UTC+9)" },
-    { value: "America/New_York", label: "美国东部时间 (UTC-5)" },
-    { value: "America/Los_Angeles", label: "美国太平洋时间 (UTC-8)" },
-    { value: "Europe/London", label: "英国时间 (UTC+0)" },
-    { value: "Europe/Paris", label: "欧洲中部时间 (UTC+1)" },
-    { value: "Asia/Seoul", label: "韩国标准时间 (UTC+9)" },
-    { value: "Asia/Singapore", label: "新加坡时间 (UTC+8)" },
-    { value: "Australia/Sydney", label: "澳大利亚东部时间 (UTC+10)" },
-    { value: "UTC", label: "协调世界时 (UTC+0)" }
-  ];
-  const CURRENCY_OPTIONS = [
-    { value: "CNY", label: "人民币 (CNY)", symbol: "¥" },
-    { value: "JPY", label: "日元 (JPY)", symbol: "¥" },
-    { value: "USD", label: "美元 (USD)", symbol: "$" },
-    { value: "EUR", label: "欧元 (EUR)", symbol: "€" },
-    { value: "GBP", label: "英镑 (GBP)", symbol: "£" },
-    { value: "KRW", label: "韩元 (KRW)", symbol: "₩" },
-    { value: "HKD", label: "港币 (HKD)", symbol: "HK$" },
-    { value: "TWD", label: "台币 (TWD)", symbol: "NT$" }
-  ];
-  class SettingsManager {
-    static SETTINGS_KEY = "booth_order_analysis_settings";
-    /**
-     * 获取用户设置
-     */
-    static getSettings() {
-      try {
-        const savedSettings = _GM_getValue(this.SETTINGS_KEY, null);
-        if (savedSettings && typeof savedSettings === "object") {
-          return { ...DEFAULT_SETTINGS, ...savedSettings };
-        }
-      } catch (error) {
-        logger.error("读取设置失败:", error);
-      }
-      return { ...DEFAULT_SETTINGS };
-    }
-    /**
-     * 保存用户设置
-     */
-    static saveSettings(settings) {
-      try {
-        _GM_setValue(this.SETTINGS_KEY, settings);
-        logger.info("设置已保存");
-      } catch (error) {
-        logger.error("保存设置失败:", error);
-      }
-    }
-    /**
-     * 更新部分设置
-     */
-    static updateSettings(partialSettings) {
-      const currentSettings = this.getSettings();
-      const newSettings = { ...currentSettings, ...partialSettings };
-      this.saveSettings(newSettings);
-    }
-    /**
-     * 重置为默认设置
-     */
-    static resetSettings() {
-      this.saveSettings(DEFAULT_SETTINGS);
-      logger.info("设置已重置为默认值");
-    }
-  }
-  const _hoisted_1$7 = { class: "settings-content" };
-  const _hoisted_2$7 = { class: "setting-section" };
-  const _hoisted_3$7 = { class: "setting-item" };
-  const _hoisted_4$7 = ["value"];
-  const _hoisted_5$7 = { class: "current-time" };
-  const _hoisted_6$6 = { class: "setting-section" };
-  const _hoisted_7$6 = { class: "setting-item" };
-  const _hoisted_8$5 = ["value"];
-  const _hoisted_9$4 = { class: "exchange-rate-info" };
-  const _hoisted_10$2 = { class: "update-time" };
-  const _hoisted_11$2 = { class: "setting-section" };
-  const _hoisted_12$2 = { class: "setting-description" };
-  const _hoisted_13$2 = { class: "setting-section" };
-  const _hoisted_14$2 = { class: "setting-item" };
-  const _hoisted_15$2 = { class: "booth-toggle" };
-  const _hoisted_16$1 = { class: "setting-section" };
-  const _hoisted_17 = { class: "setting-item" };
-  const _hoisted_18 = { class: "booth-toggle" };
-  const _hoisted_19 = { class: "setting-item" };
-  const _hoisted_20 = ["value"];
-  const _hoisted_21 = { class: "setting-section" };
-  const _hoisted_22 = { class: "setting-actions" };
-  const _hoisted_23 = ["disabled"];
-  const _sfc_main$7 = /* @__PURE__ */ vue.defineComponent({
-    __name: "index",
-    props: {
-      visible: { type: Boolean }
-    },
-    emits: ["close", "settings-changed"],
-    setup(__props, { emit: __emit }) {
-      const emit = __emit;
-      const settings = vue.ref({
-        timezone: "Asia/Shanghai",
-        displayName: "中国标准时间",
-        targetCurrency: "CNY",
-        privacyMode: false,
-        mondayAsFirstDay: true,
-        defaultTimeFilter: "thisWeek"
-      });
-      const isSaving = vue.ref(false);
-      const loadSettings = () => {
-        settings.value = SettingsManager.getSettings();
-      };
-      const saveSettings = async () => {
-        isSaving.value = true;
-        try {
-          SettingsManager.saveSettings(settings.value);
-          emit("settings-changed", settings.value);
-          setTimeout(() => {
-            isSaving.value = false;
-          }, 1e3);
-        } catch (error) {
-          console.error("保存设置失败:", error);
-          isSaving.value = false;
-        }
-      };
-      const resetSettings = () => {
-        SettingsManager.resetSettings();
-        loadSettings();
-        emit("settings-changed", settings.value);
-      };
-      const onTimezoneChange = (event) => {
-        const select2 = event.target;
-        const selectedOption = TIMEZONE_OPTIONS.find((option) => option.value === select2.value);
-        if (selectedOption) {
-          settings.value.timezone = selectedOption.value;
-          settings.value.displayName = selectedOption.label.split(" ")[0];
-        }
-        emit("settings-changed", settings.value);
-      };
-      const getExchangeRateDisplay = vue.computed(() => {
-        const selectedCurrency = settings.value.targetCurrency;
-        if (selectedCurrency === "JPY") {
-          return "¥1.0000";
-        }
-        const rate = CurrencyManager.getExchangeRateSync(selectedCurrency);
-        const symbol = CURRENCY_OPTIONS.find((option) => option.value === selectedCurrency)?.symbol || "";
-        return `${symbol}${rate?.toFixed(4) || "0.0000"}`;
-      });
-      const getExchangeRateUpdateTime = vue.computed(() => {
-        const cacheStatus = CurrencyManager.getCacheStatus();
-        if (cacheStatus.updateTime) {
-          return `更新时间: ${cacheStatus.updateTime}`;
-        }
-        return "实时更新";
-      });
-      const handlePrivacyModeChange = () => {
-        emit("settings-changed", settings.value);
-      };
-      const handleCurrencyChange = () => {
-        emit("settings-changed", settings.value);
-      };
-      const handleMondayAsFirstDayChange = () => {
-        emit("settings-changed", settings.value);
-      };
-      const handleDefaultTimeFilterChange = () => {
-        emit("settings-changed", settings.value);
-      };
-      const closeSettings = () => {
-        emit("close");
-      };
-      vue.onMounted(() => {
-        loadSettings();
-      });
-      return (_ctx, _cache) => {
-        return vue.openBlock(), vue.createBlock(Modal, {
-          visible: _ctx.visible,
-          title: "设置",
-          size: "medium",
-          onClose: closeSettings
-        }, {
-          default: vue.withCtx(() => [
-            vue.createElementVNode("div", _hoisted_1$7, [
-              vue.createElementVNode("div", _hoisted_2$7, [
-                _cache[6] || (_cache[6] = vue.createElementVNode("h3", null, "时区设置", -1)),
-                _cache[7] || (_cache[7] = vue.createElementVNode("p", { class: "setting-description" }, " 选择您的时区，系统会将Booth的JST时间转换为您的本地时间显示。 ", -1)),
-                vue.createElementVNode("div", _hoisted_3$7, [
-                  _cache[5] || (_cache[5] = vue.createElementVNode("label", { for: "timezone-select" }, "时区：", -1)),
-                  vue.withDirectives(vue.createElementVNode("select", {
-                    id: "timezone-select",
-                    "onUpdate:modelValue": _cache[0] || (_cache[0] = ($event) => settings.value.timezone = $event),
-                    onChange: onTimezoneChange,
-                    class: "timezone-select"
-                  }, [
-                    (vue.openBlock(true), vue.createElementBlock(vue.Fragment, null, vue.renderList(vue.unref(TIMEZONE_OPTIONS), (option) => {
-                      return vue.openBlock(), vue.createElementBlock("option", {
-                        key: option.value,
-                        value: option.value
-                      }, vue.toDisplayString(option.label), 9, _hoisted_4$7);
-                    }), 128))
-                  ], 544), [
-                    [vue.vModelSelect, settings.value.timezone]
-                  ])
-                ]),
-                vue.createElementVNode("div", _hoisted_5$7, [
-                  vue.createElementVNode("span", null, "当前时间：" + vue.toDisplayString((/* @__PURE__ */ new Date()).toLocaleString("zh-CN", { timeZone: settings.value.timezone })), 1)
-                ])
-              ]),
-              vue.createElementVNode("div", _hoisted_6$6, [
-                _cache[9] || (_cache[9] = vue.createElementVNode("h3", null, "货币设置", -1)),
-                _cache[10] || (_cache[10] = vue.createElementVNode("p", { class: "setting-description" }, " 选择目标货币，系统会将日元金额转换为您选择的货币显示。 ", -1)),
-                vue.createElementVNode("div", _hoisted_7$6, [
-                  _cache[8] || (_cache[8] = vue.createElementVNode("label", { for: "currency-select" }, "目标货币：", -1)),
-                  vue.withDirectives(vue.createElementVNode("select", {
-                    id: "currency-select",
-                    "onUpdate:modelValue": _cache[1] || (_cache[1] = ($event) => settings.value.targetCurrency = $event),
-                    onChange: handleCurrencyChange,
-                    class: "currency-select"
-                  }, [
-                    (vue.openBlock(true), vue.createElementBlock(vue.Fragment, null, vue.renderList(vue.unref(CURRENCY_OPTIONS), (option) => {
-                      return vue.openBlock(), vue.createElementBlock("option", {
-                        key: option.value,
-                        value: option.value
-                      }, vue.toDisplayString(option.label), 9, _hoisted_8$5);
-                    }), 128))
-                  ], 544), [
-                    [vue.vModelSelect, settings.value.targetCurrency]
-                  ])
-                ]),
-                vue.createElementVNode("div", _hoisted_9$4, [
-                  vue.createElementVNode("span", null, "当前汇率：1 JPY = " + vue.toDisplayString(getExchangeRateDisplay.value), 1),
-                  vue.createElementVNode("span", _hoisted_10$2, vue.toDisplayString(getExchangeRateUpdateTime.value), 1)
-                ])
-              ]),
-              vue.createElementVNode("div", _hoisted_11$2, [
-                _cache[11] || (_cache[11] = vue.createElementVNode("h3", null, "手续费说明", -1)),
-                vue.createElementVNode("p", _hoisted_12$2, " Booth平台手续费计算公式：" + vue.toDisplayString(vue.unref(getFeeDescription)()), 1),
-                _cache[12] || (_cache[12] = vue.createElementVNode("div", { class: "fee-info" }, [
-                  vue.createElementVNode("p", null, "系统将根据订单日期自动选择适用的费率计算手续费和净收入。"),
-                  vue.createElementVNode("p", null, "计算公式：手续费 = ⌈订单金额 × 5.6%⌉ + 固定金额"),
-                  vue.createElementVNode("p", null, "改定前（2025-10-28之前）：固定金额 ¥22"),
-                  vue.createElementVNode("p", null, "改定后（2025-10-28之后）：固定金额 ¥45")
-                ], -1))
-              ]),
-              vue.createElementVNode("div", _hoisted_13$2, [
-                _cache[15] || (_cache[15] = vue.createElementVNode("h3", null, "隐私设置", -1)),
-                _cache[16] || (_cache[16] = vue.createElementVNode("p", { class: "setting-description" }, ' 开启隐私模式后，所有敏感信息（订单数量、订单编号、金额）将显示为 "*"。 ', -1)),
-                vue.createElementVNode("div", _hoisted_14$2, [
-                  vue.createElementVNode("label", _hoisted_15$2, [
-                    vue.withDirectives(vue.createElementVNode("input", {
-                      type: "checkbox",
-                      "onUpdate:modelValue": _cache[2] || (_cache[2] = ($event) => settings.value.privacyMode = $event),
-                      onChange: handlePrivacyModeChange
-                    }, null, 544), [
-                      [vue.vModelCheckbox, settings.value.privacyMode]
-                    ]),
-                    _cache[13] || (_cache[13] = vue.createElementVNode("span", { class: "toggle-slider" }, null, -1)),
-                    _cache[14] || (_cache[14] = vue.createElementVNode("span", { class: "toggle-label" }, "隐私模式", -1))
-                  ])
-                ])
-              ]),
-              vue.createElementVNode("div", _hoisted_16$1, [
-                _cache[20] || (_cache[20] = vue.createElementVNode("h3", null, "时间设置", -1)),
-                _cache[21] || (_cache[21] = vue.createElementVNode("p", { class: "setting-description" }, ' 选择一周的第一天，影响"本周"和"上周"的时间范围计算。 ', -1)),
-                vue.createElementVNode("div", _hoisted_17, [
-                  vue.createElementVNode("label", _hoisted_18, [
-                    vue.withDirectives(vue.createElementVNode("input", {
-                      type: "checkbox",
-                      "onUpdate:modelValue": _cache[3] || (_cache[3] = ($event) => settings.value.mondayAsFirstDay = $event),
-                      onChange: handleMondayAsFirstDayChange
-                    }, null, 544), [
-                      [vue.vModelCheckbox, settings.value.mondayAsFirstDay]
-                    ]),
-                    _cache[17] || (_cache[17] = vue.createElementVNode("span", { class: "toggle-slider" }, null, -1)),
-                    _cache[18] || (_cache[18] = vue.createElementVNode("span", { class: "toggle-label" }, "以周一起始", -1))
-                  ])
-                ]),
-                vue.createElementVNode("div", _hoisted_19, [
-                  _cache[19] || (_cache[19] = vue.createElementVNode("label", { for: "default-time-filter" }, "默认时间筛选：", -1)),
-                  vue.withDirectives(vue.createElementVNode("select", {
-                    id: "default-time-filter",
-                    "onUpdate:modelValue": _cache[4] || (_cache[4] = ($event) => settings.value.defaultTimeFilter = $event),
-                    onChange: handleDefaultTimeFilterChange,
-                    class: "time-filter-select"
-                  }, [
-                    (vue.openBlock(true), vue.createElementBlock(vue.Fragment, null, vue.renderList(vue.unref(DataAnalyzer).getAvailablePeriods().filter((p) => p.value !== "custom"), (period) => {
-                      return vue.openBlock(), vue.createElementBlock("option", {
-                        key: period.value,
-                        value: period.value
-                      }, vue.toDisplayString(period.label), 9, _hoisted_20);
-                    }), 128))
-                  ], 544), [
-                    [vue.vModelSelect, settings.value.defaultTimeFilter]
-                  ])
-                ]),
-                _cache[22] || (_cache[22] = vue.createElementVNode("p", { class: "setting-description" }, " 设置打开页面时默认显示的时间筛选选项。 ", -1))
-              ]),
-              vue.createElementVNode("div", _hoisted_21, [
-                _cache[23] || (_cache[23] = vue.createElementVNode("h3", null, "数据管理", -1)),
-                vue.createElementVNode("div", _hoisted_22, [
-                  vue.createElementVNode("button", {
-                    onClick: saveSettings,
-                    disabled: isSaving.value,
-                    class: "booth-btn booth-btn-success booth-btn-md"
-                  }, vue.toDisplayString(isSaving.value ? "保存中..." : "保存设置"), 9, _hoisted_23),
-                  vue.createElementVNode("button", {
-                    onClick: resetSettings,
-                    class: "booth-btn booth-btn-secondary booth-btn-md"
-                  }, "重置为默认")
-                ])
-              ])
-            ])
-          ]),
-          _: 1
-        }, 8, ["visible"]);
-      };
-    }
-  });
-  const Settings = /* @__PURE__ */ _export_sfc(_sfc_main$7, [["__scopeId", "data-v-7495013f"]]);
-  const _hoisted_1$6 = { class: "date-filter" };
-  const _hoisted_2$6 = { class: "filter-header" };
-  const _hoisted_3$6 = { class: "current-period" };
-  const _hoisted_4$6 = { class: "filter-controls" };
-  const _hoisted_5$6 = { class: "date-picker-content" };
-  const _hoisted_6$5 = { class: "date-input-group" };
-  const _hoisted_7$5 = { class: "date-input-group" };
-  const _hoisted_8$4 = ["disabled"];
-  const _sfc_main$6 = /* @__PURE__ */ vue.defineComponent({
-    __name: "DateFilter",
-    props: {
-      modelValue: {},
-      customRange: {},
-      userSettings: {}
-    },
-    emits: ["update:modelValue", "update:customRange"],
-    setup(__props, { emit: __emit }) {
-      const props = __props;
-      const emit = __emit;
-      const selectedPeriod = vue.ref(props.modelValue || "thisWeek");
-      const showCustomRange = vue.ref(false);
-      const showDatePicker = vue.ref(false);
-      const customStartDate = vue.ref("");
-      const customEndDate = vue.ref("");
-      const availablePeriods = DataAnalyzer.getAvailablePeriods();
-      const periodOptions = availablePeriods.map((period) => ({
-        value: period.value,
-        label: period.label
-      }));
-      const handlePeriodChange = (value) => {
-        if (typeof value === "string" || typeof value === "number") {
-          const period = value;
-          selectedPeriod.value = period;
-        }
-      };
-      vue.watch(selectedPeriod, (newValue) => {
-        emit("update:modelValue", newValue);
-        if (newValue === "custom") {
-          showCustomRange.value = true;
-          showDatePicker.value = true;
-        } else {
-          showCustomRange.value = false;
-          showDatePicker.value = false;
-        }
-      });
-      vue.watch(() => props.userSettings?.defaultTimeFilter, (newDefaultFilter) => {
-        if (newDefaultFilter && newDefaultFilter !== selectedPeriod.value) {
-          selectedPeriod.value = newDefaultFilter;
-        }
-      }, { immediate: true });
-      const closeDatePicker = () => {
-        showDatePicker.value = false;
-        if (!customStartDate.value || !customEndDate.value) {
-          selectedPeriod.value = "all";
-          showCustomRange.value = false;
-        }
-      };
-      const applyCustomRange = () => {
-        if (customStartDate.value && customEndDate.value) {
-          const customRange = {
-            startDate: customStartDate.value,
-            endDate: customEndDate.value
-          };
-          emit("update:customRange", customRange);
-          showDatePicker.value = false;
-        }
-      };
-      const getCurrentDisplayName = () => {
-        if (selectedPeriod.value === "custom" && props.customRange) {
-          return DataAnalyzer.formatDateRange("custom", props.customRange, props.userSettings);
-        }
-        return DataAnalyzer.getPeriodDisplayName(selectedPeriod.value);
-      };
-      return (_ctx, _cache) => {
-        return vue.openBlock(), vue.createElementBlock("div", _hoisted_1$6, [
-          vue.createElementVNode("div", _hoisted_2$6, [
-            _cache[3] || (_cache[3] = vue.createElementVNode("h4", null, "时间筛选", -1)),
-            vue.createElementVNode("span", _hoisted_3$6, vue.toDisplayString(getCurrentDisplayName()), 1)
-          ]),
-          vue.createElementVNode("div", _hoisted_4$6, [
-            vue.createVNode(Selector, {
-              options: vue.unref(periodOptions),
-              "model-value": selectedPeriod.value,
-              "onUpdate:modelValue": handlePeriodChange,
-              class: "period-selector"
-            }, null, 8, ["options", "model-value"]),
-            vue.createVNode(Modal, {
-              visible: showDatePicker.value,
-              title: "选择日期范围",
-              size: "small",
-              onClose: closeDatePicker,
-              "onUpdate:visible": _cache[2] || (_cache[2] = ($event) => showDatePicker.value = $event)
-            }, {
-              footer: vue.withCtx(() => [
-                vue.createElementVNode("button", {
-                  onClick: closeDatePicker,
-                  class: "booth-btn booth-btn-secondary booth-btn-md"
-                }, "取消"),
-                vue.createElementVNode("button", {
-                  onClick: applyCustomRange,
-                  class: "booth-btn booth-btn-success booth-btn-md",
-                  disabled: !customStartDate.value || !customEndDate.value
-                }, " 应用 ", 8, _hoisted_8$4)
-              ]),
-              default: vue.withCtx(() => [
-                vue.createElementVNode("div", _hoisted_5$6, [
-                  vue.createElementVNode("div", _hoisted_6$5, [
-                    _cache[4] || (_cache[4] = vue.createElementVNode("label", null, "开始日期：", -1)),
-                    vue.withDirectives(vue.createElementVNode("input", {
-                      "onUpdate:modelValue": _cache[0] || (_cache[0] = ($event) => customStartDate.value = $event),
-                      type: "date",
-                      class: "date-input"
-                    }, null, 512), [
-                      [vue.vModelText, customStartDate.value]
-                    ])
-                  ]),
-                  vue.createElementVNode("div", _hoisted_7$5, [
-                    _cache[5] || (_cache[5] = vue.createElementVNode("label", null, "结束日期：", -1)),
-                    vue.withDirectives(vue.createElementVNode("input", {
-                      "onUpdate:modelValue": _cache[1] || (_cache[1] = ($event) => customEndDate.value = $event),
-                      type: "date",
-                      class: "date-input"
-                    }, null, 512), [
-                      [vue.vModelText, customEndDate.value]
-                    ])
-                  ])
-                ])
-              ]),
-              _: 1
-            }, 8, ["visible"])
-          ])
-        ]);
-      };
-    }
-  });
-  const DateFilter = /* @__PURE__ */ _export_sfc(_sfc_main$6, [["__scopeId", "data-v-b0951009"]]);
-  const _hoisted_1$5 = { class: "item-ranking" };
-  const _hoisted_2$5 = { class: "ranking-header" };
-  const _hoisted_3$5 = { class: "ranking-controls" };
-  const _hoisted_4$5 = { class: "ranking-list" };
-  const _hoisted_5$5 = { class: "product-info" };
-  const _hoisted_6$4 = { class: "product-icon" };
-  const _hoisted_7$4 = { class: "product-details" };
-  const _hoisted_8$3 = { class: "product-name" };
-  const _hoisted_9$3 = ["href"];
-  const _hoisted_10$1 = {
-    key: 1,
-    class: "product-link"
-  };
-  const _hoisted_11$1 = { class: "sales-data" };
-  const _hoisted_12$1 = { class: "quantity" };
-  const _hoisted_13$1 = { class: "quantity-label" };
-  const _hoisted_14$1 = { class: "quantity-value" };
-  const _hoisted_15$1 = {
-    key: 0,
-    class: "empty-state"
-  };
-  const _sfc_main$5 = /* @__PURE__ */ vue.defineComponent({
-    __name: "ItemRanking",
-    props: {
-      productData: {},
-      targetCurrency: {},
-      maxItems: { default: 10 },
-      userSettings: {}
-    },
-    setup(__props) {
-      const props = __props;
-      const sortType = vue.ref("quantity");
-      const itemManager2 = ItemManager.getInstance();
-      const sortOptions = [
-        { value: "quantity", label: "销量" },
-        { value: "revenue", label: "收入" }
-      ];
-      const handleSortChange = (value) => {
-        if (typeof value === "string" || typeof value === "number") {
-          sortType.value = value;
-        }
-      };
-      const sortedProductData = vue.computed(() => {
-        const sorted = [...props.productData];
-        if (sortType.value === "quantity") {
-          return sorted.sort((a, b) => b.totalQuantity - a.totalQuantity);
-        } else {
-          return sorted.sort((a, b) => b.totalRevenue - a.totalRevenue);
-        }
-      });
-      const limitedProductData = vue.computed(() => {
-        return sortedProductData.value.slice(0, props.maxItems);
-      });
-      const formatJPY = (amount) => {
-        return CurrencyManager.formatCurrencyWithCode(amount, "JPY");
-      };
-      const getItemUrl = (itemId) => {
-        return itemManager2.getItemUrl(itemId);
-      };
-      return (_ctx, _cache) => {
-        return vue.openBlock(), vue.createElementBlock("div", _hoisted_1$5, [
-          vue.createElementVNode("div", _hoisted_2$5, [
-            _cache[0] || (_cache[0] = vue.createElementVNode("h4", null, "商品排行", -1)),
-            vue.createElementVNode("div", _hoisted_3$5, [
-              vue.createVNode(Selector, {
-                options: sortOptions,
-                "model-value": sortType.value,
-                "onUpdate:modelValue": handleSortChange,
-                class: "sort-selector"
-              }, null, 8, ["model-value"])
-            ])
-          ]),
-          vue.createElementVNode("div", _hoisted_4$5, [
-            (vue.openBlock(true), vue.createElementBlock(vue.Fragment, null, vue.renderList(limitedProductData.value, (product, index2) => {
-              return vue.openBlock(), vue.createElementBlock("div", {
-                key: product.itemId,
-                class: "ranking-item"
-              }, [
-                vue.createElementVNode("div", {
-                  class: vue.normalizeClass(["rank-badge", `rank-${index2 + 1}`])
-                }, vue.toDisplayString(index2 + 1), 3),
-                vue.createElementVNode("div", _hoisted_5$5, [
-                  vue.createElementVNode("div", _hoisted_6$4, [
-                    vue.createVNode(ItemIcon, {
-                      "item-id": product.itemId,
-                      size: "28px",
-                      "privacy-mode": _ctx.userSettings?.privacyMode || false
-                    }, null, 8, ["item-id", "privacy-mode"])
-                  ]),
-                  vue.createElementVNode("div", _hoisted_7$4, [
-                    vue.createElementVNode("div", _hoisted_8$3, [
-                      !_ctx.userSettings?.privacyMode ? (vue.openBlock(), vue.createElementBlock("a", {
-                        key: 0,
-                        href: getItemUrl(product.itemId),
-                        target: "_blank",
-                        class: "product-link"
-                      }, [
-                        vue.createVNode(MaskedText, {
-                          value: product.name,
-                          masked: _ctx.userSettings?.privacyMode || false,
-                          "mask-char": "商品"
-                        }, null, 8, ["value", "masked"])
-                      ], 8, _hoisted_9$3)) : (vue.openBlock(), vue.createElementBlock("span", _hoisted_10$1, [
-                        vue.createVNode(MaskedText, {
-                          value: product.name,
-                          masked: _ctx.userSettings?.privacyMode || false,
-                          "mask-char": "商品"
-                        }, null, 8, ["value", "masked"])
-                      ]))
-                    ])
-                  ])
-                ]),
-                vue.createElementVNode("div", _hoisted_11$1, [
-                  vue.createElementVNode("div", _hoisted_12$1, [
-                    vue.createElementVNode("span", _hoisted_13$1, vue.toDisplayString(sortType.value === "quantity" ? "销量" : "收入"), 1),
-                    vue.createElementVNode("span", _hoisted_14$1, [
-                      sortType.value === "quantity" ? (vue.openBlock(), vue.createBlock(MaskedText, {
-                        key: 0,
-                        value: product.totalQuantity,
-                        masked: _ctx.userSettings?.privacyMode || false
-                      }, null, 8, ["value", "masked"])) : (vue.openBlock(), vue.createBlock(MaskedText, {
-                        key: 1,
-                        value: formatJPY(product.totalRevenue),
-                        masked: _ctx.userSettings?.privacyMode || false
-                      }, null, 8, ["value", "masked"]))
-                    ])
-                  ])
-                ])
-              ]);
-            }), 128))
-          ]),
-          limitedProductData.value.length === 0 ? (vue.openBlock(), vue.createElementBlock("div", _hoisted_15$1, _cache[1] || (_cache[1] = [
-            vue.createElementVNode("div", { class: "empty-icon" }, "📦", -1),
-            vue.createElementVNode("div", { class: "empty-text" }, "暂无商品数据", -1)
-          ]))) : vue.createCommentVNode("", true)
-        ]);
-      };
-    }
-  });
-  const ItemRanking = /* @__PURE__ */ _export_sfc(_sfc_main$5, [["__scopeId", "data-v-86224ee7"]]);
+  const DataTable = /* @__PURE__ */ _export_sfc(_sfc_main$h, [["__scopeId", "data-v-d200fb90"]]);
   /*!
    * @kurkle/color v0.3.4
    * https://github.com/kurkle/color#readme
@@ -35084,6 +33395,2226 @@
     scales
   ];
   Chart.register(...registerables);
+  const _hoisted_1$g = { class: "selector-container" };
+  const _hoisted_2$g = { class: "selector-controls" };
+  const _hoisted_3$g = ["disabled", "onClick"];
+  const _sfc_main$g = /* @__PURE__ */ vue.defineComponent({
+    __name: "index",
+    props: {
+      options: {},
+      modelValue: {},
+      multiple: { type: Boolean, default: false },
+      allowDeselect: { type: Boolean, default: false },
+      class: { default: "" }
+    },
+    emits: ["update:modelValue", "change"],
+    setup(__props, { emit: __emit }) {
+      const props = __props;
+      const emit = __emit;
+      const isSelected = (value) => {
+        if (props.multiple) {
+          return Array.isArray(props.modelValue) && props.modelValue.includes(value);
+        } else {
+          return props.modelValue === value;
+        }
+      };
+      const handleOptionClick = (value) => {
+        let newValue;
+        if (props.multiple) {
+          const currentValues = Array.isArray(props.modelValue) ? props.modelValue : [];
+          if (currentValues.includes(value)) {
+            if (props.allowDeselect) {
+              newValue = currentValues.filter((v) => v !== value);
+            } else {
+              return;
+            }
+          } else {
+            newValue = [...currentValues, value];
+          }
+        } else {
+          if (props.modelValue === value) {
+            if (props.allowDeselect) {
+              newValue = "";
+            } else {
+              return;
+            }
+          } else {
+            newValue = value;
+          }
+        }
+        emit("update:modelValue", newValue);
+        emit("change", newValue);
+      };
+      return (_ctx, _cache) => {
+        return vue.openBlock(), vue.createElementBlock("div", _hoisted_1$g, [
+          vue.createElementVNode("div", _hoisted_2$g, [
+            (vue.openBlock(true), vue.createElementBlock(vue.Fragment, null, vue.renderList(_ctx.options, (option, index2) => {
+              return vue.openBlock(), vue.createElementBlock("button", {
+                key: option.value,
+                class: vue.normalizeClass(["booth-btn", "booth-btn-sm", {
+                  "booth-btn-primary": isSelected(option.value),
+                  "booth-btn-ghost": !isSelected(option.value),
+                  "disabled": option.disabled
+                }]),
+                disabled: option.disabled,
+                onClick: ($event) => handleOptionClick(option.value)
+              }, vue.toDisplayString(option.label), 11, _hoisted_3$g);
+            }), 128))
+          ])
+        ]);
+      };
+    }
+  });
+  const Selector = /* @__PURE__ */ _export_sfc(_sfc_main$g, [["__scopeId", "data-v-595fdcdb"]]);
+  const _hoisted_1$f = { class: "trend-chart" };
+  const _hoisted_2$f = { class: "trend-header" };
+  const _hoisted_3$f = {
+    key: 0,
+    class: "trend-empty"
+  };
+  const _hoisted_4$f = {
+    key: 1,
+    class: "trend-wrapper"
+  };
+  const _sfc_main$f = /* @__PURE__ */ vue.defineComponent({
+    __name: "ItemTrendChart",
+    props: {
+      itemId: {},
+      orders: {},
+      mondayAsFirstDay: { type: Boolean, default: true }
+    },
+    setup(__props) {
+      const props = __props;
+      const orderManager = OrderManager.getInstance();
+      const chartCanvas = vue.ref();
+      let chart = null;
+      const granularityOptions = [
+        { value: "day", label: "按日" },
+        { value: "week", label: "按周" },
+        { value: "month", label: "按月" }
+      ];
+      const chosenGranularity = vue.ref(null);
+      const dailyTrend = vue.computed(() => orderManager.getItemTrend(props.itemId, props.orders, "day", props.mondayAsFirstDay));
+      const currentGranularity = vue.computed(() => {
+        if (chosenGranularity.value) return chosenGranularity.value;
+        const days = dailyTrend.value.buckets.length;
+        return days <= 62 ? "day" : days <= 400 ? "week" : "month";
+      });
+      const trend = vue.computed(() => {
+        if (currentGranularity.value === "day") return dailyTrend.value;
+        return orderManager.getItemTrend(props.itemId, props.orders, currentGranularity.value, props.mondayAsFirstDay);
+      });
+      const handleGranularityChange = (value) => {
+        if (typeof value === "string") {
+          chosenGranularity.value = value;
+        }
+      };
+      const formatBucket = (bucket) => {
+        const parts = bucket.split("-").map(Number);
+        if (currentGranularity.value === "month") return `${parts[0]}/${parts[1]}`;
+        const label = `${parts[1]}/${parts[2]}`;
+        return currentGranularity.value === "week" ? `${label} 起` : label;
+      };
+      const createChartConfig = () => {
+        const colors2 = DataAnalyzer.getChartColors(trend.value.variants.length);
+        const single = trend.value.variants.length <= 1;
+        const barDatasets = trend.value.variants.map((variant, index2) => ({
+          type: "bar",
+          label: single ? "销量" : variant.name,
+          data: variant.quantity,
+          backgroundColor: colors2[index2],
+          stack: "quantity",
+          yAxisID: "y",
+          order: 2
+        }));
+        return {
+          type: "bar",
+          data: {
+            labels: trend.value.buckets.map(formatBucket),
+            datasets: [
+              ...barDatasets,
+              {
+                type: "line",
+                label: "收入 (JPY)",
+                data: trend.value.revenue,
+                // 用深灰色，避免和变体柱状图的配色（含橙色）混淆
+                borderColor: "#374151",
+                backgroundColor: "#374151",
+                borderWidth: 2,
+                pointRadius: trend.value.buckets.length > 60 ? 0 : 2,
+                tension: 0.3,
+                yAxisID: "y1",
+                order: 1
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: { mode: "index", intersect: false },
+            plugins: {
+              legend: {
+                position: "top",
+                labels: { usePointStyle: true, padding: 14, font: { size: 11 } }
+              },
+              tooltip: {
+                callbacks: {
+                  label: (context) => {
+                    const value = context.parsed.y ?? 0;
+                    return context.dataset.yAxisID === "y1" ? `${context.dataset.label}: ¥${value.toLocaleString()}` : `${context.dataset.label}: ${value} 个`;
+                  }
+                }
+              }
+            },
+            scales: {
+              x: { stacked: true, grid: { display: false }, ticks: { maxRotation: 0, autoSkip: true } },
+              y: {
+                stacked: true,
+                position: "left",
+                beginAtZero: true,
+                title: { display: true, text: "销量", font: { size: 11 } },
+                ticks: { precision: 0 }
+              },
+              y1: {
+                position: "right",
+                beginAtZero: true,
+                grid: { drawOnChartArea: false },
+                title: { display: true, text: "收入 (JPY)", font: { size: 11 } },
+                ticks: { callback: (value) => "¥" + Number(value).toLocaleString() }
+              }
+            }
+          }
+        };
+      };
+      const destroyChart = () => {
+        if (chart) {
+          chart.destroy();
+          chart = null;
+        }
+      };
+      const renderChart = () => {
+        destroyChart();
+        if (!chartCanvas.value || trend.value.buckets.length === 0) return;
+        chart = new Chart(chartCanvas.value, createChartConfig());
+      };
+      vue.watch(trend, () => vue.nextTick(renderChart));
+      vue.onMounted(() => vue.nextTick(renderChart));
+      vue.onUnmounted(destroyChart);
+      return (_ctx, _cache) => {
+        return vue.openBlock(), vue.createElementBlock("div", _hoisted_1$f, [
+          vue.createElementVNode("div", _hoisted_2$f, [
+            _cache[0] || (_cache[0] = vue.createElementVNode("h5", null, "销量趋势", -1)),
+            vue.createVNode(Selector, {
+              "model-value": currentGranularity.value,
+              options: granularityOptions,
+              onChange: handleGranularityChange
+            }, null, 8, ["model-value"])
+          ]),
+          trend.value.buckets.length === 0 ? (vue.openBlock(), vue.createElementBlock("div", _hoisted_3$f, "所选时间段内没有销量")) : (vue.openBlock(), vue.createElementBlock("div", _hoisted_4$f, [
+            vue.createElementVNode("canvas", {
+              ref_key: "chartCanvas",
+              ref: chartCanvas
+            }, null, 512)
+          ]))
+        ]);
+      };
+    }
+  });
+  const ItemTrendChart = /* @__PURE__ */ _export_sfc(_sfc_main$f, [["__scopeId", "data-v-dd31363d"]]);
+  const _hoisted_1$e = { class: "item-icon-container" };
+  const _hoisted_2$e = ["src", "alt"];
+  const _hoisted_3$e = {
+    key: 1,
+    class: "privacy-icon"
+  };
+  const _hoisted_4$e = ["width", "height"];
+  const _sfc_main$e = /* @__PURE__ */ vue.defineComponent({
+    __name: "index",
+    props: {
+      itemId: {},
+      items: {},
+      size: { default: "32px" },
+      alt: { default: "商品图标" },
+      privacyMode: { type: Boolean, default: false }
+    },
+    setup(__props) {
+      vue.useCssVars((_ctx) => ({
+        "4fe4d4ec": _ctx.size
+      }));
+      const props = __props;
+      const iconUrl = vue.ref("");
+      const iconSize = vue.computed(() => {
+        const size = parseInt(props.size);
+        return size;
+      });
+      const loadIcon = () => {
+        if (!props.itemId && (!props.items || props.items.length === 0)) {
+          iconUrl.value = "";
+          return;
+        }
+        let targetItemId = props.itemId;
+        if (!targetItemId && props.items && props.items.length > 0) {
+          targetItemId = props.items[0].itemId;
+        }
+        if (targetItemId) {
+          const itemManager2 = ItemManager.getInstance();
+          const iconUrlFromManager = itemManager2.getItemIcon(targetItemId);
+          iconUrl.value = iconUrlFromManager;
+        } else {
+          iconUrl.value = "";
+        }
+      };
+      const onImageError = () => {
+        iconUrl.value = "";
+      };
+      vue.watch(() => [props.itemId, props.items], () => {
+        loadIcon();
+      }, { deep: true });
+      vue.onMounted(() => {
+        loadIcon();
+      });
+      return (_ctx, _cache) => {
+        return vue.openBlock(), vue.createElementBlock("div", _hoisted_1$e, [
+          !props.privacyMode && iconUrl.value ? (vue.openBlock(), vue.createElementBlock("img", {
+            key: 0,
+            src: iconUrl.value,
+            alt: _ctx.alt,
+            onError: onImageError,
+            class: "item-icon"
+          }, null, 40, _hoisted_2$e)) : (vue.openBlock(), vue.createElementBlock("div", _hoisted_3$e, [
+            (vue.openBlock(), vue.createElementBlock("svg", {
+              width: iconSize.value,
+              height: iconSize.value,
+              viewBox: "0 0 16 16",
+              fill: "none"
+            }, _cache[0] || (_cache[0] = [
+              vue.createElementVNode("rect", {
+                width: "16",
+                height: "16",
+                rx: "2",
+                fill: "#f3f4f6"
+              }, null, -1),
+              vue.createElementVNode("path", {
+                d: "M8 3c-2.76 0-5 2.24-5 5s2.24 5 5 5 5-2.24 5-5-2.24-5-5-5zm0 7.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z",
+                fill: "#9ca3af"
+              }, null, -1)
+            ]), 8, _hoisted_4$e))
+          ]))
+        ]);
+      };
+    }
+  });
+  const ItemIcon = /* @__PURE__ */ _export_sfc(_sfc_main$e, [["__scopeId", "data-v-d70e735f"]]);
+  const _hoisted_1$d = { class: "modal-header" };
+  const _hoisted_2$d = { class: "modal-title" };
+  const _hoisted_3$d = ["title"];
+  const _hoisted_4$d = { class: "modal-body" };
+  const _hoisted_5$d = {
+    key: 0,
+    class: "modal-footer"
+  };
+  const _sfc_main$d = /* @__PURE__ */ vue.defineComponent({
+    __name: "index",
+    props: {
+      visible: { type: Boolean },
+      title: { default: "" },
+      closeButtonTitle: { default: "关闭" },
+      closeOnOverlayClick: { type: Boolean, default: true },
+      size: { default: "medium" }
+    },
+    emits: ["close", "update:visible"],
+    setup(__props, { emit: __emit }) {
+      const props = __props;
+      const emit = __emit;
+      const slots = vue.useSlots();
+      const handleClose = () => {
+        emit("close");
+        emit("update:visible", false);
+      };
+      const handleOverlayClick = () => {
+        if (props.closeOnOverlayClick) {
+          handleClose();
+        }
+      };
+      const modalSizeClass = vue.computed(() => {
+        return `modal-${props.size}`;
+      });
+      return (_ctx, _cache) => {
+        return _ctx.visible ? (vue.openBlock(), vue.createElementBlock("div", {
+          key: 0,
+          class: "modal-overlay",
+          onClick: handleOverlayClick
+        }, [
+          vue.createElementVNode("div", {
+            class: vue.normalizeClass(["modal-content", modalSizeClass.value]),
+            onClick: _cache[0] || (_cache[0] = vue.withModifiers(() => {
+            }, ["stop"]))
+          }, [
+            vue.createElementVNode("div", _hoisted_1$d, [
+              vue.createElementVNode("h3", _hoisted_2$d, vue.toDisplayString(_ctx.title), 1),
+              vue.createElementVNode("button", {
+                onClick: handleClose,
+                class: "booth-btn booth-btn-ghost booth-btn-icon booth-btn-sm",
+                title: _ctx.closeButtonTitle
+              }, " × ", 8, _hoisted_3$d)
+            ]),
+            vue.createElementVNode("div", _hoisted_4$d, [
+              vue.renderSlot(_ctx.$slots, "default", {}, void 0, true)
+            ]),
+            vue.unref(slots).footer ? (vue.openBlock(), vue.createElementBlock("div", _hoisted_5$d, [
+              vue.renderSlot(_ctx.$slots, "footer", {}, void 0, true)
+            ])) : vue.createCommentVNode("", true)
+          ], 2)
+        ])) : vue.createCommentVNode("", true);
+      };
+    }
+  });
+  const Modal = /* @__PURE__ */ _export_sfc(_sfc_main$d, [["__scopeId", "data-v-45c66fea"]]);
+  const _hoisted_1$c = {
+    key: 0,
+    class: "favorites-cell"
+  };
+  const _hoisted_2$c = {
+    key: 1,
+    class: "no-favorites"
+  };
+  const _hoisted_3$c = {
+    key: 5,
+    class: "price-cell"
+  };
+  const _hoisted_4$c = { class: "price-main" };
+  const _hoisted_5$c = {
+    key: 0,
+    class: "price-converted"
+  };
+  const _hoisted_6$b = {
+    key: 6,
+    class: "price-cell"
+  };
+  const _hoisted_7$b = { class: "price-main" };
+  const _hoisted_8$a = {
+    key: 0,
+    class: "price-converted"
+  };
+  const _hoisted_9$9 = {
+    key: 7,
+    class: "price-cell"
+  };
+  const _hoisted_10$7 = { class: "price-main" };
+  const _hoisted_11$7 = {
+    key: 0,
+    class: "price-converted"
+  };
+  const _hoisted_12$6 = ["href"];
+  const _hoisted_13$6 = {
+    key: 1,
+    class: "item-link-masked"
+  };
+  const _hoisted_14$5 = {
+    key: 2,
+    class: "no-link"
+  };
+  const _hoisted_15$5 = ["disabled", "onClick"];
+  const _hoisted_16$4 = {
+    key: 0,
+    class: "sales-details"
+  };
+  const _hoisted_17$4 = { class: "item-info" };
+  const _hoisted_18$4 = { class: "item-icon" };
+  const _hoisted_19$4 = { class: "item-details" };
+  const _hoisted_20$3 = { class: "item-header" };
+  const _hoisted_21$3 = { class: "item-id" };
+  const _hoisted_22$3 = { class: "item-meta" };
+  const _hoisted_23$2 = { class: "meta-left" };
+  const _hoisted_24$1 = {
+    key: 0,
+    class: "item-state"
+  };
+  const _hoisted_25 = ["href"];
+  const _hoisted_26 = {
+    key: 0,
+    class: "meta-right"
+  };
+  const _hoisted_27 = { class: "favorites-item" };
+  const _hoisted_28 = { class: "sales-summary" };
+  const _hoisted_29 = { class: "summary-item" };
+  const _hoisted_30 = { class: "summary-value" };
+  const _hoisted_31 = { class: "summary-item" };
+  const _hoisted_32 = { class: "summary-value" };
+  const _hoisted_33 = { class: "summary-item" };
+  const _hoisted_34 = { class: "summary-value" };
+  const _hoisted_35 = {
+    key: 0,
+    class: "variant-sales"
+  };
+  const _hoisted_36 = { class: "variant-summary" };
+  const _hoisted_37 = { class: "summary-stats" };
+  const _hoisted_38 = { class: "summary-stat" };
+  const _hoisted_39 = { class: "summary-stat" };
+  const _hoisted_40 = { class: "summary-stat" };
+  const _hoisted_41 = { class: "variant-list" };
+  const _hoisted_42 = { class: "variant-info" };
+  const _hoisted_43 = { class: "variant-details" };
+  const _hoisted_44 = { class: "variant-name" };
+  const _hoisted_45 = {
+    key: 0,
+    class: "variant-source"
+  };
+  const _hoisted_46 = { class: "variant-stats" };
+  const _hoisted_47 = { class: "variant-quantity" };
+  const _hoisted_48 = { class: "variant-share" };
+  const _hoisted_49 = { class: "variant-revenue" };
+  const _sfc_main$c = /* @__PURE__ */ vue.defineComponent({
+    __name: "index",
+    props: {
+      userSettings: {},
+      selectedPeriod: {},
+      customRange: {},
+      targetCurrency: {}
+    },
+    setup(__props) {
+      const props = __props;
+      const showSalesModal = vue.ref(false);
+      const selectedItem = vue.ref(null);
+      const sortMode = vue.ref("original");
+      const dataLoader2 = DataLoader.getInstance();
+      const orders = vue.computed(() => dataLoader2.getOrders());
+      const filteredOrders = vue.computed(() => {
+        if (orders.value.length === 0) return [];
+        const result = DataAnalyzer.filterOrdersByPeriod(orders.value, {
+          period: props.selectedPeriod || "all",
+          customRange: props.customRange
+        }, props.userSettings);
+        return result;
+      });
+      const items = vue.computed(() => {
+        const itemManager2 = ItemManager.getInstance();
+        const orderManager = OrderManager.getInstance();
+        itemManager2.getDataVersion();
+        const allBoothItems = itemManager2.getAllBoothItems();
+        const salesStatsMap = orderManager.getAllItemSalesStats(filteredOrders.value);
+        const variantStatsMap = orderManager.preprocessAllItemVariants(filteredOrders.value);
+        const result = [];
+        allBoothItems.forEach((boothItem, itemId) => {
+          const salesStats = salesStatsMap.get(itemId) || {
+            totalQuantity: 0,
+            totalRevenue: 0,
+            totalBoothFee: 0,
+            totalNetRevenue: 0,
+            orderCount: 0
+          };
+          const variantStats = variantStatsMap.get(itemId) || [];
+          result.push({
+            itemId,
+            item: boothItem,
+            salesStats,
+            variantStats
+          });
+        });
+        return result;
+      });
+      const sortedItems = vue.computed(() => {
+        if (sortMode.value === "original") {
+          return items.value;
+        } else if (sortMode.value === "sales") {
+          return [...items.value].sort((a, b) => b.salesStats.totalQuantity - a.salesStats.totalQuantity);
+        } else if (sortMode.value === "revenue") {
+          return [...items.value].sort((a, b) => b.salesStats.totalRevenue - a.salesStats.totalRevenue);
+        }
+        return items.value;
+      });
+      const sortOptions = [
+        { value: "original", label: "默认" },
+        { value: "sales", label: "销量" },
+        { value: "revenue", label: "收入" }
+      ];
+      const handleSortChange = (value) => {
+        if (typeof value === "string" || typeof value === "number") {
+          sortMode.value = value;
+        }
+      };
+      const itemColumns = [
+        { key: "itemId", label: "商品ID", width: "80px" },
+        { key: "icon", label: "图标", width: "60px" },
+        { key: "name", label: "商品名称", width: "300px" },
+        { key: "favorites", label: "点赞数", width: "80px" },
+        { key: "totalQuantity", label: "销量", width: "80px" },
+        { key: "totalRevenue", label: "总收入", width: "100px" },
+        { key: "totalBoothFee", label: "手续费", width: "80px" },
+        { key: "totalNetRevenue", label: "净收入", width: "100px" },
+        { key: "link", label: "链接", width: "120px" },
+        { key: "action", label: "操作", width: "100px" }
+      ];
+      const tableConfig = vue.computed(() => ({
+        pageSize: 50,
+        privacyMode: props.userSettings?.privacyMode || false,
+        scrollable: false,
+        showPagination: true,
+        getItemKey: (item) => item.itemId
+      }));
+      const displayConfig = {
+        title: "商品列表",
+        itemLabel: "个商品",
+        emptyIcon: "📦",
+        emptyText: "暂无商品数据",
+        emptyHint: "请先加载数据"
+      };
+      const getItemVariants = (itemId) => {
+        const item = items.value.find((item2) => item2.itemId === itemId);
+        return item?.variantStats || [];
+      };
+      const getVariantTotalQuantity = (itemId) => {
+        const variants = getItemVariants(itemId);
+        return variants.reduce((sum, variant) => sum + variant.totalQuantity, 0);
+      };
+      const getVariantTotalRevenue = (itemId) => {
+        const variants = getItemVariants(itemId);
+        return variants.reduce((sum, variant) => sum + variant.totalRevenue, 0);
+      };
+      const getVariantSalesStats = (itemId, variantName) => {
+        const variants = getItemVariants(itemId);
+        return variants.find((variant) => variant.variantName === variantName);
+      };
+      const getVariantShare = (itemId, variantName) => {
+        const total = getVariantTotalQuantity(itemId);
+        const quantity = getVariantSalesStats(itemId, variantName)?.totalQuantity || 0;
+        return total > 0 ? `${(quantity / total * 100).toFixed(1)}%` : "0%";
+      };
+      const showSalesDetails = (item) => {
+        selectedItem.value = item;
+        showSalesModal.value = true;
+      };
+      const closeSalesModal = () => {
+        showSalesModal.value = false;
+        selectedItem.value = null;
+      };
+      const formatJPY = (price) => {
+        return CurrencyManager.formatCurrencyWithCode(price, "JPY");
+      };
+      return (_ctx, _cache) => {
+        return vue.openBlock(), vue.createElementBlock(vue.Fragment, null, [
+          vue.createVNode(DataTable, {
+            data: sortedItems.value,
+            columns: itemColumns,
+            config: tableConfig.value,
+            display: displayConfig
+          }, {
+            "header-controls": vue.withCtx(() => [
+              vue.createVNode(Selector, {
+                modelValue: sortMode.value,
+                "onUpdate:modelValue": _cache[0] || (_cache[0] = ($event) => sortMode.value = $event),
+                options: sortOptions,
+                onChange: handleSortChange
+              }, null, 8, ["modelValue"])
+            ]),
+            cell: vue.withCtx(({ item, column }) => [
+              column.key === "itemId" ? (vue.openBlock(), vue.createBlock(MaskedText, {
+                key: 0,
+                value: item.itemId,
+                masked: props.userSettings?.privacyMode || false
+              }, null, 8, ["value", "masked"])) : column.key === "icon" ? (vue.openBlock(), vue.createBlock(ItemIcon, {
+                key: 1,
+                "item-id": item.itemId,
+                size: "40px",
+                "privacy-mode": props.userSettings?.privacyMode || false
+              }, null, 8, ["item-id", "privacy-mode"])) : column.key === "name" ? (vue.openBlock(), vue.createBlock(MaskedText, {
+                key: 2,
+                value: item.item.name,
+                masked: props.userSettings?.privacyMode || false,
+                "mask-char": "商品"
+              }, null, 8, ["value", "masked"])) : column.key === "favorites" ? (vue.openBlock(), vue.createElementBlock(vue.Fragment, { key: 3 }, [
+                item.item.favorites > 0 ? (vue.openBlock(), vue.createElementBlock("div", _hoisted_1$c, [
+                  _cache[1] || (_cache[1] = vue.createElementVNode("svg", {
+                    class: "heart-icon",
+                    viewBox: "0 0 16 16",
+                    fill: "currentColor"
+                  }, [
+                    vue.createElementVNode("path", { d: "M8 1.314C12.438-3.248 23.534 4.735 8 15-7.534 4.736 3.562-3.248 8 1.314z" })
+                  ], -1)),
+                  vue.createVNode(MaskedText, {
+                    value: item.item.favorites || 0,
+                    masked: props.userSettings?.privacyMode || false
+                  }, null, 8, ["value", "masked"])
+                ])) : (vue.openBlock(), vue.createElementBlock("span", _hoisted_2$c, "-"))
+              ], 64)) : column.key === "totalQuantity" ? (vue.openBlock(), vue.createBlock(MaskedText, {
+                key: 4,
+                value: vue.unref(getNestedValue)(item, "salesStats.totalQuantity") || 0,
+                masked: props.userSettings?.privacyMode || false
+              }, null, 8, ["value", "masked"])) : column.key === "totalRevenue" ? (vue.openBlock(), vue.createElementBlock("div", _hoisted_3$c, [
+                vue.createElementVNode("div", _hoisted_4$c, [
+                  vue.createVNode(MaskedText, {
+                    value: formatJPY(vue.unref(getNestedValue)(item, "salesStats.totalRevenue") || 0),
+                    masked: props.userSettings?.privacyMode || false
+                  }, null, 8, ["value", "masked"])
+                ]),
+                !(props.userSettings?.privacyMode || false) && vue.unref(getNestedValue)(item, "salesStats.totalRevenue") && _ctx.targetCurrency && vue.unref(CurrencyManager).formatConverted(vue.unref(getNestedValue)(item, "salesStats.totalRevenue"), _ctx.targetCurrency) ? (vue.openBlock(), vue.createElementBlock("div", _hoisted_5$c, vue.toDisplayString(vue.unref(CurrencyManager).formatConverted(
+                  vue.unref(getNestedValue)(item, "salesStats.totalRevenue"),
+                  _ctx.targetCurrency
+                )), 1)) : vue.createCommentVNode("", true)
+              ])) : column.key === "totalBoothFee" ? (vue.openBlock(), vue.createElementBlock("div", _hoisted_6$b, [
+                vue.createElementVNode("div", _hoisted_7$b, [
+                  vue.createVNode(MaskedText, {
+                    value: formatJPY(vue.unref(getNestedValue)(item, "salesStats.totalBoothFee") || 0),
+                    masked: props.userSettings?.privacyMode || false
+                  }, null, 8, ["value", "masked"])
+                ]),
+                !(props.userSettings?.privacyMode || false) && vue.unref(getNestedValue)(item, "salesStats.totalBoothFee") && _ctx.targetCurrency && vue.unref(CurrencyManager).formatConverted(vue.unref(getNestedValue)(item, "salesStats.totalBoothFee"), _ctx.targetCurrency) ? (vue.openBlock(), vue.createElementBlock("div", _hoisted_8$a, vue.toDisplayString(vue.unref(CurrencyManager).formatConverted(
+                  vue.unref(getNestedValue)(item, "salesStats.totalBoothFee"),
+                  _ctx.targetCurrency
+                )), 1)) : vue.createCommentVNode("", true)
+              ])) : column.key === "totalNetRevenue" ? (vue.openBlock(), vue.createElementBlock("div", _hoisted_9$9, [
+                vue.createElementVNode("div", _hoisted_10$7, [
+                  vue.createVNode(MaskedText, {
+                    value: formatJPY(vue.unref(getNestedValue)(item, "salesStats.totalNetRevenue") || 0),
+                    masked: props.userSettings?.privacyMode || false
+                  }, null, 8, ["value", "masked"])
+                ]),
+                !(props.userSettings?.privacyMode || false) && vue.unref(getNestedValue)(item, "salesStats.totalNetRevenue") && _ctx.targetCurrency && vue.unref(CurrencyManager).formatConverted(vue.unref(getNestedValue)(item, "salesStats.totalNetRevenue"), _ctx.targetCurrency) ? (vue.openBlock(), vue.createElementBlock("div", _hoisted_11$7, vue.toDisplayString(vue.unref(CurrencyManager).formatConverted(
+                  vue.unref(getNestedValue)(item, "salesStats.totalNetRevenue"),
+                  _ctx.targetCurrency
+                )), 1)) : vue.createCommentVNode("", true)
+              ])) : column.key === "link" ? (vue.openBlock(), vue.createElementBlock(vue.Fragment, { key: 8 }, [
+                !(props.userSettings?.privacyMode || false) && item.item.url ? (vue.openBlock(), vue.createElementBlock("a", {
+                  key: 0,
+                  href: item.item.url,
+                  target: "_blank",
+                  class: "item-link"
+                }, " 查看商品 ", 8, _hoisted_12$6)) : props.userSettings?.privacyMode || false ? (vue.openBlock(), vue.createElementBlock("span", _hoisted_13$6, " **** ")) : (vue.openBlock(), vue.createElementBlock("span", _hoisted_14$5, " 无链接 "))
+              ], 64)) : column.key === "action" ? (vue.openBlock(), vue.createElementBlock("button", {
+                key: 9,
+                class: "booth-btn booth-btn-primary booth-btn-sm",
+                disabled: props.userSettings?.privacyMode || false,
+                onClick: ($event) => showSalesDetails(item)
+              }, " 查看详情 ", 8, _hoisted_15$5)) : vue.createCommentVNode("", true)
+            ]),
+            _: 1
+          }, 8, ["data", "config"]),
+          vue.createVNode(Modal, {
+            visible: showSalesModal.value,
+            title: "销量详情",
+            size: "large",
+            onClose: closeSalesModal
+          }, {
+            default: vue.withCtx(() => [
+              selectedItem.value ? (vue.openBlock(), vue.createElementBlock("div", _hoisted_16$4, [
+                vue.createElementVNode("div", _hoisted_17$4, [
+                  vue.createElementVNode("div", _hoisted_18$4, [
+                    vue.createVNode(ItemIcon, {
+                      "item-id": selectedItem.value.itemId,
+                      size: "60px",
+                      "privacy-mode": _ctx.userSettings?.privacyMode || false
+                    }, null, 8, ["item-id", "privacy-mode"])
+                  ]),
+                  vue.createElementVNode("div", _hoisted_19$4, [
+                    vue.createElementVNode("div", _hoisted_20$3, [
+                      vue.createElementVNode("h4", null, vue.toDisplayString(_ctx.userSettings?.privacyMode ? "商品" : selectedItem.value.item.name), 1),
+                      vue.createElementVNode("span", _hoisted_21$3, "ID: " + vue.toDisplayString(_ctx.userSettings?.privacyMode ? "****" : selectedItem.value.itemId), 1)
+                    ]),
+                    vue.createElementVNode("div", _hoisted_22$3, [
+                      vue.createElementVNode("div", _hoisted_23$2, [
+                        selectedItem.value.item.state ? (vue.openBlock(), vue.createElementBlock("span", _hoisted_24$1, [
+                          _cache[2] || (_cache[2] = vue.createElementVNode("span", { class: "state-dot" }, null, -1)),
+                          vue.createTextVNode(" " + vue.toDisplayString(_ctx.userSettings?.privacyMode ? "****" : selectedItem.value.item.state), 1)
+                        ])) : vue.createCommentVNode("", true),
+                        !(_ctx.userSettings?.privacyMode || false) && selectedItem.value.item.url ? (vue.openBlock(), vue.createElementBlock("a", {
+                          key: 1,
+                          href: selectedItem.value.item.url,
+                          target: "_blank",
+                          class: "item-link"
+                        }, " 查看商品页面 ", 8, _hoisted_25)) : vue.createCommentVNode("", true)
+                      ]),
+                      selectedItem.value.item.favorites > 0 ? (vue.openBlock(), vue.createElementBlock("div", _hoisted_26, [
+                        vue.createElementVNode("span", _hoisted_27, [
+                          _cache[3] || (_cache[3] = vue.createElementVNode("svg", {
+                            class: "heart-icon",
+                            viewBox: "0 0 16 16",
+                            fill: "currentColor"
+                          }, [
+                            vue.createElementVNode("path", { d: "M8 1.314C12.438-3.248 23.534 4.735 8 15-7.534 4.736 3.562-3.248 8 1.314z" })
+                          ], -1)),
+                          vue.createVNode(MaskedText, {
+                            value: selectedItem.value.item.favorites || 0,
+                            masked: _ctx.userSettings?.privacyMode || false
+                          }, null, 8, ["value", "masked"])
+                        ])
+                      ])) : vue.createCommentVNode("", true)
+                    ])
+                  ])
+                ]),
+                vue.createElementVNode("div", _hoisted_28, [
+                  vue.createElementVNode("div", _hoisted_29, [
+                    _cache[4] || (_cache[4] = vue.createElementVNode("span", { class: "summary-label" }, "总销量:", -1)),
+                    vue.createElementVNode("span", _hoisted_30, [
+                      vue.createVNode(MaskedText, {
+                        value: selectedItem.value.salesStats.totalQuantity,
+                        masked: _ctx.userSettings?.privacyMode || false
+                      }, null, 8, ["value", "masked"])
+                    ])
+                  ]),
+                  vue.createElementVNode("div", _hoisted_31, [
+                    _cache[5] || (_cache[5] = vue.createElementVNode("span", { class: "summary-label" }, "总收入:", -1)),
+                    vue.createElementVNode("span", _hoisted_32, [
+                      vue.createVNode(MaskedText, {
+                        value: formatJPY(selectedItem.value.salesStats.totalRevenue),
+                        masked: _ctx.userSettings?.privacyMode || false
+                      }, null, 8, ["value", "masked"])
+                    ])
+                  ]),
+                  vue.createElementVNode("div", _hoisted_33, [
+                    _cache[6] || (_cache[6] = vue.createElementVNode("span", { class: "summary-label" }, "净收入:", -1)),
+                    vue.createElementVNode("span", _hoisted_34, [
+                      vue.createVNode(MaskedText, {
+                        value: formatJPY(selectedItem.value.salesStats.totalNetRevenue),
+                        masked: _ctx.userSettings?.privacyMode || false
+                      }, null, 8, ["value", "masked"])
+                    ])
+                  ])
+                ]),
+                (vue.openBlock(), vue.createBlock(ItemTrendChart, {
+                  key: selectedItem.value.itemId,
+                  "item-id": selectedItem.value.itemId,
+                  orders: filteredOrders.value,
+                  "monday-as-first-day": _ctx.userSettings?.mondayAsFirstDay ?? true
+                }, null, 8, ["item-id", "orders", "monday-as-first-day"])),
+                selectedItem.value.item.variants && selectedItem.value.item.variants.length > 1 ? (vue.openBlock(), vue.createElementBlock("div", _hoisted_35, [
+                  _cache[12] || (_cache[12] = vue.createElementVNode("h5", null, "变体销量详情", -1)),
+                  vue.createElementVNode("div", _hoisted_36, [
+                    vue.createElementVNode("div", _hoisted_37, [
+                      vue.createElementVNode("span", _hoisted_38, [
+                        _cache[7] || (_cache[7] = vue.createTextVNode(" 变体数量: ", -1)),
+                        vue.createElementVNode("strong", null, [
+                          vue.createVNode(MaskedText, {
+                            value: selectedItem.value.item.variants.length,
+                            masked: _ctx.userSettings?.privacyMode || false
+                          }, null, 8, ["value", "masked"])
+                        ])
+                      ]),
+                      vue.createElementVNode("span", _hoisted_39, [
+                        _cache[8] || (_cache[8] = vue.createTextVNode(" 变体总销量: ", -1)),
+                        vue.createElementVNode("strong", null, [
+                          vue.createVNode(MaskedText, {
+                            value: getVariantTotalQuantity(selectedItem.value.itemId),
+                            masked: _ctx.userSettings?.privacyMode || false
+                          }, null, 8, ["value", "masked"])
+                        ])
+                      ]),
+                      vue.createElementVNode("span", _hoisted_40, [
+                        _cache[9] || (_cache[9] = vue.createTextVNode(" 变体总收入: ", -1)),
+                        vue.createElementVNode("strong", null, [
+                          vue.createVNode(MaskedText, {
+                            value: formatJPY(getVariantTotalRevenue(selectedItem.value.itemId)),
+                            masked: _ctx.userSettings?.privacyMode || false
+                          }, null, 8, ["value", "masked"])
+                        ])
+                      ])
+                    ])
+                  ]),
+                  vue.createElementVNode("div", _hoisted_41, [
+                    (vue.openBlock(true), vue.createElementBlock(vue.Fragment, null, vue.renderList(selectedItem.value.item.variants, (htmlVariant) => {
+                      return vue.openBlock(), vue.createElementBlock("div", {
+                        key: htmlVariant.name,
+                        class: "variant-item"
+                      }, [
+                        vue.createElementVNode("div", _hoisted_42, [
+                          vue.createElementVNode("div", _hoisted_43, [
+                            vue.createElementVNode("span", _hoisted_44, vue.toDisplayString(_ctx.userSettings?.privacyMode ? "变体商品" : htmlVariant.name), 1),
+                            !_ctx.userSettings?.privacyMode ? (vue.openBlock(), vue.createElementBlock("span", _hoisted_45, " 变体价格: " + vue.toDisplayString(formatJPY(htmlVariant.price)), 1)) : vue.createCommentVNode("", true)
+                          ])
+                        ]),
+                        vue.createElementVNode("div", _hoisted_46, [
+                          vue.createElementVNode("span", _hoisted_47, [
+                            _cache[10] || (_cache[10] = vue.createTextVNode(" 销量: ", -1)),
+                            vue.createVNode(MaskedText, {
+                              value: getVariantSalesStats(selectedItem.value.itemId, htmlVariant.name)?.totalQuantity || 0,
+                              masked: _ctx.userSettings?.privacyMode || false
+                            }, null, 8, ["value", "masked"]),
+                            vue.createElementVNode("span", _hoisted_48, "（" + vue.toDisplayString(getVariantShare(selectedItem.value.itemId, htmlVariant.name)) + "）", 1)
+                          ]),
+                          vue.createElementVNode("span", _hoisted_49, [
+                            _cache[11] || (_cache[11] = vue.createTextVNode(" 收入: ", -1)),
+                            vue.createVNode(MaskedText, {
+                              value: formatJPY(getVariantSalesStats(selectedItem.value.itemId, htmlVariant.name)?.totalRevenue || 0),
+                              masked: _ctx.userSettings?.privacyMode || false
+                            }, null, 8, ["value", "masked"])
+                          ])
+                        ])
+                      ]);
+                    }), 128))
+                  ])
+                ])) : vue.createCommentVNode("", true)
+              ])) : vue.createCommentVNode("", true)
+            ]),
+            _: 1
+          }, 8, ["visible"])
+        ], 64);
+      };
+    }
+  });
+  const ItemTable = /* @__PURE__ */ _export_sfc(_sfc_main$c, [["__scopeId", "data-v-7f3f471d"]]);
+  const convertJSTToTargetTimezone = (jstDateTime, targetTimezone) => {
+    try {
+      const jstDate = parseISO(jstDateTime + "+09:00");
+      if (!isValid(jstDate)) {
+        logger.error("无效的JST时间格式:", jstDateTime);
+        return jstDateTime;
+      }
+      const result = formatInTimeZone(jstDate, targetTimezone, "yyyy-MM-dd HH:mm:ss");
+      return result;
+    } catch (error) {
+      logger.error("时区转换失败:", error);
+      return jstDateTime;
+    }
+  };
+  const formatOriginalDateTime = (dateString) => {
+    if (!dateString) return "";
+    const parts = dateString.split(" ");
+    if (parts.length !== 2) return dateString;
+    const [datePart, timePart] = parts;
+    const [year, month, day] = datePart.split("-");
+    const [hour, minute] = timePart.split(":");
+    return `${month}/${day} ${hour}:${minute}`;
+  };
+  const formatConvertedDateTime = (dateString, userSettings) => {
+    if (!dateString || !userSettings) return "";
+    if (userSettings.timezone === "Asia/Tokyo") return "";
+    try {
+      const convertedTime = convertJSTToTargetTimezone(dateString, userSettings.timezone);
+      const [datePart, timePart] = convertedTime.split(" ");
+      const [year, month, day] = datePart.split("-");
+      const [hour, minute] = timePart.split(":");
+      return `${month}/${day} ${hour}:${minute} (${userSettings.displayName})`;
+    } catch (error) {
+      return "";
+    }
+  };
+  const _hoisted_1$b = { class: "item-name" };
+  const _hoisted_2$b = { class: "tooltip-header" };
+  const _hoisted_3$b = ["src", "alt"];
+  const _hoisted_4$b = {
+    key: 1,
+    class: "tooltip-icon-placeholder"
+  };
+  const _hoisted_5$b = { class: "tooltip-title" };
+  const _hoisted_6$a = { class: "tooltip-content" };
+  const _hoisted_7$a = { class: "tooltip-row" };
+  const _hoisted_8$9 = { class: "tooltip-value" };
+  const _hoisted_9$8 = { class: "tooltip-row" };
+  const _hoisted_10$6 = { class: "tooltip-value" };
+  const _hoisted_11$6 = { class: "tooltip-row" };
+  const _hoisted_12$5 = { class: "tooltip-value" };
+  const _hoisted_13$5 = { class: "tooltip-row" };
+  const _hoisted_14$4 = { class: "tooltip-value sales-highlight" };
+  const _hoisted_15$4 = { class: "tooltip-row" };
+  const _hoisted_16$3 = { class: "tooltip-value favorites-display" };
+  const _hoisted_17$3 = { class: "tooltip-row" };
+  const _hoisted_18$3 = ["href"];
+  const _hoisted_19$3 = {
+    key: 1,
+    class: "tooltip-value"
+  };
+  const _sfc_main$b = /* @__PURE__ */ vue.defineComponent({
+    __name: "ItemEntry",
+    props: {
+      item: {},
+      size: { default: "20px" },
+      totalSales: { default: 0 },
+      privacyMode: { type: Boolean, default: false }
+    },
+    setup(__props) {
+      const props = __props;
+      const showTooltip = vue.ref(false);
+      const tooltipPosition = vue.ref({ x: 0, y: 0 });
+      const itemDetails = vue.computed(() => {
+        const itemManager2 = ItemManager.getInstance();
+        const itemData = itemManager2.getItem(props.item.itemId);
+        const boothItem = itemManager2.getBoothItem(props.item.itemId);
+        return {
+          name: boothItem?.name || itemData?.name || props.item.name,
+          state: boothItem?.state || itemData?.state || "",
+          stateLabel: boothItem?.state || itemData?.state_label || "",
+          url: boothItem?.url || itemData?.url || "",
+          iconUrl: boothItem?.iconUrl || itemData?.iconUrl || "",
+          totalSales: props.totalSales,
+          favorites: boothItem?.favorites || 0
+        };
+      });
+      const handleMouseEnter = (event) => {
+        showTooltip.value = true;
+        tooltipPosition.value = {
+          x: event.clientX + 10,
+          y: event.clientY - 10
+        };
+      };
+      const handleMouseLeave = () => {
+        showTooltip.value = false;
+      };
+      return (_ctx, _cache) => {
+        return vue.openBlock(), vue.createElementBlock("div", {
+          class: "item-entry",
+          onMouseenter: handleMouseEnter,
+          onMouseleave: handleMouseLeave
+        }, [
+          vue.createVNode(ItemIcon, {
+            itemId: _ctx.item.itemId,
+            size: _ctx.size,
+            "privacy-mode": props.privacyMode
+          }, null, 8, ["itemId", "size", "privacy-mode"]),
+          vue.createElementVNode("span", _hoisted_1$b, [
+            vue.createVNode(MaskedText, {
+              value: _ctx.item.name,
+              masked: props.privacyMode,
+              "mask-char": "商品"
+            }, null, 8, ["value", "masked"]),
+            _cache[0] || (_cache[0] = vue.createTextVNode(" × ", -1)),
+            vue.createVNode(MaskedText, {
+              value: _ctx.item.quantity,
+              masked: props.privacyMode
+            }, null, 8, ["value", "masked"])
+          ]),
+          showTooltip.value ? (vue.openBlock(), vue.createElementBlock("div", {
+            key: 0,
+            class: "tooltip",
+            style: vue.normalizeStyle({
+              left: tooltipPosition.value.x + "px",
+              top: tooltipPosition.value.y + "px"
+            })
+          }, [
+            vue.createElementVNode("div", _hoisted_2$b, [
+              !props.privacyMode && itemDetails.value.iconUrl ? (vue.openBlock(), vue.createElementBlock("img", {
+                key: 0,
+                src: itemDetails.value.iconUrl,
+                alt: itemDetails.value.name,
+                class: "tooltip-icon"
+              }, null, 8, _hoisted_3$b)) : props.privacyMode ? (vue.openBlock(), vue.createElementBlock("div", _hoisted_4$b, _cache[1] || (_cache[1] = [
+                vue.createElementVNode("svg", {
+                  width: "32",
+                  height: "32",
+                  viewBox: "0 0 32 32",
+                  fill: "none"
+                }, [
+                  vue.createElementVNode("rect", {
+                    width: "32",
+                    height: "32",
+                    rx: "4",
+                    fill: "#f3f4f6"
+                  }),
+                  vue.createElementVNode("path", {
+                    d: "M16 8c-4.42 0-8 3.58-8 8s3.58 8 8 8 8-3.58 8-8-3.58-8-8-8zm0 12c-2.21 0-4-1.79-4-4s1.79-4 4-4 4 1.79 4 4-1.79 4-4 4z",
+                    fill: "#9ca3af"
+                  })
+                ], -1)
+              ]))) : vue.createCommentVNode("", true),
+              vue.createElementVNode("div", _hoisted_5$b, [
+                vue.createVNode(MaskedText, {
+                  value: itemDetails.value.name,
+                  masked: props.privacyMode,
+                  "mask-char": "商品"
+                }, null, 8, ["value", "masked"])
+              ])
+            ]),
+            vue.createElementVNode("div", _hoisted_6$a, [
+              vue.createElementVNode("div", _hoisted_7$a, [
+                _cache[2] || (_cache[2] = vue.createElementVNode("span", { class: "tooltip-label" }, "商品ID:", -1)),
+                vue.createElementVNode("span", _hoisted_8$9, [
+                  vue.createVNode(MaskedText, {
+                    value: _ctx.item.itemId,
+                    masked: props.privacyMode
+                  }, null, 8, ["value", "masked"])
+                ])
+              ]),
+              vue.createElementVNode("div", _hoisted_9$8, [
+                _cache[3] || (_cache[3] = vue.createElementVNode("span", { class: "tooltip-label" }, "状态:", -1)),
+                vue.createElementVNode("span", _hoisted_10$6, [
+                  vue.createVNode(MaskedText, {
+                    value: itemDetails.value.stateLabel,
+                    masked: props.privacyMode
+                  }, null, 8, ["value", "masked"])
+                ])
+              ]),
+              vue.createElementVNode("div", _hoisted_11$6, [
+                _cache[4] || (_cache[4] = vue.createElementVNode("span", { class: "tooltip-label" }, "订单数量:", -1)),
+                vue.createElementVNode("span", _hoisted_12$5, [
+                  vue.createVNode(MaskedText, {
+                    value: _ctx.item.quantity,
+                    masked: props.privacyMode
+                  }, null, 8, ["value", "masked"])
+                ])
+              ]),
+              vue.createElementVNode("div", _hoisted_13$5, [
+                _cache[5] || (_cache[5] = vue.createElementVNode("span", { class: "tooltip-label" }, "总销量:", -1)),
+                vue.createElementVNode("span", _hoisted_14$4, [
+                  vue.createVNode(MaskedText, {
+                    value: itemDetails.value.totalSales,
+                    masked: props.privacyMode
+                  }, null, 8, ["value", "masked"])
+                ])
+              ]),
+              vue.createElementVNode("div", _hoisted_15$4, [
+                _cache[7] || (_cache[7] = vue.createElementVNode("span", { class: "tooltip-label" }, "点赞数:", -1)),
+                vue.createElementVNode("span", _hoisted_16$3, [
+                  _cache[6] || (_cache[6] = vue.createElementVNode("svg", {
+                    class: "heart-icon",
+                    viewBox: "0 0 16 16",
+                    fill: "currentColor"
+                  }, [
+                    vue.createElementVNode("path", { d: "M8 1.314C12.438-3.248 23.534 4.735 8 15-7.534 4.736 3.562-3.248 8 1.314z" })
+                  ], -1)),
+                  vue.createVNode(MaskedText, {
+                    value: itemDetails.value.favorites,
+                    masked: props.privacyMode
+                  }, null, 8, ["value", "masked"])
+                ])
+              ]),
+              vue.createElementVNode("div", _hoisted_17$3, [
+                _cache[8] || (_cache[8] = vue.createElementVNode("span", { class: "tooltip-label" }, "链接:", -1)),
+                !props.privacyMode && itemDetails.value.url ? (vue.openBlock(), vue.createElementBlock("a", {
+                  key: 0,
+                  href: itemDetails.value.url,
+                  target: "_blank",
+                  class: "tooltip-link"
+                }, " 查看商品 ", 8, _hoisted_18$3)) : props.privacyMode ? (vue.openBlock(), vue.createElementBlock("span", _hoisted_19$3, "****")) : vue.createCommentVNode("", true)
+              ])
+            ])
+          ], 4)) : vue.createCommentVNode("", true)
+        ], 32);
+      };
+    }
+  });
+  const ItemEntry = /* @__PURE__ */ _export_sfc(_sfc_main$b, [["__scopeId", "data-v-f2f1074c"]]);
+  const _hoisted_1$a = { class: "order-search" };
+  const _hoisted_2$a = {
+    key: 0,
+    class: "search-spinner",
+    "aria-hidden": "true"
+  };
+  const _hoisted_3$a = {
+    key: 1,
+    class: "search-icon",
+    viewBox: "0 0 24 24",
+    fill: "none",
+    stroke: "currentColor",
+    "stroke-width": "2"
+  };
+  const _hoisted_4$a = ["aria-busy"];
+  const _hoisted_5$a = ["href"];
+  const _hoisted_6$9 = {
+    key: 1,
+    class: "order-number"
+  };
+  const _hoisted_7$9 = {
+    key: 1,
+    class: "date-cell"
+  };
+  const _hoisted_8$8 = { class: "date-main" };
+  const _hoisted_9$7 = {
+    key: 0,
+    class: "date-converted"
+  };
+  const _hoisted_10$5 = {
+    key: 2,
+    class: "items"
+  };
+  const _hoisted_11$5 = {
+    key: 0,
+    class: "item-list"
+  };
+  const _hoisted_12$4 = {
+    key: 1,
+    class: "no-items"
+  };
+  const _hoisted_13$4 = {
+    key: 3,
+    class: "payment-method"
+  };
+  const _hoisted_14$3 = {
+    key: 4,
+    class: "price-cell"
+  };
+  const _hoisted_15$3 = { class: "price-main" };
+  const _hoisted_16$2 = {
+    key: 0,
+    class: "price-converted"
+  };
+  const _hoisted_17$2 = {
+    key: 5,
+    class: "booth-fee-cell"
+  };
+  const _hoisted_18$2 = { class: "price-main" };
+  const _hoisted_19$2 = {
+    key: 0,
+    class: "price-converted"
+  };
+  const _hoisted_20$2 = {
+    key: 6,
+    class: "net-amount-cell"
+  };
+  const _hoisted_21$2 = { class: "price-main" };
+  const _hoisted_22$2 = {
+    key: 0,
+    class: "price-converted"
+  };
+  const SEARCH_DEBOUNCE_MS = 250;
+  const SEARCH_INDEX_CHUNK_SIZE = 200;
+  const _sfc_main$a = /* @__PURE__ */ vue.defineComponent({
+    __name: "index",
+    props: {
+      orders: {},
+      targetCurrency: {},
+      userSettings: {}
+    },
+    setup(__props) {
+      const props = __props;
+      const searchQuery = vue.ref("");
+      const filteredOrders = vue.shallowRef(props.orders);
+      const isSearching = vue.ref(false);
+      let searchTimer = null;
+      let searchRequestId = 0;
+      let searchIndexVersion = 0;
+      let searchIndexCache = null;
+      let searchIndexPromise = null;
+      const orderColumns = [
+        { key: "orderNumber", label: "订单编号", width: "120px" },
+        { key: "createdAt", label: "订单时间", width: "192px" },
+        { key: "items", label: "商品", width: "300px" },
+        { key: "paymentMethod", label: "支付方式", width: "120px" },
+        { key: "totalPrice", label: "金额", width: "120px" },
+        { key: "boothFee", label: "手续费", width: "120px" },
+        { key: "netAmount", label: "净收入", width: "120px" }
+      ];
+      const formatNetAmountForOrder = (order) => {
+        return formatNetAmount(order.totalPrice, order.createdAt);
+      };
+      const formatBoothFeeForOrder = (order) => {
+        return formatBoothFee(order.totalPrice, order.createdAt);
+      };
+      const getOrderUrl = (orderNumber) => {
+        return `https://manage.booth.pm/orders/${encodeURIComponent(orderNumber)}`;
+      };
+      const createSearchText = (order, targetCurrency, userSettings) => {
+        const boothFee = calculateBoothFee(order.totalPrice, order.createdAt);
+        const netAmount = calculateNetAmount(order.totalPrice, order.createdAt);
+        const convertedDate = userSettings ? formatConvertedDateTime(order.createdAt, userSettings) : "";
+        return [
+          order.orderNumber,
+          order.createdAt,
+          formatOriginalDateTime(order.createdAt),
+          convertedDate,
+          order.paymentMethod,
+          order.totalPrice,
+          CurrencyManager.formatJPY(order.totalPrice),
+          formatBoothFeeForOrder(order),
+          boothFee,
+          formatNetAmountForOrder(order),
+          netAmount,
+          targetCurrency ? CurrencyManager.formatConverted(order.totalPrice, targetCurrency) : "",
+          targetCurrency ? CurrencyManager.formatConverted(boothFee, targetCurrency) : "",
+          targetCurrency ? CurrencyManager.formatConverted(netAmount, targetCurrency) : "",
+          ...(order.items || []).flatMap((item) => [item.itemId, item.name, item.quantity])
+        ].filter((value) => value !== null && value !== void 0).join(" ").toLowerCase();
+      };
+      const getSearchIndex = () => {
+        if (searchIndexCache) {
+          return Promise.resolve(searchIndexCache);
+        }
+        if (searchIndexPromise) {
+          return searchIndexPromise;
+        }
+        const version2 = searchIndexVersion;
+        const orders = props.orders;
+        const targetCurrency = props.targetCurrency;
+        const userSettings = props.userSettings;
+        const entries = [];
+        const indexPromise = new Promise((resolve2) => {
+          let start = 0;
+          const processChunk = () => {
+            if (version2 !== searchIndexVersion) {
+              resolve2([]);
+              return;
+            }
+            const end2 = Math.min(start + SEARCH_INDEX_CHUNK_SIZE, orders.length);
+            for (let index2 = start; index2 < end2; index2++) {
+              const order = orders[index2];
+              entries.push({
+                order,
+                text: createSearchText(order, targetCurrency, userSettings)
+              });
+            }
+            start = end2;
+            if (start < orders.length) {
+              window.setTimeout(processChunk, 0);
+            } else {
+              searchIndexCache = entries;
+              resolve2(entries);
+            }
+          };
+          processChunk();
+        }).finally(() => {
+          if (version2 === searchIndexVersion) {
+            searchIndexPromise = null;
+          }
+        });
+        searchIndexPromise = indexPromise;
+        return indexPromise;
+      };
+      const scheduleSearch = () => {
+        if (searchTimer) {
+          window.clearTimeout(searchTimer);
+        }
+        const requestId = ++searchRequestId;
+        const keywords = searchQuery.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+        if (keywords.length === 0) {
+          isSearching.value = false;
+          filteredOrders.value = props.orders;
+          return;
+        }
+        isSearching.value = true;
+        searchTimer = window.setTimeout(async () => {
+          const searchIndex = await getSearchIndex();
+          if (requestId !== searchRequestId) return;
+          filteredOrders.value = searchIndex.filter(({ text: text2 }) => keywords.every((keyword) => text2.includes(keyword))).map(({ order }) => order);
+          isSearching.value = false;
+        }, SEARCH_DEBOUNCE_MS);
+      };
+      const invalidateSearchIndex = () => {
+        searchIndexVersion++;
+        searchIndexCache = null;
+        searchIndexPromise = null;
+        scheduleSearch();
+      };
+      const itemTotalSales = vue.computed(() => {
+        const totals = /* @__PURE__ */ new Map();
+        props.orders.forEach((order) => {
+          (order.items || []).forEach((item) => {
+            totals.set(item.itemId, (totals.get(item.itemId) || 0) + item.quantity);
+          });
+        });
+        return totals;
+      });
+      vue.watch(searchQuery, scheduleSearch);
+      vue.watch(() => props.orders, invalidateSearchIndex);
+      vue.watch(() => props.targetCurrency, invalidateSearchIndex);
+      vue.watch(() => props.userSettings?.timezone, invalidateSearchIndex);
+      vue.watch(() => props.userSettings?.displayName, invalidateSearchIndex);
+      vue.onBeforeUnmount(() => {
+        searchRequestId++;
+        searchIndexVersion++;
+        if (searchTimer) {
+          window.clearTimeout(searchTimer);
+        }
+      });
+      const tableConfig = vue.computed(() => ({
+        pageSize: 50,
+        privacyMode: props.userSettings?.privacyMode || false,
+        scrollable: false,
+        showPagination: true,
+        getItemKey: (item) => item.orderNumber
+      }));
+      const displayConfig = {
+        title: "订单列表",
+        itemLabel: "条订单",
+        emptyIcon: "📋",
+        emptyText: "暂无订单数据",
+        emptyHint: "请先加载数据或调整筛选条件"
+      };
+      return (_ctx, _cache) => {
+        return vue.openBlock(), vue.createBlock(DataTable, {
+          data: filteredOrders.value,
+          columns: orderColumns,
+          config: tableConfig.value,
+          display: displayConfig
+        }, {
+          "header-controls": vue.withCtx(() => [
+            vue.createElementVNode("div", _hoisted_1$a, [
+              isSearching.value ? (vue.openBlock(), vue.createElementBlock("span", _hoisted_2$a)) : (vue.openBlock(), vue.createElementBlock("svg", _hoisted_3$a, _cache[2] || (_cache[2] = [
+                vue.createElementVNode("circle", {
+                  cx: "11",
+                  cy: "11",
+                  r: "8"
+                }, null, -1),
+                vue.createElementVNode("path", { d: "m21 21-4.35-4.35" }, null, -1)
+              ]))),
+              vue.withDirectives(vue.createElementVNode("input", {
+                "onUpdate:modelValue": _cache[0] || (_cache[0] = ($event) => searchQuery.value = $event),
+                type: "search",
+                class: "search-input",
+                placeholder: "搜索订单号、商品、支付方式、金额…",
+                "aria-label": "搜索订单",
+                "aria-busy": isSearching.value
+              }, null, 8, _hoisted_4$a), [
+                [vue.vModelText, searchQuery.value]
+              ]),
+              searchQuery.value ? (vue.openBlock(), vue.createElementBlock("button", {
+                key: 2,
+                type: "button",
+                class: "clear-search",
+                title: "清空搜索",
+                "aria-label": "清空搜索",
+                onClick: _cache[1] || (_cache[1] = ($event) => searchQuery.value = "")
+              }, " × ")) : vue.createCommentVNode("", true)
+            ])
+          ]),
+          cell: vue.withCtx(({ item, column }) => [
+            column.key === "orderNumber" ? (vue.openBlock(), vue.createElementBlock(vue.Fragment, { key: 0 }, [
+              !props.userSettings?.privacyMode ? (vue.openBlock(), vue.createElementBlock("a", {
+                key: 0,
+                href: getOrderUrl(item.orderNumber),
+                target: "_blank",
+                rel: "noopener noreferrer",
+                class: "order-number order-link",
+                title: "打开订单详情"
+              }, [
+                vue.createTextVNode(vue.toDisplayString(item.orderNumber) + " ", 1),
+                _cache[3] || (_cache[3] = vue.createElementVNode("svg", {
+                  class: "external-link-icon",
+                  viewBox: "0 0 24 24",
+                  fill: "none",
+                  stroke: "currentColor",
+                  "stroke-width": "2"
+                }, [
+                  vue.createElementVNode("path", { d: "M15 3h6v6" }),
+                  vue.createElementVNode("path", { d: "M10 14 21 3" }),
+                  vue.createElementVNode("path", { d: "M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" })
+                ], -1))
+              ], 8, _hoisted_5$a)) : (vue.openBlock(), vue.createElementBlock("span", _hoisted_6$9, [
+                vue.createVNode(MaskedText, {
+                  value: item.orderNumber,
+                  masked: ""
+                }, null, 8, ["value"])
+              ]))
+            ], 64)) : column.key === "createdAt" ? (vue.openBlock(), vue.createElementBlock("div", _hoisted_7$9, [
+              vue.createElementVNode("div", _hoisted_8$8, [
+                vue.createVNode(MaskedText, {
+                  value: vue.unref(formatOriginalDateTime)(item.createdAt),
+                  masked: props.userSettings?.privacyMode || false
+                }, null, 8, ["value", "masked"])
+              ]),
+              !(props.userSettings?.privacyMode || false) && _ctx.userSettings && vue.unref(formatConvertedDateTime)(item.createdAt, _ctx.userSettings) ? (vue.openBlock(), vue.createElementBlock("div", _hoisted_9$7, vue.toDisplayString(vue.unref(formatConvertedDateTime)(item.createdAt, _ctx.userSettings)), 1)) : vue.createCommentVNode("", true)
+            ])) : column.key === "items" ? (vue.openBlock(), vue.createElementBlock("div", _hoisted_10$5, [
+              item.items && item.items.length > 0 ? (vue.openBlock(), vue.createElementBlock("div", _hoisted_11$5, [
+                (vue.openBlock(true), vue.createElementBlock(vue.Fragment, null, vue.renderList(item.items, (itemEntry) => {
+                  return vue.openBlock(), vue.createBlock(ItemEntry, {
+                    key: itemEntry.id,
+                    item: itemEntry,
+                    "total-sales": itemTotalSales.value.get(itemEntry.itemId) || 0,
+                    size: "20px",
+                    "privacy-mode": props.userSettings?.privacyMode || false
+                  }, null, 8, ["item", "total-sales", "privacy-mode"]);
+                }), 128))
+              ])) : (vue.openBlock(), vue.createElementBlock("div", _hoisted_12$4, " 无商品信息 "))
+            ])) : column.key === "paymentMethod" ? (vue.openBlock(), vue.createElementBlock("span", _hoisted_13$4, [
+              vue.createVNode(MaskedText, {
+                value: item.paymentMethod,
+                masked: props.userSettings?.privacyMode || false
+              }, null, 8, ["value", "masked"])
+            ])) : column.key === "totalPrice" ? (vue.openBlock(), vue.createElementBlock("div", _hoisted_14$3, [
+              vue.createElementVNode("div", _hoisted_15$3, [
+                vue.createVNode(MaskedText, {
+                  value: vue.unref(CurrencyManager).formatJPY(item.totalPrice || 0),
+                  masked: props.userSettings?.privacyMode || false
+                }, null, 8, ["value", "masked"])
+              ]),
+              !(props.userSettings?.privacyMode || false) && item.totalPrice && _ctx.targetCurrency && vue.unref(CurrencyManager).formatConverted(item.totalPrice, _ctx.targetCurrency) ? (vue.openBlock(), vue.createElementBlock("div", _hoisted_16$2, vue.toDisplayString(vue.unref(CurrencyManager).formatConverted(item.totalPrice, _ctx.targetCurrency)), 1)) : vue.createCommentVNode("", true)
+            ])) : column.key === "boothFee" ? (vue.openBlock(), vue.createElementBlock("div", _hoisted_17$2, [
+              vue.createElementVNode("div", _hoisted_18$2, [
+                vue.createVNode(MaskedText, {
+                  value: formatBoothFeeForOrder(item),
+                  masked: props.userSettings?.privacyMode || false
+                }, null, 8, ["value", "masked"])
+              ]),
+              !(props.userSettings?.privacyMode || false) && item.totalPrice && _ctx.targetCurrency ? (vue.openBlock(), vue.createElementBlock("div", _hoisted_19$2, vue.toDisplayString(vue.unref(CurrencyManager).formatConverted(vue.unref(calculateBoothFee)(item.totalPrice, item.createdAt), _ctx.targetCurrency)), 1)) : vue.createCommentVNode("", true)
+            ])) : column.key === "netAmount" ? (vue.openBlock(), vue.createElementBlock("div", _hoisted_20$2, [
+              vue.createElementVNode("div", _hoisted_21$2, [
+                vue.createVNode(MaskedText, {
+                  value: formatNetAmountForOrder(item),
+                  masked: props.userSettings?.privacyMode || false
+                }, null, 8, ["value", "masked"])
+              ]),
+              !(props.userSettings?.privacyMode || false) && item.totalPrice && _ctx.targetCurrency ? (vue.openBlock(), vue.createElementBlock("div", _hoisted_22$2, vue.toDisplayString(vue.unref(CurrencyManager).formatConverted(vue.unref(calculateNetAmount)(item.totalPrice, item.createdAt), _ctx.targetCurrency)), 1)) : vue.createCommentVNode("", true)
+            ])) : vue.createCommentVNode("", true)
+          ]),
+          _: 1
+        }, 8, ["data", "config"]);
+      };
+    }
+  });
+  const OrderTable = /* @__PURE__ */ _export_sfc(_sfc_main$a, [["__scopeId", "data-v-7fc5a7dd"]]);
+  const DEFAULT_SETTINGS = {
+    timezone: "Asia/Shanghai",
+    displayName: "中国标准时间",
+    targetCurrency: "CNY",
+    privacyMode: false,
+    mondayAsFirstDay: true,
+    defaultTimeFilter: "all"
+  };
+  const TIMEZONE_OPTIONS = [
+    { value: "Asia/Shanghai", label: "中国标准时间 (UTC+8)" },
+    { value: "Asia/Tokyo", label: "日本标准时间 (UTC+9)" },
+    { value: "America/New_York", label: "美国东部时间 (UTC-5)" },
+    { value: "America/Los_Angeles", label: "美国太平洋时间 (UTC-8)" },
+    { value: "Europe/London", label: "英国时间 (UTC+0)" },
+    { value: "Europe/Paris", label: "欧洲中部时间 (UTC+1)" },
+    { value: "Asia/Seoul", label: "韩国标准时间 (UTC+9)" },
+    { value: "Asia/Singapore", label: "新加坡时间 (UTC+8)" },
+    { value: "Australia/Sydney", label: "澳大利亚东部时间 (UTC+10)" },
+    { value: "UTC", label: "协调世界时 (UTC+0)" }
+  ];
+  const CURRENCY_OPTIONS = [
+    { value: "CNY", label: "人民币 (CNY)", symbol: "¥" },
+    { value: "JPY", label: "日元 (JPY)", symbol: "¥" },
+    { value: "USD", label: "美元 (USD)", symbol: "$" },
+    { value: "EUR", label: "欧元 (EUR)", symbol: "€" },
+    { value: "GBP", label: "英镑 (GBP)", symbol: "£" },
+    { value: "KRW", label: "韩元 (KRW)", symbol: "₩" },
+    { value: "HKD", label: "港币 (HKD)", symbol: "HK$" },
+    { value: "TWD", label: "台币 (TWD)", symbol: "NT$" }
+  ];
+  class SettingsManager {
+    static SETTINGS_KEY = "booth_order_analysis_settings";
+    /**
+     * 获取用户设置
+     */
+    static getSettings() {
+      try {
+        const savedSettings = _GM_getValue(this.SETTINGS_KEY, null);
+        if (savedSettings && typeof savedSettings === "object") {
+          return { ...DEFAULT_SETTINGS, ...savedSettings };
+        }
+      } catch (error) {
+        logger.error("读取设置失败:", error);
+      }
+      return { ...DEFAULT_SETTINGS };
+    }
+    /**
+     * 保存用户设置
+     */
+    static saveSettings(settings) {
+      try {
+        _GM_setValue(this.SETTINGS_KEY, settings);
+        logger.info("设置已保存");
+      } catch (error) {
+        logger.error("保存设置失败:", error);
+      }
+    }
+    /**
+     * 更新部分设置
+     */
+    static updateSettings(partialSettings) {
+      const currentSettings = this.getSettings();
+      const newSettings = { ...currentSettings, ...partialSettings };
+      this.saveSettings(newSettings);
+    }
+    /**
+     * 重置为默认设置
+     */
+    static resetSettings() {
+      this.saveSettings(DEFAULT_SETTINGS);
+      logger.info("设置已重置为默认值");
+    }
+  }
+  const _hoisted_1$9 = { class: "settings-content" };
+  const _hoisted_2$9 = { class: "setting-section" };
+  const _hoisted_3$9 = { class: "setting-item" };
+  const _hoisted_4$9 = ["value"];
+  const _hoisted_5$9 = { class: "current-time" };
+  const _hoisted_6$8 = { class: "setting-section" };
+  const _hoisted_7$8 = { class: "setting-item" };
+  const _hoisted_8$7 = ["value"];
+  const _hoisted_9$6 = { class: "exchange-rate-info" };
+  const _hoisted_10$4 = { class: "update-time" };
+  const _hoisted_11$4 = { class: "setting-section" };
+  const _hoisted_12$3 = { class: "setting-description" };
+  const _hoisted_13$3 = { class: "setting-section" };
+  const _hoisted_14$2 = { class: "setting-item" };
+  const _hoisted_15$2 = { class: "booth-toggle" };
+  const _hoisted_16$1 = { class: "setting-section" };
+  const _hoisted_17$1 = { class: "setting-item" };
+  const _hoisted_18$1 = { class: "booth-toggle" };
+  const _hoisted_19$1 = { class: "setting-item" };
+  const _hoisted_20$1 = ["value"];
+  const _hoisted_21$1 = { class: "setting-section" };
+  const _hoisted_22$1 = { class: "setting-actions" };
+  const _hoisted_23$1 = ["disabled"];
+  const _sfc_main$9 = /* @__PURE__ */ vue.defineComponent({
+    __name: "index",
+    props: {
+      visible: { type: Boolean }
+    },
+    emits: ["close", "settings-changed"],
+    setup(__props, { emit: __emit }) {
+      const emit = __emit;
+      const settings = vue.ref({
+        timezone: "Asia/Shanghai",
+        displayName: "中国标准时间",
+        targetCurrency: "CNY",
+        privacyMode: false,
+        mondayAsFirstDay: true,
+        defaultTimeFilter: "thisWeek"
+      });
+      const isSaving = vue.ref(false);
+      const loadSettings = () => {
+        settings.value = SettingsManager.getSettings();
+      };
+      const saveSettings = async () => {
+        isSaving.value = true;
+        try {
+          SettingsManager.saveSettings(settings.value);
+          emit("settings-changed", settings.value);
+          setTimeout(() => {
+            isSaving.value = false;
+          }, 1e3);
+        } catch (error) {
+          console.error("保存设置失败:", error);
+          isSaving.value = false;
+        }
+      };
+      const resetSettings = () => {
+        SettingsManager.resetSettings();
+        loadSettings();
+        emit("settings-changed", settings.value);
+      };
+      const onTimezoneChange = (event) => {
+        const select2 = event.target;
+        const selectedOption = TIMEZONE_OPTIONS.find((option) => option.value === select2.value);
+        if (selectedOption) {
+          settings.value.timezone = selectedOption.value;
+          settings.value.displayName = selectedOption.label.split(" ")[0];
+        }
+        emit("settings-changed", settings.value);
+      };
+      const getExchangeRateDisplay = vue.computed(() => {
+        const selectedCurrency = settings.value.targetCurrency;
+        if (selectedCurrency === "JPY") {
+          return "¥1.0000";
+        }
+        const rate = CurrencyManager.getExchangeRateSync(selectedCurrency);
+        const symbol = CURRENCY_OPTIONS.find((option) => option.value === selectedCurrency)?.symbol || "";
+        return `${symbol}${rate?.toFixed(4) || "0.0000"}`;
+      });
+      const getExchangeRateUpdateTime = vue.computed(() => {
+        const cacheStatus = CurrencyManager.getCacheStatus();
+        if (cacheStatus.updateTime) {
+          return `更新时间: ${cacheStatus.updateTime}`;
+        }
+        return "实时更新";
+      });
+      const handlePrivacyModeChange = () => {
+        emit("settings-changed", settings.value);
+      };
+      const handleCurrencyChange = () => {
+        emit("settings-changed", settings.value);
+      };
+      const handleMondayAsFirstDayChange = () => {
+        emit("settings-changed", settings.value);
+      };
+      const handleDefaultTimeFilterChange = () => {
+        emit("settings-changed", settings.value);
+      };
+      const closeSettings = () => {
+        emit("close");
+      };
+      vue.onMounted(() => {
+        loadSettings();
+      });
+      return (_ctx, _cache) => {
+        return vue.openBlock(), vue.createBlock(Modal, {
+          visible: _ctx.visible,
+          title: "设置",
+          size: "medium",
+          onClose: closeSettings
+        }, {
+          default: vue.withCtx(() => [
+            vue.createElementVNode("div", _hoisted_1$9, [
+              vue.createElementVNode("div", _hoisted_2$9, [
+                _cache[6] || (_cache[6] = vue.createElementVNode("h3", null, "时区设置", -1)),
+                _cache[7] || (_cache[7] = vue.createElementVNode("p", { class: "setting-description" }, " 选择您的时区，系统会将Booth的JST时间转换为您的本地时间显示。 ", -1)),
+                vue.createElementVNode("div", _hoisted_3$9, [
+                  _cache[5] || (_cache[5] = vue.createElementVNode("label", { for: "timezone-select" }, "时区：", -1)),
+                  vue.withDirectives(vue.createElementVNode("select", {
+                    id: "timezone-select",
+                    "onUpdate:modelValue": _cache[0] || (_cache[0] = ($event) => settings.value.timezone = $event),
+                    onChange: onTimezoneChange,
+                    class: "timezone-select"
+                  }, [
+                    (vue.openBlock(true), vue.createElementBlock(vue.Fragment, null, vue.renderList(vue.unref(TIMEZONE_OPTIONS), (option) => {
+                      return vue.openBlock(), vue.createElementBlock("option", {
+                        key: option.value,
+                        value: option.value
+                      }, vue.toDisplayString(option.label), 9, _hoisted_4$9);
+                    }), 128))
+                  ], 544), [
+                    [vue.vModelSelect, settings.value.timezone]
+                  ])
+                ]),
+                vue.createElementVNode("div", _hoisted_5$9, [
+                  vue.createElementVNode("span", null, "当前时间：" + vue.toDisplayString((/* @__PURE__ */ new Date()).toLocaleString("zh-CN", { timeZone: settings.value.timezone })), 1)
+                ])
+              ]),
+              vue.createElementVNode("div", _hoisted_6$8, [
+                _cache[9] || (_cache[9] = vue.createElementVNode("h3", null, "货币设置", -1)),
+                _cache[10] || (_cache[10] = vue.createElementVNode("p", { class: "setting-description" }, " 选择目标货币，系统会将日元金额转换为您选择的货币显示。 ", -1)),
+                vue.createElementVNode("div", _hoisted_7$8, [
+                  _cache[8] || (_cache[8] = vue.createElementVNode("label", { for: "currency-select" }, "目标货币：", -1)),
+                  vue.withDirectives(vue.createElementVNode("select", {
+                    id: "currency-select",
+                    "onUpdate:modelValue": _cache[1] || (_cache[1] = ($event) => settings.value.targetCurrency = $event),
+                    onChange: handleCurrencyChange,
+                    class: "currency-select"
+                  }, [
+                    (vue.openBlock(true), vue.createElementBlock(vue.Fragment, null, vue.renderList(vue.unref(CURRENCY_OPTIONS), (option) => {
+                      return vue.openBlock(), vue.createElementBlock("option", {
+                        key: option.value,
+                        value: option.value
+                      }, vue.toDisplayString(option.label), 9, _hoisted_8$7);
+                    }), 128))
+                  ], 544), [
+                    [vue.vModelSelect, settings.value.targetCurrency]
+                  ])
+                ]),
+                vue.createElementVNode("div", _hoisted_9$6, [
+                  vue.createElementVNode("span", null, "当前汇率：1 JPY = " + vue.toDisplayString(getExchangeRateDisplay.value), 1),
+                  vue.createElementVNode("span", _hoisted_10$4, vue.toDisplayString(getExchangeRateUpdateTime.value), 1)
+                ])
+              ]),
+              vue.createElementVNode("div", _hoisted_11$4, [
+                _cache[11] || (_cache[11] = vue.createElementVNode("h3", null, "手续费说明", -1)),
+                vue.createElementVNode("p", _hoisted_12$3, " Booth平台手续费计算公式：" + vue.toDisplayString(vue.unref(getFeeDescription)()), 1),
+                _cache[12] || (_cache[12] = vue.createElementVNode("div", { class: "fee-info" }, [
+                  vue.createElementVNode("p", null, "系统将根据订单日期自动选择适用的费率计算手续费和净收入。"),
+                  vue.createElementVNode("p", null, "计算公式：手续费 = ⌈订单金额 × 5.6%⌉ + 固定金额"),
+                  vue.createElementVNode("p", null, "改定前（2025-10-28之前）：固定金额 ¥22"),
+                  vue.createElementVNode("p", null, "改定后（2025-10-28之后）：固定金额 ¥45")
+                ], -1))
+              ]),
+              vue.createElementVNode("div", _hoisted_13$3, [
+                _cache[15] || (_cache[15] = vue.createElementVNode("h3", null, "隐私设置", -1)),
+                _cache[16] || (_cache[16] = vue.createElementVNode("p", { class: "setting-description" }, ' 开启隐私模式后，所有敏感信息（订单数量、订单编号、金额）将显示为 "*"。 ', -1)),
+                vue.createElementVNode("div", _hoisted_14$2, [
+                  vue.createElementVNode("label", _hoisted_15$2, [
+                    vue.withDirectives(vue.createElementVNode("input", {
+                      type: "checkbox",
+                      "onUpdate:modelValue": _cache[2] || (_cache[2] = ($event) => settings.value.privacyMode = $event),
+                      onChange: handlePrivacyModeChange
+                    }, null, 544), [
+                      [vue.vModelCheckbox, settings.value.privacyMode]
+                    ]),
+                    _cache[13] || (_cache[13] = vue.createElementVNode("span", { class: "toggle-slider" }, null, -1)),
+                    _cache[14] || (_cache[14] = vue.createElementVNode("span", { class: "toggle-label" }, "隐私模式", -1))
+                  ])
+                ])
+              ]),
+              vue.createElementVNode("div", _hoisted_16$1, [
+                _cache[20] || (_cache[20] = vue.createElementVNode("h3", null, "时间设置", -1)),
+                _cache[21] || (_cache[21] = vue.createElementVNode("p", { class: "setting-description" }, ' 选择一周的第一天，影响"本周"和"上周"的时间范围计算。 ', -1)),
+                vue.createElementVNode("div", _hoisted_17$1, [
+                  vue.createElementVNode("label", _hoisted_18$1, [
+                    vue.withDirectives(vue.createElementVNode("input", {
+                      type: "checkbox",
+                      "onUpdate:modelValue": _cache[3] || (_cache[3] = ($event) => settings.value.mondayAsFirstDay = $event),
+                      onChange: handleMondayAsFirstDayChange
+                    }, null, 544), [
+                      [vue.vModelCheckbox, settings.value.mondayAsFirstDay]
+                    ]),
+                    _cache[17] || (_cache[17] = vue.createElementVNode("span", { class: "toggle-slider" }, null, -1)),
+                    _cache[18] || (_cache[18] = vue.createElementVNode("span", { class: "toggle-label" }, "以周一起始", -1))
+                  ])
+                ]),
+                vue.createElementVNode("div", _hoisted_19$1, [
+                  _cache[19] || (_cache[19] = vue.createElementVNode("label", { for: "default-time-filter" }, "默认时间筛选：", -1)),
+                  vue.withDirectives(vue.createElementVNode("select", {
+                    id: "default-time-filter",
+                    "onUpdate:modelValue": _cache[4] || (_cache[4] = ($event) => settings.value.defaultTimeFilter = $event),
+                    onChange: handleDefaultTimeFilterChange,
+                    class: "time-filter-select"
+                  }, [
+                    (vue.openBlock(true), vue.createElementBlock(vue.Fragment, null, vue.renderList(vue.unref(DataAnalyzer).getAvailablePeriods().filter((p) => p.value !== "custom"), (period) => {
+                      return vue.openBlock(), vue.createElementBlock("option", {
+                        key: period.value,
+                        value: period.value
+                      }, vue.toDisplayString(period.label), 9, _hoisted_20$1);
+                    }), 128))
+                  ], 544), [
+                    [vue.vModelSelect, settings.value.defaultTimeFilter]
+                  ])
+                ]),
+                _cache[22] || (_cache[22] = vue.createElementVNode("p", { class: "setting-description" }, " 设置打开页面时默认显示的时间筛选选项。 ", -1))
+              ]),
+              vue.createElementVNode("div", _hoisted_21$1, [
+                _cache[23] || (_cache[23] = vue.createElementVNode("h3", null, "数据管理", -1)),
+                vue.createElementVNode("div", _hoisted_22$1, [
+                  vue.createElementVNode("button", {
+                    onClick: saveSettings,
+                    disabled: isSaving.value,
+                    class: "booth-btn booth-btn-success booth-btn-md"
+                  }, vue.toDisplayString(isSaving.value ? "保存中..." : "保存设置"), 9, _hoisted_23$1),
+                  vue.createElementVNode("button", {
+                    onClick: resetSettings,
+                    class: "booth-btn booth-btn-secondary booth-btn-md"
+                  }, "重置为默认")
+                ])
+              ])
+            ])
+          ]),
+          _: 1
+        }, 8, ["visible"]);
+      };
+    }
+  });
+  const Settings = /* @__PURE__ */ _export_sfc(_sfc_main$9, [["__scopeId", "data-v-7495013f"]]);
+  const _hoisted_1$8 = { class: "copurchase-container" };
+  const _hoisted_2$8 = { class: "copurchase-header" };
+  const _hoisted_3$8 = { class: "copurchase-info" };
+  const _hoisted_4$8 = {
+    key: 0,
+    class: "copurchase-empty"
+  };
+  const _hoisted_5$8 = {
+    key: 1,
+    class: "pair-list"
+  };
+  const _hoisted_6$7 = { class: "pair-items" };
+  const _hoisted_7$7 = { class: "pair-item" };
+  const _hoisted_8$6 = ["title"];
+  const _hoisted_9$5 = { class: "pair-item" };
+  const _hoisted_10$3 = ["title"];
+  const _hoisted_11$3 = { class: "pair-stats" };
+  const _hoisted_12$2 = { class: "pair-count" };
+  const _hoisted_13$2 = ["title"];
+  const _sfc_main$8 = /* @__PURE__ */ vue.defineComponent({
+    __name: "CoPurchase",
+    props: {
+      orders: {},
+      maxPairs: { default: 10 },
+      privacyMode: { type: Boolean, default: false }
+    },
+    setup(__props) {
+      const props = __props;
+      const result = vue.computed(() => DataAnalyzer.generateCoPurchasePairs(props.orders, props.maxPairs));
+      const displayName = (name) => {
+        if (props.privacyMode) return "商品";
+        return name.replace(/^\[[^\]]*\]\s*/, "");
+      };
+      const percent = (rate) => `${Math.round(rate * 100)}%`;
+      return (_ctx, _cache) => {
+        return vue.openBlock(), vue.createElementBlock("div", _hoisted_1$8, [
+          vue.createElementVNode("div", _hoisted_2$8, [
+            _cache[0] || (_cache[0] = vue.createElementVNode("h4", null, "关联购买", -1)),
+            vue.createElementVNode("span", _hoisted_3$8, " 多商品订单 " + vue.toDisplayString(_ctx.privacyMode ? "**" : result.value.multiItemOrders) + " / " + vue.toDisplayString(_ctx.privacyMode ? "**" : result.value.totalOrders), 1)
+          ]),
+          result.value.pairs.length === 0 ? (vue.openBlock(), vue.createElementBlock("div", _hoisted_4$8, "所选时间段内没有一起购买的商品")) : (vue.openBlock(), vue.createElementBlock("div", _hoisted_5$8, [
+            (vue.openBlock(true), vue.createElementBlock(vue.Fragment, null, vue.renderList(result.value.pairs, (pair) => {
+              return vue.openBlock(), vue.createElementBlock("div", {
+                key: pair.itemIdA + "-" + pair.itemIdB,
+                class: "pair-row"
+              }, [
+                vue.createElementVNode("div", _hoisted_6$7, [
+                  vue.createElementVNode("div", _hoisted_7$7, [
+                    vue.createVNode(ItemIcon, {
+                      "item-id": pair.itemIdA,
+                      size: "28px",
+                      "privacy-mode": _ctx.privacyMode
+                    }, null, 8, ["item-id", "privacy-mode"]),
+                    vue.createElementVNode("span", {
+                      class: "pair-name",
+                      title: _ctx.privacyMode ? "" : pair.nameA
+                    }, vue.toDisplayString(displayName(pair.nameA)), 9, _hoisted_8$6)
+                  ]),
+                  vue.createElementVNode("div", _hoisted_9$5, [
+                    vue.createVNode(ItemIcon, {
+                      "item-id": pair.itemIdB,
+                      size: "28px",
+                      "privacy-mode": _ctx.privacyMode
+                    }, null, 8, ["item-id", "privacy-mode"]),
+                    vue.createElementVNode("span", {
+                      class: "pair-name",
+                      title: _ctx.privacyMode ? "" : pair.nameB
+                    }, vue.toDisplayString(displayName(pair.nameB)), 9, _hoisted_10$3)
+                  ])
+                ]),
+                vue.createElementVNode("div", _hoisted_11$3, [
+                  vue.createElementVNode("span", _hoisted_12$2, vue.toDisplayString(_ctx.privacyMode ? "**" : pair.count) + " 单", 1),
+                  vue.createElementVNode("span", {
+                    class: "pair-rate",
+                    title: _ctx.privacyMode ? "" : "买了其中一个的订单里，同时买另一个的比例"
+                  }, vue.toDisplayString(_ctx.privacyMode ? "**" : percent(pair.rateA)) + " / " + vue.toDisplayString(_ctx.privacyMode ? "**" : percent(pair.rateB)), 9, _hoisted_13$2)
+                ])
+              ]);
+            }), 128))
+          ]))
+        ]);
+      };
+    }
+  });
+  const CoPurchase = /* @__PURE__ */ _export_sfc(_sfc_main$8, [["__scopeId", "data-v-43e31f30"]]);
+  const _hoisted_1$7 = { class: "date-filter" };
+  const _hoisted_2$7 = { class: "filter-header" };
+  const _hoisted_3$7 = { class: "current-period" };
+  const _hoisted_4$7 = { class: "filter-controls" };
+  const _hoisted_5$7 = { class: "date-picker-content" };
+  const _hoisted_6$6 = { class: "date-input-group" };
+  const _hoisted_7$6 = { class: "date-input-group" };
+  const _hoisted_8$5 = ["disabled"];
+  const _sfc_main$7 = /* @__PURE__ */ vue.defineComponent({
+    __name: "DateFilter",
+    props: {
+      modelValue: {},
+      customRange: {},
+      userSettings: {}
+    },
+    emits: ["update:modelValue", "update:customRange"],
+    setup(__props, { emit: __emit }) {
+      const props = __props;
+      const emit = __emit;
+      const selectedPeriod = vue.ref(props.modelValue || "thisWeek");
+      const showCustomRange = vue.ref(false);
+      const showDatePicker = vue.ref(false);
+      const customStartDate = vue.ref("");
+      const customEndDate = vue.ref("");
+      const availablePeriods = DataAnalyzer.getAvailablePeriods();
+      const periodOptions = availablePeriods.map((period) => ({
+        value: period.value,
+        label: period.label
+      }));
+      const handlePeriodChange = (value) => {
+        if (typeof value === "string" || typeof value === "number") {
+          const period = value;
+          selectedPeriod.value = period;
+        }
+      };
+      vue.watch(selectedPeriod, (newValue) => {
+        emit("update:modelValue", newValue);
+        if (newValue === "custom") {
+          showCustomRange.value = true;
+          showDatePicker.value = true;
+        } else {
+          showCustomRange.value = false;
+          showDatePicker.value = false;
+        }
+      });
+      vue.watch(() => props.userSettings?.defaultTimeFilter, (newDefaultFilter) => {
+        if (newDefaultFilter && newDefaultFilter !== selectedPeriod.value) {
+          selectedPeriod.value = newDefaultFilter;
+        }
+      }, { immediate: true });
+      const closeDatePicker = () => {
+        showDatePicker.value = false;
+        if (!customStartDate.value || !customEndDate.value) {
+          selectedPeriod.value = "all";
+          showCustomRange.value = false;
+        }
+      };
+      const applyCustomRange = () => {
+        if (customStartDate.value && customEndDate.value) {
+          const customRange = {
+            startDate: customStartDate.value,
+            endDate: customEndDate.value
+          };
+          emit("update:customRange", customRange);
+          showDatePicker.value = false;
+        }
+      };
+      const getCurrentDisplayName = () => {
+        if (selectedPeriod.value === "custom" && props.customRange) {
+          return DataAnalyzer.formatDateRange("custom", props.customRange, props.userSettings);
+        }
+        return DataAnalyzer.getPeriodDisplayName(selectedPeriod.value);
+      };
+      return (_ctx, _cache) => {
+        return vue.openBlock(), vue.createElementBlock("div", _hoisted_1$7, [
+          vue.createElementVNode("div", _hoisted_2$7, [
+            _cache[3] || (_cache[3] = vue.createElementVNode("h4", null, "时间筛选", -1)),
+            vue.createElementVNode("span", _hoisted_3$7, vue.toDisplayString(getCurrentDisplayName()), 1)
+          ]),
+          vue.createElementVNode("div", _hoisted_4$7, [
+            vue.createVNode(Selector, {
+              options: vue.unref(periodOptions),
+              "model-value": selectedPeriod.value,
+              "onUpdate:modelValue": handlePeriodChange,
+              class: "period-selector"
+            }, null, 8, ["options", "model-value"]),
+            vue.createVNode(Modal, {
+              visible: showDatePicker.value,
+              title: "选择日期范围",
+              size: "small",
+              onClose: closeDatePicker,
+              "onUpdate:visible": _cache[2] || (_cache[2] = ($event) => showDatePicker.value = $event)
+            }, {
+              footer: vue.withCtx(() => [
+                vue.createElementVNode("button", {
+                  onClick: closeDatePicker,
+                  class: "booth-btn booth-btn-secondary booth-btn-md"
+                }, "取消"),
+                vue.createElementVNode("button", {
+                  onClick: applyCustomRange,
+                  class: "booth-btn booth-btn-success booth-btn-md",
+                  disabled: !customStartDate.value || !customEndDate.value
+                }, " 应用 ", 8, _hoisted_8$5)
+              ]),
+              default: vue.withCtx(() => [
+                vue.createElementVNode("div", _hoisted_5$7, [
+                  vue.createElementVNode("div", _hoisted_6$6, [
+                    _cache[4] || (_cache[4] = vue.createElementVNode("label", null, "开始日期：", -1)),
+                    vue.withDirectives(vue.createElementVNode("input", {
+                      "onUpdate:modelValue": _cache[0] || (_cache[0] = ($event) => customStartDate.value = $event),
+                      type: "date",
+                      class: "date-input"
+                    }, null, 512), [
+                      [vue.vModelText, customStartDate.value]
+                    ])
+                  ]),
+                  vue.createElementVNode("div", _hoisted_7$6, [
+                    _cache[5] || (_cache[5] = vue.createElementVNode("label", null, "结束日期：", -1)),
+                    vue.withDirectives(vue.createElementVNode("input", {
+                      "onUpdate:modelValue": _cache[1] || (_cache[1] = ($event) => customEndDate.value = $event),
+                      type: "date",
+                      class: "date-input"
+                    }, null, 512), [
+                      [vue.vModelText, customEndDate.value]
+                    ])
+                  ])
+                ])
+              ]),
+              _: 1
+            }, 8, ["visible"])
+          ])
+        ]);
+      };
+    }
+  });
+  const DateFilter = /* @__PURE__ */ _export_sfc(_sfc_main$7, [["__scopeId", "data-v-b0951009"]]);
+  const _hoisted_1$6 = { class: "heatmap-container" };
+  const _hoisted_2$6 = { class: "heatmap-header" };
+  const _hoisted_3$6 = { class: "heatmap-info" };
+  const _hoisted_4$6 = { class: "heatmap-grid" };
+  const _hoisted_5$6 = { class: "weekday-label" };
+  const _hoisted_6$5 = ["title"];
+  const _hoisted_7$5 = { class: "heatmap-footer" };
+  const _hoisted_8$4 = {
+    key: 0,
+    class: "peak"
+  };
+  const _hoisted_9$4 = {
+    key: 1,
+    class: "peak"
+  };
+  const _hoisted_10$2 = { key: 2 };
+  const _hoisted_11$2 = { class: "legend" };
+  const _sfc_main$6 = /* @__PURE__ */ vue.defineComponent({
+    __name: "HourlyHeatmap",
+    props: {
+      orders: {},
+      timezone: {},
+      timezoneName: { default: "" },
+      mondayAsFirstDay: { type: Boolean, default: true },
+      privacyMode: { type: Boolean, default: false }
+    },
+    setup(__props) {
+      const props = __props;
+      const WEEKDAY_NAMES = ["周一", "周二", "周三", "周四", "周五", "周六", "周日"];
+      const LEGEND_LEVELS = [0.1, 0.3, 0.5, 0.75, 1];
+      const distribution = vue.computed(() => DataAnalyzer.generateHourlyDistribution(props.orders, props.timezone));
+      const rows = vue.computed(() => {
+        const order = props.mondayAsFirstDay ? [0, 1, 2, 3, 4, 5, 6] : [6, 0, 1, 2, 3, 4, 5];
+        return order.map((weekday) => ({ weekday }));
+      });
+      const timezoneLabel = vue.computed(() => props.timezoneName || props.timezone);
+      const pad = (hour) => String(hour % 24).padStart(2, "0");
+      const levelColor = (ratio) => `rgba(59, 130, 246, ${(0.08 + 0.92 * ratio).toFixed(2)})`;
+      const cellColor = (count) => {
+        if (!count || distribution.value.max === 0) return "#f1f5f9";
+        return levelColor(count / distribution.value.max);
+      };
+      const cellTitle = (weekday, hour) => {
+        if (props.privacyMode) return "";
+        return `${WEEKDAY_NAMES[weekday]} ${pad(hour)}:00 - ${pad(hour + 1)}:00：${distribution.value.matrix[weekday][hour]} 单`;
+      };
+      return (_ctx, _cache) => {
+        return vue.openBlock(), vue.createElementBlock("div", _hoisted_1$6, [
+          vue.createElementVNode("div", _hoisted_2$6, [
+            _cache[0] || (_cache[0] = vue.createElementVNode("h4", null, "时段分布", -1)),
+            vue.createElementVNode("span", _hoisted_3$6, vue.toDisplayString(timezoneLabel.value), 1)
+          ]),
+          vue.createElementVNode("div", _hoisted_4$6, [
+            _cache[1] || (_cache[1] = vue.createElementVNode("div", { class: "corner" }, null, -1)),
+            (vue.openBlock(), vue.createElementBlock(vue.Fragment, null, vue.renderList(24, (hour) => {
+              return vue.createElementVNode("div", {
+                key: "h" + hour,
+                class: "hour-label"
+              }, vue.toDisplayString((hour - 1) % 3 === 0 ? hour - 1 : ""), 1);
+            }), 64)),
+            (vue.openBlock(true), vue.createElementBlock(vue.Fragment, null, vue.renderList(rows.value, (row) => {
+              return vue.openBlock(), vue.createElementBlock(vue.Fragment, {
+                key: row.weekday
+              }, [
+                vue.createElementVNode("div", _hoisted_5$6, vue.toDisplayString(WEEKDAY_NAMES[row.weekday]), 1),
+                (vue.openBlock(), vue.createElementBlock(vue.Fragment, null, vue.renderList(24, (hour) => {
+                  return vue.createElementVNode("div", {
+                    key: row.weekday + "-" + hour,
+                    class: "cell",
+                    style: vue.normalizeStyle({ background: cellColor(distribution.value.matrix[row.weekday][hour - 1]) }),
+                    title: cellTitle(row.weekday, hour - 1)
+                  }, null, 12, _hoisted_6$5);
+                }), 64))
+              ], 64);
+            }), 128))
+          ]),
+          vue.createElementVNode("div", _hoisted_7$5, [
+            distribution.value.peak && !_ctx.privacyMode ? (vue.openBlock(), vue.createElementBlock("span", _hoisted_8$4, " 最集中：" + vue.toDisplayString(WEEKDAY_NAMES[distribution.value.peak.weekday]) + " " + vue.toDisplayString(pad(distribution.value.peak.hour)) + ":00 - " + vue.toDisplayString(pad(distribution.value.peak.hour + 1)) + ":00，共 " + vue.toDisplayString(distribution.value.peak.count) + " 单 ", 1)) : !distribution.value.peak ? (vue.openBlock(), vue.createElementBlock("span", _hoisted_9$4, "暂无数据")) : (vue.openBlock(), vue.createElementBlock("span", _hoisted_10$2)),
+            vue.createElementVNode("span", _hoisted_11$2, [
+              _cache[2] || (_cache[2] = vue.createTextVNode("少 ", -1)),
+              (vue.openBlock(), vue.createElementBlock(vue.Fragment, null, vue.renderList(LEGEND_LEVELS, (level) => {
+                return vue.createElementVNode("i", {
+                  key: level,
+                  style: vue.normalizeStyle({ background: levelColor(level) })
+                }, null, 4);
+              }), 64)),
+              _cache[3] || (_cache[3] = vue.createTextVNode(" 多", -1))
+            ])
+          ])
+        ]);
+      };
+    }
+  });
+  const HourlyHeatmap = /* @__PURE__ */ _export_sfc(_sfc_main$6, [["__scopeId", "data-v-e22ce214"]]);
+  const _hoisted_1$5 = { class: "item-ranking" };
+  const _hoisted_2$5 = { class: "ranking-header" };
+  const _hoisted_3$5 = { class: "ranking-controls" };
+  const _hoisted_4$5 = { class: "ranking-list" };
+  const _hoisted_5$5 = { class: "product-info" };
+  const _hoisted_6$4 = { class: "product-icon" };
+  const _hoisted_7$4 = { class: "product-details" };
+  const _hoisted_8$3 = { class: "product-name" };
+  const _hoisted_9$3 = ["href"];
+  const _hoisted_10$1 = {
+    key: 1,
+    class: "product-link"
+  };
+  const _hoisted_11$1 = { class: "sales-data" };
+  const _hoisted_12$1 = { class: "quantity" };
+  const _hoisted_13$1 = { class: "quantity-label" };
+  const _hoisted_14$1 = { class: "quantity-value" };
+  const _hoisted_15$1 = {
+    key: 0,
+    class: "empty-state"
+  };
+  const _sfc_main$5 = /* @__PURE__ */ vue.defineComponent({
+    __name: "ItemRanking",
+    props: {
+      productData: {},
+      targetCurrency: {},
+      maxItems: { default: 10 },
+      userSettings: {}
+    },
+    setup(__props) {
+      const props = __props;
+      const sortType = vue.ref("quantity");
+      const itemManager2 = ItemManager.getInstance();
+      const sortOptions = [
+        { value: "quantity", label: "销量" },
+        { value: "revenue", label: "收入" }
+      ];
+      const handleSortChange = (value) => {
+        if (typeof value === "string" || typeof value === "number") {
+          sortType.value = value;
+        }
+      };
+      const sortedProductData = vue.computed(() => {
+        const sorted = [...props.productData];
+        if (sortType.value === "quantity") {
+          return sorted.sort((a, b) => b.totalQuantity - a.totalQuantity);
+        } else {
+          return sorted.sort((a, b) => b.totalRevenue - a.totalRevenue);
+        }
+      });
+      const limitedProductData = vue.computed(() => {
+        return sortedProductData.value.slice(0, props.maxItems);
+      });
+      const formatJPY = (amount) => {
+        return CurrencyManager.formatCurrencyWithCode(amount, "JPY");
+      };
+      const getItemUrl = (itemId) => {
+        return itemManager2.getItemUrl(itemId);
+      };
+      return (_ctx, _cache) => {
+        return vue.openBlock(), vue.createElementBlock("div", _hoisted_1$5, [
+          vue.createElementVNode("div", _hoisted_2$5, [
+            _cache[0] || (_cache[0] = vue.createElementVNode("h4", null, "商品排行", -1)),
+            vue.createElementVNode("div", _hoisted_3$5, [
+              vue.createVNode(Selector, {
+                options: sortOptions,
+                "model-value": sortType.value,
+                "onUpdate:modelValue": handleSortChange,
+                class: "sort-selector"
+              }, null, 8, ["model-value"])
+            ])
+          ]),
+          vue.createElementVNode("div", _hoisted_4$5, [
+            (vue.openBlock(true), vue.createElementBlock(vue.Fragment, null, vue.renderList(limitedProductData.value, (product, index2) => {
+              return vue.openBlock(), vue.createElementBlock("div", {
+                key: product.itemId,
+                class: "ranking-item"
+              }, [
+                vue.createElementVNode("div", {
+                  class: vue.normalizeClass(["rank-badge", `rank-${index2 + 1}`])
+                }, vue.toDisplayString(index2 + 1), 3),
+                vue.createElementVNode("div", _hoisted_5$5, [
+                  vue.createElementVNode("div", _hoisted_6$4, [
+                    vue.createVNode(ItemIcon, {
+                      "item-id": product.itemId,
+                      size: "28px",
+                      "privacy-mode": _ctx.userSettings?.privacyMode || false
+                    }, null, 8, ["item-id", "privacy-mode"])
+                  ]),
+                  vue.createElementVNode("div", _hoisted_7$4, [
+                    vue.createElementVNode("div", _hoisted_8$3, [
+                      !_ctx.userSettings?.privacyMode ? (vue.openBlock(), vue.createElementBlock("a", {
+                        key: 0,
+                        href: getItemUrl(product.itemId),
+                        target: "_blank",
+                        class: "product-link"
+                      }, [
+                        vue.createVNode(MaskedText, {
+                          value: product.name,
+                          masked: _ctx.userSettings?.privacyMode || false,
+                          "mask-char": "商品"
+                        }, null, 8, ["value", "masked"])
+                      ], 8, _hoisted_9$3)) : (vue.openBlock(), vue.createElementBlock("span", _hoisted_10$1, [
+                        vue.createVNode(MaskedText, {
+                          value: product.name,
+                          masked: _ctx.userSettings?.privacyMode || false,
+                          "mask-char": "商品"
+                        }, null, 8, ["value", "masked"])
+                      ]))
+                    ])
+                  ])
+                ]),
+                vue.createElementVNode("div", _hoisted_11$1, [
+                  vue.createElementVNode("div", _hoisted_12$1, [
+                    vue.createElementVNode("span", _hoisted_13$1, vue.toDisplayString(sortType.value === "quantity" ? "销量" : "收入"), 1),
+                    vue.createElementVNode("span", _hoisted_14$1, [
+                      sortType.value === "quantity" ? (vue.openBlock(), vue.createBlock(MaskedText, {
+                        key: 0,
+                        value: product.totalQuantity,
+                        masked: _ctx.userSettings?.privacyMode || false
+                      }, null, 8, ["value", "masked"])) : (vue.openBlock(), vue.createBlock(MaskedText, {
+                        key: 1,
+                        value: formatJPY(product.totalRevenue),
+                        masked: _ctx.userSettings?.privacyMode || false
+                      }, null, 8, ["value", "masked"]))
+                    ])
+                  ])
+                ])
+              ]);
+            }), 128))
+          ]),
+          limitedProductData.value.length === 0 ? (vue.openBlock(), vue.createElementBlock("div", _hoisted_15$1, _cache[1] || (_cache[1] = [
+            vue.createElementVNode("div", { class: "empty-icon" }, "📦", -1),
+            vue.createElementVNode("div", { class: "empty-text" }, "暂无商品数据", -1)
+          ]))) : vue.createCommentVNode("", true)
+        ]);
+      };
+    }
+  });
+  const ItemRanking = /* @__PURE__ */ _export_sfc(_sfc_main$5, [["__scopeId", "data-v-86224ee7"]]);
   const _hoisted_1$4 = { class: "chart-container" };
   const _hoisted_2$4 = { class: "chart-header" };
   const _hoisted_3$4 = { class: "chart-info" };
@@ -35474,29 +36005,41 @@
   const _hoisted_4$2 = { class: "stat-card orders-card" };
   const _hoisted_5$2 = { class: "stat-content" };
   const _hoisted_6$2 = { class: "stat-value" };
-  const _hoisted_7$2 = { class: "stat-card revenue-card" };
-  const _hoisted_8$1 = { class: "stat-content" };
-  const _hoisted_9$1 = { class: "stat-value" };
-  const _hoisted_10 = {
+  const _hoisted_7$2 = ["title"];
+  const _hoisted_8$1 = { class: "stat-delta-label" };
+  const _hoisted_9$1 = { class: "stat-card revenue-card" };
+  const _hoisted_10 = { class: "stat-content" };
+  const _hoisted_11 = { class: "stat-value" };
+  const _hoisted_12 = {
     key: 0,
     class: "stat-converted"
   };
-  const _hoisted_11 = { class: "stat-card net-revenue-card" };
-  const _hoisted_12 = { class: "stat-content" };
-  const _hoisted_13 = { class: "stat-value" };
-  const _hoisted_14 = {
+  const _hoisted_13 = ["title"];
+  const _hoisted_14 = { class: "stat-delta-label" };
+  const _hoisted_15 = { class: "stat-card net-revenue-card" };
+  const _hoisted_16 = { class: "stat-content" };
+  const _hoisted_17 = { class: "stat-value" };
+  const _hoisted_18 = {
     key: 0,
     class: "stat-converted"
   };
-  const _hoisted_15 = {
+  const _hoisted_19 = ["title"];
+  const _hoisted_20 = { class: "stat-delta-label" };
+  const _hoisted_21 = {
     key: 0,
     class: "charts-section"
   };
-  const _hoisted_16 = { class: "charts-grid" };
+  const _hoisted_22 = { class: "charts-grid" };
+  const _hoisted_23 = {
+    key: 1,
+    class: "insights-section"
+  };
+  const _hoisted_24 = { class: "insights-grid" };
   const _sfc_main$2 = /* @__PURE__ */ vue.defineComponent({
     __name: "index",
     props: {
       statistics: {},
+      comparison: {},
       orders: {},
       modelValue: {},
       customRange: {},
@@ -35518,6 +36061,33 @@
         const convertedAmount = CurrencyManager.convertFromJPYSync(amount, targetCurrency);
         return CurrencyManager.formatCurrencyWithCode(convertedAmount, targetCurrency);
       };
+      const calcDelta = (current, previous, format2) => {
+        if (!props.comparison) return null;
+        if (previous === 0) {
+          return current === 0 ? null : { trend: "up", text: "▲ 新增", title: "" };
+        }
+        const diff = current - previous;
+        const pct = diff / previous * 100;
+        const pctText = Math.abs(pct) >= 100 ? Math.abs(pct).toFixed(0) : Math.abs(pct).toFixed(1);
+        const trend = diff > 0 ? "up" : diff < 0 ? "down" : "flat";
+        const arrow = trend === "up" ? "▲" : trend === "down" ? "▼" : "—";
+        const sign2 = diff > 0 ? "+" : diff < 0 ? "-" : "";
+        return {
+          trend,
+          text: trend === "flat" ? "— 持平" : `${arrow} ${pctText}%`,
+          // 隐私模式下不暴露具体数值
+          title: props.userSettings?.privacyMode ? "" : `${props.comparison.label}：${format2(previous)}（${sign2}${format2(Math.abs(diff))}）`
+        };
+      };
+      const deltas = vue.computed(() => {
+        const previous = props.comparison?.previous;
+        if (!previous) return null;
+        return {
+          orders: calcDelta(props.statistics.totalOrders, previous.totalOrders, (n) => `${n.toLocaleString()} 单`),
+          revenue: calcDelta(props.statistics.totalRevenue, previous.totalRevenue, formatJPY),
+          netRevenue: calcDelta(props.statistics.totalNetRevenue, previous.totalNetRevenue, formatJPY)
+        };
+      });
       const revenueTrendData = vue.computed(() => {
         if (props.modelValue === "today" || props.modelValue === "yesterday") {
           return [];
@@ -35551,31 +36121,55 @@
                       value: _ctx.statistics.totalOrders,
                       masked: _ctx.userSettings?.privacyMode || false
                     }, null, 8, ["value", "masked"])
-                  ])
+                  ]),
+                  deltas.value?.orders ? (vue.openBlock(), vue.createElementBlock("div", {
+                    key: 0,
+                    class: vue.normalizeClass(["stat-delta", deltas.value.orders.trend]),
+                    title: deltas.value.orders.title
+                  }, [
+                    vue.createTextVNode(vue.toDisplayString(deltas.value.orders.text), 1),
+                    vue.createElementVNode("span", _hoisted_8$1, "较" + vue.toDisplayString(_ctx.comparison?.label), 1)
+                  ], 10, _hoisted_7$2)) : vue.createCommentVNode("", true)
                 ]),
                 _cache[2] || (_cache[2] = vue.createElementVNode("div", { class: "stat-label" }, "总订单数", -1))
               ]),
-              vue.createElementVNode("div", _hoisted_7$2, [
-                vue.createElementVNode("div", _hoisted_8$1, [
-                  vue.createElementVNode("div", _hoisted_9$1, [
+              vue.createElementVNode("div", _hoisted_9$1, [
+                vue.createElementVNode("div", _hoisted_10, [
+                  vue.createElementVNode("div", _hoisted_11, [
                     vue.createVNode(MaskedText, {
                       value: formatJPY(_ctx.statistics.totalRevenue),
                       masked: _ctx.userSettings?.privacyMode || false
                     }, null, 8, ["value", "masked"])
                   ]),
-                  !_ctx.userSettings?.privacyMode && formatConverted(_ctx.statistics.totalRevenue) ? (vue.openBlock(), vue.createElementBlock("div", _hoisted_10, vue.toDisplayString(formatConverted(_ctx.statistics.totalRevenue)), 1)) : vue.createCommentVNode("", true)
+                  !_ctx.userSettings?.privacyMode && formatConverted(_ctx.statistics.totalRevenue) ? (vue.openBlock(), vue.createElementBlock("div", _hoisted_12, vue.toDisplayString(formatConverted(_ctx.statistics.totalRevenue)), 1)) : vue.createCommentVNode("", true),
+                  deltas.value?.revenue ? (vue.openBlock(), vue.createElementBlock("div", {
+                    key: 1,
+                    class: vue.normalizeClass(["stat-delta", deltas.value.revenue.trend]),
+                    title: deltas.value.revenue.title
+                  }, [
+                    vue.createTextVNode(vue.toDisplayString(deltas.value.revenue.text), 1),
+                    vue.createElementVNode("span", _hoisted_14, "较" + vue.toDisplayString(_ctx.comparison?.label), 1)
+                  ], 10, _hoisted_13)) : vue.createCommentVNode("", true)
                 ]),
                 _cache[3] || (_cache[3] = vue.createElementVNode("div", { class: "stat-label" }, "总收入", -1))
               ]),
-              vue.createElementVNode("div", _hoisted_11, [
-                vue.createElementVNode("div", _hoisted_12, [
-                  vue.createElementVNode("div", _hoisted_13, [
+              vue.createElementVNode("div", _hoisted_15, [
+                vue.createElementVNode("div", _hoisted_16, [
+                  vue.createElementVNode("div", _hoisted_17, [
                     vue.createVNode(MaskedText, {
                       value: formatJPY(_ctx.statistics.totalNetRevenue),
                       masked: _ctx.userSettings?.privacyMode || false
                     }, null, 8, ["value", "masked"])
                   ]),
-                  !_ctx.userSettings?.privacyMode && formatConverted(_ctx.statistics.totalNetRevenue) ? (vue.openBlock(), vue.createElementBlock("div", _hoisted_14, vue.toDisplayString(formatConverted(_ctx.statistics.totalNetRevenue)), 1)) : vue.createCommentVNode("", true)
+                  !_ctx.userSettings?.privacyMode && formatConverted(_ctx.statistics.totalNetRevenue) ? (vue.openBlock(), vue.createElementBlock("div", _hoisted_18, vue.toDisplayString(formatConverted(_ctx.statistics.totalNetRevenue)), 1)) : vue.createCommentVNode("", true),
+                  deltas.value?.netRevenue ? (vue.openBlock(), vue.createElementBlock("div", {
+                    key: 1,
+                    class: vue.normalizeClass(["stat-delta", deltas.value.netRevenue.trend]),
+                    title: deltas.value.netRevenue.title
+                  }, [
+                    vue.createTextVNode(vue.toDisplayString(deltas.value.netRevenue.text), 1),
+                    vue.createElementVNode("span", _hoisted_20, "较" + vue.toDisplayString(_ctx.comparison?.label), 1)
+                  ], 10, _hoisted_19)) : vue.createCommentVNode("", true)
                 ]),
                 _cache[4] || (_cache[4] = vue.createElementVNode("div", { class: "stat-label" }, "到手收入", -1))
               ])
@@ -35588,8 +36182,8 @@
             "onUpdate:modelValue": _cache[0] || (_cache[0] = (value) => emit("update:modelValue", value)),
             "onUpdate:customRange": _cache[1] || (_cache[1] = (value) => emit("update:customRange", value))
           }, null, 8, ["model-value", "custom-range", "user-settings"]),
-          revenueTrendData.value.length > 0 || paymentMethodData.value.length > 0 || productRankingData.value.length > 0 ? (vue.openBlock(), vue.createElementBlock("div", _hoisted_15, [
-            vue.createElementVNode("div", _hoisted_16, [
+          revenueTrendData.value.length > 0 || paymentMethodData.value.length > 0 || productRankingData.value.length > 0 ? (vue.openBlock(), vue.createElementBlock("div", _hoisted_21, [
+            vue.createElementVNode("div", _hoisted_22, [
               revenueTrendData.value.length > 0 ? (vue.openBlock(), vue.createBlock(RevenueTrendChart, {
                 key: 0,
                 "data-points": revenueTrendData.value,
@@ -35609,12 +36203,27 @@
                 "user-settings": _ctx.userSettings
               }, null, 8, ["product-data", "target-currency", "user-settings"])) : vue.createCommentVNode("", true)
             ])
+          ])) : vue.createCommentVNode("", true),
+          _ctx.orders.length > 0 ? (vue.openBlock(), vue.createElementBlock("div", _hoisted_23, [
+            vue.createElementVNode("div", _hoisted_24, [
+              vue.createVNode(HourlyHeatmap, {
+                orders: _ctx.orders,
+                timezone: _ctx.userSettings?.timezone || "Asia/Shanghai",
+                "timezone-name": _ctx.userSettings?.displayName,
+                "monday-as-first-day": _ctx.userSettings?.mondayAsFirstDay ?? true,
+                "privacy-mode": _ctx.userSettings?.privacyMode || false
+              }, null, 8, ["orders", "timezone", "timezone-name", "monday-as-first-day", "privacy-mode"]),
+              vue.createVNode(CoPurchase, {
+                orders: _ctx.orders,
+                "privacy-mode": _ctx.userSettings?.privacyMode || false
+              }, null, 8, ["orders", "privacy-mode"])
+            ])
           ])) : vue.createCommentVNode("", true)
         ]);
       };
     }
   });
-  const Statistics = /* @__PURE__ */ _export_sfc(_sfc_main$2, [["__scopeId", "data-v-b96e3217"]]);
+  const Statistics = /* @__PURE__ */ _export_sfc(_sfc_main$2, [["__scopeId", "data-v-622a5636"]]);
   const _hoisted_1$1 = { class: "exchange-rate-status" };
   const _hoisted_2$1 = { class: "status-info" };
   const _hoisted_3$1 = { class: "rate-info" };
@@ -35767,7 +36376,8 @@
   const _hoisted_9 = { class: "tab-content" };
   const _sfc_main = /* @__PURE__ */ vue.defineComponent({
     __name: "App",
-    setup(__props) {
+    emits: ["close"],
+    setup(__props, { emit: __emit }) {
       const dataLoader2 = DataLoader.getInstance();
       const isLoading = vue.ref(false);
       const showSettings = vue.ref(false);
@@ -35803,6 +36413,13 @@
         }
         return DataAnalyzer.calculateStats(filteredOrders.value);
       });
+      const comparison = vue.computed(() => {
+        if (orders.value.length === 0) return null;
+        return DataAnalyzer.getPeriodComparison(orders.value, {
+          period: selectedPeriod.value,
+          customRange: customRange.value
+        }, userSettings.value);
+      });
       const refreshData = async () => {
         if (isLoading.value) return;
         isLoading.value = true;
@@ -35831,15 +36448,9 @@
       const switchTab = (tab) => {
         activeTab.value = tab;
       };
+      const emit = __emit;
       const closePanel = () => {
-        const panel = document.getElementById("booth-analysis-panel");
-        if (panel) {
-          panel.style.opacity = "0";
-          setTimeout(() => {
-            panel.remove();
-            document.body.style.overflow = "";
-          }, 300);
-        }
+        emit("close");
       };
       vue.onMounted(() => {
         userSettings.value = SettingsManager.getSettings();
@@ -35898,6 +36509,7 @@
           vue.createElementVNode("div", _hoisted_7, [
             vue.createVNode(vue.unref(Statistics), {
               statistics: statistics.value,
+              comparison: comparison.value,
               orders: filteredOrders.value,
               "model-value": selectedPeriod.value,
               "custom-range": customRange.value,
@@ -35905,7 +36517,7 @@
               "user-settings": userSettings.value,
               "onUpdate:modelValue": handlePeriodChange,
               "onUpdate:customRange": handleCustomRangeChange
-            }, null, 8, ["statistics", "orders", "model-value", "custom-range", "target-currency", "user-settings"]),
+            }, null, 8, ["statistics", "comparison", "orders", "model-value", "custom-range", "target-currency", "user-settings"]),
             vue.createElementVNode("div", _hoisted_8, [
               vue.createElementVNode("button", {
                 class: vue.normalizeClass(["booth-btn", "booth-btn-ghost", "booth-btn-md", { "booth-btn-primary": activeTab.value === "orders" }]),
@@ -35941,7 +36553,7 @@
       };
     }
   });
-  const App = /* @__PURE__ */ _export_sfc(_sfc_main, [["__scopeId", "data-v-44f36af5"]]);
+  const App = /* @__PURE__ */ _export_sfc(_sfc_main, [["__scopeId", "data-v-f948cf04"]]);
   const dataLoader = DataLoader.getInstance();
   const itemManager = ItemManager.getInstance();
   const currencyConverter = CurrencyManager;
@@ -36053,11 +36665,23 @@
       updateButtonState(false, String(error));
     }
   }
+  let currentApp = null;
+  function destroyVuePanel() {
+    currentApp?.unmount();
+    currentApp = null;
+    document.getElementById("booth-analysis-panel")?.remove();
+    document.body.style.overflow = "";
+  }
+  function closeVuePanel() {
+    const panel = document.getElementById("booth-analysis-panel");
+    if (!panel) return;
+    panel.style.opacity = "0";
+    setTimeout(() => {
+      if (document.getElementById("booth-analysis-panel") === panel) destroyVuePanel();
+    }, 300);
+  }
   async function showVuePanel() {
-    const existingPanel = document.getElementById("booth-analysis-panel");
-    if (existingPanel) {
-      existingPanel.remove();
-    }
+    destroyVuePanel();
     document.body.style.overflow = "hidden";
     const panel = document.createElement("div");
     panel.id = "booth-analysis-panel";
@@ -36083,7 +36707,8 @@
   `;
     panel.appendChild(content);
     document.body.appendChild(panel);
-    vue.createApp(App).mount(content);
+    currentApp = vue.createApp(App, { onClose: closeVuePanel });
+    currentApp.mount(content);
     setTimeout(() => panel.style.opacity = "1", 10);
   }
   (async () => {

@@ -152,12 +152,32 @@ async function loadDataAndShowPanel(): Promise<void> {
   }
 }
 
+// 当前挂载的 Vue 应用（关闭面板时需要卸载，否则图表等实例会一直累积）
+let currentApp: ReturnType<typeof createApp> | null = null;
+
+// 卸载 Vue 应用并移除面板
+function destroyVuePanel(): void {
+  currentApp?.unmount();
+  currentApp = null;
+  document.getElementById('booth-analysis-panel')?.remove();
+  document.body.style.overflow = '';
+}
+
+// 关闭面板（先淡出）
+function closeVuePanel(): void {
+  const panel = document.getElementById('booth-analysis-panel');
+  if (!panel) return;
+
+  panel.style.opacity = '0';
+  setTimeout(() => {
+    // 淡出期间如果已重新打开了新面板，这里不能误删新的
+    if (document.getElementById('booth-analysis-panel') === panel) destroyVuePanel();
+  }, 300);
+}
+
 // 显示 Vue 面板
 async function showVuePanel(): Promise<void> {
-  const existingPanel = document.getElementById('booth-analysis-panel');
-  if (existingPanel) {
-    existingPanel.remove();
-  }
+  destroyVuePanel();
 
   document.body.style.overflow = 'hidden';
 
@@ -188,7 +208,8 @@ async function showVuePanel(): Promise<void> {
   panel.appendChild(content);
   document.body.appendChild(panel);
 
-  createApp(App).mount(content);
+  currentApp = createApp(App, { onClose: closeVuePanel });
+  currentApp.mount(content);
   setTimeout(() => (panel.style.opacity = '1'), 10);
 }
 

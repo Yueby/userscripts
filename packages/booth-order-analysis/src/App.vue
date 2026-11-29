@@ -58,6 +58,16 @@ const statistics = computed(() => {
   return DataAnalyzer.calculateStats(filteredOrders.value);
 });
 
+// 与上一个周期的对比（"全部"没有可对比的对象）
+const comparison = computed(() => {
+  if (orders.value.length === 0) return null;
+
+  return DataAnalyzer.getPeriodComparison(orders.value, {
+    period: selectedPeriod.value,
+    customRange: customRange.value
+  }, userSettings.value);
+});
+
 // 刷新数据
 const refreshData = async () => {
   if (isLoading.value) return;
@@ -104,16 +114,10 @@ const switchTab = (tab: 'orders' | 'items') => {
   activeTab.value = tab;
 };
 
-// 关闭面板
+// 关闭面板：交给挂载方处理（淡出、卸载 Vue 应用、移除 DOM）
+const emit = defineEmits<{ close: [] }>();
 const closePanel = () => {
-  const panel = document.getElementById('booth-analysis-panel');
-  if (panel) {
-    panel.style.opacity = '0';
-    setTimeout(() => {
-      panel.remove();
-      document.body.style.overflow = '';
-    }, 300);
-  }
+  emit('close');
 };
 
 onMounted(() => {
@@ -159,7 +163,7 @@ onMounted(() => {
 
     <!-- 内容区域 -->
     <div class="content">
-      <Statistics :statistics="statistics" :orders="filteredOrders" :model-value="selectedPeriod" :custom-range="customRange"
+      <Statistics :statistics="statistics" :comparison="comparison" :orders="filteredOrders" :model-value="selectedPeriod" :custom-range="customRange"
         :target-currency="userSettings.targetCurrency" :user-settings="userSettings" @update:model-value="handlePeriodChange"
         @update:custom-range="handleCustomRangeChange" />
 
