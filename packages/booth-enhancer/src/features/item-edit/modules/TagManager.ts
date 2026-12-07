@@ -1,6 +1,6 @@
 import type { ItemEditAPI } from "../../../api/item-edit";
 import { handleError } from "../../../utils/error";
-import { Simulate } from "../../../utils/simulate";
+import { normalizeTag, pickTagsWithinLimit, TAG_LIMIT, uniqueTags } from "../../../utils/tagHeat";
 import { Utils } from "../../../utils/utils";
 import { PageModule } from "../../PageModule";
 import { toast } from "../components/ui";
@@ -19,6 +19,8 @@ interface ProgressTip {
  * 提供标签的复制、粘贴、清空功能
  */
 export class TagManager extends PageModule<ItemEditAPI> {
+	private pastingTags = false;
+
 	constructor(api: ItemEditAPI) {
 		super(api);
 	}
@@ -149,47 +151,50 @@ export class TagManager extends PageModule<ItemEditAPI> {
 	 * 从剪贴板粘贴标签
 	 */
 	private async pasteTags(): Promise<void> {
+		if (this.pastingTags) return;
+		this.pastingTags = true;
+
 		try {
 			const text = await navigator.clipboard.readText();
-			const newTags = JSON.parse(text);
+			const clipboardTags: unknown = JSON.parse(text);
 
-			if (!Array.isArray(newTags) || newTags.length === 0) {
-				throw new Error("无效的标签数据");
-			}
+			if (!Array.isArray(clipboardTags)) throw new Error("无效的标签数据");
+			const newTags = clipboardTags
+				.flatMap((tag) => typeof tag === "string" ? [tag.trim()] : [])
+				.filter(Boolean);
+			if (!newTags.length) throw new Error("无效的标签数据");
 
 			const tagElements = this.api.tagElements;
 			if (!tagElements) throw new Error("找不到标签容器");
 
-			const { input, container } = tagElements;
-
-			// 获取现有标签
-			const existingTags = this.api.getTagTexts();
-
-			// 过滤出需要添加的新标签
-			const tagsToAdd = newTags.filter((tag) => !existingTags.includes(tag));
-
-			if (tagsToAdd.length === 0) {
-				toast.info("所有标签都已存在，无需添加");
-				return;
-			}
-
-			const progress = this.createProgressTip(container);
+			const existing = new Set(this.api.getTagTexts().map(normalizeTag));
+			const candidates = uniqueTags(newTags).filter((tag) => !existing.has(normalizeTag(tag)));
+			const { picked, dropped } = pickTagsWithinLimit(candidates, this.api.getTagCount());
+			const progress = picked.length ? this.createProgressTip(tagElements.container) : undefined;
+			progress?.updateProgress(0, picked.length, "正在添加 " + picked.length + " 个标签…");
 
 			try {
-				// 逐个添加新标签
-				for (let i = 0; i < tagsToAdd.length; i++) {
-					progress.updateProgress(i + 1, tagsToAdd.length);
-
-					input.focus();
-					Simulate.input(input, tagsToAdd[i]);
-					await Utils.sleep(1);
-					Simulate.pressEnter(input);
-					await Utils.sleep(1);
+				const { added, failed, skipped } = picked.length
+					? await this.api.addTags(picked)
+					: { added: [], failed: [], skipped: [] };
+				const duplicates = newTags.length - candidates.length + skipped.length;
+				const parts = [`已添加 ${added.length} 个标签`];
+				if (duplicates > 0) parts.push(`跳过 ${duplicates} 个重复`);
+				if (dropped.length > 0) parts.push(`${dropped.length} 个因 ${TAG_LIMIT} 上限被省略`);
+				const message = parts.join("，");
+				if (failed.length) {
+					progress?.remove();
+					toast.error(`${message}，${failed.length} 个标签添加失败：${failed.join("、")}`);
+					return;
 				}
-
-				progress.complete(
-					`处理完成！已添加 ${tagsToAdd.length} 个新标签，跳过 ${newTags.length - tagsToAdd.length} 个已存在的标签。`,
-				);
+				if (dropped.length) {
+					progress?.remove();
+					toast.warning(message);
+				} else if (progress) {
+					progress.complete(message);
+				} else {
+					toast.info(message);
+				}
 
 				const pasteBtn = document.querySelector(
 					".tag-action-buttons button:nth-child(2)",
@@ -198,7 +203,7 @@ export class TagManager extends PageModule<ItemEditAPI> {
 					this.flashButtonText(pasteBtn, "已完成");
 				}
 			} catch (error) {
-				progress.remove();
+				progress?.remove();
 				throw error;
 			}
 		} catch (error) {
@@ -208,6 +213,8 @@ export class TagManager extends PageModule<ItemEditAPI> {
 						(error instanceof Error ? error.message : String(error)),
 				);
 			});
+		} finally {
+			this.pastingTags = false;
 		}
 	}
 

@@ -203,7 +203,7 @@ async function handleCreateItem(): Promise<void> {
     type: 'createItem',
     title: '创建商品配置',
     formData: {
-      itemName: '',
+      itemName: props.api.name?.trim() || '',
       itemType: 'adaptation',
       itemTypeName: 'Avatar'
     }
@@ -573,6 +573,7 @@ defineExpose({
         :api="api"
         :modal="modal"
         :item-tree="data.itemTree"
+        :tag-tree="data.tagTree"
       />
     </div>
 

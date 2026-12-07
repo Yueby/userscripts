@@ -1,4 +1,5 @@
 import { Simulate } from "../../utils/simulate";
+import { normalizeTag } from "../../utils/tagHeat";
 import { BaseAPI } from "../BaseAPI";
 import type {
 	DownloadableFileElement,
@@ -664,11 +665,16 @@ export class ItemEditAPI extends BaseAPI<ItemEditAPI> {
 		return this.getTags().map((tag) => tag.text);
 	}
 
+	getTagCount(): number {
+		return this.getTags().length;
+	}
+
 	/**
 	 * 检查标签是否存在
 	 */
 	hasTag(tagText: string): boolean {
-		return this.getTagTexts().includes(tagText);
+		const key = normalizeTag(tagText);
+		return this.getTagTexts().some((tag) => normalizeTag(tag) === key);
 	}
 
 	/**
@@ -766,65 +772,133 @@ export class ItemEditAPI extends BaseAPI<ItemEditAPI> {
 		}
 	}
 
-	/**
-	 * 批量添加 Tags
-	 */
-	async addTags(tags: string[]): Promise<void> {
-		if (!this._data.tagElements) return;
+	private tagInsertQueue = Promise.resolve();
 
-		const { input } = this._data.tagElements;
+	private getActiveTagInput(): HTMLInputElement | null {
+		const input = this._data.tagElements?.input;
+		if (input?.isConnected) return input;
+		return document.querySelector<HTMLInputElement>(
+			'#item_tag [role="combobox"] input, #item_tag input[role="combobox"]',
+		);
+	}
 
-		for (const tag of tags) {
-			if (this.hasTag(tag)) continue;
+	private findTagOption(input: HTMLInputElement, key: string): HTMLElement | undefined {
+		const roots = new Set<Element>();
+		const container = input.closest("#item_tag");
+		if (container) roots.add(container);
 
-			// 模拟输入
-			Simulate.input(input, tag);
-
-			// 模拟回车
-			const enterEvent = new KeyboardEvent("keydown", {
-				key: "Enter",
-				code: "Enter",
-				keyCode: 13,
-				bubbles: true,
-				cancelable: true,
-			});
-			input.dispatchEvent(enterEvent);
-
-			// 等待一点时间，避免太快（减少延迟以提高速度）
-			await new Promise((resolve) => setTimeout(resolve, 10));
+		for (const control of new Set([input, input.closest('[role="combobox"]')])) {
+			for (const attribute of ["aria-controls", "aria-owns"]) {
+				const ids = control?.getAttribute(attribute)?.trim().split(/\s+/) ?? [];
+				for (const id of ids) {
+					const root = document.getElementById(id);
+					if (root) roots.add(root);
+				}
+			}
 		}
+
+		for (const root of roots) {
+			const options = root.querySelectorAll<HTMLElement>('[role="option"]');
+			const option = Array.from(options).find((element) =>
+				element.getAttribute("aria-disabled") !== "true"
+				&& element.getClientRects().length > 0
+				&& normalizeTag(element.textContent ?? "") === key);
+			if (option) return option;
+		}
+	}
+
+	private async insertTag(tag: string): Promise<boolean> {
+		const input = this.getActiveTagInput();
+		const key = normalizeTag(tag);
+		if (!input || !key) return false;
+
+		const start = performance.now();
+		let submitted = false;
+		try {
+			Simulate.input(input, tag.trim());
+			do {
+				if (this.hasTag(tag)) return true;
+				const current = this.getActiveTagInput();
+				if (!submitted && current && normalizeTag(current.value) === key) {
+					const option = this.findTagOption(current, key);
+					if (option) {
+						option.click();
+						submitted = true;
+					} else if (performance.now() - start >= 550) {
+						Simulate.pressEnter(current);
+						submitted = true;
+					}
+				}
+				await new Promise((resolve) => setTimeout(resolve, 25));
+			} while (performance.now() - start < 3000);
+			return this.hasTag(tag);
+		} finally {
+			const current = this.getActiveTagInput();
+			if (current?.value) Simulate.input(current, "");
+		}
+	}
+
+	/**
+	 * 批量添加标签，以页面中实际出现的标签为准。
+	 */
+	async addTags(tags: string[]): Promise<{ added: string[]; failed: string[]; skipped: string[] }> {
+		if (!this._data.tagElements) return { added: [], failed: [...tags], skipped: [] };
+
+		const added: string[] = [];
+		const failed: string[] = [];
+		const skipped: string[] = [];
+		const batch = this.tagInsertQueue.then(async () => {
+			for (const tag of tags) {
+				if (this.hasTag(tag)) {
+					skipped.push(tag);
+					continue;
+				}
+				try {
+					if (await this.insertTag(tag)) added.push(tag);
+					else failed.push(tag);
+				} catch {
+					(this.hasTag(tag) ? added : failed).push(tag);
+				}
+			}
+		});
+		this.tagInsertQueue = batch.catch(() => {});
+		await batch;
+		return { added, failed, skipped };
 	}
 
 	/**
 	 * 批量移除 Tags
 	 */
-	async removeTags(tags: string[]): Promise<void> {
-		if (!this._data.tagElements) return;
+	async removeTags(tags: string[]): Promise<string[]> {
+		if (!this._data.tagElements) return [];
 
-		const tagsToRemove = new Set(tags);
+		const tagsToRemove = new Set(tags.map(normalizeTag));
 		const currentTags = this.getTagTexts();
 
 		// 找到需要删除的标签的索引
 		const indicesToRemove: number[] = [];
 		currentTags.forEach((tag, index) => {
-			if (tagsToRemove.has(tag)) {
+			if (tagsToRemove.has(normalizeTag(tag))) {
 				indicesToRemove.push(index);
 			}
 		});
 
-		if (indicesToRemove.length === 0) return;
+		if (indicesToRemove.length === 0) return [];
 
 		// 获取所有删除按钮
 		const deleteButtons = this.getTagDeleteButtons();
+		const removed: string[] = [];
 
 		// 从后往前删除，避免索引变化
 		for (let i = indicesToRemove.length - 1; i >= 0; i--) {
 			const index = indicesToRemove[i];
 			if (deleteButtons[index]) {
 				deleteButtons[index].click();
+				removed.push(currentTags[index]);
 				await new Promise((resolve) => setTimeout(resolve, 10));
 			}
 		}
+		return removed;
 	}
 
 	/**

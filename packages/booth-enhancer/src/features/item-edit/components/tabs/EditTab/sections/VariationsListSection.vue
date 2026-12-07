@@ -4,7 +4,7 @@ import type { ItemEditAPI } from '../../../../../../api/item-edit';
 import { Simulate } from '../../../../../../utils/simulate';
 import { getStableKey } from '../../../../../../utils/utils';
 import { useApiFiles, useModal } from '../../../../composables';
-import type { ItemData, ItemEditConfig, NodeTree, VariationData } from '../../../../config-types';
+import type { ItemData, ItemEditConfig, NodeTree, TagData, VariationData } from '../../../../config-types';
 import { applyDiscount, resolveVariationPrice } from '../../../../utils/priceCalculator';
 import { cleanMissingFileIds } from '../../../../utils/fileCleanup';
 import { findBestMatchItem } from '../../../../utils/fileNameMatcher';
@@ -19,6 +19,7 @@ const props = defineProps<{
   api: ItemEditAPI;
   modal: ReturnType<typeof useModal>;
   itemTree: NodeTree<ItemData>;
+  tagTree?: NodeTree<TagData>;
 }>();
 
 const emit = defineEmits<{
@@ -97,7 +98,7 @@ function parseVariationsFromPage(): {
     for (const fileId of fileIds) {
       const file = files.find(f => f.id === fileId);
       if (!file) continue;
-      const matchedItemId = findBestMatchItem(file.name, props.itemTree);
+      const matchedItemId = findBestMatchItem(file.name, props.itemTree, props.tagTree);
       if (matchedItemId) {
         fileItemMap[fileId] = [matchedItemId];
       }
@@ -573,7 +574,7 @@ function autoCreateVariationsFromFiles(): void {
   const commonFiles: string[] = [];
   
   for (const file of files) {
-    const matchedItemId = findBestMatchItem(file.name, props.itemTree);
+    const matchedItemId = findBestMatchItem(file.name, props.itemTree, props.tagTree);
     
     if (matchedItemId) {
       // 找到匹配的商品
@@ -631,7 +632,7 @@ function createVariationForFile(fileId?: string): void {
     ? reactiveFiles.value.find(candidate => candidate.id === fileId)
     : undefined;
   const matchedItemId = file
-    ? findBestMatchItem(file.name, props.itemTree)
+    ? findBestMatchItem(file.name, props.itemTree, props.tagTree)
     : null;
   const matchedNode = matchedItemId
     ? props.itemTree.nodes[matchedItemId]
@@ -682,7 +683,7 @@ async function addVariation(): Promise<void> {
 
   unconfiguredFiles.forEach(file => createVariationForFile(file.id));
   const matchedCount = unconfiguredFiles.filter(file =>
-    Boolean(findBestMatchItem(file.name, props.itemTree))
+    Boolean(findBestMatchItem(file.name, props.itemTree, props.tagTree))
   ).length;
   const details = matchedCount > 0 ? `，自动匹配 ${matchedCount} 个模型` : '';
   toast.success(`已为 ${unconfiguredFiles.length} 个文件创建 Variation${details}`);
@@ -908,7 +909,7 @@ function autoMatchItemsForFiles(variationIndex: number, fileIds: string[]): void
     const file = files.find(f => f.id === fileId);
     if (!file) continue;
     
-    const matchedItemId = findBestMatchItem(file.name, props.itemTree);
+    const matchedItemId = findBestMatchItem(file.name, props.itemTree, props.tagTree);
     
     if (matchedItemId) {
       variation.fileItemMap[fileId] = [matchedItemId]; // 改为数组

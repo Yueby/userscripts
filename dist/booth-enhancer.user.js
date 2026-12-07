@@ -2,7 +2,7 @@
 // @name               Booth ItemPage Enhancer
 // @name:zh-CN         Booth 商品页面增强
 // @namespace          yueby.booth
-// @version            0.3.0
+// @version            0.4.0
 // @author             Yueby
 // @description        A userscript for enhancing Booth item page experience
 // @description:zh-CN  增强 Booth 商品页面的功能体验，包括变体序号、标签管理、自动翻译等功能
@@ -13,6 +13,7 @@
 // @require            https://cdn.jsdelivr.net/npm/systemjs@6.15.1/dist/extras/named-register.min.js
 // @require            data:application/javascript,%3B(typeof%20System!%3D'undefined')%26%26(System%3Dnew%20System.constructor())%3B
 // @connect            raw.githubusercontent.com
+// @connect            booth.pm
 // @grant              GM_addStyle
 // @grant              GM_addValueChangeListener
 // @grant              GM_deleteValue
@@ -25,12 +26,12 @@
 // @grant              GM_xmlhttpRequest
 // ==/UserScript==
 
-(e=>{if(typeof GM_addStyle=="function"){GM_addStyle(e);return}const a=document.createElement("style");a.textContent=e,document.head.append(a)})(` .menu-fade-enter-active[data-v-4d60a255]{transition:opacity .15s ease-out,transform .15s ease-out}.menu-fade-leave-active[data-v-4d60a255]{transition:opacity .1s ease-in,transform .1s ease-in}.menu-fade-enter-from[data-v-4d60a255]{opacity:0;transform:scale(.95) translateY(-4px)}.menu-fade-leave-to[data-v-4d60a255]{opacity:0;transform:scale(.95)}.context-menu[data-v-4d60a255]{position:fixed;background:#fff;border:1px solid #e5e7eb;border-radius:6px;box-shadow:0 4px 12px #00000026;z-index:10000;min-width:140px;overflow:hidden;padding:4px 0;transform-origin:top left}.context-menu.no-transition[data-v-4d60a255]{transition:none!important}.menu-item[data-v-4d60a255]{padding:8px 16px;cursor:pointer;transition:all .15s ease;font-size:12px;color:#374151;display:flex;align-items:center;gap:8px}.menu-item[data-v-4d60a255]:hover{background:#f3f4f6}.menu-item-danger[data-v-4d60a255]{color:#ef4444}.menu-item-danger[data-v-4d60a255]:hover{background:#fef2f2}.menu-item-disabled[data-v-4d60a255]{opacity:.5;cursor:not-allowed;pointer-events:none}.menu-icon[data-v-4d60a255]{display:flex;align-items:center;justify-content:center;color:#6b7280;flex-shrink:0}.menu-item-danger .menu-icon[data-v-4d60a255]{color:#ef4444}.menu-icon[data-v-4d60a255] svg{width:14px;height:14px}.menu-label[data-v-4d60a255]{flex:1}.menu-separator[data-v-4d60a255]{height:1px;background:#e5e7eb;margin:4px 0}.file-selector[data-v-43c71f00]{width:100%}.file-grid[data-v-43c71f00]{display:grid;gap:8px;overflow-y:auto;padding:8px;border:1px solid var(--be-color-border);border-radius:var(--be-radius-sm)}.file-item[data-v-43c71f00]{padding:6px 8px;transition:all .15s ease;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.file-item[data-v-43c71f00]:hover{transform:translateY(-1px)}.file-item.is-selected[data-v-43c71f00]{background-color:#3b82f61a;border-color:#3b82f64d}.icon-btn[data-v-eaa777fd]{width:30px;height:30px;display:inline-flex;align-items:center;justify-content:center;border:1px solid transparent;background:transparent;color:var(--be-color-text-secondary);border-radius:var(--be-radius);cursor:pointer;transition:background var(--be-transition-normal),color var(--be-transition-normal),border-color var(--be-transition-normal),transform var(--be-transition-fast);padding:0}.icon-btn[data-v-eaa777fd] svg{width:16px;height:16px;stroke-width:2}.icon-btn[data-v-eaa777fd]:hover{background:var(--be-color-bg-tertiary);color:var(--be-color-text);border-color:var(--be-color-border);transform:translateY(-1px)}.icon-btn[data-v-eaa777fd]:active{transform:translateY(0)}.icon-btn[data-v-eaa777fd]:focus{outline:none}.icon-btn[data-v-eaa777fd]:focus-visible{box-shadow:0 0 0 3px #3b82f633}.icon-btn.variant-danger[data-v-eaa777fd]:hover{background:#fef2f2;color:var(--be-color-danger);border-color:#fee2e2}.modal-overlay[data-v-06471afb]{position:fixed;top:0;right:0;bottom:0;left:0;background:#0f172a73;display:flex;align-items:center;justify-content:center;z-index:10000;padding:16px;backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}.modal-overlay.modal-in-sidebar[data-v-06471afb]{position:absolute;z-index:2000;padding:12px}.modal-overlay.size-sm .modal-container[data-v-06471afb]{max-width:320px;max-height:70%}.modal-overlay.size-md .modal-container[data-v-06471afb]{max-width:100%;max-height:75%}.modal-overlay.size-lg .modal-container[data-v-06471afb]{max-width:100%;max-height:85%}.modal-overlay.size-full .modal-container[data-v-06471afb]{max-width:100%;max-height:calc(100% - 24px);width:100%}.modal-overlay:not(.modal-in-sidebar).size-sm .modal-container[data-v-06471afb]{max-width:420px}.modal-overlay:not(.modal-in-sidebar).size-md .modal-container[data-v-06471afb]{max-width:560px}.modal-overlay:not(.modal-in-sidebar).size-lg .modal-container[data-v-06471afb]{max-width:720px}.modal-overlay:not(.modal-in-sidebar).size-full .modal-container[data-v-06471afb]{max-width:calc(100vw - 48px);max-height:calc(100vh - 48px)}.modal-container[data-v-06471afb]{background:#fff;border-radius:var(--be-radius-lg);box-shadow:0 20px 40px #0f172a2e,0 4px 10px #0f172a14;width:100%;display:flex;flex-direction:column;overflow:hidden;border:1px solid var(--be-color-border-light)}.modal-header[data-v-06471afb]{padding:12px 16px;border-bottom:1px solid var(--be-color-border);display:flex;align-items:center;justify-content:space-between;flex-shrink:0;background:linear-gradient(180deg,var(--be-color-bg) 0%,var(--be-color-bg-secondary) 100%);gap:8px}.modal-title[data-v-06471afb]{margin:0;font-size:15px;font-weight:600;color:var(--be-color-text);letter-spacing:-.01em;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.modal-header-actions[data-v-06471afb]{display:inline-flex;align-items:center;gap:4px;flex-shrink:0}.modal-header .booth-btn[data-v-06471afb] svg{width:16px;height:16px;stroke-width:2}.modal-close-btn[data-v-06471afb]{width:28px;height:28px;padding:0;display:inline-flex;align-items:center;justify-content:center;background:transparent;border:1px solid transparent;color:var(--be-color-text-secondary);border-radius:var(--be-radius);cursor:pointer;transition:background var(--be-transition-normal),color var(--be-transition-normal),border-color var(--be-transition-normal)}.modal-close-btn[data-v-06471afb] svg{width:16px;height:16px;stroke-width:2}.modal-close-btn[data-v-06471afb]:hover{background:var(--be-color-bg-tertiary);color:var(--be-color-text);border-color:var(--be-color-border)}.modal-close-btn[data-v-06471afb]:focus{outline:none}.modal-close-btn[data-v-06471afb]:focus-visible{box-shadow:0 0 0 3px #3b82f633}.modal-body[data-v-06471afb]{padding:16px;overflow-y:auto;flex:1;min-height:0;color:var(--be-color-text)}.modal-body[data-v-06471afb]::-webkit-scrollbar{width:6px}.modal-body[data-v-06471afb]::-webkit-scrollbar-track{background:transparent}.modal-body[data-v-06471afb]::-webkit-scrollbar-thumb{background:var(--be-color-border);border-radius:3px}.modal-body[data-v-06471afb]::-webkit-scrollbar-thumb:hover{background:var(--be-color-border-hover)}.modal-footer[data-v-06471afb]{padding:10px 16px;border-top:1px solid var(--be-color-border);display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-shrink:0;background:var(--be-color-bg-secondary)}.modal-body[data-v-06471afb] .section-header-container{padding-left:0!important;padding-right:0!important}.modal-footer .booth-btn[data-v-06471afb]{min-width:72px}.modal-footer .booth-btn.booth-btn-icon[data-v-06471afb]{min-width:32px}.modal-enter-active[data-v-06471afb],.modal-leave-active[data-v-06471afb]{transition:opacity .2s ease}.modal-enter-active .modal-container[data-v-06471afb],.modal-leave-active .modal-container[data-v-06471afb]{transition:transform .22s cubic-bezier(.16,1,.3,1),opacity .22s ease}.modal-enter-from[data-v-06471afb],.modal-leave-to[data-v-06471afb]{opacity:0}.modal-enter-from .modal-container[data-v-06471afb],.modal-leave-to .modal-container[data-v-06471afb]{transform:scale(.96) translateY(10px);opacity:0}.preview-box[data-v-93d09832]{padding:var(--be-space-sm);background:var(--be-color-bg-secondary);border:1px solid var(--be-color-border);border-radius:var(--be-radius-sm)}.preview-box pre[data-v-93d09832]{font-family:inherit;font-size:inherit;line-height:inherit}.section-header-container[data-v-2fa32263]{padding:12px 14px;border-bottom:1px solid var(--be-color-border);display:flex;flex-direction:column;gap:8px}.section-header-container.no-header[data-v-2fa32263]{padding-top:12px}.section-header-container.no-border[data-v-2fa32263]{border-bottom:none}.section-header-container.is-collapsed[data-v-2fa32263]{gap:0}.section-header[data-v-2fa32263]{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:28px}.section-header.is-clickable[data-v-2fa32263]{cursor:pointer;-webkit-user-select:none;user-select:none}.section-header.is-clickable:hover .section-header-title[data-v-2fa32263]{color:var(--be-color-primary)}.section-header-title[data-v-2fa32263]{display:flex;align-items:center;gap:4px;flex:1;min-width:0;letter-spacing:-.01em;transition:color .15s ease}.collapse-icon[data-v-2fa32263]{display:inline-flex;align-items:center;justify-content:center;color:var(--be-color-text-muted);transition:transform .2s ease}.collapse-icon.is-collapsed[data-v-2fa32263]{transform:rotate(-90deg)}.actions[data-v-2fa32263]{display:flex;gap:4px;flex-wrap:nowrap;align-items:center;flex-shrink:0}.tab-bar[data-v-a4df4728]{display:flex;align-items:stretch;justify-content:space-between;gap:var(--be-space-sm);padding:var(--be-space-xs) var(--be-space-md);background:linear-gradient(180deg,var(--be-color-bg) 0%,var(--be-color-bg-secondary) 100%);border-bottom:1px solid var(--be-color-border);flex-shrink:0}.tab-list[data-v-a4df4728]{display:flex;gap:var(--be-space-xs);align-items:stretch;min-width:0;flex:1}.tab-btn[data-v-a4df4728]{position:relative;padding:var(--be-space-sm) var(--be-space-md);border:none;background:transparent;cursor:pointer;font-size:var(--be-font-size-base);color:var(--be-color-text-secondary);border-radius:var(--be-radius-sm) var(--be-radius-sm) 0 0;transition:color var(--be-transition-normal),background var(--be-transition-normal);display:inline-flex;align-items:center;gap:var(--be-space-xs);font-weight:500;line-height:1.2;font-family:inherit;white-space:nowrap}.tab-btn[data-v-a4df4728]:after{content:"";position:absolute;left:50%;right:50%;bottom:-1px;height:2px;background:var(--be-color-primary);border-radius:2px 2px 0 0;transition:left var(--be-transition-normal),right var(--be-transition-normal),opacity var(--be-transition-normal);opacity:0}.tab-btn[data-v-a4df4728]:hover:not(.active){color:var(--be-color-text);background:var(--be-color-bg-hover)}.tab-btn[data-v-a4df4728]:hover:not(.active):after{left:30%;right:30%;opacity:.3}.tab-btn.active[data-v-a4df4728]{color:var(--be-color-primary);font-weight:600}.tab-btn.active[data-v-a4df4728]:after{left:var(--be-space-sm);right:var(--be-space-sm);opacity:1}.tab-btn[data-v-a4df4728]:focus{outline:none}.tab-btn[data-v-a4df4728]:focus-visible{box-shadow:0 0 0 3px #3b82f633;border-radius:var(--be-radius-sm)}.tab-icon[data-v-a4df4728]{display:inline-flex;align-items:center;justify-content:center;color:currentColor}.tab-icon[data-v-a4df4728] svg{width:14px;height:14px}.tab-label[data-v-a4df4728]{white-space:nowrap}.tab-actions[data-v-a4df4728]{display:inline-flex;align-items:center;gap:var(--be-space-xs);flex-shrink:0;padding-left:var(--be-space-sm);border-left:1px solid var(--be-color-border-light)}@media (max-width: 480px){.tab-bar[data-v-a4df4728]{padding:var(--be-space-xs) var(--be-space-sm)}.tab-btn[data-v-a4df4728]{padding:var(--be-space-sm)}.tab-actions[data-v-a4df4728]{padding-left:var(--be-space-xs)}}.template-selector[data-v-3d389fdb]{display:flex;flex-direction:column;gap:4px}.template-selector-label[data-v-3d389fdb]{font-size:var(--be-font-size-sm);font-weight:500;color:var(--be-color-text-primary)}.template-selector-select[data-v-3d389fdb]{width:100%}.tree-item[data-v-fbb1ef76]{-webkit-user-select:none;user-select:none}.tree-node-wrapper[data-v-fbb1ef76]{position:relative;transition:all .15s ease}.tree-node-wrapper[draggable=true][data-v-fbb1ef76]{cursor:move}.tree-node-wrapper[data-v-fbb1ef76]:active{cursor:grabbing}.tree-node-wrapper.drag-over-inside[data-v-fbb1ef76]{background:#eff6ff;border-radius:4px}.tree-node-wrapper.drag-over-inside[data-v-fbb1ef76]:before{content:"";position:absolute;left:0;right:0;top:0;bottom:0;border:2px solid #3b82f6;border-radius:4px;pointer-events:none;animation:pulse-fbb1ef76 1s ease-in-out infinite}@keyframes pulse-fbb1ef76{0%,to{opacity:1}50%{opacity:.5}}.drop-indicator[data-v-fbb1ef76]{position:relative;height:2px;margin:2px 0;pointer-events:none}.drop-indicator[data-v-fbb1ef76]:before{content:"";position:absolute;left:0;right:0;height:2px;background:#3b82f6;box-shadow:0 0 4px #3b82f680}.drop-indicator[data-v-fbb1ef76]:after{content:"";position:absolute;left:0;top:50%;transform:translateY(-50%);width:6px;height:6px;border-radius:50%;background:#3b82f6;box-shadow:0 0 4px #3b82f680}.node-item[data-v-fbb1ef76]{position:relative;border-bottom:1px solid rgba(0,0,0,.06);transition:background .15s ease;cursor:pointer}.node-item.is-editing[data-v-fbb1ef76]{cursor:default}.node-item[data-v-fbb1ef76]:not(.is-editing):after{content:"";position:absolute;top:0;left:0;right:0;bottom:0;background-color:transparent;pointer-events:none;transition:background-color .1s ease;z-index:1}.node-item[data-v-fbb1ef76]:not(.is-editing):hover:after{background-color:#0000000a}.node-item.selected[data-v-fbb1ef76]{background:#bfdbfe}.tree-node-content[data-v-fbb1ef76]{display:flex;align-items:center;padding:4px 8px;min-height:28px;cursor:inherit;transition:background .15s ease}.node-item.has-custom-content .tree-node-content[data-v-fbb1ef76]{padding-bottom:2px}.node-item.is-editing .tree-node-content[data-v-fbb1ef76]{cursor:default}.toggle-area[data-v-fbb1ef76]{display:flex;align-items:center;cursor:pointer;position:relative;z-index:2;transition:opacity .15s ease;margin-right:8px}.toggle-area[data-v-fbb1ef76]:hover{opacity:.7}.toggle-area .expand-icon[data-v-fbb1ef76]{margin-right:4px}.toggle-area .icon[data-v-fbb1ef76]{margin-right:0}.expand-icon[data-v-fbb1ef76]{display:flex;align-items:center;justify-content:center;width:16px;height:16px;margin-right:4px;color:#6b7280;flex-shrink:0;transition:transform .2s ease,opacity .15s ease;position:relative;z-index:2}.expand-icon.placeholder[data-v-fbb1ef76]{visibility:hidden;cursor:default}.node-item.is-editing .expand-icon[data-v-fbb1ef76]:not(.placeholder){cursor:pointer}.node-item.is-editing .expand-icon[data-v-fbb1ef76]:not(.placeholder):hover{opacity:.7}.expand-icon[data-v-fbb1ef76] svg{width:12px;height:12px}.icon[data-v-fbb1ef76]{display:flex;align-items:center;justify-content:center;width:16px;height:16px;margin-right:8px;flex-shrink:0;position:relative;z-index:2}.icon[data-v-fbb1ef76] svg{display:block;width:16px;height:16px;stroke-width:2}.node-custom-content[data-v-fbb1ef76]{padding-top:2px;padding-bottom:4px;padding-right:8px}.node-custom-content[data-v-fbb1ef76]:empty{display:none;padding:0}.node-item.is-editing .node-custom-content[data-v-fbb1ef76]{opacity:.6;pointer-events:none}.node-name-input[data-v-fbb1ef76]{flex:1;padding:2px 6px;border-radius:3px;font-size:13px;font-family:inherit;line-height:1.4}.name[data-v-fbb1ef76]{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;color:#374151;line-height:1.4}.count[data-v-fbb1ef76]{font-size:11px;color:#9ca3af;margin-left:6px;font-weight:400}.node-header-extra[data-v-fbb1ef76]{margin-left:auto;display:flex;align-items:center;gap:8px}.tree-wrapper[data-v-d653bc39]{display:flex;flex-direction:column;height:100%;overflow:hidden}.tree-search[data-v-d653bc39]{display:flex;align-items:center;gap:8px;padding:8px 12px;background:#f8fafc;border-bottom:1px solid #e5e7eb;flex-shrink:0}.tree-toolbar[data-v-d653bc39]{padding:8px 12px;background:#f8fafc;border-bottom:1px solid #e5e7eb;display:flex;align-items:center;gap:8px;flex-shrink:0}.search-input[data-v-d653bc39]{flex:1;border:none;outline:none;background:transparent;font-size:12px;color:#374151}.tree-search-toolbar[data-v-d653bc39]{display:flex;align-items:center;gap:6px;margin-left:auto}.search-input[data-v-d653bc39]::placeholder{color:#9ca3af}.search-results[data-v-d653bc39]{flex:1;overflow-y:auto;min-height:0}.search-empty[data-v-d653bc39]{padding:40px 20px;text-align:center;color:#9ca3af;font-size:13px}.tree-toolbar[data-v-d653bc39]{padding:8px;border-bottom:1px solid #e0e0e0;display:flex;align-items:center;background:#fff;min-height:40px}.node-tree[data-v-d653bc39]{-webkit-user-select:none;user-select:none;flex:1;overflow-y:auto;min-height:0;position:relative}.tree-content[data-v-d653bc39]{position:relative;z-index:1}.empty-state[data-v-d653bc39]{padding:40px 20px;text-align:center;color:#94a3b8;font-size:13px;border:1px dashed #cbd5e1;border-radius:4px;margin:8px;transition:all .15s ease}.draggable-card-list[data-v-1f5818aa]{display:flex;flex-direction:column;gap:6px}.drag-transition-move[data-v-1f5818aa]{transition:transform .3s ease}.drag-transition-enter-active[data-v-1f5818aa],.drag-transition-leave-active[data-v-1f5818aa]{transition:all .3s ease}.drag-transition-leave-active[data-v-1f5818aa]{position:absolute}.drag-transition-enter-from[data-v-1f5818aa],.drag-transition-leave-to[data-v-1f5818aa]{opacity:0;transform:translateY(-10px)}.draggable-card-list .draggable-card-list[data-v-1f5818aa]{gap:4px}.draggable-card[data-v-1f5818aa]{padding:6px 8px;background:var(--be-color-bg);border:1px solid var(--be-color-border);border-radius:var(--be-radius);cursor:default;transition:background var(--be-transition-normal),border-color var(--be-transition-normal),box-shadow var(--be-transition-normal),transform var(--be-transition-normal)}.draggable-card[data-v-1f5818aa]:hover{border-color:var(--be-color-border-hover);box-shadow:var(--be-shadow-sm)}.draggable-card.is-dragging[data-v-1f5818aa]{opacity:.55;box-shadow:0 8px 20px #0f172a1f,0 0 0 1px var(--be-color-primary);border-color:var(--be-color-primary)}.draggable-card.is-drag-over[data-v-1f5818aa]{opacity:.85}.card-actions[data-v-1f5818aa]{display:flex;align-items:center;gap:var(--be-space-xs);padding:2px 0 6px;border-bottom:1px solid var(--be-color-border-light);margin-bottom:6px;min-height:28px;flex-wrap:nowrap;overflow:hidden}.drag-handle[data-v-1f5818aa]{cursor:grab;color:var(--be-color-gray-400);flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;width:20px;height:24px;border-radius:var(--be-radius-sm);transition:color var(--be-transition-normal),background var(--be-transition-normal);touch-action:none;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}.draggable-card:hover .drag-handle[data-v-1f5818aa]{color:var(--be-color-gray-600);background:var(--be-color-bg-tertiary)}.drag-handle[data-v-1f5818aa]:active{cursor:grabbing;color:var(--be-color-primary);background:#3b82f61f}.drag-handle.is-locked[data-v-1f5818aa]{cursor:not-allowed!important;pointer-events:none;color:var(--be-color-gray-300)}.drag-handle.is-locked[data-v-1f5818aa] svg{opacity:.7}@media (max-width: 768px){.drag-handle[data-v-1f5818aa]{width:28px;height:32px}}.card-number[data-v-1f5818aa]{font-size:var(--be-font-size-xs);font-weight:600;color:var(--be-color-text-muted);flex-shrink:0;padding:2px 6px;border-radius:var(--be-radius-sm);background:var(--be-color-bg-tertiary);line-height:1.2;min-width:24px;text-align:center}.actions-content[data-v-1f5818aa]{flex:1;min-width:0;display:flex;align-items:center;gap:var(--be-space-xs);overflow:hidden}.card-content[data-v-1f5818aa]{display:flex;flex-direction:column;gap:var(--be-space-sm)}:root{--be-color-primary: #3b82f6;--be-color-primary-hover: #2563eb;--be-color-primary-active: #1d4ed8;--be-color-success: #10b981;--be-color-success-hover: #059669;--be-color-danger: #ef4444;--be-color-danger-hover: #dc2626;--be-color-warning: #f59e0b;--be-color-info: #3b82f6;--be-color-gray-50: #f8fafc;--be-color-gray-100: #f3f4f6;--be-color-gray-200: #e5e7eb;--be-color-gray-300: #d1d5db;--be-color-gray-400: #9ca3af;--be-color-gray-500: #6b7280;--be-color-gray-600: #4b5563;--be-color-gray-700: #374151;--be-color-gray-800: #1f2937;--be-color-gray-900: #111827;--be-color-text: #374151;--be-color-text-secondary: #6b7280;--be-color-text-muted: #9ca3af;--be-color-text-inverse: #ffffff;--be-color-bg: #ffffff;--be-color-bg-secondary: #f8fafc;--be-color-bg-tertiary: #f3f4f6;--be-color-bg-hover: #f9fafb;--be-color-bg-active: #f3f4f6;--be-color-border: #e5e7eb;--be-color-border-hover: #d1d5db;--be-color-border-light: #f3f4f6;--be-shadow-sm: 0 1px 2px rgba(0, 0, 0, .05);--be-shadow-md: 0 4px 6px rgba(0, 0, 0, .1);--be-shadow-lg: 0 10px 15px rgba(0, 0, 0, .1);--be-shadow-xl: 0 20px 25px rgba(0, 0, 0, .15);--be-space-xs: 4px;--be-space-sm: 8px;--be-space-md: 16px;--be-space-lg: 24px;--be-space-xl: 32px;--be-radius-sm: 4px;--be-radius: 6px;--be-radius-md: 8px;--be-radius-lg: 12px;--be-radius-xl: 16px;--be-radius-full: 9999px;--be-font-size-xs: 10px;--be-font-size-sm: 11px;--be-font-size-base: 12px;--be-font-size-md: 13px;--be-font-size-lg: 14px;--be-font-size-xl: 16px;--be-font-size-2xl: 18px;--be-transition-fast: .1s ease;--be-transition-normal: .15s ease;--be-transition-slow: .3s ease;--be-z-dropdown: 1000;--be-z-modal: 1500;--be-z-toast: 2000;--be-z-tooltip: 2500}.booth-enhancer-sidebar *{box-sizing:border-box}.booth-enhancer-sidebar input,.booth-enhancer-sidebar textarea,.booth-enhancer-sidebar select,.booth-enhancer-sidebar button{font-family:inherit}.booth-btn{display:inline-flex;align-items:center;justify-content:center;border:none;border-radius:6px;font-weight:500;cursor:pointer;transition:all .15s ease;text-decoration:none;white-space:nowrap;-webkit-user-select:none;user-select:none;position:relative;overflow:hidden;font-family:inherit;background:#f3f4f6;color:#374151;border:1px solid #d1d5db}.booth-btn:hover:not(:disabled){background:#e5e7eb;border-color:#9ca3af;transform:translateY(-1px)}.booth-btn:active:not(:disabled){background:#d1d5db;transform:translateY(1px)}.booth-btn:disabled{background:#f3f4f6;color:#9ca3af;cursor:not-allowed;box-shadow:none;opacity:.6}.booth-btn:disabled:hover{background:#f3f4f6;color:#9ca3af;box-shadow:none;transform:none}.booth-btn-sm{padding:4px 8px;font-size:11px;min-height:24px}.booth-btn-md{padding:6px 12px;font-size:12px;min-height:32px}.booth-btn-lg{padding:8px 16px;font-size:14px;min-height:40px}.booth-btn-primary{background:#3b82f6;color:#fff;box-shadow:0 1px 3px #3b82f64d;border:1px solid transparent}.booth-btn-primary:hover:not(:disabled){background:#2563eb;box-shadow:0 2px 4px #3b82f666}.booth-btn-primary:active:not(:disabled){background:#1d4ed8;transform:translateY(1px)}.booth-btn-secondary{background:#f3f4f6;color:#374151;border:1px solid #d1d5db}.booth-btn-secondary:hover:not(:disabled){background:#e5e7eb;border-color:#9ca3af}.booth-btn-secondary:active:not(:disabled){background:#d1d5db;transform:translateY(1px)}.booth-btn-success{background:#10b981;color:#fff;box-shadow:0 1px 3px #10b9814d;border:1px solid transparent}.booth-btn-success:hover:not(:disabled){background:#059669;box-shadow:0 2px 4px #10b98166}.booth-btn-success:active:not(:disabled){background:#047857;transform:translateY(1px)}.booth-btn-danger{background:#ef4444;color:#fff;box-shadow:0 1px 3px #ef44444d;border:1px solid transparent}.booth-btn-danger:hover:not(:disabled){background:#dc2626;box-shadow:0 2px 4px #ef444466}.booth-btn-danger:active:not(:disabled){background:#b91c1c;transform:translateY(1px)}.booth-btn-ghost{background:transparent;color:#64748b;border:1px solid transparent}.booth-btn-ghost:hover:not(:disabled){background:#f1f5f9;color:#475569;border-color:#e2e8f0}.booth-btn-ghost:active:not(:disabled){background:#e2e8f0;transform:translateY(1px)}.booth-btn-icon{padding:6px;min-width:32px;min-height:32px}.booth-btn-icon.booth-btn-sm{padding:4px;min-width:24px;min-height:24px}.booth-btn-icon.booth-btn-lg{padding:8px;min-width:40px;min-height:40px}.booth-btn:focus{outline:none;box-shadow:0 0 0 3px #3b82f633}.booth-btn:focus:not(:focus-visible){box-shadow:none}.booth-btn-primary:focus{box-shadow:0 1px 3px #3b82f64d,0 0 0 3px #3b82f633}.booth-btn-success:focus{box-shadow:0 1px 3px #10b9814d,0 0 0 3px #10b98133}.booth-btn-danger:focus{box-shadow:0 1px 3px #ef44444d,0 0 0 3px #ef444433}.booth-btn-group{display:inline-flex;border-radius:6px;overflow:hidden;box-shadow:0 1px 2px #0000000d}.booth-btn-group .booth-btn{border-radius:0;border-right:1px solid rgba(255,255,255,.2)}.booth-btn-group .booth-btn:first-child{border-top-left-radius:6px;border-bottom-left-radius:6px}.booth-btn-group .booth-btn:last-child{border-top-right-radius:6px;border-bottom-right-radius:6px;border-right:none}.booth-btn-loading{position:relative;color:transparent}.booth-btn-loading:after{content:"";position:absolute;top:50%;left:50%;width:16px;height:16px;margin:-8px 0 0 -8px;border:2px solid transparent;border-top-color:currentColor;border-radius:50%;animation:booth-btn-spin .6s linear infinite}@keyframes booth-btn-spin{to{transform:rotate(360deg)}}.booth-toggle{display:flex;align-items:center;gap:12px;cursor:pointer;position:relative}.booth-toggle input[type=checkbox]{position:absolute;opacity:0;width:0;height:0}.booth-toggle .toggle-slider{position:relative;width:36px;height:20px;background:#d1d5db;border-radius:10px;transition:all .15s ease}.booth-toggle .toggle-slider:before{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;background:#fff;border-radius:50%;transition:transform .3s;box-shadow:0 2px 4px #0003}.booth-toggle input[type=checkbox]:checked+.toggle-slider{background:#3b82f6}.booth-toggle input[type=checkbox]:checked+.toggle-slider:before{transform:translate(16px)}.booth-toggle .toggle-label{font-size:14px;color:#374151;font-weight:400}.booth-toggle:hover .toggle-slider{background:#9ca3af;transform:translateY(-1px)}.booth-toggle:hover .toggle-label{color:#1f2937}.booth-toggle input[type=checkbox]:active+.toggle-slider{transform:translateY(1px)}.booth-toggle input[type=checkbox]:active+.toggle-slider:before{transform:translate(2px)}.booth-toggle input[type=checkbox]:checked:active+.toggle-slider:before{transform:translate(16px)}.booth-toggle input[type=checkbox]:focus+.toggle-slider{box-shadow:0 0 0 3px #3b82f633}.booth-toggle input[type=checkbox]:focus:not(:focus-visible)+.toggle-slider{box-shadow:0 2px 4px #0003}.booth-toggle input[type=checkbox]:checked:focus+.toggle-slider{box-shadow:0 0 0 3px #3b82f64d}.booth-toggle-sm .toggle-slider{width:36px;height:20px}.booth-toggle-sm .toggle-slider:before{width:16px;height:16px}.booth-toggle-sm input[type=checkbox]:checked+.toggle-slider:before{transform:translate(16px)}.booth-toggle-lg .toggle-slider{width:52px;height:28px}.booth-toggle-lg .toggle-slider:before{width:24px;height:24px}.booth-toggle-lg input[type=checkbox]:checked+.toggle-slider:before{transform:translate(24px)}.booth-enhancer-sidebar input:not([type=checkbox]):not([type=radio]),.booth-enhancer-sidebar textarea,.booth-enhancer-sidebar select{width:100%;padding:6px 12px;margin:0;border:1px solid #d1d5db;border-radius:6px;font-size:12px;color:#374151;background:#fff;box-shadow:0 1px 2px #0000000d;outline:none;transition:all .15s ease;box-sizing:border-box;display:block;line-height:1.5;-webkit-appearance:none;-moz-appearance:none;appearance:none}.booth-enhancer-sidebar select{padding-right:32px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 8px center;background-size:16px 16px}.booth-enhancer-sidebar input:not([type=checkbox]):not([type=radio]):hover,.booth-enhancer-sidebar textarea:hover,.booth-enhancer-sidebar select:hover{border-color:#9ca3af}.booth-enhancer-sidebar input:not([type=checkbox]):not([type=radio]):focus,.booth-enhancer-sidebar textarea:focus,.booth-enhancer-sidebar select:focus{border-color:#3b82f6;box-shadow:0 0 0 3px #3b82f633}.booth-enhancer-sidebar input::placeholder,.booth-enhancer-sidebar textarea::placeholder{color:#9ca3af}.booth-enhancer-sidebar textarea{min-height:1.25em;resize:vertical}.modal-content{display:flex;flex-direction:column;gap:var(--be-space-sm)}.modal-content p{margin:0;line-height:1.6;color:#6b7280}.form-group{margin-bottom:var(--be-space-sm)}.form-group:last-child{margin-bottom:0}.form-group label{display:block;margin-bottom:4px;font-size:12px;font-weight:500;color:#374151}.form-group .required{color:#ef4444;margin-left:4px}.label-hint{font-size:var(--be-font-size-xs);color:var(--be-color-text-muted);font-weight:400;font-style:italic}.form-hint{margin:2px 0 0;font-size:var(--be-font-size-xs);color:var(--be-color-text-secondary)}.empty-hint{padding:var(--be-space-md);text-align:center;color:var(--be-color-text-secondary);font-size:var(--be-font-size-md);background:var(--be-color-bg-secondary);border-radius:var(--be-radius)}.hint-text{font-size:var(--be-font-size-base);color:var(--be-color-text-secondary)}.tab-nav{display:flex;gap:var(--be-space-xs);border-bottom:1px solid var(--be-color-border);margin-bottom:var(--be-space-sm)}.tab-btn{padding:var(--be-space-xs) var(--be-space-sm);font-size:var(--be-font-size-base);font-weight:500;color:var(--be-color-text-secondary);background:transparent;border:none;border-bottom:2px solid transparent;cursor:pointer;transition:var(--be-transition-normal)}.tab-btn:hover{color:var(--be-color-text);background:var(--be-color-bg-secondary)}.tab-btn.active{color:var(--be-color-primary);border-bottom-color:var(--be-color-primary)}.tab-content{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:var(--be-space-sm)}.form-group input,.form-group textarea,.form-group select{width:100%;padding:6px 12px;border:1px solid #d1d5db;border-radius:6px;font-size:12px;color:#374151;background:#fff;box-shadow:0 1px 2px #0000000d;outline:none;box-sizing:border-box;line-height:1.5;transition:all .15s ease;-webkit-appearance:none;-moz-appearance:none;appearance:none}.form-group select{padding-right:32px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 8px center;background-size:16px 16px}.form-group input:hover,.form-group textarea:hover,.form-group select:hover{border-color:#9ca3af}.form-group input:focus,.form-group textarea:focus,.form-group select:focus{border-color:#3b82f6;box-shadow:0 0 0 3px #3b82f633}.form-group textarea{min-height:1.25em;resize:vertical}.booth-enhancer-sidebar ::-webkit-scrollbar{width:6px;height:6px}.booth-enhancer-sidebar ::-webkit-scrollbar-track{background:#f5f5f5;border-radius:3px}.booth-enhancer-sidebar ::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:3px}.booth-enhancer-sidebar ::-webkit-scrollbar-thumb:hover{background:#94a3b8}.be-m-0{margin:0!important}.be-mt-0{margin-top:0!important}.be-mr-0{margin-right:0!important}.be-mb-0{margin-bottom:0!important}.be-ml-0{margin-left:0!important}.be-m-xs{margin:var(--be-space-xs)!important}.be-m-sm{margin:var(--be-space-sm)!important}.be-m-md{margin:var(--be-space-md)!important}.be-m-lg{margin:var(--be-space-lg)!important}.be-p-0{padding:0!important}.be-pt-0{padding-top:0!important}.be-pr-0{padding-right:0!important}.be-pb-0{padding-bottom:0!important}.be-pl-0{padding-left:0!important}.be-p-xs{padding:var(--be-space-xs)!important}.be-p-sm{padding:var(--be-space-sm)!important}.be-p-md{padding:var(--be-space-md)!important}.be-p-lg{padding:var(--be-space-lg)!important}.be-px-xs{padding-left:var(--be-space-xs)!important;padding-right:var(--be-space-xs)!important}.be-px-sm{padding-left:var(--be-space-sm)!important;padding-right:var(--be-space-sm)!important}.be-px-md{padding-left:var(--be-space-md)!important;padding-right:var(--be-space-md)!important}.be-px-lg{padding-left:var(--be-space-lg)!important;padding-right:var(--be-space-lg)!important}.be-pt-xs{padding-top:var(--be-space-xs)!important}.be-pt-sm{padding-top:var(--be-space-sm)!important}.be-pt-md{padding-top:var(--be-space-md)!important}.be-pt-lg{padding-top:var(--be-space-lg)!important}.be-pb-xs{padding-bottom:var(--be-space-xs)!important}.be-pb-sm{padding-bottom:var(--be-space-sm)!important}.be-pb-md{padding-bottom:var(--be-space-md)!important}.be-pb-lg{padding-bottom:var(--be-space-lg)!important}.be-mb-xs{margin-bottom:var(--be-space-xs)!important}.be-mb-sm{margin-bottom:var(--be-space-sm)!important}.be-mb-md{margin-bottom:var(--be-space-md)!important}.be-mb-lg{margin-bottom:var(--be-space-lg)!important}.be-flex{display:flex!important}.be-flex-column{flex-direction:column!important}.be-flex-row{flex-direction:row!important}.be-justify-start{justify-content:flex-start!important}.be-justify-center{justify-content:center!important}.be-justify-end{justify-content:flex-end!important}.be-justify-between{justify-content:space-between!important}.be-align-start{align-items:flex-start!important}.be-align-center{align-items:center!important}.be-align-end{align-items:flex-end!important}.be-flex-1{flex:1!important}.be-flex-grow{flex-grow:1!important}.be-flex-shrink-0{flex-shrink:0!important}.be-min-w-0{min-width:0!important}.be-gap-xs{gap:var(--be-space-xs)!important}.be-gap-sm{gap:var(--be-space-sm)!important}.be-gap-md{gap:var(--be-space-md)!important}.be-gap-lg{gap:var(--be-space-lg)!important}.be-text-left{text-align:left!important}.be-text-center{text-align:center!important}.be-text-right{text-align:right!important}.be-text-xs{font-size:var(--be-font-size-xs)!important}.be-text-sm{font-size:var(--be-font-size-sm)!important}.be-text-md{font-size:var(--be-font-size-md)!important}.be-text-lg{font-size:var(--be-font-size-lg)!important}.be-font-normal{font-weight:400!important}.be-font-medium{font-weight:500!important}.be-font-bold{font-weight:600!important}.be-text-primary{color:var(--be-color-text)!important}.be-text-secondary{color:var(--be-color-text-secondary)!important}.be-text-muted{color:var(--be-color-text-muted)!important}.be-text-danger{color:var(--be-color-danger)!important}.be-text-success{color:var(--be-color-success)!important}.be-hidden{display:none!important}.be-visible{visibility:visible!important}.be-invisible{visibility:hidden!important}.be-block{display:block!important}.be-inline{display:inline!important}.be-inline-block{display:inline-block!important}.be-w-full{width:100%!important}.be-w-auto{width:auto!important}.be-h-full{height:100%!important}.be-grid{display:grid!important}.be-grid-cols-2{grid-template-columns:repeat(2,1fr)!important}.be-grid-cols-3{grid-template-columns:repeat(3,1fr)!important}.be-grid-cols-4{grid-template-columns:repeat(4,1fr)!important}.be-border{border:1px solid var(--be-color-border)!important}.be-border-0{border:none!important}.be-border-t{border-top:1px solid var(--be-color-border)!important}.be-border-r{border-right:1px solid var(--be-color-border)!important}.be-border-b{border-bottom:1px solid var(--be-color-border)!important}.be-border-l{border-left:1px solid var(--be-color-border)!important}.be-rounded-sm{border-radius:var(--be-radius-sm)!important}.be-rounded-md{border-radius:var(--be-radius-md)!important}.be-rounded-lg{border-radius:var(--be-radius-lg)!important}.be-rounded-full{border-radius:9999px!important}.be-bg{background:var(--be-color-bg)!important}.be-bg-secondary{background:var(--be-color-bg-secondary)!important}.be-bg-tertiary{background:var(--be-color-bg-tertiary)!important}.be-shadow-sm{box-shadow:var(--be-shadow-sm)!important}.be-shadow-md{box-shadow:var(--be-shadow-md)!important}.be-shadow-lg{box-shadow:var(--be-shadow-lg)!important}.be-shadow-none{box-shadow:none!important}.be-cursor-pointer{cursor:pointer!important}.be-cursor-default{cursor:default!important}.be-cursor-not-allowed{cursor:not-allowed!important}.be-overflow-hidden{overflow:hidden!important}.be-overflow-auto{overflow:auto!important}.be-overflow-scroll{overflow:scroll!important}.be-whitespace-nowrap{white-space:nowrap!important}.be-text-ellipsis{text-overflow:ellipsis!important;overflow:hidden!important}.be-relative{position:relative!important}.be-absolute{position:absolute!important}.be-fixed{position:fixed!important}.be-sticky{position:sticky!important}.be-transition{transition:all var(--be-transition-normal)!important}.be-transition-fast{transition:all var(--be-transition-fast)!important}.be-transition-slow{transition:all var(--be-transition-slow)!important}@media (max-width: 768px){.booth-btn-md{padding:5px 10px;font-size:11px;min-height:28px}.booth-btn-lg{padding:7px 14px;font-size:13px;min-height:36px}.booth-toggle .toggle-label{font-size:12px}.form-group label{font-size:11px}.booth-enhancer-sidebar input:not([type=checkbox]):not([type=radio]),.booth-enhancer-sidebar textarea,.booth-enhancer-sidebar select{font-size:11px}}@media (max-width: 480px){:root{--be-space-md: 12px;--be-space-lg: 16px}.booth-btn-sm{padding:3px 6px;font-size:10px;min-height:20px}.booth-btn-md{padding:4px 8px;font-size:10px;min-height:24px}.booth-btn-lg{padding:6px 12px;font-size:12px;min-height:32px}.booth-toggle .toggle-slider{width:36px;height:20px}.booth-toggle .toggle-slider:before{width:16px;height:16px}.booth-toggle input[type=checkbox]:checked+.toggle-slider:before{transform:translate(16px)}.booth-toggle .toggle-label{font-size:11px}}.booth-enhancer-sidebar[data-v-4d0eb865]{position:relative;width:100%;height:100%;display:flex;flex-direction:column;background:#fffffffa;border:1px solid var(--be-color-border);border-radius:var(--be-radius-lg) 0 0 var(--be-radius-lg);box-shadow:-6px 0 24px #0f172a14;font-size:var(--be-font-size-base);color:var(--be-color-text);overflow:hidden}.sidebar-content[data-v-4d0eb865]{flex:1;overflow:hidden;display:flex;flex-direction:column;background:#fff;min-height:0;position:relative}.tab-slide-enter-active[data-v-4d0eb865]{transition:opacity .2s ease-out,transform .2s ease-out}.tab-slide-leave-active[data-v-4d0eb865]{transition:opacity .15s ease-in,transform .15s ease-in}.tab-slide-enter-from[data-v-4d0eb865]{opacity:0;transform:translate(15px)}.tab-slide-leave-to[data-v-4d0eb865]{opacity:0;transform:translate(-10px)}.tab-slide-enter-to[data-v-4d0eb865],.tab-slide-leave-from[data-v-4d0eb865]{opacity:1;transform:translate(0)}.sidebar-content[data-v-4d0eb865]>*{width:100%;height:100%}.tag-preset-tab[data-v-7b073638]{height:100%;display:flex;flex-direction:column;background:#fff}.toolbar[data-v-7b073638]{flex-shrink:0;background:#fff;border-bottom:1px solid #e0e0e0}.tree-container[data-v-7b073638]{flex:1;overflow-y:auto;padding:4px;min-height:0;scrollbar-width:thin;scrollbar-color:#cbd5e1 #f5f5f5}.tree-container[data-v-7b073638]::-webkit-scrollbar{width:6px}.tree-container[data-v-7b073638]::-webkit-scrollbar-track{background:#f5f5f5;border-radius:3px}.tree-container[data-v-7b073638]::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:3px}.tree-container[data-v-7b073638]::-webkit-scrollbar-thumb:hover{background:#94a3b8}.folder-content[data-v-7b073638]{display:flex;align-items:center;width:100%;padding:6px 8px}.folder-content .icon[data-v-7b073638]{color:#fbbf24;display:flex;align-items:center;justify-content:center;margin-right:8px;flex-shrink:0}.folder-content .name[data-v-7b073638]{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;color:#334155}.folder-content .count[data-v-7b073638]{font-size:12px;color:#94a3b8;margin-left:4px}.tag-custom-content[data-v-7b073638]{width:100%}.tag-badges-wrapper[data-v-7b073638]{display:flex;flex-wrap:wrap;gap:4px}.tag-badge[data-v-7b073638]{display:inline-flex;align-items:center;gap:4px;padding:2px 6px;background:#eff6ff;border:1px solid #bfdbfe;border-radius:8px;font-size:10px;color:#2563eb;line-height:1.2;white-space:nowrap;transition:all .15s ease}.tag-badge[data-v-7b073638]:hover{background:#dbeafe;border-color:#93c5fd}.tag-text[data-v-7b073638]{flex-shrink:0}.tag-delete-btn[data-v-7b073638]{flex-shrink:0;width:14px;height:14px;padding:0;display:flex;align-items:center;justify-content:center;background:transparent;border:none;border-radius:50%;color:#3b82f6;cursor:pointer;transition:all .15s ease;opacity:.7}.tag-delete-btn[data-v-7b073638]:hover{opacity:1;background:#3b82f6;color:#fff;transform:scale(1.1)}.modal-message[data-v-7b073638]{color:#6b7280;font-size:13px;line-height:1.6;margin:0}.modal-message-with-margin[data-v-7b073638]{color:#6b7280;font-size:13px;line-height:1.6;margin:0 0 12px}.modal-textarea-code[data-v-7b073638]{font-family:Consolas,Monaco,monospace;line-height:1.5}.modal-textarea-code-small[data-v-7b073638]{font-family:Consolas,Monaco,monospace;line-height:1.5;font-size:11px}.form-hint-small[data-v-7b073638]{display:block;margin-top:6px;color:#6b7280;font-size:11px}.item-data-tab[data-v-c58a9f1e]{height:100%;display:flex;flex-direction:column;background:#fff}.item-custom-content[data-v-c58a9f1e]{display:flex;align-items:center;gap:6px;font-size:11px;color:#94a3b8;line-height:1.4}.item-field[data-v-c58a9f1e]{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.item-separator[data-v-c58a9f1e]{flex-shrink:0}.modal-message[data-v-c58a9f1e]{color:#6b7280;font-size:13px;line-height:1.6;margin:0}.modal-message-with-margin[data-v-c58a9f1e]{color:#6b7280;font-size:13px;line-height:1.6;margin:0 0 12px}.modal-textarea-code[data-v-c58a9f1e]{font-family:Consolas,Monaco,monospace;line-height:1.5}.period-active-badge[data-v-2b10b38e]{display:inline-flex;align-items:center;padding:2px 6px;border-radius:8px;background:#10b9811f;color:var(--be-color-success);font-size:10px;font-weight:600;white-space:nowrap;flex-shrink:0}.item-select-list[data-v-9c42d516]{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;max-height:400px;overflow-y:auto;padding:2px}.item-select-card[data-v-9c42d516]{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;padding:8px 10px;min-height:0;text-align:left;background:transparent;border:1px solid var(--be-color-border);border-radius:var(--be-radius);cursor:pointer;font-family:inherit;transition:background var(--be-transition-normal),border-color var(--be-transition-normal);width:100%}.item-select-card[data-v-9c42d516]:hover{background:var(--be-color-bg-hover);border-color:var(--be-color-border-hover)}.item-select-card[data-v-9c42d516]:focus{outline:none}.item-select-card[data-v-9c42d516]:focus-visible{border-color:var(--be-color-primary);box-shadow:0 0 0 3px #3b82f633}.item-select-card.is-selected[data-v-9c42d516]{background:#3b82f614;border-color:#3b82f666}.item-select-card.is-selected[data-v-9c42d516]:hover{background:#3b82f61f}.item-select-card__name[data-v-9c42d516]{font-size:var(--be-font-size-md);font-weight:500;color:var(--be-color-text);line-height:1.4;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;width:100%}.item-select-card__author[data-v-9c42d516]{font-size:var(--be-font-size-xs);color:var(--be-color-text-secondary);line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;width:100%}.empty-hint[data-v-9c42d516]{padding:40px 20px;text-align:center;color:#9ca3af;font-size:13px}.template-grid[data-v-70ec8f42]{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;max-height:300px;overflow-y:auto;padding:8px;border:1px solid var(--be-color-border);border-radius:var(--be-radius-sm)}.template-item[data-v-70ec8f42]{padding:8px;transition:all .15s ease}.template-item[data-v-70ec8f42]:hover{transform:translateY(-1px)}.empty-hint[data-v-40a62b51]{padding:var(--be-space-md);text-align:center;color:var(--be-color-text-secondary);font-size:var(--be-font-size-md);background:var(--be-color-bg-secondary);border-radius:var(--be-radius)}.empty-hint[data-v-98423bb6]{padding:40px 20px;text-align:center;color:#9ca3af;font-size:13px}.tag-badge-preview[data-v-98423bb6]{display:inline-flex;align-items:center;padding:2px 6px;background:#eff6ff;border:1px solid #bfdbfe;border-radius:8px;font-size:10px;color:#2563eb;line-height:1.2;white-space:nowrap;transition:all .15s ease}.tag-badges-wrapper[data-v-355608ad]{display:flex;flex-wrap:wrap;gap:4px}.tag-badge[data-v-355608ad]{display:inline-flex;align-items:center;gap:4px;padding:2px 6px;background:#eff6ff;border:1px solid #bfdbfe;border-radius:8px;font-size:10px;color:#2563eb;line-height:1.2;white-space:nowrap;transition:all .15s ease}.tag-badge[data-v-355608ad]:hover{background:#dbeafe;border-color:#93c5fd}.tag-text[data-v-355608ad]{flex-shrink:0}.tag-delete-btn[data-v-355608ad]{flex-shrink:0;width:14px;height:14px;padding:0;display:flex;align-items:center;justify-content:center;background:transparent;border:none;border-radius:50%;color:#3b82f6;cursor:pointer;transition:all .15s ease;opacity:.7}.tag-delete-btn[data-v-355608ad]:hover{opacity:1;background:#3b82f6;color:#fff;transform:scale(1.1)}.empty-hint[data-v-f3a4e588]{padding:var(--be-space-md);text-align:center;color:var(--be-color-text-secondary);font-size:var(--be-font-size-md);background:var(--be-color-bg-secondary);border-radius:var(--be-radius)}.item-cards-grid[data-v-f3a4e588]{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:4px}.item-cards-grid.single-item[data-v-f3a4e588]{grid-template-columns:1fr}.item-card[data-v-f3a4e588]{display:flex;flex-direction:column;background:var(--be-color-bg);border:1px solid var(--be-color-border);border-radius:var(--be-radius-md);overflow:hidden}.item-card-header[data-v-f3a4e588]{display:flex;align-items:center;justify-content:space-between;padding:6px 8px;background:var(--be-color-bg-secondary);border-bottom:1px solid var(--be-color-border);gap:4px}.item-card-title[data-v-f3a4e588]{flex:1;font-size:11px;font-weight:600;color:var(--be-color-text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.item-card-title.is-missing[data-v-f3a4e588]{color:var(--be-color-danger, #ef4444);font-style:italic;font-weight:500}.item-card-delete-btn[data-v-f3a4e588]{flex-shrink:0;width:16px;height:16px;padding:0;display:flex;align-items:center;justify-content:center;background:transparent;border:none;border-radius:50%;color:var(--be-color-text-secondary);cursor:pointer;opacity:.6}.item-card-delete-btn[data-v-f3a4e588]:hover{opacity:1;background:var(--be-color-bg-hover)}.item-card-delete-btn[data-v-f3a4e588]:focus{outline:none;box-shadow:0 0 0 3px #6b728033}.item-card-delete-btn[data-v-f3a4e588]:focus:not(:focus-visible){box-shadow:none}.item-card-content[data-v-f3a4e588]{padding:6px 8px}.item-list-container[data-v-f3a4e588]{display:flex;flex-wrap:wrap;gap:4px;align-items:center}.item-tag[data-v-f3a4e588]{display:inline-flex;align-items:center;gap:var(--be-space-xs);padding:4px 8px;background:var(--be-color-bg-secondary);border:1px solid var(--be-color-border);border-radius:var(--be-radius-sm);font-size:var(--be-font-size-xs);color:var(--be-color-text);font-weight:500;transition:var(--be-transition-normal)}.item-tag-text[data-v-f3a4e588]{max-width:100px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.item-tag-remove[data-v-f3a4e588]{flex-shrink:0;width:16px;height:16px;padding:0;display:flex;align-items:center;justify-content:center;background:transparent;border:none;border-radius:50%;color:var(--be-color-text-secondary);cursor:pointer;transition:var(--be-transition-normal)}.item-tag-remove[data-v-f3a4e588]:hover{background:var(--be-color-danger);color:#fff}.item-tag-remove[data-v-f3a4e588]:focus{outline:none;box-shadow:0 0 0 2px #3b82f64d}.item-tag-remove[data-v-f3a4e588]:focus:not(:focus-visible){box-shadow:none}.item-add-btn[data-v-f3a4e588]{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;padding:0;background:var(--be-color-bg);border:1px dashed var(--be-color-border);border-radius:var(--be-radius-sm);color:var(--be-color-text-secondary);cursor:pointer;transition:var(--be-transition-normal)}.item-add-btn[data-v-f3a4e588]:hover{border-style:solid;border-color:var(--be-color-primary);color:var(--be-color-primary);background:var(--be-color-bg-secondary)}.item-add-btn[data-v-f3a4e588]:focus{outline:none;box-shadow:0 0 0 3px #3b82f633}.item-add-btn[data-v-f3a4e588]:focus:not(:focus-visible){box-shadow:none}.item-add-text[data-v-f3a4e588]{white-space:nowrap}.common-file-tag[data-v-f3a4e588]{display:inline-flex;align-items:center;gap:4px;padding:2px 4px 2px 6px;background:var(--be-color-bg);border:1px solid var(--be-color-border);border-radius:4px;font-size:var(--be-font-size-xs);line-height:1.2;transition:var(--be-transition-normal)}.common-file-tag.is-missing[data-v-f3a4e588]{background:#ef444414;border-color:#ef444459;color:var(--be-color-danger, #ef4444);font-style:italic}.common-file-tag-text[data-v-f3a4e588]{max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.common-file-remove[data-v-f3a4e588]{flex-shrink:0;width:14px;height:14px;padding:0;display:flex;align-items:center;justify-content:center;background:transparent;border:none;border-radius:50%;color:inherit;cursor:pointer;opacity:.6;transition:var(--be-transition-normal)}.common-file-remove[data-v-f3a4e588]:hover{opacity:1;background:#ef444426}.common-file-remove[data-v-f3a4e588]:focus{outline:none;box-shadow:0 0 0 2px #3b82f64d}.common-file-remove[data-v-f3a4e588]:focus:not(:focus-visible){box-shadow:none}.booth-enhancer-lock-icon{position:absolute;right:8px;top:50%;transform:translateY(-50%);color:#999;cursor:help;z-index:10}.booth-enhancer-lock-icon svg{display:block}.empty-state[data-v-f26ba94f]{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;padding:var(--be-space-xl);text-align:center;gap:var(--be-space-md)}.empty-icon-wrap[data-v-f26ba94f]{display:inline-flex;align-items:center;justify-content:center;width:72px;height:72px;border-radius:50%;margin-bottom:var(--be-space-xs)}.empty-icon-wrap--primary[data-v-f26ba94f]{background:#3b82f614;color:var(--be-color-primary);box-shadow:0 0 0 6px #3b82f60a}.empty-icon-wrap--warning[data-v-f26ba94f]{background:#f59e0b1a;color:var(--be-color-warning);box-shadow:0 0 0 6px #f59e0b0d}.empty-title[data-v-f26ba94f]{font-size:var(--be-font-size-xl);font-weight:600;color:var(--be-color-text);letter-spacing:-.01em}.empty-subtitle[data-v-f26ba94f]{margin:0;font-size:var(--be-font-size-md);line-height:1.55;color:var(--be-color-text-secondary);max-width:360px}.empty-cta[data-v-f26ba94f]{margin-top:var(--be-space-xs);gap:6px}.edit-tab[data-v-f26ba94f]{display:flex;flex-direction:column;height:100%;position:relative}.edit-tab-toolbar[data-v-f26ba94f]{display:flex;align-items:center;gap:8px;padding:8px 12px;background:#f8fafc;border-bottom:1px solid #e5e7eb;flex-shrink:0}.edit-tab-toolbar .booth-btn[data-v-f26ba94f]{gap:4px}.toolbar-badge[data-v-f26ba94f]{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:var(--be-color-primary);color:#fff;font-size:11px;font-weight:600;line-height:1}.toolbar-badge--sale[data-v-f26ba94f]{background:var(--be-color-success)}.edit-tab-scrollable[data-v-f26ba94f]{flex:1;overflow-y:auto;display:flex;flex-direction:column}.item-select-list[data-v-f26ba94f]{max-height:400px;overflow-y:auto}.item-select-btn[data-v-f26ba94f]{width:100%;justify-content:flex-start;padding:var(--be-space-sm)}.item-select-btn[data-v-f26ba94f]:hover{background:var(--be-color-bg-hover)}.modal-message[data-v-f26ba94f]{color:var(--be-color-text-secondary);font-size:13px;line-height:1.6;margin:0;white-space:pre-line} `);
+(e=>{if(typeof GM_addStyle=="function"){GM_addStyle(e);return}const a=document.createElement("style");a.textContent=e,document.head.append(a)})(` .menu-fade-enter-active[data-v-4d60a255]{transition:opacity .15s ease-out,transform .15s ease-out}.menu-fade-leave-active[data-v-4d60a255]{transition:opacity .1s ease-in,transform .1s ease-in}.menu-fade-enter-from[data-v-4d60a255]{opacity:0;transform:scale(.95) translateY(-4px)}.menu-fade-leave-to[data-v-4d60a255]{opacity:0;transform:scale(.95)}.context-menu[data-v-4d60a255]{position:fixed;background:#fff;border:1px solid #e5e7eb;border-radius:6px;box-shadow:0 4px 12px #00000026;z-index:10000;min-width:140px;overflow:hidden;padding:4px 0;transform-origin:top left}.context-menu.no-transition[data-v-4d60a255]{transition:none!important}.menu-item[data-v-4d60a255]{padding:8px 16px;cursor:pointer;transition:all .15s ease;font-size:12px;color:#374151;display:flex;align-items:center;gap:8px}.menu-item[data-v-4d60a255]:hover{background:#f3f4f6}.menu-item-danger[data-v-4d60a255]{color:#ef4444}.menu-item-danger[data-v-4d60a255]:hover{background:#fef2f2}.menu-item-disabled[data-v-4d60a255]{opacity:.5;cursor:not-allowed;pointer-events:none}.menu-icon[data-v-4d60a255]{display:flex;align-items:center;justify-content:center;color:#6b7280;flex-shrink:0}.menu-item-danger .menu-icon[data-v-4d60a255]{color:#ef4444}.menu-icon[data-v-4d60a255] svg{width:14px;height:14px}.menu-label[data-v-4d60a255]{flex:1}.menu-separator[data-v-4d60a255]{height:1px;background:#e5e7eb;margin:4px 0}.file-selector[data-v-43c71f00]{width:100%}.file-grid[data-v-43c71f00]{display:grid;gap:8px;overflow-y:auto;padding:8px;border:1px solid var(--be-color-border);border-radius:var(--be-radius-sm)}.file-item[data-v-43c71f00]{padding:6px 8px;transition:all .15s ease;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.file-item[data-v-43c71f00]:hover{transform:translateY(-1px)}.file-item.is-selected[data-v-43c71f00]{background-color:#3b82f61a;border-color:#3b82f64d}.icon-btn[data-v-eaa777fd]{width:30px;height:30px;display:inline-flex;align-items:center;justify-content:center;border:1px solid transparent;background:transparent;color:var(--be-color-text-secondary);border-radius:var(--be-radius);cursor:pointer;transition:background var(--be-transition-normal),color var(--be-transition-normal),border-color var(--be-transition-normal),transform var(--be-transition-fast);padding:0}.icon-btn[data-v-eaa777fd] svg{width:16px;height:16px;stroke-width:2}.icon-btn[data-v-eaa777fd]:hover{background:var(--be-color-bg-tertiary);color:var(--be-color-text);border-color:var(--be-color-border);transform:translateY(-1px)}.icon-btn[data-v-eaa777fd]:active{transform:translateY(0)}.icon-btn[data-v-eaa777fd]:focus{outline:none}.icon-btn[data-v-eaa777fd]:focus-visible{box-shadow:0 0 0 3px #3b82f633}.icon-btn.variant-danger[data-v-eaa777fd]:hover{background:#fef2f2;color:var(--be-color-danger);border-color:#fee2e2}.modal-overlay[data-v-06471afb]{position:fixed;top:0;right:0;bottom:0;left:0;background:#0f172a73;display:flex;align-items:center;justify-content:center;z-index:10000;padding:16px;backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}.modal-overlay.modal-in-sidebar[data-v-06471afb]{position:absolute;z-index:2000;padding:12px}.modal-overlay.size-sm .modal-container[data-v-06471afb]{max-width:320px;max-height:70%}.modal-overlay.size-md .modal-container[data-v-06471afb]{max-width:100%;max-height:75%}.modal-overlay.size-lg .modal-container[data-v-06471afb]{max-width:100%;max-height:85%}.modal-overlay.size-full .modal-container[data-v-06471afb]{max-width:100%;max-height:calc(100% - 24px);width:100%}.modal-overlay:not(.modal-in-sidebar).size-sm .modal-container[data-v-06471afb]{max-width:420px}.modal-overlay:not(.modal-in-sidebar).size-md .modal-container[data-v-06471afb]{max-width:560px}.modal-overlay:not(.modal-in-sidebar).size-lg .modal-container[data-v-06471afb]{max-width:720px}.modal-overlay:not(.modal-in-sidebar).size-full .modal-container[data-v-06471afb]{max-width:calc(100vw - 48px);max-height:calc(100vh - 48px)}.modal-container[data-v-06471afb]{background:#fff;border-radius:var(--be-radius-lg);box-shadow:0 20px 40px #0f172a2e,0 4px 10px #0f172a14;width:100%;display:flex;flex-direction:column;overflow:hidden;border:1px solid var(--be-color-border-light)}.modal-header[data-v-06471afb]{padding:12px 16px;border-bottom:1px solid var(--be-color-border);display:flex;align-items:center;justify-content:space-between;flex-shrink:0;background:linear-gradient(180deg,var(--be-color-bg) 0%,var(--be-color-bg-secondary) 100%);gap:8px}.modal-title[data-v-06471afb]{margin:0;font-size:15px;font-weight:600;color:var(--be-color-text);letter-spacing:-.01em;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.modal-header-actions[data-v-06471afb]{display:inline-flex;align-items:center;gap:4px;flex-shrink:0}.modal-header .booth-btn[data-v-06471afb] svg{width:16px;height:16px;stroke-width:2}.modal-close-btn[data-v-06471afb]{width:28px;height:28px;padding:0;display:inline-flex;align-items:center;justify-content:center;background:transparent;border:1px solid transparent;color:var(--be-color-text-secondary);border-radius:var(--be-radius);cursor:pointer;transition:background var(--be-transition-normal),color var(--be-transition-normal),border-color var(--be-transition-normal)}.modal-close-btn[data-v-06471afb] svg{width:16px;height:16px;stroke-width:2}.modal-close-btn[data-v-06471afb]:hover{background:var(--be-color-bg-tertiary);color:var(--be-color-text);border-color:var(--be-color-border)}.modal-close-btn[data-v-06471afb]:focus{outline:none}.modal-close-btn[data-v-06471afb]:focus-visible{box-shadow:0 0 0 3px #3b82f633}.modal-body[data-v-06471afb]{padding:16px;overflow-y:auto;flex:1;min-height:0;color:var(--be-color-text)}.modal-body[data-v-06471afb]::-webkit-scrollbar{width:6px}.modal-body[data-v-06471afb]::-webkit-scrollbar-track{background:transparent}.modal-body[data-v-06471afb]::-webkit-scrollbar-thumb{background:var(--be-color-border);border-radius:3px}.modal-body[data-v-06471afb]::-webkit-scrollbar-thumb:hover{background:var(--be-color-border-hover)}.modal-footer[data-v-06471afb]{padding:10px 16px;border-top:1px solid var(--be-color-border);display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-shrink:0;background:var(--be-color-bg-secondary)}.modal-body[data-v-06471afb] .section-header-container{padding-left:0!important;padding-right:0!important}.modal-footer .booth-btn[data-v-06471afb]{min-width:72px}.modal-footer .booth-btn.booth-btn-icon[data-v-06471afb]{min-width:32px}.modal-enter-active[data-v-06471afb],.modal-leave-active[data-v-06471afb]{transition:opacity .2s ease}.modal-enter-active .modal-container[data-v-06471afb],.modal-leave-active .modal-container[data-v-06471afb]{transition:transform .22s cubic-bezier(.16,1,.3,1),opacity .22s ease}.modal-enter-from[data-v-06471afb],.modal-leave-to[data-v-06471afb]{opacity:0}.modal-enter-from .modal-container[data-v-06471afb],.modal-leave-to .modal-container[data-v-06471afb]{transform:scale(.96) translateY(10px);opacity:0}.preview-box[data-v-93d09832]{padding:var(--be-space-sm);background:var(--be-color-bg-secondary);border:1px solid var(--be-color-border);border-radius:var(--be-radius-sm)}.preview-box pre[data-v-93d09832]{font-family:inherit;font-size:inherit;line-height:inherit}.section-header-container[data-v-2fa32263]{padding:12px 14px;border-bottom:1px solid var(--be-color-border);display:flex;flex-direction:column;gap:8px}.section-header-container.no-header[data-v-2fa32263]{padding-top:12px}.section-header-container.no-border[data-v-2fa32263]{border-bottom:none}.section-header-container.is-collapsed[data-v-2fa32263]{gap:0}.section-header[data-v-2fa32263]{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:28px}.section-header.is-clickable[data-v-2fa32263]{cursor:pointer;-webkit-user-select:none;user-select:none}.section-header.is-clickable:hover .section-header-title[data-v-2fa32263]{color:var(--be-color-primary)}.section-header-title[data-v-2fa32263]{display:flex;align-items:center;gap:4px;flex:1;min-width:0;letter-spacing:-.01em;transition:color .15s ease}.collapse-icon[data-v-2fa32263]{display:inline-flex;align-items:center;justify-content:center;color:var(--be-color-text-muted);transition:transform .2s ease}.collapse-icon.is-collapsed[data-v-2fa32263]{transform:rotate(-90deg)}.actions[data-v-2fa32263]{display:flex;gap:4px;flex-wrap:nowrap;align-items:center;flex-shrink:0}.tab-bar[data-v-a4df4728]{display:flex;align-items:stretch;justify-content:space-between;gap:var(--be-space-sm);padding:var(--be-space-xs) var(--be-space-md);background:linear-gradient(180deg,var(--be-color-bg) 0%,var(--be-color-bg-secondary) 100%);border-bottom:1px solid var(--be-color-border);flex-shrink:0}.tab-list[data-v-a4df4728]{display:flex;gap:var(--be-space-xs);align-items:stretch;min-width:0;flex:1}.tab-btn[data-v-a4df4728]{position:relative;padding:var(--be-space-sm) var(--be-space-md);border:none;background:transparent;cursor:pointer;font-size:var(--be-font-size-base);color:var(--be-color-text-secondary);border-radius:var(--be-radius-sm) var(--be-radius-sm) 0 0;transition:color var(--be-transition-normal),background var(--be-transition-normal);display:inline-flex;align-items:center;gap:var(--be-space-xs);font-weight:500;line-height:1.2;font-family:inherit;white-space:nowrap}.tab-btn[data-v-a4df4728]:after{content:"";position:absolute;left:50%;right:50%;bottom:-1px;height:2px;background:var(--be-color-primary);border-radius:2px 2px 0 0;transition:left var(--be-transition-normal),right var(--be-transition-normal),opacity var(--be-transition-normal);opacity:0}.tab-btn[data-v-a4df4728]:hover:not(.active){color:var(--be-color-text);background:var(--be-color-bg-hover)}.tab-btn[data-v-a4df4728]:hover:not(.active):after{left:30%;right:30%;opacity:.3}.tab-btn.active[data-v-a4df4728]{color:var(--be-color-primary);font-weight:600}.tab-btn.active[data-v-a4df4728]:after{left:var(--be-space-sm);right:var(--be-space-sm);opacity:1}.tab-btn[data-v-a4df4728]:focus{outline:none}.tab-btn[data-v-a4df4728]:focus-visible{box-shadow:0 0 0 3px #3b82f633;border-radius:var(--be-radius-sm)}.tab-icon[data-v-a4df4728]{display:inline-flex;align-items:center;justify-content:center;color:currentColor}.tab-icon[data-v-a4df4728] svg{width:14px;height:14px}.tab-label[data-v-a4df4728]{white-space:nowrap}.tab-actions[data-v-a4df4728]{display:inline-flex;align-items:center;gap:var(--be-space-xs);flex-shrink:0;padding-left:var(--be-space-sm);border-left:1px solid var(--be-color-border-light)}@media (max-width: 480px){.tab-bar[data-v-a4df4728]{padding:var(--be-space-xs) var(--be-space-sm)}.tab-btn[data-v-a4df4728]{padding:var(--be-space-sm)}.tab-actions[data-v-a4df4728]{padding-left:var(--be-space-xs)}}.template-selector[data-v-3d389fdb]{display:flex;flex-direction:column;gap:4px}.template-selector-label[data-v-3d389fdb]{font-size:var(--be-font-size-sm);font-weight:500;color:var(--be-color-text-primary)}.template-selector-select[data-v-3d389fdb]{width:100%}.tree-item[data-v-fbb1ef76]{-webkit-user-select:none;user-select:none}.tree-node-wrapper[data-v-fbb1ef76]{position:relative;transition:all .15s ease}.tree-node-wrapper[draggable=true][data-v-fbb1ef76]{cursor:move}.tree-node-wrapper[data-v-fbb1ef76]:active{cursor:grabbing}.tree-node-wrapper.drag-over-inside[data-v-fbb1ef76]{background:#eff6ff;border-radius:4px}.tree-node-wrapper.drag-over-inside[data-v-fbb1ef76]:before{content:"";position:absolute;left:0;right:0;top:0;bottom:0;border:2px solid #3b82f6;border-radius:4px;pointer-events:none;animation:pulse-fbb1ef76 1s ease-in-out infinite}@keyframes pulse-fbb1ef76{0%,to{opacity:1}50%{opacity:.5}}.drop-indicator[data-v-fbb1ef76]{position:relative;height:2px;margin:2px 0;pointer-events:none}.drop-indicator[data-v-fbb1ef76]:before{content:"";position:absolute;left:0;right:0;height:2px;background:#3b82f6;box-shadow:0 0 4px #3b82f680}.drop-indicator[data-v-fbb1ef76]:after{content:"";position:absolute;left:0;top:50%;transform:translateY(-50%);width:6px;height:6px;border-radius:50%;background:#3b82f6;box-shadow:0 0 4px #3b82f680}.node-item[data-v-fbb1ef76]{position:relative;border-bottom:1px solid rgba(0,0,0,.06);transition:background .15s ease;cursor:pointer}.node-item.is-editing[data-v-fbb1ef76]{cursor:default}.node-item[data-v-fbb1ef76]:not(.is-editing):after{content:"";position:absolute;top:0;left:0;right:0;bottom:0;background-color:transparent;pointer-events:none;transition:background-color .1s ease;z-index:1}.node-item[data-v-fbb1ef76]:not(.is-editing):hover:after{background-color:#0000000a}.node-item.selected[data-v-fbb1ef76]{background:#bfdbfe}.tree-node-content[data-v-fbb1ef76]{display:flex;align-items:center;padding:4px 8px;min-height:28px;cursor:inherit;transition:background .15s ease}.node-item.has-custom-content .tree-node-content[data-v-fbb1ef76]{padding-bottom:2px}.node-item.is-editing .tree-node-content[data-v-fbb1ef76]{cursor:default}.toggle-area[data-v-fbb1ef76]{display:flex;align-items:center;cursor:pointer;position:relative;z-index:2;transition:opacity .15s ease;margin-right:8px}.toggle-area[data-v-fbb1ef76]:hover{opacity:.7}.toggle-area .expand-icon[data-v-fbb1ef76]{margin-right:4px}.toggle-area .icon[data-v-fbb1ef76]{margin-right:0}.expand-icon[data-v-fbb1ef76]{display:flex;align-items:center;justify-content:center;width:16px;height:16px;margin-right:4px;color:#6b7280;flex-shrink:0;transition:transform .2s ease,opacity .15s ease;position:relative;z-index:2}.expand-icon.placeholder[data-v-fbb1ef76]{visibility:hidden;cursor:default}.node-item.is-editing .expand-icon[data-v-fbb1ef76]:not(.placeholder){cursor:pointer}.node-item.is-editing .expand-icon[data-v-fbb1ef76]:not(.placeholder):hover{opacity:.7}.expand-icon[data-v-fbb1ef76] svg{width:12px;height:12px}.icon[data-v-fbb1ef76]{display:flex;align-items:center;justify-content:center;width:16px;height:16px;margin-right:8px;flex-shrink:0;position:relative;z-index:2}.icon[data-v-fbb1ef76] svg{display:block;width:16px;height:16px;stroke-width:2}.node-custom-content[data-v-fbb1ef76]{padding-top:2px;padding-bottom:4px;padding-right:8px}.node-custom-content[data-v-fbb1ef76]:empty{display:none;padding:0}.node-item.is-editing .node-custom-content[data-v-fbb1ef76]{opacity:.6;pointer-events:none}.node-name-input[data-v-fbb1ef76]{flex:1;padding:2px 6px;border-radius:3px;font-size:13px;font-family:inherit;line-height:1.4}.name[data-v-fbb1ef76]{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;color:#374151;line-height:1.4}.count[data-v-fbb1ef76]{font-size:11px;color:#9ca3af;margin-left:6px;font-weight:400}.node-header-extra[data-v-fbb1ef76]{margin-left:auto;display:flex;align-items:center;gap:8px}.tree-wrapper[data-v-d653bc39]{display:flex;flex-direction:column;height:100%;overflow:hidden}.tree-search[data-v-d653bc39]{display:flex;align-items:center;gap:8px;padding:8px 12px;background:#f8fafc;border-bottom:1px solid #e5e7eb;flex-shrink:0}.tree-toolbar[data-v-d653bc39]{padding:8px 12px;background:#f8fafc;border-bottom:1px solid #e5e7eb;display:flex;align-items:center;gap:8px;flex-shrink:0}.search-input[data-v-d653bc39]{flex:1;border:none;outline:none;background:transparent;font-size:12px;color:#374151}.tree-search-toolbar[data-v-d653bc39]{display:flex;align-items:center;gap:6px;margin-left:auto}.search-input[data-v-d653bc39]::placeholder{color:#9ca3af}.search-results[data-v-d653bc39]{flex:1;overflow-y:auto;min-height:0}.search-empty[data-v-d653bc39]{padding:40px 20px;text-align:center;color:#9ca3af;font-size:13px}.tree-toolbar[data-v-d653bc39]{padding:8px;border-bottom:1px solid #e0e0e0;display:flex;align-items:center;background:#fff;min-height:40px}.node-tree[data-v-d653bc39]{-webkit-user-select:none;user-select:none;flex:1;overflow-y:auto;min-height:0;position:relative}.tree-content[data-v-d653bc39]{position:relative;z-index:1}.empty-state[data-v-d653bc39]{padding:40px 20px;text-align:center;color:#94a3b8;font-size:13px;border:1px dashed #cbd5e1;border-radius:4px;margin:8px;transition:all .15s ease}.draggable-card-list[data-v-1f5818aa]{display:flex;flex-direction:column;gap:6px}.drag-transition-move[data-v-1f5818aa]{transition:transform .3s ease}.drag-transition-enter-active[data-v-1f5818aa],.drag-transition-leave-active[data-v-1f5818aa]{transition:all .3s ease}.drag-transition-leave-active[data-v-1f5818aa]{position:absolute}.drag-transition-enter-from[data-v-1f5818aa],.drag-transition-leave-to[data-v-1f5818aa]{opacity:0;transform:translateY(-10px)}.draggable-card-list .draggable-card-list[data-v-1f5818aa]{gap:4px}.draggable-card[data-v-1f5818aa]{padding:6px 8px;background:var(--be-color-bg);border:1px solid var(--be-color-border);border-radius:var(--be-radius);cursor:default;transition:background var(--be-transition-normal),border-color var(--be-transition-normal),box-shadow var(--be-transition-normal),transform var(--be-transition-normal)}.draggable-card[data-v-1f5818aa]:hover{border-color:var(--be-color-border-hover);box-shadow:var(--be-shadow-sm)}.draggable-card.is-dragging[data-v-1f5818aa]{opacity:.55;box-shadow:0 8px 20px #0f172a1f,0 0 0 1px var(--be-color-primary);border-color:var(--be-color-primary)}.draggable-card.is-drag-over[data-v-1f5818aa]{opacity:.85}.card-actions[data-v-1f5818aa]{display:flex;align-items:center;gap:var(--be-space-xs);padding:2px 0 6px;border-bottom:1px solid var(--be-color-border-light);margin-bottom:6px;min-height:28px;flex-wrap:nowrap;overflow:hidden}.drag-handle[data-v-1f5818aa]{cursor:grab;color:var(--be-color-gray-400);flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;width:20px;height:24px;border-radius:var(--be-radius-sm);transition:color var(--be-transition-normal),background var(--be-transition-normal);touch-action:none;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}.draggable-card:hover .drag-handle[data-v-1f5818aa]{color:var(--be-color-gray-600);background:var(--be-color-bg-tertiary)}.drag-handle[data-v-1f5818aa]:active{cursor:grabbing;color:var(--be-color-primary);background:#3b82f61f}.drag-handle.is-locked[data-v-1f5818aa]{cursor:not-allowed!important;pointer-events:none;color:var(--be-color-gray-300)}.drag-handle.is-locked[data-v-1f5818aa] svg{opacity:.7}@media (max-width: 768px){.drag-handle[data-v-1f5818aa]{width:28px;height:32px}}.card-number[data-v-1f5818aa]{font-size:var(--be-font-size-xs);font-weight:600;color:var(--be-color-text-muted);flex-shrink:0;padding:2px 6px;border-radius:var(--be-radius-sm);background:var(--be-color-bg-tertiary);line-height:1.2;min-width:24px;text-align:center}.actions-content[data-v-1f5818aa]{flex:1;min-width:0;display:flex;align-items:center;gap:var(--be-space-xs);overflow:hidden}.card-content[data-v-1f5818aa]{display:flex;flex-direction:column;gap:var(--be-space-sm)}:root{--be-color-primary: #3b82f6;--be-color-primary-hover: #2563eb;--be-color-primary-active: #1d4ed8;--be-color-success: #10b981;--be-color-success-hover: #059669;--be-color-danger: #ef4444;--be-color-danger-hover: #dc2626;--be-color-warning: #f59e0b;--be-color-info: #3b82f6;--be-color-gray-50: #f8fafc;--be-color-gray-100: #f3f4f6;--be-color-gray-200: #e5e7eb;--be-color-gray-300: #d1d5db;--be-color-gray-400: #9ca3af;--be-color-gray-500: #6b7280;--be-color-gray-600: #4b5563;--be-color-gray-700: #374151;--be-color-gray-800: #1f2937;--be-color-gray-900: #111827;--be-color-text: #374151;--be-color-text-secondary: #6b7280;--be-color-text-muted: #9ca3af;--be-color-text-inverse: #ffffff;--be-color-bg: #ffffff;--be-color-bg-secondary: #f8fafc;--be-color-bg-tertiary: #f3f4f6;--be-color-bg-hover: #f9fafb;--be-color-bg-active: #f3f4f6;--be-color-border: #e5e7eb;--be-color-border-hover: #d1d5db;--be-color-border-light: #f3f4f6;--be-shadow-sm: 0 1px 2px rgba(0, 0, 0, .05);--be-shadow-md: 0 4px 6px rgba(0, 0, 0, .1);--be-shadow-lg: 0 10px 15px rgba(0, 0, 0, .1);--be-shadow-xl: 0 20px 25px rgba(0, 0, 0, .15);--be-space-xs: 4px;--be-space-sm: 8px;--be-space-md: 16px;--be-space-lg: 24px;--be-space-xl: 32px;--be-radius-sm: 4px;--be-radius: 6px;--be-radius-md: 8px;--be-radius-lg: 12px;--be-radius-xl: 16px;--be-radius-full: 9999px;--be-font-size-xs: 10px;--be-font-size-sm: 11px;--be-font-size-base: 12px;--be-font-size-md: 13px;--be-font-size-lg: 14px;--be-font-size-xl: 16px;--be-font-size-2xl: 18px;--be-transition-fast: .1s ease;--be-transition-normal: .15s ease;--be-transition-slow: .3s ease;--be-z-dropdown: 1000;--be-z-modal: 1500;--be-z-toast: 2000;--be-z-tooltip: 2500}.booth-enhancer-sidebar *{box-sizing:border-box}.booth-enhancer-sidebar input,.booth-enhancer-sidebar textarea,.booth-enhancer-sidebar select,.booth-enhancer-sidebar button{font-family:inherit}.booth-btn{display:inline-flex;align-items:center;justify-content:center;border:none;border-radius:6px;font-weight:500;cursor:pointer;transition:all .15s ease;text-decoration:none;white-space:nowrap;-webkit-user-select:none;user-select:none;position:relative;overflow:hidden;font-family:inherit;background:#f3f4f6;color:#374151;border:1px solid #d1d5db}.booth-btn:hover:not(:disabled){background:#e5e7eb;border-color:#9ca3af;transform:translateY(-1px)}.booth-btn:active:not(:disabled){background:#d1d5db;transform:translateY(1px)}.booth-btn:disabled{background:#f3f4f6;color:#9ca3af;cursor:not-allowed;box-shadow:none;opacity:.6}.booth-btn:disabled:hover{background:#f3f4f6;color:#9ca3af;box-shadow:none;transform:none}.booth-btn-sm{padding:4px 8px;font-size:11px;min-height:24px}.booth-btn-md{padding:6px 12px;font-size:12px;min-height:32px}.booth-btn-lg{padding:8px 16px;font-size:14px;min-height:40px}.booth-btn-primary{background:#3b82f6;color:#fff;box-shadow:0 1px 3px #3b82f64d;border:1px solid transparent}.booth-btn-primary:hover:not(:disabled){background:#2563eb;box-shadow:0 2px 4px #3b82f666}.booth-btn-primary:active:not(:disabled){background:#1d4ed8;transform:translateY(1px)}.booth-btn-secondary{background:#f3f4f6;color:#374151;border:1px solid #d1d5db}.booth-btn-secondary:hover:not(:disabled){background:#e5e7eb;border-color:#9ca3af}.booth-btn-secondary:active:not(:disabled){background:#d1d5db;transform:translateY(1px)}.booth-btn-success{background:#10b981;color:#fff;box-shadow:0 1px 3px #10b9814d;border:1px solid transparent}.booth-btn-success:hover:not(:disabled){background:#059669;box-shadow:0 2px 4px #10b98166}.booth-btn-success:active:not(:disabled){background:#047857;transform:translateY(1px)}.booth-btn-danger{background:#ef4444;color:#fff;box-shadow:0 1px 3px #ef44444d;border:1px solid transparent}.booth-btn-danger:hover:not(:disabled){background:#dc2626;box-shadow:0 2px 4px #ef444466}.booth-btn-danger:active:not(:disabled){background:#b91c1c;transform:translateY(1px)}.booth-btn-ghost{background:transparent;color:#64748b;border:1px solid transparent}.booth-btn-ghost:hover:not(:disabled){background:#f1f5f9;color:#475569;border-color:#e2e8f0}.booth-btn-ghost:active:not(:disabled){background:#e2e8f0;transform:translateY(1px)}.booth-btn-icon{padding:6px;min-width:32px;min-height:32px}.booth-btn-icon.booth-btn-sm{padding:4px;min-width:24px;min-height:24px}.booth-btn-icon.booth-btn-lg{padding:8px;min-width:40px;min-height:40px}.booth-btn:focus{outline:none;box-shadow:0 0 0 3px #3b82f633}.booth-btn:focus:not(:focus-visible){box-shadow:none}.booth-btn-primary:focus{box-shadow:0 1px 3px #3b82f64d,0 0 0 3px #3b82f633}.booth-btn-success:focus{box-shadow:0 1px 3px #10b9814d,0 0 0 3px #10b98133}.booth-btn-danger:focus{box-shadow:0 1px 3px #ef44444d,0 0 0 3px #ef444433}.booth-btn-group{display:inline-flex;border-radius:6px;overflow:hidden;box-shadow:0 1px 2px #0000000d}.booth-btn-group .booth-btn{border-radius:0;border-right:1px solid rgba(255,255,255,.2)}.booth-btn-group .booth-btn:first-child{border-top-left-radius:6px;border-bottom-left-radius:6px}.booth-btn-group .booth-btn:last-child{border-top-right-radius:6px;border-bottom-right-radius:6px;border-right:none}.booth-btn-loading{position:relative;color:transparent}.booth-btn-loading:after{content:"";position:absolute;top:50%;left:50%;width:16px;height:16px;margin:-8px 0 0 -8px;border:2px solid transparent;border-top-color:currentColor;border-radius:50%;animation:booth-btn-spin .6s linear infinite}@keyframes booth-btn-spin{to{transform:rotate(360deg)}}.booth-toggle{display:flex;align-items:center;gap:12px;cursor:pointer;position:relative}.booth-toggle input[type=checkbox]{position:absolute;opacity:0;width:0;height:0}.booth-toggle .toggle-slider{position:relative;width:36px;height:20px;background:#d1d5db;border-radius:10px;transition:all .15s ease}.booth-toggle .toggle-slider:before{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;background:#fff;border-radius:50%;transition:transform .3s;box-shadow:0 2px 4px #0003}.booth-toggle input[type=checkbox]:checked+.toggle-slider{background:#3b82f6}.booth-toggle input[type=checkbox]:checked+.toggle-slider:before{transform:translate(16px)}.booth-toggle .toggle-label{font-size:14px;color:#374151;font-weight:400}.booth-toggle:hover .toggle-slider{background:#9ca3af;transform:translateY(-1px)}.booth-toggle:hover .toggle-label{color:#1f2937}.booth-toggle input[type=checkbox]:active+.toggle-slider{transform:translateY(1px)}.booth-toggle input[type=checkbox]:active+.toggle-slider:before{transform:translate(2px)}.booth-toggle input[type=checkbox]:checked:active+.toggle-slider:before{transform:translate(16px)}.booth-toggle input[type=checkbox]:focus+.toggle-slider{box-shadow:0 0 0 3px #3b82f633}.booth-toggle input[type=checkbox]:focus:not(:focus-visible)+.toggle-slider{box-shadow:0 2px 4px #0003}.booth-toggle input[type=checkbox]:checked:focus+.toggle-slider{box-shadow:0 0 0 3px #3b82f64d}.booth-toggle-sm .toggle-slider{width:36px;height:20px}.booth-toggle-sm .toggle-slider:before{width:16px;height:16px}.booth-toggle-sm input[type=checkbox]:checked+.toggle-slider:before{transform:translate(16px)}.booth-toggle-lg .toggle-slider{width:52px;height:28px}.booth-toggle-lg .toggle-slider:before{width:24px;height:24px}.booth-toggle-lg input[type=checkbox]:checked+.toggle-slider:before{transform:translate(24px)}.booth-enhancer-sidebar input:not([type=checkbox]):not([type=radio]),.booth-enhancer-sidebar textarea,.booth-enhancer-sidebar select{width:100%;padding:6px 12px;margin:0;border:1px solid #d1d5db;border-radius:6px;font-size:12px;color:#374151;background:#fff;box-shadow:0 1px 2px #0000000d;outline:none;transition:all .15s ease;box-sizing:border-box;display:block;line-height:1.5;-webkit-appearance:none;-moz-appearance:none;appearance:none}.booth-enhancer-sidebar select{padding-right:32px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 8px center;background-size:16px 16px}.booth-enhancer-sidebar input:not([type=checkbox]):not([type=radio]):hover,.booth-enhancer-sidebar textarea:hover,.booth-enhancer-sidebar select:hover{border-color:#9ca3af}.booth-enhancer-sidebar input:not([type=checkbox]):not([type=radio]):focus,.booth-enhancer-sidebar textarea:focus,.booth-enhancer-sidebar select:focus{border-color:#3b82f6;box-shadow:0 0 0 3px #3b82f633}.booth-enhancer-sidebar input::placeholder,.booth-enhancer-sidebar textarea::placeholder{color:#9ca3af}.booth-enhancer-sidebar textarea{min-height:1.25em;resize:vertical}.modal-content{display:flex;flex-direction:column;gap:var(--be-space-sm)}.modal-content p{margin:0;line-height:1.6;color:#6b7280}.form-group{margin-bottom:var(--be-space-sm)}.form-group:last-child{margin-bottom:0}.form-group label{display:block;margin-bottom:4px;font-size:12px;font-weight:500;color:#374151}.form-group .required{color:#ef4444;margin-left:4px}.label-hint{font-size:var(--be-font-size-xs);color:var(--be-color-text-muted);font-weight:400;font-style:italic}.form-hint{margin:2px 0 0;font-size:var(--be-font-size-xs);color:var(--be-color-text-secondary)}.empty-hint{padding:var(--be-space-md);text-align:center;color:var(--be-color-text-secondary);font-size:var(--be-font-size-md);background:var(--be-color-bg-secondary);border-radius:var(--be-radius)}.hint-text{font-size:var(--be-font-size-base);color:var(--be-color-text-secondary)}.tab-nav{display:flex;gap:var(--be-space-xs);border-bottom:1px solid var(--be-color-border);margin-bottom:var(--be-space-sm)}.tab-btn{padding:var(--be-space-xs) var(--be-space-sm);font-size:var(--be-font-size-base);font-weight:500;color:var(--be-color-text-secondary);background:transparent;border:none;border-bottom:2px solid transparent;cursor:pointer;transition:var(--be-transition-normal)}.tab-btn:hover{color:var(--be-color-text);background:var(--be-color-bg-secondary)}.tab-btn.active{color:var(--be-color-primary);border-bottom-color:var(--be-color-primary)}.tab-content{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:var(--be-space-sm)}.form-group input,.form-group textarea,.form-group select{width:100%;padding:6px 12px;border:1px solid #d1d5db;border-radius:6px;font-size:12px;color:#374151;background:#fff;box-shadow:0 1px 2px #0000000d;outline:none;box-sizing:border-box;line-height:1.5;transition:all .15s ease;-webkit-appearance:none;-moz-appearance:none;appearance:none}.form-group select{padding-right:32px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 8px center;background-size:16px 16px}.form-group input:hover,.form-group textarea:hover,.form-group select:hover{border-color:#9ca3af}.form-group input:focus,.form-group textarea:focus,.form-group select:focus{border-color:#3b82f6;box-shadow:0 0 0 3px #3b82f633}.form-group textarea{min-height:1.25em;resize:vertical}.booth-enhancer-sidebar ::-webkit-scrollbar{width:6px;height:6px}.booth-enhancer-sidebar ::-webkit-scrollbar-track{background:#f5f5f5;border-radius:3px}.booth-enhancer-sidebar ::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:3px}.booth-enhancer-sidebar ::-webkit-scrollbar-thumb:hover{background:#94a3b8}.be-m-0{margin:0!important}.be-mt-0{margin-top:0!important}.be-mr-0{margin-right:0!important}.be-mb-0{margin-bottom:0!important}.be-ml-0{margin-left:0!important}.be-m-xs{margin:var(--be-space-xs)!important}.be-m-sm{margin:var(--be-space-sm)!important}.be-m-md{margin:var(--be-space-md)!important}.be-m-lg{margin:var(--be-space-lg)!important}.be-p-0{padding:0!important}.be-pt-0{padding-top:0!important}.be-pr-0{padding-right:0!important}.be-pb-0{padding-bottom:0!important}.be-pl-0{padding-left:0!important}.be-p-xs{padding:var(--be-space-xs)!important}.be-p-sm{padding:var(--be-space-sm)!important}.be-p-md{padding:var(--be-space-md)!important}.be-p-lg{padding:var(--be-space-lg)!important}.be-px-xs{padding-left:var(--be-space-xs)!important;padding-right:var(--be-space-xs)!important}.be-px-sm{padding-left:var(--be-space-sm)!important;padding-right:var(--be-space-sm)!important}.be-px-md{padding-left:var(--be-space-md)!important;padding-right:var(--be-space-md)!important}.be-px-lg{padding-left:var(--be-space-lg)!important;padding-right:var(--be-space-lg)!important}.be-pt-xs{padding-top:var(--be-space-xs)!important}.be-pt-sm{padding-top:var(--be-space-sm)!important}.be-pt-md{padding-top:var(--be-space-md)!important}.be-pt-lg{padding-top:var(--be-space-lg)!important}.be-pb-xs{padding-bottom:var(--be-space-xs)!important}.be-pb-sm{padding-bottom:var(--be-space-sm)!important}.be-pb-md{padding-bottom:var(--be-space-md)!important}.be-pb-lg{padding-bottom:var(--be-space-lg)!important}.be-mb-xs{margin-bottom:var(--be-space-xs)!important}.be-mb-sm{margin-bottom:var(--be-space-sm)!important}.be-mb-md{margin-bottom:var(--be-space-md)!important}.be-mb-lg{margin-bottom:var(--be-space-lg)!important}.be-flex{display:flex!important}.be-flex-column{flex-direction:column!important}.be-flex-row{flex-direction:row!important}.be-justify-start{justify-content:flex-start!important}.be-justify-center{justify-content:center!important}.be-justify-end{justify-content:flex-end!important}.be-justify-between{justify-content:space-between!important}.be-align-start{align-items:flex-start!important}.be-align-center{align-items:center!important}.be-align-end{align-items:flex-end!important}.be-flex-1{flex:1!important}.be-flex-grow{flex-grow:1!important}.be-flex-shrink-0{flex-shrink:0!important}.be-min-w-0{min-width:0!important}.be-gap-xs{gap:var(--be-space-xs)!important}.be-gap-sm{gap:var(--be-space-sm)!important}.be-gap-md{gap:var(--be-space-md)!important}.be-gap-lg{gap:var(--be-space-lg)!important}.be-text-left{text-align:left!important}.be-text-center{text-align:center!important}.be-text-right{text-align:right!important}.be-text-xs{font-size:var(--be-font-size-xs)!important}.be-text-sm{font-size:var(--be-font-size-sm)!important}.be-text-md{font-size:var(--be-font-size-md)!important}.be-text-lg{font-size:var(--be-font-size-lg)!important}.be-font-normal{font-weight:400!important}.be-font-medium{font-weight:500!important}.be-font-bold{font-weight:600!important}.be-text-primary{color:var(--be-color-text)!important}.be-text-secondary{color:var(--be-color-text-secondary)!important}.be-text-muted{color:var(--be-color-text-muted)!important}.be-text-danger{color:var(--be-color-danger)!important}.be-text-success{color:var(--be-color-success)!important}.be-hidden{display:none!important}.be-visible{visibility:visible!important}.be-invisible{visibility:hidden!important}.be-block{display:block!important}.be-inline{display:inline!important}.be-inline-block{display:inline-block!important}.be-w-full{width:100%!important}.be-w-auto{width:auto!important}.be-h-full{height:100%!important}.be-grid{display:grid!important}.be-grid-cols-2{grid-template-columns:repeat(2,1fr)!important}.be-grid-cols-3{grid-template-columns:repeat(3,1fr)!important}.be-grid-cols-4{grid-template-columns:repeat(4,1fr)!important}.be-border{border:1px solid var(--be-color-border)!important}.be-border-0{border:none!important}.be-border-t{border-top:1px solid var(--be-color-border)!important}.be-border-r{border-right:1px solid var(--be-color-border)!important}.be-border-b{border-bottom:1px solid var(--be-color-border)!important}.be-border-l{border-left:1px solid var(--be-color-border)!important}.be-rounded-sm{border-radius:var(--be-radius-sm)!important}.be-rounded-md{border-radius:var(--be-radius-md)!important}.be-rounded-lg{border-radius:var(--be-radius-lg)!important}.be-rounded-full{border-radius:9999px!important}.be-bg{background:var(--be-color-bg)!important}.be-bg-secondary{background:var(--be-color-bg-secondary)!important}.be-bg-tertiary{background:var(--be-color-bg-tertiary)!important}.be-shadow-sm{box-shadow:var(--be-shadow-sm)!important}.be-shadow-md{box-shadow:var(--be-shadow-md)!important}.be-shadow-lg{box-shadow:var(--be-shadow-lg)!important}.be-shadow-none{box-shadow:none!important}.be-cursor-pointer{cursor:pointer!important}.be-cursor-default{cursor:default!important}.be-cursor-not-allowed{cursor:not-allowed!important}.be-overflow-hidden{overflow:hidden!important}.be-overflow-auto{overflow:auto!important}.be-overflow-scroll{overflow:scroll!important}.be-whitespace-nowrap{white-space:nowrap!important}.be-text-ellipsis{text-overflow:ellipsis!important;overflow:hidden!important}.be-relative{position:relative!important}.be-absolute{position:absolute!important}.be-fixed{position:fixed!important}.be-sticky{position:sticky!important}.be-transition{transition:all var(--be-transition-normal)!important}.be-transition-fast{transition:all var(--be-transition-fast)!important}.be-transition-slow{transition:all var(--be-transition-slow)!important}@media (max-width: 768px){.booth-btn-md{padding:5px 10px;font-size:11px;min-height:28px}.booth-btn-lg{padding:7px 14px;font-size:13px;min-height:36px}.booth-toggle .toggle-label{font-size:12px}.form-group label{font-size:11px}.booth-enhancer-sidebar input:not([type=checkbox]):not([type=radio]),.booth-enhancer-sidebar textarea,.booth-enhancer-sidebar select{font-size:11px}}@media (max-width: 480px){:root{--be-space-md: 12px;--be-space-lg: 16px}.booth-btn-sm{padding:3px 6px;font-size:10px;min-height:20px}.booth-btn-md{padding:4px 8px;font-size:10px;min-height:24px}.booth-btn-lg{padding:6px 12px;font-size:12px;min-height:32px}.booth-toggle .toggle-slider{width:36px;height:20px}.booth-toggle .toggle-slider:before{width:16px;height:16px}.booth-toggle input[type=checkbox]:checked+.toggle-slider:before{transform:translate(16px)}.booth-toggle .toggle-label{font-size:11px}}.booth-enhancer-sidebar[data-v-4d0eb865]{position:relative;width:100%;height:100%;display:flex;flex-direction:column;background:#fffffffa;border:1px solid var(--be-color-border);border-radius:var(--be-radius-lg) 0 0 var(--be-radius-lg);box-shadow:-6px 0 24px #0f172a14;font-size:var(--be-font-size-base);color:var(--be-color-text);overflow:hidden}.sidebar-content[data-v-4d0eb865]{flex:1;overflow:hidden;display:flex;flex-direction:column;background:#fff;min-height:0;position:relative}.tab-slide-enter-active[data-v-4d0eb865]{transition:opacity .2s ease-out,transform .2s ease-out}.tab-slide-leave-active[data-v-4d0eb865]{transition:opacity .15s ease-in,transform .15s ease-in}.tab-slide-enter-from[data-v-4d0eb865]{opacity:0;transform:translate(15px)}.tab-slide-leave-to[data-v-4d0eb865]{opacity:0;transform:translate(-10px)}.tab-slide-enter-to[data-v-4d0eb865],.tab-slide-leave-from[data-v-4d0eb865]{opacity:1;transform:translate(0)}.sidebar-content[data-v-4d0eb865]>*{width:100%;height:100%}.probe-tags-body[data-v-30043135]{display:flex;flex-direction:column;gap:8px}.btn-icon[data-v-30043135]{display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}.btn-icon.is-spinning[data-v-30043135]{animation:probe-spin-30043135 .9s linear infinite}.probe-controls[data-v-30043135]{display:flex;flex-direction:column;gap:6px;padding:8px;background:var(--be-color-bg-secondary);border:1px solid var(--be-color-border-light);border-radius:var(--be-radius)}.probe-query-row[data-v-30043135]{display:flex;align-items:center;gap:6px}.probe-tags-body input.probe-query-input[type=text][data-v-30043135]{flex:1;min-width:0;height:30px;padding:4px 10px;font-size:12px}.probe-submit-btn[data-v-30043135]{height:30px;padding:0 10px;gap:4px;font-size:12px;flex-shrink:0}.probe-submit-btn[data-v-30043135]:hover:not(:disabled),.probe-submit-btn[data-v-30043135]:active:not(:disabled){transform:none}.probe-options-row[data-v-30043135]{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}.probe-options-left[data-v-30043135]{display:inline-flex;align-items:center;gap:10px;flex-wrap:wrap}.quick-queries-row[data-v-30043135]{display:flex;align-items:center;gap:6px;min-width:0}.quick-queries-pills[data-v-30043135]{display:flex;align-items:center;gap:4px;flex:1;min-width:0;overflow-x:auto;scrollbar-width:none;padding:1px 0}.quick-queries-pills[data-v-30043135]::-webkit-scrollbar{display:none}.quick-query-pill[data-v-30043135]{display:inline-flex;align-items:center;gap:4px;height:22px;max-width:140px;padding:0 7px;border-radius:var(--be-radius-full);border:1px solid var(--be-color-border);background:var(--be-color-bg);color:var(--be-color-text-secondary);font-size:11px;font-weight:500;line-height:1;white-space:nowrap;flex-shrink:0;cursor:pointer;transition:background .12s ease,border-color .12s ease,color .12s ease}.quick-query-pill[data-v-30043135]:hover:not(:disabled){background:var(--be-color-gray-100);border-color:var(--be-color-border-hover);color:var(--be-color-text)}.quick-query-pill.is-unmatched[data-v-30043135]{border-color:#fde68a;background:#fffbeb;color:#92400e}.quick-query-pill.is-unmatched[data-v-30043135]:hover:not(:disabled){background:#fef3c7;border-color:#fcd34d;color:#78350f}.quick-query-pill.is-active[data-v-30043135]{background:#eff6ff;border-color:#93c5fd;color:#1d4ed8;font-weight:600}.quick-query-pill.is-active.is-unmatched[data-v-30043135]{background:#eff6ff;border-color:#60a5fa;color:#1d4ed8}.quick-query-pill[data-v-30043135]:disabled{opacity:.55;cursor:not-allowed}.quick-query-dot[data-v-30043135]{width:5px;height:5px;border-radius:50%;background:#f59e0b;flex-shrink:0}.quick-query-label[data-v-30043135]{overflow:hidden;text-overflow:ellipsis}.crowded-filter-toggle[data-v-30043135],.save-preset-row[data-v-30043135]{position:relative;display:inline-flex;align-items:center;gap:5px;font-size:11px;color:var(--be-color-text-secondary);cursor:pointer;-webkit-user-select:none;user-select:none;line-height:1.3}.crowded-filter-toggle[data-v-30043135]:hover:not(.is-disabled),.save-preset-row[data-v-30043135]:hover:not(.is-disabled){color:var(--be-color-text)}.crowded-filter-toggle.is-disabled[data-v-30043135],.save-preset-row.is-disabled[data-v-30043135]{opacity:.55;cursor:not-allowed}.inline-check-input[data-v-30043135]{position:absolute;opacity:0;width:1px;height:1px;margin:0;pointer-events:none}.inline-check-box[data-v-30043135]{display:inline-flex;align-items:center;justify-content:center;width:13px;height:13px;border-radius:3px;border:1.5px solid var(--be-color-gray-300);background:var(--be-color-bg);color:#fff;flex-shrink:0;transition:background .12s ease,border-color .12s ease}.inline-check-input:checked+.inline-check-box[data-v-30043135]{background:var(--be-color-primary);border-color:var(--be-color-primary)}.inline-check-input:focus-visible+.inline-check-box[data-v-30043135]{border-color:var(--be-color-primary);box-shadow:0 0 0 2px #3b82f640}.inline-check-mark[data-v-30043135]{display:inline-flex;align-items:center;justify-content:center}.official-quick-btn[data-v-30043135]{margin-top:4px;height:26px;padding:0 10px;font-size:11px}.sample-control[data-v-30043135]{display:inline-flex;align-items:center;gap:6px}.option-label[data-v-30043135]{font-size:11px;color:var(--be-color-text-secondary);white-space:nowrap}.sample-segmented[data-v-30043135]{display:inline-flex;align-items:center;border:1px solid var(--be-color-gray-300);border-radius:var(--be-radius);background:var(--be-color-bg);overflow:hidden}.sample-segmented .segment-btn[data-v-30043135]{min-width:30px;min-height:22px;height:22px;padding:0 7px;border:none;border-right:1px solid var(--be-color-border);border-radius:0;background:transparent;color:var(--be-color-gray-600);font-size:11px;font-weight:500;font-variant-numeric:tabular-nums;line-height:1}.sample-segmented .segment-btn[data-v-30043135]:last-child{border-right:none}.sample-segmented .segment-btn[data-v-30043135]:hover:not(:disabled){background:var(--be-color-gray-100);color:var(--be-color-gray-800);transform:none}.sample-segmented .segment-btn[data-v-30043135]:active:not(:disabled){transform:none}.sample-segmented .segment-btn.is-active[data-v-30043135]{background:#eff6ff;color:#2563eb;font-weight:600}.sample-segmented .segment-btn.is-active[data-v-30043135]:hover:not(:disabled){background:#dbeafe;color:#1d4ed8}.force-probe-btn[data-v-30043135]{height:24px;padding:0 8px;gap:4px;font-size:11px;flex-shrink:0}.force-probe-btn[data-v-30043135]:hover:not(:disabled),.force-probe-btn[data-v-30043135]:active:not(:disabled){transform:none}.probe-status-card[data-v-30043135]{display:flex;flex-direction:column;gap:8px;padding:12px 10px;background:var(--be-color-bg-secondary);border:1px solid var(--be-color-border);border-radius:var(--be-radius)}.status-card-top[data-v-30043135]{display:flex;align-items:center;justify-content:space-between;gap:8px}.status-card-left[data-v-30043135]{display:flex;align-items:center;gap:6px;min-width:0;flex:1}.progress-pill[data-v-30043135]{display:inline-flex;align-items:center;height:18px;padding:0 6px;border-radius:var(--be-radius-full);background:#eff6ff;border:1px solid #bfdbfe;color:#2563eb;font-size:10px;font-weight:600;font-variant-numeric:tabular-nums;line-height:1;flex-shrink:0}.status-msg[data-v-30043135]{font-size:11.5px;color:var(--be-color-text-secondary);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}.cancel-btn[data-v-30043135]{height:24px;padding:0 8px;font-size:11px;flex-shrink:0}.cancel-btn[data-v-30043135]:hover:not(:disabled),.cancel-btn[data-v-30043135]:active:not(:disabled){transform:none}.progress-track[data-v-30043135]{position:relative;width:100%;height:3px;border-radius:var(--be-radius-full);background:#dbeafe;overflow:hidden}.progress-fill[data-v-30043135]{display:block;height:100%;background:#3b82f6;border-radius:var(--be-radius-full);transition:width .2s ease}.progress-fill.is-indeterminate[data-v-30043135]{width:35%;animation:probe-indeterminate-30043135 1.2s ease-in-out infinite}.probe-error-card[data-v-30043135]{display:flex;align-items:center;gap:8px;padding:10px 12px;background:#fef2f2;border:1px solid #fecaca;border-radius:var(--be-radius);color:#991b1b}.error-icon[data-v-30043135]{display:inline-flex;align-items:center;justify-content:center;color:#dc2626;flex-shrink:0}.error-body[data-v-30043135]{flex:1;min-width:0}.error-title[data-v-30043135]{font-size:12px;font-weight:600;line-height:1.35}.error-desc[data-v-30043135]{font-size:11px;color:#b91c1c;line-height:1.4;margin-top:2px;word-break:break-word}.retry-btn[data-v-30043135]{height:26px;padding:0 10px;font-size:11px;flex-shrink:0}.retry-btn[data-v-30043135]:hover:not(:disabled),.retry-btn[data-v-30043135]:active:not(:disabled){transform:none}.probe-placeholder[data-v-30043135]{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:6px;padding:28px 16px;background:var(--be-color-bg-secondary);border:1px dashed var(--be-color-border-hover);border-radius:var(--be-radius)}.placeholder-icon[data-v-30043135]{display:inline-flex;align-items:center;justify-content:center;width:42px;height:42px;border-radius:50%;background:#3b82f614;color:var(--be-color-primary);margin-bottom:2px}.placeholder-icon.is-muted[data-v-30043135]{background:var(--be-color-gray-100);color:var(--be-color-text-muted)}.placeholder-title[data-v-30043135]{font-size:13px;font-weight:600;color:var(--be-color-text)}.placeholder-desc[data-v-30043135]{margin:0;max-width:310px;font-size:11.5px;line-height:1.5;color:var(--be-color-text-secondary)}.result-meta-block[data-v-30043135]{display:flex;flex-direction:column;gap:4px}.result-meta-row[data-v-30043135]{display:flex;align-items:center;justify-content:space-between;gap:8px}.result-meta-left[data-v-30043135]{display:flex;align-items:center;flex-wrap:wrap;gap:5px;min-width:0;flex:1;font-size:11px;color:var(--be-color-text-secondary);font-variant-numeric:tabular-nums}.meta-msg[data-v-30043135]{min-width:0;line-height:1.4}.meta-msg strong[data-v-30043135]{font-weight:600;color:var(--be-color-text)}.cache-pill[data-v-30043135]{display:inline-flex;align-items:center;height:17px;padding:0 6px;border-radius:var(--be-radius-full);background:var(--be-color-gray-100);border:1px solid var(--be-color-border);color:var(--be-color-text-secondary);font-size:10px;line-height:1;white-space:nowrap}.fallback-pill[data-v-30043135]{display:inline-flex;align-items:center;height:17px;padding:0 6px;border-radius:var(--be-radius-full);background:#fffbeb;border:1px solid #fde68a;color:#b45309;font-size:10px;line-height:1;white-space:nowrap}.heat-query-btn[data-v-30043135]{height:24px;padding:0 8px;gap:4px;font-size:11px;flex-shrink:0}.heat-query-btn[data-v-30043135]:hover:not(:disabled),.heat-query-btn[data-v-30043135]:active:not(:disabled){transform:none}.heat-query-btn.is-refreshing[data-v-30043135]{background:#eff6ff;border-color:#bfdbfe;color:#2563eb}.tier-toolbar[data-v-30043135]{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}.tier-tabs[data-v-30043135]{display:inline-flex;align-items:center;gap:2px;padding:2px;background:var(--be-color-gray-100);border:1px solid var(--be-color-border-light);border-radius:var(--be-radius)}.tier-tab[data-v-30043135]{display:inline-flex;align-items:center;gap:3px;height:22px;padding:0 7px;border:1px solid transparent;border-radius:var(--be-radius-sm);background:transparent;color:var(--be-color-text-secondary);font-size:11px;font-weight:500;line-height:1;cursor:pointer;white-space:nowrap;transition:background .12s ease,color .12s ease,border-color .12s ease}.tier-tab[data-v-30043135]:hover{color:var(--be-color-text)}.tier-tab.is-active[data-v-30043135]{background:var(--be-color-bg);border-color:var(--be-color-border);color:#2563eb;font-weight:600;box-shadow:var(--be-shadow-sm)}.tier-tab[data-v-30043135]:focus{outline:none}.tier-tab[data-v-30043135]:focus-visible{box-shadow:0 0 0 2px #3b82f640}.tier-tab-count[data-v-30043135]{font-size:10px;color:var(--be-color-text-muted);font-variant-numeric:tabular-nums}.tier-tab.is-active .tier-tab-count[data-v-30043135]{color:#60a5fa}.quick-actions[data-v-30043135]{display:inline-flex;align-items:center;gap:3px;margin-left:auto}.quick-core-btn[data-v-30043135]{height:24px;padding:0 8px;font-size:11px;background:#eff6ff;border-color:#bfdbfe;color:#2563eb}.quick-core-btn[data-v-30043135]:hover:not(:disabled){background:#dbeafe;border-color:#93c5fd;color:#1d4ed8;transform:none}.quick-core-btn[data-v-30043135]:active:not(:disabled){background:#bfdbfe;transform:none}.bulk-btn[data-v-30043135]{height:24px;padding:0 7px;font-size:11px}.bulk-btn[data-v-30043135]:hover:not(:disabled),.bulk-btn[data-v-30043135]:active:not(:disabled){transform:none}.probe-tags-list[data-v-30043135]{display:flex;flex-direction:column;gap:3px;max-height:clamp(160px,36vh,300px);overflow-y:auto;padding:3px;border:1px solid var(--be-color-border-light);border-radius:var(--be-radius);background:var(--be-color-bg-secondary)}.tier-group-header[data-v-30043135]{display:flex;align-items:center;justify-content:space-between;gap:6px;width:100%;padding:4px 6px;margin-top:2px;border:none;border-radius:var(--be-radius-sm);background:transparent;font-family:inherit;font-size:11px;color:var(--be-color-text-secondary);text-align:left}.tier-group-header[data-v-30043135]:first-child{margin-top:0}.tier-group-header.is-collapsible[data-v-30043135]{cursor:pointer;background:var(--be-color-gray-100);border:1px solid var(--be-color-border-light);transition:background .12s ease,border-color .12s ease}.tier-group-header.is-collapsible[data-v-30043135]:hover{background:var(--be-color-gray-200);border-color:var(--be-color-border)}.tier-group-header.is-collapsible[data-v-30043135]:focus{outline:none}.tier-group-header.is-collapsible[data-v-30043135]:focus-visible{box-shadow:0 0 0 2px #3b82f640}.tier-group-left[data-v-30043135]{display:inline-flex;align-items:center;gap:5px;min-width:0}.tier-chevron[data-v-30043135]{display:inline-flex;align-items:center;justify-content:center;color:var(--be-color-text-secondary)}.tier-dot[data-v-30043135]{width:6px;height:6px;border-radius:50%;flex-shrink:0}.tier-dot[data-tier=core][data-v-30043135]{background:#2563eb}.tier-dot[data-tier=common][data-v-30043135]{background:#60a5fa}.tier-dot[data-tier=longtail][data-v-30043135]{background:#94a3b8}.tier-group-title[data-v-30043135]{font-weight:600;color:var(--be-color-text)}.tier-group-range[data-v-30043135]{font-size:10px;color:var(--be-color-text-muted);font-variant-numeric:tabular-nums}.tier-group-count[data-v-30043135]{display:inline-flex;align-items:center;height:15px;padding:0 5px;border-radius:var(--be-radius-full);background:var(--be-color-bg);border:1px solid var(--be-color-border);color:var(--be-color-text-secondary);font-size:10px;font-variant-numeric:tabular-nums;line-height:1}.tier-selected-pill[data-v-30043135]{display:inline-flex;align-items:center;height:15px;padding:0 5px;border-radius:var(--be-radius-full);background:#eff6ff;border:1px solid #bfdbfe;color:#2563eb;font-size:9.5px;font-weight:600;font-variant-numeric:tabular-nums;line-height:1}.tier-toggle-hint[data-v-30043135]{font-size:10px;color:var(--be-color-text-muted);flex-shrink:0}.tier-empty-hint[data-v-30043135]{padding:14px 8px;text-align:center;font-size:11.5px;color:var(--be-color-text-muted)}.probe-tag-row[data-v-30043135]{position:relative;display:flex;align-items:center;gap:8px;min-height:32px;padding:4px 8px;background:var(--be-color-bg);border:1px solid var(--be-color-border-light);border-radius:var(--be-radius-sm);cursor:pointer;-webkit-user-select:none;user-select:none;transition:background .12s ease,border-color .12s ease}.probe-tag-row[data-v-30043135]:hover:not(.is-existing){background:var(--be-color-bg-hover);border-color:var(--be-color-border)}.probe-tag-row.is-selected[data-v-30043135]{background:#eff6ff;border-color:#bfdbfe}.probe-tag-row.is-selected[data-v-30043135]:hover{background:#dbeafe;border-color:#93c5fd}.probe-tag-row.is-existing[data-v-30043135]{background:var(--be-color-bg-secondary);border-color:var(--be-color-border-light);cursor:default;opacity:.65}.probe-tag-row.is-suspected-other[data-v-30043135]{background:#fafafa;border-color:var(--be-color-border-light);opacity:.72}.probe-tag-row.is-suspected-other[data-v-30043135]:hover{opacity:.95;background:#fffbeb;border-color:#fde68a}.probe-tag-row.is-suspected-other.is-selected[data-v-30043135]{opacity:1;background:#fffbeb;border-color:#fcd34d}.probe-tag-row.is-suspected-other.is-selected[data-v-30043135]:hover{background:#fef3c7;border-color:#f59e0b}.probe-tag-row.is-suspected-other.is-selected .row-checkbox[data-v-30043135]{background:#d97706;border-color:#d97706}.probe-tag-row.is-suspected-other.is-selected .row-tag-text[data-v-30043135]{color:#92400e}.row-checkbox-input[data-v-30043135]{position:absolute;opacity:0;width:1px;height:1px;margin:0;pointer-events:none}.row-checkbox[data-v-30043135]{display:inline-flex;align-items:center;justify-content:center;width:15px;height:15px;border-radius:4px;border:1.5px solid var(--be-color-gray-300);background:var(--be-color-bg);color:#fff;flex-shrink:0;transition:background .12s ease,border-color .12s ease,box-shadow .12s ease}.probe-tag-row:hover:not(.is-existing) .row-checkbox[data-v-30043135]{border-color:var(--be-color-gray-400)}.probe-tag-row.is-selected .row-checkbox[data-v-30043135]{background:var(--be-color-primary);border-color:var(--be-color-primary)}.probe-tag-row.is-existing .row-checkbox[data-v-30043135]{background:var(--be-color-gray-100);border-color:var(--be-color-gray-300)}.row-checkbox-input:focus-visible+.row-checkbox[data-v-30043135]{border-color:var(--be-color-primary);box-shadow:0 0 0 3px #3b82f633}.row-checkbox-check[data-v-30043135]{display:inline-flex;align-items:center;justify-content:center}.row-main[data-v-30043135]{display:flex;align-items:center;gap:5px;flex:1;min-width:0}.row-tag-text[data-v-30043135]{font-size:12px;color:var(--be-color-text);line-height:1.35;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}.probe-tag-row.is-selected .row-tag-text[data-v-30043135]{color:#1e3a8a;font-weight:500}.tag-pill[data-v-30043135]{display:inline-flex;align-items:center;flex-shrink:0;height:16px;padding:0 5px;border-radius:var(--be-radius-full);font-size:9.5px;font-weight:500;line-height:1;white-space:nowrap}.tag-pill--query[data-v-30043135]{background:#eff6ff;border:1px solid #bfdbfe;color:#2563eb}.tag-pill--official[data-v-30043135]{background:#ecfdf5;border:1px solid #a7f3d0;color:#047857}.tag-pill--other-model[data-v-30043135]{max-width:148px;overflow:hidden;text-overflow:ellipsis;background:#fffbeb;border:1px solid #fde68a;color:#b45309}.tag-pill--existing[data-v-30043135]{background:#f1f5f9;border:1px solid #cbd5e1;color:#64748b}.row-freq[data-v-30043135]{display:flex;flex-direction:column;align-items:flex-end;gap:2px;width:44px;flex-shrink:0}.row-freq-text[data-v-30043135]{font-size:10px;font-weight:600;color:var(--be-color-text-secondary);font-variant-numeric:tabular-nums;line-height:1.1}.row-freq-track[data-v-30043135]{width:100%;height:3px;border-radius:var(--be-radius-full);background:var(--be-color-gray-200);overflow:hidden}.row-freq-fill[data-v-30043135]{display:block;height:100%;border-radius:var(--be-radius-full)}.row-freq-fill[data-tier=core][data-v-30043135]{background:#2563eb}.row-freq-fill[data-tier=common][data-v-30043135]{background:#60a5fa}.row-freq-fill[data-tier=longtail][data-v-30043135]{background:#94a3b8}.tag-heat[data-v-30043135]{display:inline-flex;align-items:center;justify-content:center;gap:3px;flex-shrink:0;min-width:52px;height:16px;padding:0 5px;border-radius:5px;font-size:10px;font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:-.01em;line-height:1;background:#dbeafe;color:#1d4ed8;animation:tag-heat-in-30043135 .18s ease-out}.tag-heat[data-level=hot][data-v-30043135]{background:#2563eb;color:#fff}.tag-heat[data-level=warm][data-v-30043135]{background:#dbeafe;color:#1d4ed8}.tag-heat[data-level=cold][data-v-30043135]{background:#e2e8f0;color:#475569;font-weight:500}.tag-heat[data-level=none][data-v-30043135]{background:#f3f4f6;border:1px dashed #cbd5e1;color:#6b7280;font-weight:500}.tag-heat[data-level=unknown][data-v-30043135]{background:transparent;border:1px dashed #d1d5db;color:#9ca3af;font-weight:500}.tag-heat[data-stale][data-v-30043135]{opacity:.65}.tag-heat[data-stale][data-v-30043135]:before{content:"";width:4px;height:4px;border-radius:50%;background:currentColor;opacity:.7;flex-shrink:0}.probe-modal-footer[data-v-30043135]{width:100%;display:flex;flex-direction:column;gap:8px}.tag-capacity[data-v-30043135]{display:flex;flex-direction:column;gap:5px;padding:6px 8px;background:var(--be-color-bg);border:1px solid var(--be-color-border);border-radius:var(--be-radius-sm);transition:background .15s ease,border-color .15s ease}.tag-capacity.is-overflow[data-v-30043135]{background:#fffbeb;border-color:#fde68a}.tag-capacity-row[data-v-30043135]{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}.tag-capacity-metrics[data-v-30043135]{display:flex;align-items:center;flex-wrap:wrap;gap:4px;font-size:11px;line-height:1.4;color:var(--be-color-text-secondary);font-variant-numeric:tabular-nums}.capacity-metric[data-v-30043135]{display:inline-flex;align-items:center;gap:3px;white-space:nowrap}.capacity-metric strong[data-v-30043135]{font-weight:600;color:var(--be-color-text)}.capacity-sep[data-v-30043135]{color:var(--be-color-gray-300)}.tag-capacity.is-overflow .capacity-sep[data-v-30043135]{color:#d97706;opacity:.45}.capacity-dot[data-v-30043135]{width:6px;height:6px;border-radius:50%;flex-shrink:0}.capacity-dot--existing[data-v-30043135]{background:#94a3b8}.capacity-dot--add[data-v-30043135]{background:#3b82f6}.tag-capacity.is-overflow .capacity-dot--add[data-v-30043135]{background:#f59e0b}.capacity-overflow-pill[data-v-30043135]{display:inline-flex;align-items:center;height:16px;padding:0 6px;border-radius:var(--be-radius-full);background:#fef3c7;border:1px solid #fcd34d;color:#b45309;font-size:10px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;flex-shrink:0}.tag-capacity-bar[data-v-30043135]{display:flex;width:100%;height:4px;border-radius:var(--be-radius-full);background:#e5e7eb;overflow:hidden}.tag-capacity.is-overflow .tag-capacity-bar[data-v-30043135]{background:#fde68a}.tag-capacity-segment[data-v-30043135]{height:100%;transition:width .2s ease}.tag-capacity-segment--existing[data-v-30043135]{background:#94a3b8}.tag-capacity-segment--existing+.tag-capacity-segment--add[data-v-30043135]{box-shadow:inset 1px 0 #fff}.tag-capacity-segment--add[data-v-30043135]{background:#3b82f6}.tag-capacity.is-overflow .tag-capacity-segment--add[data-v-30043135]{background:#f59e0b}.tag-capacity-warning[data-v-30043135]{display:flex;align-items:flex-start;gap:5px;padding-top:2px;font-size:10.5px;line-height:1.45;color:#92400e}.warning-icon[data-v-30043135]{display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:2px;color:#d97706}.save-preset-row[data-v-30043135]{display:flex;width:100%;padding:5px 8px;background:var(--be-color-bg);border:1px solid var(--be-color-border-light);border-radius:var(--be-radius-sm);font-size:11px;color:var(--be-color-text);min-width:0}.save-preset-text[data-v-30043135]{font-weight:500;flex-shrink:0}.save-preset-name[data-v-30043135]{color:var(--be-color-text-secondary);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}.footer-action-row[data-v-30043135]{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.footer-hint[data-v-30043135]{display:inline-flex;align-items:flex-start;gap:4px;flex:1 1 130px;min-width:0;font-size:10.5px;line-height:1.35;color:var(--be-color-text-secondary)}.footer-hint.is-warning[data-v-30043135]{color:#b45309}.footer-hint.is-warning .footer-hint-icon[data-v-30043135]{color:#d97706}.footer-hint-icon[data-v-30043135]{display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;color:var(--be-color-text-muted)}.footer-actions[data-v-30043135]{display:inline-flex;align-items:center;gap:8px;margin-left:auto;flex-shrink:0}@keyframes probe-spin-30043135{to{transform:rotate(360deg)}}@keyframes probe-indeterminate-30043135{0%{transform:translate(-100%)}to{transform:translate(300%)}}@keyframes tag-heat-in-30043135{0%{opacity:0}to{opacity:1}}@media (prefers-reduced-motion: reduce){.btn-icon.is-spinning[data-v-30043135],.progress-fill.is-indeterminate[data-v-30043135],.tag-heat[data-v-30043135]{animation:none}.probe-tag-row[data-v-30043135],.row-checkbox[data-v-30043135],.tier-tab[data-v-30043135],.tier-group-header.is-collapsible[data-v-30043135],.tag-capacity[data-v-30043135],.tag-capacity-segment[data-v-30043135],.progress-fill[data-v-30043135]{transition:none}}.tag-preset-tab[data-v-be342240]{height:100%;display:flex;flex-direction:column;background:#fff}.tag-health-banner[data-v-be342240]{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 10px;background:#fffbeb;border-bottom:1px solid #fde68a;flex-shrink:0}.tag-health-left[data-v-be342240]{display:flex;align-items:center;gap:5px;min-width:0;flex:1}.tag-health-icon[data-v-be342240]{display:inline-flex;align-items:center;justify-content:center;color:#d97706;flex-shrink:0}.tag-health-text[data-v-be342240]{font-size:11px;line-height:1.4;color:#92400e;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tag-health-text strong[data-v-be342240]{font-weight:600;font-variant-numeric:tabular-nums}.tag-health-clean-btn[data-v-be342240]{display:inline-flex;align-items:center;gap:3px;height:22px;padding:0 7px;border-radius:var(--be-radius-sm);border:1px solid #fcd34d;background:#fff;color:#b45309;font-size:10.5px;font-weight:600;white-space:nowrap;flex-shrink:0;cursor:pointer;transition:background .15s ease,border-color .15s ease,color .15s ease}.tag-health-clean-btn[data-v-be342240]:hover{background:#fef3c7;border-color:#f59e0b;color:#92400e}.toolbar[data-v-be342240]{flex-shrink:0;background:#fff;border-bottom:1px solid #e0e0e0}.tree-container[data-v-be342240]{flex:1;overflow-y:auto;padding:4px;min-height:0;scrollbar-width:thin;scrollbar-color:#cbd5e1 #f5f5f5}.tree-container[data-v-be342240]::-webkit-scrollbar{width:6px}.tree-container[data-v-be342240]::-webkit-scrollbar-track{background:#f5f5f5;border-radius:3px}.tree-container[data-v-be342240]::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:3px}.tree-container[data-v-be342240]::-webkit-scrollbar-thumb:hover{background:#94a3b8}.folder-content[data-v-be342240]{display:flex;align-items:center;width:100%;padding:6px 8px}.folder-content .icon[data-v-be342240]{color:#fbbf24;display:flex;align-items:center;justify-content:center;margin-right:8px;flex-shrink:0}.folder-content .name[data-v-be342240]{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;color:#334155}.folder-content .count[data-v-be342240]{font-size:12px;color:#94a3b8;margin-left:4px}.tag-custom-content[data-v-be342240]{width:100%}.tag-badges-wrapper[data-v-be342240]{display:flex;flex-wrap:wrap;gap:4px}.tag-badge[data-v-be342240]{display:inline-flex;align-items:center;gap:4px;max-width:100%;padding:2px 4px 2px 6px;background:#eff6ff;border:1px solid #bfdbfe;border-radius:8px;font-size:10px;color:#2563eb;line-height:14px;white-space:nowrap;transition:background .15s ease,border-color .15s ease,color .15s ease}.tag-badge.has-heat[data-v-be342240]{padding:2px 3px 2px 6px}.tag-badge[data-v-be342240]:hover{background:#dbeafe;border-color:#93c5fd}.tag-text[data-v-be342240]{min-width:0;overflow:hidden;text-overflow:ellipsis}.tag-heat[data-v-be342240]{display:inline-flex;align-items:center;gap:3px;flex-shrink:0;height:14px;padding:0 4px;border-radius:5px;font-size:9.5px;font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:-.01em;line-height:1;background:#dbeafe;color:#1d4ed8}.tag-badge[data-level=hot][data-v-be342240]{background:#eff6ff;border-color:#93c5fd;color:#1d4ed8}.tag-badge[data-level=hot][data-v-be342240]:hover{background:#dbeafe;border-color:#60a5fa}.tag-badge[data-level=hot] .tag-heat[data-v-be342240]{background:#2563eb;color:#fff}.tag-badge[data-level=warm][data-v-be342240]{background:#eff6ff;border-color:#bfdbfe;color:#2563eb}.tag-badge[data-level=warm]:hover .tag-heat[data-v-be342240]{background:#bfdbfe}.tag-badge[data-level=cold][data-v-be342240]{background:#f8fafc;border-color:#cbd5e1;color:#3b82f6}.tag-badge[data-level=cold][data-v-be342240]:hover{background:#f1f5f9;border-color:#94a3b8}.tag-badge[data-level=cold] .tag-heat[data-v-be342240]{background:#e2e8f0;color:#475569;font-weight:500}.tag-badge[data-level=none][data-v-be342240]{background:#f9fafb;border-style:dashed;border-color:#cbd5e1;color:#6b7280}.tag-badge[data-level=none][data-v-be342240]:hover{background:#f3f4f6;border-color:#9ca3af}.tag-badge[data-level=none] .tag-heat[data-v-be342240]{background:#f3f4f6;color:#6b7280;font-weight:500}.tag-heat[data-stale][data-v-be342240]{opacity:.65}.tag-heat[data-stale][data-v-be342240]:before{content:"";width:4px;height:4px;border-radius:50%;background:currentColor;opacity:.7;flex-shrink:0}.tag-delete-btn[data-v-be342240]{flex-shrink:0;width:14px;height:14px;padding:0;display:flex;align-items:center;justify-content:center;background:transparent;border:none;border-radius:50%;color:currentColor;cursor:pointer;transition:all .15s ease;opacity:.55}.tag-badge:hover .tag-delete-btn[data-v-be342240]{opacity:.8}.tag-delete-btn[data-v-be342240]:hover{opacity:1!important;background:#3b82f6;color:#fff}.tag-badge[data-level=none] .tag-delete-btn[data-v-be342240]:hover,.tag-badge[data-level=cold] .tag-delete-btn[data-v-be342240]:hover{background:#64748b;color:#fff}.modal-message[data-v-be342240]{color:#6b7280;font-size:13px;line-height:1.6;margin:0;white-space:pre-line}.modal-message-with-margin[data-v-be342240]{color:#6b7280;font-size:13px;line-height:1.6;margin:0 0 12px}.modal-textarea-code[data-v-be342240]{font-family:Consolas,Monaco,monospace;line-height:1.5}.modal-textarea-code-small[data-v-be342240]{font-family:Consolas,Monaco,monospace;line-height:1.5;font-size:11px}.form-hint-small[data-v-be342240]{display:block;margin-top:6px;color:#6b7280;font-size:11px}.btn-icon[data-v-be342240]{display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}.tag-node-probe-btn[data-v-be342240]{position:relative;z-index:2;min-height:20px;height:20px;padding:0 6px;gap:3px;font-size:10px;color:#64748b;opacity:.78}.tag-node-probe-btn[data-v-be342240]:hover:not(:disabled){opacity:1;background:#eff6ff;border-color:#bfdbfe;color:#2563eb;transform:none}.tag-node-probe-btn[data-v-be342240]:active:not(:disabled){transform:none}.tag-empty-row[data-v-be342240]{display:flex;align-items:center;gap:6px;font-size:10.5px;color:#9ca3af}.tag-empty-probe-link[data-v-be342240]{position:relative;z-index:2;display:inline-flex;align-items:center;gap:3px;padding:1px 6px;border:1px solid #bfdbfe;border-radius:6px;background:#eff6ff;color:#2563eb;font-size:10px;font-weight:500;line-height:1.35;cursor:pointer;transition:background .15s ease,border-color .15s ease,color .15s ease}.tag-empty-probe-link[data-v-be342240]:hover{background:#dbeafe;border-color:#93c5fd;color:#1d4ed8}.form-label-row[data-v-be342240]{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px}.form-label-row label[data-v-be342240]{margin-bottom:0}.modal-probe-btn[data-v-be342240]{min-height:22px;height:22px;padding:0 7px;gap:4px;font-size:11px;color:#2563eb;background:#eff6ff;border-color:#bfdbfe}.modal-probe-btn[data-v-be342240]:hover:not(:disabled){background:#dbeafe;border-color:#93c5fd;color:#1d4ed8;transform:none}.modal-probe-btn[data-v-be342240]:active:not(:disabled){transform:none}.item-data-tab[data-v-d2c5748b]{height:100%;display:flex;flex-direction:column;background:#fff}.btn-icon[data-v-d2c5748b]{display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}.btn-icon.is-spinning[data-v-d2c5748b]{animation:item-spin-d2c5748b .9s linear infinite}.item-node-probe-btn[data-v-d2c5748b]{position:relative;z-index:2;min-height:20px;height:20px;padding:0 6px;gap:3px;font-size:10px;color:#64748b;opacity:.78}.item-node-probe-btn[data-v-d2c5748b]:hover:not(:disabled){opacity:1;background:#eff6ff;border-color:#bfdbfe;color:#2563eb;transform:none}.item-node-probe-btn[data-v-d2c5748b]:active:not(:disabled){transform:none}.item-custom-block[data-v-d2c5748b]{display:flex;flex-direction:column;gap:4px;width:100%}.item-custom-content[data-v-d2c5748b]{display:flex;align-items:center;gap:6px;font-size:11px;color:#94a3b8;line-height:1.4}.item-field[data-v-d2c5748b]{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.item-separator[data-v-d2c5748b]{flex-shrink:0}.item-tag-status-row[data-v-d2c5748b]{display:flex;align-items:center;flex-wrap:wrap;gap:4px}.item-tag-pill[data-v-d2c5748b]{display:inline-flex;align-items:center;gap:3px;padding:1px 6px;border-radius:6px;font-size:10px;line-height:1.35;white-space:nowrap}.item-tag-pill--explicit[data-v-d2c5748b]{background:#eff6ff;border:1px solid #bfdbfe;color:#1d4ed8;font-weight:500}.item-tag-pill--auto[data-v-d2c5748b]{background:#f8fafc;border:1px dashed #cbd5e1;color:#475569}.item-empty-probe-link[data-v-d2c5748b]{position:relative;z-index:2;display:inline-flex;align-items:center;gap:3px;padding:1px 6px;border:1px solid #bfdbfe;border-radius:6px;background:#eff6ff;color:#2563eb;font-size:10px;font-weight:500;line-height:1.35;cursor:pointer;transition:background .15s ease,border-color .15s ease,color .15s ease}.item-empty-probe-link[data-v-d2c5748b]:hover{background:#dbeafe;border-color:#93c5fd;color:#1d4ed8}.item-edit-form[data-v-d2c5748b]{display:flex;flex-direction:column;gap:2px}.url-fetch-row[data-v-d2c5748b]{display:flex;align-items:center;gap:6px}.url-fetch-row input[data-v-d2c5748b]{flex:1;min-width:0}.url-fetch-btn[data-v-d2c5748b]{height:30px;padding:0 9px;gap:4px;font-size:11px;flex-shrink:0;white-space:nowrap}.url-fetch-btn[data-v-d2c5748b]:hover:not(:disabled),.url-fetch-btn[data-v-d2c5748b]:active:not(:disabled){transform:none}.fetch-meta-error[data-v-d2c5748b]{margin-top:5px;padding:5px 8px;border-radius:var(--be-radius-sm);background:#fef2f2;border:1px solid #fecaca;color:#b91c1c;font-size:11px;line-height:1.4}.fetched-tags-card[data-v-d2c5748b]{display:flex;flex-direction:column;gap:6px;margin-top:6px;padding:7px 8px;border-radius:var(--be-radius-sm);background:#f8fafc;border:1px solid #dbeafe}.fetched-tags-header[data-v-d2c5748b]{display:flex;align-items:center;justify-content:space-between}.fetched-tags-title[data-v-d2c5748b]{font-size:11px;font-weight:600;color:#1e40af}.fetched-tags-preview[data-v-d2c5748b]{display:flex;flex-wrap:wrap;gap:4px}.fetched-tag-chip[data-v-d2c5748b]{padding:1px 6px;border-radius:6px;background:#eff6ff;border:1px solid #bfdbfe;color:#2563eb;font-size:10px;line-height:1.35}.fetched-tag-more[data-v-d2c5748b]{padding:1px 5px;border-radius:6px;background:#e2e8f0;color:#475569;font-size:10px;line-height:1.35}.sync-tags-checkbox[data-v-d2c5748b]{position:relative;display:inline-flex;align-items:center;gap:5px;font-size:11px;color:#334155;cursor:pointer;-webkit-user-select:none;user-select:none}.inline-check-input[data-v-d2c5748b]{position:absolute;opacity:0;width:1px;height:1px;margin:0;pointer-events:none}.inline-check-box[data-v-d2c5748b],.picker-check-box[data-v-d2c5748b]{display:inline-flex;align-items:center;justify-content:center;width:13px;height:13px;border-radius:3px;border:1.5px solid #cbd5e1;background:#fff;color:#fff;flex-shrink:0;transition:background .12s ease,border-color .12s ease}.inline-check-input:checked+.inline-check-box[data-v-d2c5748b],.tag-picker-option.is-selected .picker-check-box[data-v-d2c5748b]{background:#3b82f6;border-color:#3b82f6}.inline-check-mark[data-v-d2c5748b]{display:inline-flex;align-items:center;justify-content:center}.form-label-row[data-v-d2c5748b]{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:5px}.form-label-row label[data-v-d2c5748b]{margin-bottom:0}.picker-toggle-btn[data-v-d2c5748b]{min-height:22px;height:22px;padding:0 7px;gap:3px;font-size:11px;color:#2563eb}.linked-presets-list[data-v-d2c5748b]{display:flex;flex-wrap:wrap;gap:5px}.linked-preset-pill[data-v-d2c5748b]{display:inline-flex;align-items:center;gap:4px;max-width:100%;padding:2px 4px 2px 7px;border-radius:8px;background:#eff6ff;border:1px solid #bfdbfe;color:#1d4ed8;font-size:11px;line-height:1.3}.linked-preset-name[data-v-d2c5748b]{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:160px}.linked-preset-count[data-v-d2c5748b]{padding:0 4px;border-radius:4px;background:#dbeafe;color:#1d4ed8;font-size:9.5px;font-weight:600;font-variant-numeric:tabular-nums}.linked-preset-remove[data-v-d2c5748b]{display:inline-flex;align-items:center;justify-content:center;width:14px;height:14px;padding:0;border:none;border-radius:50%;background:transparent;color:#3b82f6;cursor:pointer}.linked-preset-remove[data-v-d2c5748b]:hover{background:#3b82f6;color:#fff}.linked-presets-empty[data-v-d2c5748b]{font-size:11px;color:#94a3b8;line-height:1.45}.tag-picker-panel[data-v-d2c5748b]{display:flex;flex-direction:column;gap:6px;margin-top:6px;padding:6px;border-radius:var(--be-radius-sm);background:#f8fafc;border:1px solid #e2e8f0}.tag-picker-search[data-v-d2c5748b]{height:26px!important;padding:2px 8px!important;font-size:11px!important}.tag-picker-list[data-v-d2c5748b]{display:flex;flex-direction:column;gap:2px;max-height:132px;overflow-y:auto}.tag-picker-option[data-v-d2c5748b]{display:flex;align-items:center;gap:6px;width:100%;padding:4px 6px;border:1px solid transparent;border-radius:var(--be-radius-sm);background:transparent;color:#334155;font-size:11px;text-align:left;cursor:pointer;transition:background .12s ease,border-color .12s ease}.tag-picker-option[data-v-d2c5748b]:hover{background:#fff;border-color:#e2e8f0}.tag-picker-option.is-selected[data-v-d2c5748b]{background:#eff6ff;border-color:#bfdbfe;color:#1e3a8a}.picker-option-name[data-v-d2c5748b]{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.picker-option-count[data-v-d2c5748b]{flex-shrink:0;font-size:10px;color:#94a3b8;font-variant-numeric:tabular-nums}.tag-picker-empty[data-v-d2c5748b]{padding:10px 6px;text-align:center;font-size:11px;color:#94a3b8}.modal-message[data-v-d2c5748b]{color:#6b7280;font-size:13px;line-height:1.6;margin:0}.modal-message-with-margin[data-v-d2c5748b]{color:#6b7280;font-size:13px;line-height:1.6;margin:0 0 12px}.modal-textarea-code[data-v-d2c5748b]{font-family:Consolas,Monaco,monospace;line-height:1.5}@keyframes item-spin-d2c5748b{to{transform:rotate(360deg)}}@media (prefers-reduced-motion: reduce){.btn-icon.is-spinning[data-v-d2c5748b]{animation:none}}.period-active-badge[data-v-2b10b38e]{display:inline-flex;align-items:center;padding:2px 6px;border-radius:8px;background:#10b9811f;color:var(--be-color-success);font-size:10px;font-weight:600;white-space:nowrap;flex-shrink:0}.item-select-list[data-v-9c42d516]{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;max-height:400px;overflow-y:auto;padding:2px}.item-select-card[data-v-9c42d516]{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;padding:8px 10px;min-height:0;text-align:left;background:transparent;border:1px solid var(--be-color-border);border-radius:var(--be-radius);cursor:pointer;font-family:inherit;transition:background var(--be-transition-normal),border-color var(--be-transition-normal);width:100%}.item-select-card[data-v-9c42d516]:hover{background:var(--be-color-bg-hover);border-color:var(--be-color-border-hover)}.item-select-card[data-v-9c42d516]:focus{outline:none}.item-select-card[data-v-9c42d516]:focus-visible{border-color:var(--be-color-primary);box-shadow:0 0 0 3px #3b82f633}.item-select-card.is-selected[data-v-9c42d516]{background:#3b82f614;border-color:#3b82f666}.item-select-card.is-selected[data-v-9c42d516]:hover{background:#3b82f61f}.item-select-card__name[data-v-9c42d516]{font-size:var(--be-font-size-md);font-weight:500;color:var(--be-color-text);line-height:1.4;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;width:100%}.item-select-card__author[data-v-9c42d516]{font-size:var(--be-font-size-xs);color:var(--be-color-text-secondary);line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;width:100%}.empty-hint[data-v-9c42d516]{padding:40px 20px;text-align:center;color:#9ca3af;font-size:13px}.template-grid[data-v-70ec8f42]{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;max-height:300px;overflow-y:auto;padding:8px;border:1px solid var(--be-color-border);border-radius:var(--be-radius-sm)}.template-item[data-v-70ec8f42]{padding:8px;transition:all .15s ease}.template-item[data-v-70ec8f42]:hover{transform:translateY(-1px)}.empty-hint[data-v-40a62b51]{padding:var(--be-space-md);text-align:center;color:var(--be-color-text-secondary);font-size:var(--be-font-size-md);background:var(--be-color-bg-secondary);border-radius:var(--be-radius)}.clean-tags-body[data-v-ef7ab996]{display:flex;flex-direction:column;gap:8px}.quick-toolbar[data-v-ef7ab996]{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;padding:6px 8px;background:var(--be-color-bg-secondary);border:1px solid var(--be-color-border-light);border-radius:var(--be-radius)}.quick-free-group[data-v-ef7ab996]{display:flex;align-items:center;gap:5px;flex-wrap:wrap}.quick-label[data-v-ef7ab996]{font-size:11px;color:var(--be-color-text-secondary);white-space:nowrap}.quick-stepper[data-v-ef7ab996]{display:inline-flex;align-items:center;border:1px solid var(--be-color-gray-300);border-radius:var(--be-radius);background:var(--be-color-bg);overflow:hidden}.quick-stepper .stepper-btn[data-v-ef7ab996]{min-width:22px;width:22px;min-height:24px;height:24px;padding:0;border:none;border-radius:0;background:transparent;color:var(--be-color-gray-700);font-size:12px;font-weight:600;line-height:1}.quick-stepper .stepper-btn[data-v-ef7ab996]:hover:not(:disabled){background:var(--be-color-gray-100);transform:none}.quick-stepper .stepper-btn[data-v-ef7ab996]:active:not(:disabled){background:var(--be-color-gray-200);transform:none}.quick-stepper .stepper-btn[data-v-ef7ab996]:disabled{background:transparent;opacity:.4}.clean-tags-body .quick-stepper input.stepper-input[type=number][data-v-ef7ab996]{width:38px;height:24px;padding:0 3px;border:none;border-left:1px solid var(--be-color-border);border-right:1px solid var(--be-color-border);border-radius:0;box-shadow:none;background:var(--be-color-bg);color:var(--be-color-text);font-size:11px;font-weight:600;font-variant-numeric:tabular-nums;text-align:center;line-height:24px;-moz-appearance:textfield}.clean-tags-body .quick-stepper input.stepper-input[type=number][data-v-ef7ab996]::-webkit-inner-spin-button,.clean-tags-body .quick-stepper input.stepper-input[type=number][data-v-ef7ab996]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}.clean-tags-body .quick-stepper input.stepper-input[type=number][data-v-ef7ab996]:focus{border-color:var(--be-color-primary);box-shadow:none}.clean-tags-body .quick-stepper input.stepper-input[type=number][data-v-ef7ab996]:disabled{background:var(--be-color-bg-secondary);color:var(--be-color-text-muted)}.quick-apply-btn[data-v-ef7ab996]{height:26px;padding:0 8px;font-size:11px;background:#eff6ff;border-color:#bfdbfe;color:#2563eb}.quick-apply-btn[data-v-ef7ab996]:hover:not(:disabled){background:#dbeafe;border-color:#93c5fd;color:#1d4ed8;transform:none}.quick-apply-btn[data-v-ef7ab996]:active:not(:disabled){background:#bfdbfe;transform:none}.quick-bulk-actions[data-v-ef7ab996]{display:inline-flex;align-items:center;gap:2px;margin-left:auto}.bulk-btn[data-v-ef7ab996]{height:24px;padding:0 7px;font-size:11px}.bulk-btn[data-v-ef7ab996]:hover:not(:disabled),.bulk-btn[data-v-ef7ab996]:active:not(:disabled){transform:none}.heat-status-block[data-v-ef7ab996]{display:flex;flex-direction:column;gap:4px}.heat-status-row[data-v-ef7ab996]{display:flex;align-items:center;justify-content:space-between;gap:8px}.heat-status-text[data-v-ef7ab996]{display:flex;align-items:center;gap:6px;min-width:0;flex:1;font-size:11px;color:var(--be-color-text-secondary);font-variant-numeric:tabular-nums}.heat-status-msg[data-v-ef7ab996]{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.heat-status-msg strong[data-v-ef7ab996]{font-weight:600;color:var(--be-color-text)}.heat-status-msg.is-muted[data-v-ef7ab996]{color:var(--be-color-text-muted);white-space:normal;line-height:1.35}.refresh-progress-pill[data-v-ef7ab996]{display:inline-flex;align-items:center;height:18px;padding:0 6px;border-radius:var(--be-radius-full);background:#eff6ff;border:1px solid #bfdbfe;color:#2563eb;font-size:10px;font-weight:600;font-variant-numeric:tabular-nums;line-height:1;flex-shrink:0}.heat-refresh-btn[data-v-ef7ab996]{height:24px;padding:0 8px;gap:4px;font-size:11px;flex-shrink:0}.heat-refresh-btn[data-v-ef7ab996]:hover:not(:disabled),.heat-refresh-btn[data-v-ef7ab996]:active:not(:disabled){transform:none}.heat-refresh-btn.is-refreshing[data-v-ef7ab996]:disabled{background:#eff6ff;border-color:#bfdbfe;color:#2563eb;opacity:.9}.btn-icon[data-v-ef7ab996]{display:inline-flex;align-items:center;justify-content:center}.btn-icon.is-spinning[data-v-ef7ab996]{animation:tag-heat-spin-ef7ab996 .9s linear infinite}.refresh-progress-track[data-v-ef7ab996]{width:100%;height:2px;border-radius:var(--be-radius-full);background:#dbeafe;overflow:hidden}.refresh-progress-fill[data-v-ef7ab996]{display:block;height:100%;background:#3b82f6;transition:width .2s ease}.clean-tags-list[data-v-ef7ab996]{display:flex;flex-direction:column;gap:3px;max-height:clamp(160px,38vh,300px);overflow-y:auto;padding:2px;border:1px solid var(--be-color-border-light);border-radius:var(--be-radius);background:var(--be-color-bg-secondary)}.clean-tag-row[data-v-ef7ab996]{position:relative;display:flex;align-items:center;gap:8px;min-height:30px;padding:4px 8px;background:var(--be-color-bg);border:1px solid var(--be-color-border-light);border-radius:var(--be-radius-sm);cursor:pointer;-webkit-user-select:none;user-select:none;transition:background .12s ease,border-color .12s ease}.clean-tag-row[data-v-ef7ab996]:hover{background:var(--be-color-bg-hover);border-color:var(--be-color-border)}.clean-tag-row.is-selected[data-v-ef7ab996]{background:#fef2f2;border-color:#fecaca}.clean-tag-row.is-selected[data-v-ef7ab996]:hover{background:#fee2e2;border-color:#fca5a5}.clean-tag-row.is-disabled[data-v-ef7ab996]{cursor:not-allowed;opacity:.7}.row-checkbox-input[data-v-ef7ab996]{position:absolute;opacity:0;width:1px;height:1px;margin:0;pointer-events:none}.row-checkbox[data-v-ef7ab996]{display:inline-flex;align-items:center;justify-content:center;width:15px;height:15px;border-radius:4px;border:1.5px solid var(--be-color-gray-300);background:var(--be-color-bg);color:#fff;flex-shrink:0;transition:background .12s ease,border-color .12s ease,box-shadow .12s ease}.clean-tag-row:hover .row-checkbox[data-v-ef7ab996]{border-color:var(--be-color-gray-400)}.clean-tag-row.is-selected .row-checkbox[data-v-ef7ab996]{background:var(--be-color-danger);border-color:var(--be-color-danger)}.row-checkbox-input:focus-visible+.row-checkbox[data-v-ef7ab996]{border-color:var(--be-color-primary);box-shadow:0 0 0 3px #3b82f633}.row-checkbox-check[data-v-ef7ab996]{display:inline-flex;align-items:center;justify-content:center}.row-main[data-v-ef7ab996]{display:flex;align-items:center;gap:6px;flex:1;min-width:0}.row-tag-text[data-v-ef7ab996]{font-size:12px;color:var(--be-color-text);line-height:1.35;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}.clean-tag-row.is-selected .row-tag-text[data-v-ef7ab996]{color:#991b1b}.tag-protected-pill[data-v-ef7ab996]{display:inline-flex;align-items:center;flex-shrink:0;height:16px;padding:0 5px;border-radius:var(--be-radius-full);background:#eff6ff;border:1px solid #bfdbfe;color:#2563eb;font-size:9.5px;font-weight:500;line-height:1;white-space:nowrap}.tag-heat[data-v-ef7ab996]{display:inline-flex;align-items:center;gap:3px;flex-shrink:0;height:16px;padding:0 5px;border-radius:5px;font-size:10px;font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:-.01em;line-height:1;background:#dbeafe;color:#1d4ed8;animation:tag-heat-in-ef7ab996 .18s ease-out}.tag-heat[data-level=hot][data-v-ef7ab996]{background:#2563eb;color:#fff}.tag-heat[data-level=warm][data-v-ef7ab996]{background:#dbeafe;color:#1d4ed8}.tag-heat[data-level=cold][data-v-ef7ab996]{background:#e2e8f0;color:#475569;font-weight:500}.tag-heat[data-level=none][data-v-ef7ab996]{background:#f3f4f6;border:1px dashed #cbd5e1;color:#6b7280;font-weight:500}.tag-heat[data-level=unknown][data-v-ef7ab996]{background:transparent;border:1px dashed #d1d5db;color:#9ca3af;font-weight:500}.tag-heat[data-stale][data-v-ef7ab996]{opacity:.65}.tag-heat[data-stale][data-v-ef7ab996]:before{content:"";width:4px;height:4px;border-radius:50%;background:currentColor;opacity:.7;flex-shrink:0}.tag-capacity[data-v-ef7ab996]{display:flex;flex-direction:column;gap:5px;padding:6px 8px;background:var(--be-color-bg);border:1px solid var(--be-color-border);border-radius:var(--be-radius-sm);transition:background .15s ease,border-color .15s ease}.tag-capacity.is-overflow[data-v-ef7ab996]{background:#fffbeb;border-color:#fde68a}.tag-capacity-row[data-v-ef7ab996]{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}.tag-capacity-metrics[data-v-ef7ab996]{display:flex;align-items:center;flex-wrap:wrap;gap:4px;font-size:11px;line-height:1.4;color:var(--be-color-text-secondary);font-variant-numeric:tabular-nums}.capacity-metric[data-v-ef7ab996]{display:inline-flex;align-items:center;gap:3px;white-space:nowrap}.capacity-metric strong[data-v-ef7ab996]{font-weight:600;color:var(--be-color-text)}.capacity-sep[data-v-ef7ab996]{color:var(--be-color-gray-300)}.tag-capacity.is-overflow .capacity-sep[data-v-ef7ab996]{color:#d97706;opacity:.45}.capacity-dot[data-v-ef7ab996]{width:6px;height:6px;border-radius:50%;flex-shrink:0}.capacity-dot--existing[data-v-ef7ab996]{background:#94a3b8}.tag-capacity.is-overflow .capacity-dot--existing[data-v-ef7ab996]{background:#f59e0b}.capacity-dot--removing[data-v-ef7ab996]{background:#ef4444}.capacity-warning-pill[data-v-ef7ab996]{display:inline-flex;align-items:center;height:16px;padding:0 6px;border-radius:var(--be-radius-full);background:#fef3c7;border:1px solid #fcd34d;color:#b45309;font-size:10px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;flex-shrink:0}.tag-capacity-bar[data-v-ef7ab996]{display:flex;width:100%;height:4px;border-radius:var(--be-radius-full);background:#e5e7eb;overflow:hidden}.tag-capacity.is-overflow .tag-capacity-bar[data-v-ef7ab996]{background:#fde68a}.tag-capacity-segment[data-v-ef7ab996]{height:100%;transition:width .2s ease}.tag-capacity-segment--existing[data-v-ef7ab996]{background:#94a3b8}.tag-capacity.is-overflow .tag-capacity-segment--existing[data-v-ef7ab996]{background:#f59e0b}.tag-capacity-segment--existing+.tag-capacity-segment--removing[data-v-ef7ab996]{box-shadow:inset 1px 0 #fff}.tag-capacity-segment--removing[data-v-ef7ab996]{background:#fca5a5}.clean-modal-footer[data-v-ef7ab996]{width:100%;display:flex;flex-direction:column;gap:8px}.footer-action-row[data-v-ef7ab996]{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.footer-hint[data-v-ef7ab996]{display:inline-flex;align-items:flex-start;gap:4px;flex:1 1 140px;min-width:0;font-size:10.5px;line-height:1.35;color:var(--be-color-text-secondary)}.footer-hint-icon[data-v-ef7ab996]{display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;color:var(--be-color-text-muted)}.footer-actions[data-v-ef7ab996]{display:inline-flex;align-items:center;gap:8px;margin-left:auto;flex-shrink:0}@keyframes tag-heat-spin-ef7ab996{to{transform:rotate(360deg)}}@keyframes tag-heat-in-ef7ab996{0%{opacity:0}to{opacity:1}}@media (prefers-reduced-motion: reduce){.btn-icon.is-spinning[data-v-ef7ab996],.tag-heat[data-v-ef7ab996]{animation:none}.clean-tag-row[data-v-ef7ab996],.row-checkbox[data-v-ef7ab996],.tag-capacity[data-v-ef7ab996],.tag-capacity-segment[data-v-ef7ab996],.refresh-progress-fill[data-v-ef7ab996]{transition:none}}.tag-modal-toolbar[data-v-d65fddb8]{display:flex;align-items:center;gap:6px}.heat-sort-btn[data-v-d65fddb8]{height:32px;padding:0 10px;gap:5px;font-size:11px;font-weight:500;background:var(--be-color-bg);color:var(--be-color-gray-600);border:1px solid var(--be-color-gray-300)}.heat-sort-btn[data-v-d65fddb8]:hover:not(:disabled){background:var(--be-color-bg-secondary);border-color:var(--be-color-gray-400);color:var(--be-color-gray-800);transform:none}.heat-sort-btn[data-v-d65fddb8]:active:not(:disabled){background:var(--be-color-gray-100);transform:none}.heat-sort-btn.is-active[data-v-d65fddb8]{background:#eff6ff;color:#2563eb;border-color:#93c5fd;font-weight:600}.heat-sort-btn.is-active[data-v-d65fddb8]:hover:not(:disabled){background:#dbeafe;border-color:#60a5fa;color:#1d4ed8}.sort-icon[data-v-d65fddb8]{display:inline-flex;flex-direction:column;justify-content:center;gap:2px;width:11px;height:11px;flex-shrink:0}.sort-icon>span[data-v-d65fddb8]{display:block;height:1.5px;border-radius:1px;background:currentColor}.sort-icon>span[data-v-d65fddb8]:nth-child(1){width:11px}.sort-icon>span[data-v-d65fddb8]:nth-child(2){width:7.5px}.sort-icon>span[data-v-d65fddb8]:nth-child(3){width:4px}.tag-modal-meta[data-v-d65fddb8]{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11px;color:var(--be-color-text-secondary);font-variant-numeric:tabular-nums}.tag-modal-meta strong[data-v-d65fddb8]{color:var(--be-color-text);font-weight:600}.tag-modal-count[data-v-d65fddb8]{flex-shrink:0;color:var(--be-color-text-muted)}.tag-select-list[data-v-d65fddb8]{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;max-height:400px;overflow-y:auto;padding:2px}.tag-select-card[data-v-d65fddb8]{display:flex;flex-direction:column;align-items:flex-start;gap:5px;width:100%;min-width:0;padding:8px 9px;text-align:left;background:var(--be-color-bg);border:1px solid var(--be-color-border);border-radius:var(--be-radius);cursor:pointer;font-family:inherit;transition:background var(--be-transition-normal),border-color var(--be-transition-normal)}.tag-select-card[data-v-d65fddb8]:hover{background:var(--be-color-bg-hover);border-color:var(--be-color-border-hover)}.tag-select-card[data-v-d65fddb8]:focus{outline:none}.tag-select-card[data-v-d65fddb8]:focus-visible{border-color:var(--be-color-primary);box-shadow:0 0 0 3px #3b82f633}.tag-select-card.is-selected[data-v-d65fddb8]{background:#3b82f614;border-color:#3b82f673}.tag-select-card.is-selected[data-v-d65fddb8]:hover{background:#3b82f61f}.tag-select-card__header[data-v-d65fddb8]{display:flex;align-items:center;justify-content:space-between;gap:6px;width:100%;min-width:0}.tag-select-card__name[data-v-d65fddb8]{font-size:12px;font-weight:600;color:var(--be-color-text);line-height:1.35;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}.tag-select-card__check[data-v-d65fddb8]{display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;color:#2563eb}.tag-select-card__tags[data-v-d65fddb8]{display:flex;flex-wrap:wrap;gap:3px 4px;width:100%}.empty-hint[data-v-d65fddb8]{padding:40px 20px;text-align:center;color:#9ca3af;font-size:13px}.tag-badge-preview[data-v-d65fddb8]{display:inline-flex;align-items:center;gap:4px;max-width:100%;padding:2px 6px;background:#eff6ff;border:1px solid #bfdbfe;border-radius:8px;font-size:10px;color:#2563eb;line-height:14px;white-space:nowrap;transition:background .15s ease,border-color .15s ease,color .15s ease}.tag-badge-preview.has-heat[data-v-d65fddb8]{padding:2px 3px 2px 6px}.tag-text[data-v-d65fddb8]{min-width:0;overflow:hidden;text-overflow:ellipsis}.tag-heat[data-v-d65fddb8]{display:inline-flex;align-items:center;gap:3px;flex-shrink:0;height:14px;padding:0 4px;border-radius:5px;font-size:9.5px;font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:-.01em;line-height:1;background:#dbeafe;color:#1d4ed8;animation:tag-heat-in-d65fddb8 .18s ease-out}.tag-badge-preview[data-level=hot][data-v-d65fddb8]{background:#eff6ff;border-color:#93c5fd;color:#1d4ed8}.tag-badge-preview[data-level=hot] .tag-heat[data-v-d65fddb8]{background:#2563eb;color:#fff}.tag-badge-preview[data-level=warm][data-v-d65fddb8]{background:#eff6ff;border-color:#bfdbfe;color:#2563eb}.tag-badge-preview[data-level=cold][data-v-d65fddb8]{background:#f8fafc;border-color:#cbd5e1;color:#3b82f6}.tag-badge-preview[data-level=cold] .tag-heat[data-v-d65fddb8]{background:#e2e8f0;color:#475569;font-weight:500}.tag-badge-preview[data-level=none][data-v-d65fddb8]{background:#f9fafb;border-style:dashed;border-color:#cbd5e1;color:#6b7280}.tag-badge-preview[data-level=none] .tag-heat[data-v-d65fddb8]{background:#f3f4f6;color:#6b7280;font-weight:500}.tag-heat[data-stale][data-v-d65fddb8]{opacity:.65}.tag-heat[data-stale][data-v-d65fddb8]:before{content:"";width:4px;height:4px;border-radius:50%;background:currentColor;opacity:.7;flex-shrink:0}@keyframes tag-heat-in-d65fddb8{0%{opacity:0}to{opacity:1}}@media (prefers-reduced-motion: reduce){.tag-heat[data-v-d65fddb8]{animation:none}.tag-select-card[data-v-d65fddb8],.tag-badge-preview[data-v-d65fddb8]{transition:none}}.btn-icon[data-v-891738da]{display:inline-flex;align-items:center;justify-content:center}.refresh-progress[data-v-891738da]{display:inline-flex;align-items:center;height:20px;padding:0 6px;border-radius:var(--be-radius-full);background:#eff6ff;border:1px solid #bfdbfe;color:#2563eb;font-size:10px;font-weight:600;font-variant-numeric:tabular-nums;line-height:1;white-space:nowrap}.more-actions-btn[data-v-891738da]{position:relative}.more-attention-dot[data-v-891738da]{position:absolute;top:4px;right:4px;width:5px;height:5px;border-radius:50%;background:#f59e0b;box-shadow:0 0 0 1.5px #fff}.unmatched-models-strip[data-v-891738da]{display:flex;flex-direction:column;gap:5px;margin-top:6px;padding:6px 8px;background:#fffbeb;border:1px solid #fde68a;border-radius:var(--be-radius-sm)}.unmatched-models-label[data-v-891738da]{display:flex;align-items:center;gap:5px;font-size:10.5px;color:#92400e;line-height:1.4}.unmatched-models-label strong[data-v-891738da]{font-weight:600;font-variant-numeric:tabular-nums}.unmatched-dot[data-v-891738da]{width:6px;height:6px;border-radius:50%;background:#f59e0b;flex-shrink:0}.unmatched-models-pills[data-v-891738da]{display:flex;flex-wrap:wrap;align-items:center;gap:4px}.unmatched-model-pill[data-v-891738da]{display:inline-flex;align-items:center;gap:3px;max-width:150px;padding:2px 7px;border-radius:var(--be-radius-full);border:1px solid #fcd34d;background:#fff;color:#b45309;font-size:10px;font-weight:500;line-height:1.3;cursor:pointer;transition:background .15s ease,border-color .15s ease,color .15s ease}.unmatched-model-pill[data-v-891738da]:hover:not(:disabled){background:#fef3c7;border-color:#f59e0b;color:#92400e}.unmatched-model-pill[data-v-891738da]:disabled{opacity:.55;cursor:not-allowed}.unmatched-model-pill--more[data-v-891738da]{padding:2px 6px;font-weight:600;font-variant-numeric:tabular-nums}.unmatched-model-name[data-v-891738da]{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tags-empty-state[data-v-891738da]{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;font-size:11.5px;line-height:1.5}.empty-probe-link[data-v-891738da]{display:inline-flex;align-items:center;gap:3px;padding:1px 6px;border-radius:var(--be-radius-sm);border:1px solid #bfdbfe;background:#eff6ff;color:#2563eb;font-size:10.5px;font-weight:500;line-height:1.35;white-space:nowrap;cursor:pointer;transition:background .15s ease,border-color .15s ease,color .15s ease}.empty-probe-link[data-v-891738da]:hover:not(:disabled){background:#dbeafe;border-color:#93c5fd;color:#1d4ed8}.empty-probe-link[data-v-891738da]:disabled{opacity:.55;cursor:not-allowed}.empty-probe-link[data-v-891738da]:focus{outline:none}.empty-probe-link[data-v-891738da]:focus-visible{box-shadow:0 0 0 2px #3b82f64d}.tag-badges-wrapper[data-v-891738da]{display:flex;flex-wrap:wrap;gap:4px}.tag-badge[data-v-891738da]{display:inline-flex;align-items:center;gap:4px;max-width:100%;padding:2px 6px;background:#eff6ff;border:1px solid #bfdbfe;border-radius:8px;font-size:10px;color:#2563eb;line-height:14px;white-space:nowrap;transition:background .15s ease,border-color .15s ease,color .15s ease}.tag-badge.has-heat[data-v-891738da]{padding:2px 3px 2px 6px}.tag-badge[data-v-891738da]:hover{background:#dbeafe;border-color:#93c5fd}.tag-text[data-v-891738da]{min-width:0;overflow:hidden;text-overflow:ellipsis}.tag-heat[data-v-891738da]{display:inline-flex;align-items:center;gap:3px;flex-shrink:0;height:14px;padding:0 4px;border-radius:5px;font-size:9.5px;font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:-.01em;line-height:1;background:#dbeafe;color:#1d4ed8;animation:tag-heat-in-891738da .18s ease-out}.tag-badge[data-level=hot][data-v-891738da]{background:#eff6ff;border-color:#93c5fd;color:#1d4ed8}.tag-badge[data-level=hot][data-v-891738da]:hover{background:#dbeafe;border-color:#60a5fa}.tag-badge[data-level=hot] .tag-heat[data-v-891738da]{background:#2563eb;color:#fff}.tag-badge[data-level=warm][data-v-891738da]{background:#eff6ff;border-color:#bfdbfe;color:#2563eb}.tag-badge[data-level=warm]:hover .tag-heat[data-v-891738da]{background:#bfdbfe}.tag-badge[data-level=cold][data-v-891738da]{background:#f8fafc;border-color:#cbd5e1;color:#3b82f6}.tag-badge[data-level=cold][data-v-891738da]:hover{background:#f1f5f9;border-color:#94a3b8}.tag-badge[data-level=cold] .tag-heat[data-v-891738da]{background:#e2e8f0;color:#475569;font-weight:500}.tag-badge[data-level=none][data-v-891738da]{background:#f9fafb;border-style:dashed;border-color:#cbd5e1;color:#6b7280}.tag-badge[data-level=none][data-v-891738da]:hover{background:#f3f4f6;border-color:#9ca3af}.tag-badge[data-level=none] .tag-heat[data-v-891738da]{background:#f3f4f6;color:#6b7280;font-weight:500}.tag-heat[data-stale][data-v-891738da]{opacity:.65}.tag-heat[data-stale][data-v-891738da]:before{content:"";width:4px;height:4px;border-radius:50%;background:currentColor;opacity:.7;flex-shrink:0}.tag-capacity[data-v-891738da]{display:flex;flex-direction:column;gap:5px;margin-top:6px;padding:6px 8px;background:var(--be-color-bg-secondary);border:1px solid var(--be-color-border-light);border-radius:var(--be-radius-sm);transition:background .15s ease,border-color .15s ease}.tag-capacity.is-overflow[data-v-891738da],.tag-capacity.is-near-limit[data-v-891738da]{background:#fffbeb;border-color:#fde68a}.tag-capacity-row[data-v-891738da]{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}.tag-capacity-metrics[data-v-891738da]{display:flex;align-items:center;flex-wrap:wrap;gap:4px;font-size:11px;line-height:1.4;color:var(--be-color-text-secondary);font-variant-numeric:tabular-nums}.capacity-metric[data-v-891738da]{display:inline-flex;align-items:center;gap:3px;white-space:nowrap}.capacity-metric strong[data-v-891738da]{font-weight:600;color:var(--be-color-text)}.capacity-sep[data-v-891738da]{color:var(--be-color-gray-300)}.tag-capacity.is-overflow .capacity-sep[data-v-891738da]{color:#d97706;opacity:.45}.capacity-dot[data-v-891738da]{width:6px;height:6px;border-radius:50%;flex-shrink:0}.capacity-dot--existing[data-v-891738da]{background:#94a3b8}.capacity-dot--add[data-v-891738da]{background:#3b82f6}.tag-capacity.is-overflow .capacity-dot--add[data-v-891738da]{background:#f59e0b}.capacity-overflow-pill[data-v-891738da]{display:inline-flex;align-items:center;height:16px;padding:0 6px;border-radius:var(--be-radius-full);background:#fef3c7;border:1px solid #fcd34d;color:#b45309;font-size:10px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;flex-shrink:0}.tag-capacity-bar[data-v-891738da]{display:flex;width:100%;height:4px;border-radius:var(--be-radius-full);background:#e5e7eb;overflow:hidden}.tag-capacity.is-overflow .tag-capacity-bar[data-v-891738da]{background:#fde68a}.tag-capacity-segment[data-v-891738da]{height:100%;transition:width .2s ease}.tag-capacity-segment--existing[data-v-891738da]{background:#94a3b8}.tag-capacity-segment--existing+.tag-capacity-segment--add[data-v-891738da]{box-shadow:inset 1px 0 #fff}.tag-capacity-segment--add[data-v-891738da]{background:#3b82f6}.tag-capacity.is-overflow .tag-capacity-segment--add[data-v-891738da]{background:#f59e0b}.tag-capacity-warning[data-v-891738da]{display:flex;align-items:flex-start;gap:5px;padding-top:2px;font-size:10.5px;line-height:1.5;color:#92400e}.warning-icon[data-v-891738da]{display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:2px;color:#d97706}.warning-body[data-v-891738da]{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;flex:1;min-width:0}.capacity-clean-link[data-v-891738da]{display:inline-flex;align-items:center;gap:3px;padding:1px 6px;border-radius:var(--be-radius-sm);border:1px solid #fcd34d;background:#fff;color:#b45309;font-size:10px;font-weight:600;line-height:1.35;white-space:nowrap;cursor:pointer;transition:background .15s ease,border-color .15s ease,color .15s ease}.capacity-clean-link[data-v-891738da]:hover{background:#fef3c7;border-color:#f59e0b;color:#92400e}.capacity-clean-link[data-v-891738da]:focus{outline:none}.capacity-clean-link[data-v-891738da]:focus-visible{box-shadow:0 0 0 2px #f59e0b59}@keyframes tag-heat-spin-891738da{to{transform:rotate(360deg)}}@keyframes tag-heat-in-891738da{0%{opacity:0}to{opacity:1}}@media (prefers-reduced-motion: reduce){.btn-icon.is-spinning[data-v-891738da],.tag-heat[data-v-891738da]{animation:none}.tag-badge[data-v-891738da],.tag-capacity[data-v-891738da],.tag-capacity-segment[data-v-891738da],.capacity-clean-link[data-v-891738da],.empty-probe-link[data-v-891738da]{transition:none}}.empty-hint[data-v-dc0a1c56]{padding:var(--be-space-md);text-align:center;color:var(--be-color-text-secondary);font-size:var(--be-font-size-md);background:var(--be-color-bg-secondary);border-radius:var(--be-radius)}.item-cards-grid[data-v-dc0a1c56]{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:4px}.item-cards-grid.single-item[data-v-dc0a1c56]{grid-template-columns:1fr}.item-card[data-v-dc0a1c56]{display:flex;flex-direction:column;background:var(--be-color-bg);border:1px solid var(--be-color-border);border-radius:var(--be-radius-md);overflow:hidden}.item-card-header[data-v-dc0a1c56]{display:flex;align-items:center;justify-content:space-between;padding:6px 8px;background:var(--be-color-bg-secondary);border-bottom:1px solid var(--be-color-border);gap:4px}.item-card-title[data-v-dc0a1c56]{flex:1;font-size:11px;font-weight:600;color:var(--be-color-text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.item-card-title.is-missing[data-v-dc0a1c56]{color:var(--be-color-danger, #ef4444);font-style:italic;font-weight:500}.item-card-delete-btn[data-v-dc0a1c56]{flex-shrink:0;width:16px;height:16px;padding:0;display:flex;align-items:center;justify-content:center;background:transparent;border:none;border-radius:50%;color:var(--be-color-text-secondary);cursor:pointer;opacity:.6}.item-card-delete-btn[data-v-dc0a1c56]:hover{opacity:1;background:var(--be-color-bg-hover)}.item-card-delete-btn[data-v-dc0a1c56]:focus{outline:none;box-shadow:0 0 0 3px #6b728033}.item-card-delete-btn[data-v-dc0a1c56]:focus:not(:focus-visible){box-shadow:none}.item-card-content[data-v-dc0a1c56]{padding:6px 8px}.item-list-container[data-v-dc0a1c56]{display:flex;flex-wrap:wrap;gap:4px;align-items:center}.item-tag[data-v-dc0a1c56]{display:inline-flex;align-items:center;gap:var(--be-space-xs);padding:4px 8px;background:var(--be-color-bg-secondary);border:1px solid var(--be-color-border);border-radius:var(--be-radius-sm);font-size:var(--be-font-size-xs);color:var(--be-color-text);font-weight:500;transition:var(--be-transition-normal)}.item-tag-text[data-v-dc0a1c56]{max-width:100px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.item-tag-remove[data-v-dc0a1c56]{flex-shrink:0;width:16px;height:16px;padding:0;display:flex;align-items:center;justify-content:center;background:transparent;border:none;border-radius:50%;color:var(--be-color-text-secondary);cursor:pointer;transition:var(--be-transition-normal)}.item-tag-remove[data-v-dc0a1c56]:hover{background:var(--be-color-danger);color:#fff}.item-tag-remove[data-v-dc0a1c56]:focus{outline:none;box-shadow:0 0 0 2px #3b82f64d}.item-tag-remove[data-v-dc0a1c56]:focus:not(:focus-visible){box-shadow:none}.item-add-btn[data-v-dc0a1c56]{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;padding:0;background:var(--be-color-bg);border:1px dashed var(--be-color-border);border-radius:var(--be-radius-sm);color:var(--be-color-text-secondary);cursor:pointer;transition:var(--be-transition-normal)}.item-add-btn[data-v-dc0a1c56]:hover{border-style:solid;border-color:var(--be-color-primary);color:var(--be-color-primary);background:var(--be-color-bg-secondary)}.item-add-btn[data-v-dc0a1c56]:focus{outline:none;box-shadow:0 0 0 3px #3b82f633}.item-add-btn[data-v-dc0a1c56]:focus:not(:focus-visible){box-shadow:none}.item-add-text[data-v-dc0a1c56]{white-space:nowrap}.common-file-tag[data-v-dc0a1c56]{display:inline-flex;align-items:center;gap:4px;padding:2px 4px 2px 6px;background:var(--be-color-bg);border:1px solid var(--be-color-border);border-radius:4px;font-size:var(--be-font-size-xs);line-height:1.2;transition:var(--be-transition-normal)}.common-file-tag.is-missing[data-v-dc0a1c56]{background:#ef444414;border-color:#ef444459;color:var(--be-color-danger, #ef4444);font-style:italic}.common-file-tag-text[data-v-dc0a1c56]{max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.common-file-remove[data-v-dc0a1c56]{flex-shrink:0;width:14px;height:14px;padding:0;display:flex;align-items:center;justify-content:center;background:transparent;border:none;border-radius:50%;color:inherit;cursor:pointer;opacity:.6;transition:var(--be-transition-normal)}.common-file-remove[data-v-dc0a1c56]:hover{opacity:1;background:#ef444426}.common-file-remove[data-v-dc0a1c56]:focus{outline:none;box-shadow:0 0 0 2px #3b82f64d}.common-file-remove[data-v-dc0a1c56]:focus:not(:focus-visible){box-shadow:none}.booth-enhancer-lock-icon{position:absolute;right:8px;top:50%;transform:translateY(-50%);color:#999;cursor:help;z-index:10}.booth-enhancer-lock-icon svg{display:block}.empty-state[data-v-ad3172a3]{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;padding:var(--be-space-xl);text-align:center;gap:var(--be-space-md)}.empty-icon-wrap[data-v-ad3172a3]{display:inline-flex;align-items:center;justify-content:center;width:72px;height:72px;border-radius:50%;margin-bottom:var(--be-space-xs)}.empty-icon-wrap--primary[data-v-ad3172a3]{background:#3b82f614;color:var(--be-color-primary);box-shadow:0 0 0 6px #3b82f60a}.empty-icon-wrap--warning[data-v-ad3172a3]{background:#f59e0b1a;color:var(--be-color-warning);box-shadow:0 0 0 6px #f59e0b0d}.empty-title[data-v-ad3172a3]{font-size:var(--be-font-size-xl);font-weight:600;color:var(--be-color-text);letter-spacing:-.01em}.empty-subtitle[data-v-ad3172a3]{margin:0;font-size:var(--be-font-size-md);line-height:1.55;color:var(--be-color-text-secondary);max-width:360px}.empty-cta[data-v-ad3172a3]{margin-top:var(--be-space-xs);gap:6px}.edit-tab[data-v-ad3172a3]{display:flex;flex-direction:column;height:100%;position:relative}.edit-tab-toolbar[data-v-ad3172a3]{display:flex;align-items:center;gap:8px;padding:8px 12px;background:#f8fafc;border-bottom:1px solid #e5e7eb;flex-shrink:0}.edit-tab-toolbar .booth-btn[data-v-ad3172a3]{gap:4px}.toolbar-badge[data-v-ad3172a3]{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:var(--be-color-primary);color:#fff;font-size:11px;font-weight:600;line-height:1}.toolbar-badge--sale[data-v-ad3172a3]{background:var(--be-color-success)}.edit-tab-scrollable[data-v-ad3172a3]{flex:1;overflow-y:auto;display:flex;flex-direction:column}.item-select-list[data-v-ad3172a3]{max-height:400px;overflow-y:auto}.item-select-btn[data-v-ad3172a3]{width:100%;justify-content:flex-start;padding:var(--be-space-sm)}.item-select-btn[data-v-ad3172a3]:hover{background:var(--be-color-bg-hover)}.modal-message[data-v-ad3172a3]{color:var(--be-color-text-secondary);font-size:13px;line-height:1.6;margin:0;white-space:pre-line} `);
 
 System.addImportMap({ imports: {"vue":"user:vue"} });
 System.set("user:vue", (()=>{const _=Vue;('default' in _)||(_.default=_);return _})());
 
-System.register("./__entry.js", ['./__monkey.entry-BOr6eGP9.js'], (function (exports, module) {
+System.register("./__entry.js", ['./__monkey.entry-BOMcObS0.js'], (function (exports, module) {
 	'use strict';
 	return {
 		setters: [null],
@@ -42,13 +43,13 @@ System.register("./__entry.js", ['./__monkey.entry-BOr6eGP9.js'], (function (exp
 	};
 }));
 
-System.register("./__monkey.entry-BOr6eGP9.js", ['vue'], (function (exports, module) {
+System.register("./__monkey.entry-BOMcObS0.js", ['vue'], (function (exports, module) {
   'use strict';
-  var createApp, ref, watch, defineComponent, defineAsyncComponent, computed, onMounted, onUnmounted, createElementBlock, openBlock, createVNode, createElementVNode, unref, withCtx, createTextVNode, toDisplayString, createBlock, resolveDynamicComponent, createCommentVNode, Fragment, renderList, normalizeClass, renderSlot, Teleport, Transition, normalizeStyle, nextTick;
+  var ref, createApp, watch, defineComponent, defineAsyncComponent, computed, onMounted, onUnmounted, createElementBlock, openBlock, createVNode, createElementVNode, unref, withCtx, createTextVNode, toDisplayString, createBlock, resolveDynamicComponent, createCommentVNode, Fragment, renderList, normalizeClass, renderSlot, Teleport, Transition, normalizeStyle, nextTick;
   return {
     setters: [module => {
-      createApp = module.createApp;
       ref = module.ref;
+      createApp = module.createApp;
       watch = module.watch;
       defineComponent = module.defineComponent;
       defineAsyncComponent = module.defineAsyncComponent;
@@ -78,14 +79,27 @@ System.register("./__monkey.entry-BOr6eGP9.js", ['vue'], (function (exports, mod
     execute: (function () {
 
       exports({
-        b: getSelectedDescriptionTemplate,
-        c: getSelectedDiscountTemplate,
-        d: createDefaultItemConfig,
-        e: getSelectedNameTemplate,
-        f: cleanMissingFileIds,
-        g: getSelectedDiscountIndicatorTemplate,
-        h: getStableKey,
-        u: useStorage
+        A: parseTagCount,
+        b: uniqueTags,
+        c: compareTagHeat,
+        d: getTagHeatTitle,
+        f: formatHeat,
+        g: getTagHeat,
+        h: heatLevel,
+        j: getSelectedDiscountIndicatorTemplate,
+        k: getSelectedDescriptionTemplate,
+        l: getSelectedDiscountTemplate,
+        m: createDefaultItemConfig,
+        n: normalizeTag,
+        o: getSelectedNameTemplate,
+        p: cleanMissingFileIds,
+        q: getStableKey,
+        r: refreshTagHeat,
+        s: pickTagsWithinLimit,
+        u: useStorage,
+        v: enqueueTagRequest,
+        x: pickTagsWithinLimitByGroups,
+        z: recordTagHeat
       });
 
       var __defProp = Object.defineProperty;
@@ -232,6 +246,266 @@ System.register("./__monkey.entry-BOr6eGP9.js", ['vue'], (function (exports, mod
           }
         }
       } exports("S", Simulate);
+      var _GM_addValueChangeListener = /* @__PURE__ */ (() => typeof GM_addValueChangeListener != "undefined" ? GM_addValueChangeListener : void 0)();
+      var _GM_deleteValue = /* @__PURE__ */ (() => typeof GM_deleteValue != "undefined" ? GM_deleteValue : void 0)();
+      var _GM_getValue = exports("y", /* @__PURE__ */ (() => typeof GM_getValue != "undefined" ? GM_getValue : void 0)());
+      var _GM_listValues = /* @__PURE__ */ (() => typeof GM_listValues != "undefined" ? GM_listValues : void 0)();
+      var _GM_notification = /* @__PURE__ */ (() => typeof GM_notification != "undefined" ? GM_notification : void 0)();
+      var _GM_registerMenuCommand = /* @__PURE__ */ (() => typeof GM_registerMenuCommand != "undefined" ? GM_registerMenuCommand : void 0)();
+      var _GM_setClipboard = /* @__PURE__ */ (() => typeof GM_setClipboard != "undefined" ? GM_setClipboard : void 0)();
+      var _GM_setValue = exports("D", /* @__PURE__ */ (() => typeof GM_setValue != "undefined" ? GM_setValue : void 0)());
+      var _GM_xmlhttpRequest = exports("B", /* @__PURE__ */ (() => typeof GM_xmlhttpRequest != "undefined" ? GM_xmlhttpRequest : void 0)());
+      const TAG_LIMIT = exports("T", 100);
+      const HOT_HEAT_THRESHOLD = 1e3;
+      const WARM_HEAT_THRESHOLD = 100;
+      const COLD_HEAT_THRESHOLD = 1;
+      const CACHE_KEY = "booth-enhancer-tag-heat-v1";
+      const CACHE_TTL = 24 * 60 * 60 * 1e3;
+      const CACHE_LIMIT = 2e3;
+      const REQUEST_CONCURRENCY = 3;
+      const REQUEST_SPACING = 150;
+      const stored = _GM_getValue(CACHE_KEY, {});
+      const cache = new Map(
+        Object.entries(stored).sort(([, a], [, b]) => a.at - b.at).slice(-CACHE_LIMIT)
+      );
+      const tagHeatVersion = exports("t", ref(0));
+      let unsavedEntries = 0;
+      function normalizeTag(tag) {
+        return tag.trim().normalize("NFKC").toLowerCase();
+      }
+      function uniqueTags(tags) {
+        const unique = /* @__PURE__ */ new Map();
+        for (const tag of tags) {
+          const key = normalizeTag(tag);
+          if (key && !unique.has(key)) unique.set(key, tag.trim());
+        }
+        return [...unique.values()];
+      }
+      function parseTagCount(html) {
+        const page = new DOMParser().parseFromString(html, "text/html");
+        const body = (page.body.textContent ?? "").replace(/\s+/g, " ");
+        const match = body.match(/対象商品\s*([\d,]+)\s*件/) ?? body.match(/通販・ダウンロード商品は\s*([\d,]+)\s*件/) ?? page.title.match(/([\d,]+)点を通販/);
+        if (match) {
+          const count = Number(match[1].replace(/,/g, ""));
+          if (/\d/.test(match[1]) && Number.isSafeInteger(count)) return count;
+        }
+        if (/該当する商品が見つかりません|検索条件に一致する商品が見つかりません/.test(body)) {
+          return 0;
+        }
+        throw new Error("未能识别 BOOTH 搜索结果中的商品数量");
+      }
+      function fetchTagCount(tag) {
+        return new Promise((resolve, reject) => {
+          _GM_xmlhttpRequest({
+            method: "GET",
+            url: "https://booth.pm/ja/items?tags%5B%5D=" + encodeURIComponent(tag),
+            anonymous: true,
+            timeout: 12e3,
+            onload(response) {
+              if (response.status !== 200) {
+                reject(new Error(`HTTP 状态码 ${response.status}`));
+                return;
+              }
+              try {
+                resolve(parseTagCount(response.responseText));
+              } catch (error) {
+                reject(error);
+              }
+            },
+            onerror: () => reject(new Error("网络请求失败")),
+            ontimeout: () => reject(new Error("请求超时")),
+            onabort: () => reject(new Error("请求已取消"))
+          });
+        });
+      }
+      function getTagHeat(tag) {
+        void tagHeatVersion.value;
+        const entry = cache.get(normalizeTag(tag));
+        return entry ? { count: entry.count, stale: Date.now() - entry.at >= CACHE_TTL } : null;
+      }
+      function formatHeat(count) {
+        return count.toLocaleString("en-US");
+      }
+      function heatLevel(count) {
+        if (count >= HOT_HEAT_THRESHOLD) return "hot";
+        if (count >= WARM_HEAT_THRESHOLD) return "warm";
+        if (count >= COLD_HEAT_THRESHOLD) return "cold";
+        return "none";
+      }
+      function getTagHeatTitle(tag) {
+        const heat = getTagHeat(tag);
+        const entry = cache.get(normalizeTag(tag));
+        if (!heat || !entry) return void 0;
+        const minutes = Math.max(0, Math.floor((Date.now() - entry.at) / 6e4));
+        let age = minutes === 0 ? "不到 1 分钟" : `${minutes} 分钟`;
+        if (minutes >= 1440) age = `${Math.floor(minutes / 1440)} 天`;
+        else if (minutes >= 60) age = `${Math.floor(minutes / 60)} 小时`;
+        const description = heat.count === 0 ? "无商品使用该标签（零结果）" : `约 ${formatHeat(heat.count)} 件商品使用该标签`;
+        return `${description}（数据于 ${age}前获取${heat.stale ? "，已过期" : ""}）`;
+      }
+      function saveCache() {
+        if (unsavedEntries === 0) return;
+        _GM_setValue(CACHE_KEY, Object.fromEntries(cache));
+        unsavedEntries = 0;
+      }
+      function cacheCount(key, count) {
+        cache.delete(key);
+        cache.set(key, { count, at: Date.now() });
+        if (cache.size > CACHE_LIMIT) {
+          const oldest = cache.keys().next().value;
+          if (oldest !== void 0) cache.delete(oldest);
+        }
+        tagHeatVersion.value++;
+        unsavedEntries++;
+      }
+      function recordTagHeat(tag, count) {
+        if (!Number.isSafeInteger(count) || count < 0) return;
+        const key = normalizeTag(tag);
+        if (!key) return;
+        cacheCount(key, count);
+        saveCache();
+      }
+      const requests = /* @__PURE__ */ new Map();
+      const queue = [];
+      let running = 0;
+      let startTimer;
+      let nextStart = 0;
+      function drainQueue() {
+        if (running >= REQUEST_CONCURRENCY || queue.length === 0 || startTimer !== void 0) return;
+        startTimer = setTimeout(() => {
+          startTimer = void 0;
+          const run = queue.shift();
+          if (!run) return;
+          running++;
+          nextStart = performance.now() + REQUEST_SPACING;
+          void run().finally(() => {
+            running--;
+            drainQueue();
+          });
+          drainQueue();
+        }, Math.max(0, nextStart - performance.now()));
+      }
+      function requestTagHeat(tag, signal) {
+        const key = normalizeTag(tag);
+        const pending = requests.get(key);
+        if (pending) {
+          pending.signals.add(signal);
+          return pending.promise;
+        }
+        const signals = /* @__PURE__ */ new Set([signal]);
+        const promise = new Promise((resolve, reject) => {
+          queue.push(async () => {
+            try {
+              if ([...signals].every((waiter) => waiter == null ? void 0 : waiter.aborted)) {
+                resolve(false);
+                return;
+              }
+              cacheCount(key, await fetchTagCount(tag));
+              if (unsavedEntries >= 10) saveCache();
+              resolve(true);
+            } catch (error) {
+              reject(error);
+            } finally {
+              requests.delete(key);
+            }
+          });
+          drainQueue();
+        });
+        requests.set(key, { promise, signals });
+        return promise;
+      }
+      async function refreshTagHeat(tags, opts) {
+        var _a;
+        const needsRefresh = (tag) => {
+          var _a2;
+          return (opts == null ? void 0 : opts.force) || ((_a2 = getTagHeat(tag)) == null ? void 0 : _a2.stale) !== false;
+        };
+        const pending = uniqueTags(tags).filter(needsRefresh);
+        const failed = [];
+        let ok = 0;
+        let done = 0;
+        let index = 0;
+        async function worker() {
+          var _a2, _b;
+          while (!((_a2 = opts == null ? void 0 : opts.signal) == null ? void 0 : _a2.aborted) && index < pending.length) {
+            const tag = pending[index++];
+            try {
+              if (needsRefresh(tag) && !await requestTagHeat(tag, opts == null ? void 0 : opts.signal)) return;
+              ok++;
+            } catch {
+              failed.push(tag);
+            }
+            (_b = opts == null ? void 0 : opts.onProgress) == null ? void 0 : _b.call(opts, ++done, pending.length);
+          }
+        }
+        (_a = opts == null ? void 0 : opts.onProgress) == null ? void 0 : _a.call(opts, 0, pending.length);
+        try {
+          await Promise.all(Array.from({ length: Math.min(REQUEST_CONCURRENCY, pending.length) }, worker));
+        } finally {
+          saveCache();
+        }
+        return { ok, failed };
+      }
+      function compareTagHeat(a, b) {
+        var _a, _b;
+        return (((_a = getTagHeat(b)) == null ? void 0 : _a.count) ?? -1) - (((_b = getTagHeat(a)) == null ? void 0 : _b.count) ?? -1);
+      }
+      function pickTagsWithinLimit(tags, existingCount, limit = TAG_LIMIT, protectedTags = []) {
+        const remaining = Math.max(0, limit - existingCount);
+        const unique = uniqueTags(tags);
+        if (unique.length <= remaining) return { picked: unique, dropped: [] };
+        const protectedKeys = new Set(protectedTags.map(normalizeTag));
+        const first = [];
+        const ranked = [];
+        for (const tag of unique) {
+          (protectedKeys.has(normalizeTag(tag)) ? first : ranked).push(tag);
+        }
+        const ordered = [...first, ...ranked.sort(compareTagHeat)];
+        return { picked: ordered.slice(0, remaining), dropped: ordered.slice(remaining) };
+      }
+      function pickTagsWithinLimitByGroups(groups, existingCount, limit = TAG_LIMIT) {
+        const remaining = Math.max(0, limit - existingCount);
+        const allUnique = uniqueTags(groups.flatMap((group) => group.tags));
+        const guaranteedKeys = /* @__PURE__ */ new Set();
+        if (allUnique.length <= remaining) {
+          return { picked: allUnique, dropped: [], guaranteedKeys };
+        }
+        const canonicalTags = new Map(allUnique.map((tag) => [normalizeTag(tag), tag]));
+        const picked = [];
+        for (const { tags, minKeep = 0 } of groups) {
+          if (picked.length >= remaining) break;
+          if (minKeep <= 0) continue;
+          const candidates = uniqueTags(tags).map(normalizeTag).filter((key) => !guaranteedKeys.has(key)).map((key) => canonicalTags.get(key)).sort(compareTagHeat);
+          for (const tag of candidates.slice(0, Math.min(minKeep, remaining - picked.length))) {
+            picked.push(tag);
+            guaranteedKeys.add(normalizeTag(tag));
+          }
+        }
+        const ranked = allUnique.filter((tag) => !guaranteedKeys.has(normalizeTag(tag))).sort(compareTagHeat);
+        const fillCount = remaining - picked.length;
+        return { picked: [...picked, ...ranked.slice(0, fillCount)], dropped: ranked.slice(fillCount), guaranteedKeys };
+      }
+      function enqueueTagRequest(request, signal) {
+        return new Promise((resolve, reject) => {
+          signal.throwIfAborted();
+          const cancel = () => {
+            const index = queue.indexOf(run);
+            if (index !== -1) queue.splice(index, 1);
+            reject(signal.reason);
+          };
+          const run = async () => {
+            signal.removeEventListener("abort", cancel);
+            try {
+              resolve(await request());
+            } catch (error) {
+              reject(error);
+            }
+          };
+          signal.addEventListener("abort", cancel, { once: true });
+          queue.push(run);
+          drainQueue();
+        });
+      }
       class BaseAPI {
         constructor() {
           __publicField(this, "_isReady", false);
@@ -324,6 +598,7 @@ System.register("./__monkey.entry-BOr6eGP9.js", ['vue'], (function (exports, mod
           __publicField(this, "_filesSignature", "");
           __publicField(this, "_filePanelObserver", null);
           __publicField(this, "_globalFilesObserver", null);
+          __publicField(this, "tagInsertQueue", Promise.resolve());
         }
         /**
          * 实时获取 sections（不缓存）
@@ -812,11 +1087,15 @@ System.register("./__monkey.entry-BOr6eGP9.js", ['vue'], (function (exports, mod
         getTagTexts() {
           return this.getTags().map((tag) => tag.text);
         }
+        getTagCount() {
+          return this.getTags().length;
+        }
         /**
          * 检查标签是否存在
          */
         hasTag(tagText) {
-          return this.getTagTexts().includes(tagText);
+          const key = normalizeTag(tagText);
+          return this.getTagTexts().some((tag) => normalizeTag(tag) === key);
         }
         /**
          * 获取标签删除按钮
@@ -894,48 +1173,115 @@ System.register("./__monkey.entry-BOr6eGP9.js", ['vue'], (function (exports, mod
             Simulate.input(variation.priceInput, data.price);
           }
         }
+        getActiveTagInput() {
+          var _a;
+          const input = (_a = this._data.tagElements) == null ? void 0 : _a.input;
+          if (input == null ? void 0 : input.isConnected) return input;
+          return document.querySelector(
+            '#item_tag [role="combobox"] input, #item_tag input[role="combobox"]'
+          );
+        }
+        findTagOption(input, key) {
+          var _a;
+          const roots = /* @__PURE__ */ new Set();
+          const container = input.closest("#item_tag");
+          if (container) roots.add(container);
+          for (const control of /* @__PURE__ */ new Set([input, input.closest('[role="combobox"]')])) {
+            for (const attribute of ["aria-controls", "aria-owns"]) {
+              const ids = ((_a = control == null ? void 0 : control.getAttribute(attribute)) == null ? void 0 : _a.trim().split(/\s+/)) ?? [];
+              for (const id of ids) {
+                const root = document.getElementById(id);
+                if (root) roots.add(root);
+              }
+            }
+          }
+          for (const root of roots) {
+            const options = root.querySelectorAll('[role="option"]');
+            const option = Array.from(options).find((element) => element.getAttribute("aria-disabled") !== "true" && element.getClientRects().length > 0 && normalizeTag(element.textContent ?? "") === key);
+            if (option) return option;
+          }
+        }
+        async insertTag(tag) {
+          const input = this.getActiveTagInput();
+          const key = normalizeTag(tag);
+          if (!input || !key) return false;
+          const start = performance.now();
+          let submitted = false;
+          try {
+            Simulate.input(input, tag.trim());
+            do {
+              if (this.hasTag(tag)) return true;
+              const current = this.getActiveTagInput();
+              if (!submitted && current && normalizeTag(current.value) === key) {
+                const option = this.findTagOption(current, key);
+                if (option) {
+                  option.click();
+                  submitted = true;
+                } else if (performance.now() - start >= 550) {
+                  Simulate.pressEnter(current);
+                  submitted = true;
+                }
+              }
+              await new Promise((resolve) => setTimeout(resolve, 25));
+            } while (performance.now() - start < 3e3);
+            return this.hasTag(tag);
+          } finally {
+            const current = this.getActiveTagInput();
+            if (current == null ? void 0 : current.value) Simulate.input(current, "");
+          }
+        }
         /**
-         * 批量添加 Tags
+         * 批量添加标签，以页面中实际出现的标签为准。
          */
         async addTags(tags) {
-          if (!this._data.tagElements) return;
-          const { input } = this._data.tagElements;
-          for (const tag of tags) {
-            if (this.hasTag(tag)) continue;
-            Simulate.input(input, tag);
-            const enterEvent = new KeyboardEvent("keydown", {
-              key: "Enter",
-              code: "Enter",
-              keyCode: 13,
-              bubbles: true,
-              cancelable: true
-            });
-            input.dispatchEvent(enterEvent);
-            await new Promise((resolve) => setTimeout(resolve, 10));
-          }
+          if (!this._data.tagElements) return { added: [], failed: [...tags], skipped: [] };
+          const added = [];
+          const failed = [];
+          const skipped = [];
+          const batch = this.tagInsertQueue.then(async () => {
+            for (const tag of tags) {
+              if (this.hasTag(tag)) {
+                skipped.push(tag);
+                continue;
+              }
+              try {
+                if (await this.insertTag(tag)) added.push(tag);
+                else failed.push(tag);
+              } catch {
+                (this.hasTag(tag) ? added : failed).push(tag);
+              }
+            }
+          });
+          this.tagInsertQueue = batch.catch(() => {
+          });
+          await batch;
+          return { added, failed, skipped };
         }
         /**
          * 批量移除 Tags
          */
         async removeTags(tags) {
-          if (!this._data.tagElements) return;
-          const tagsToRemove = new Set(tags);
+          if (!this._data.tagElements) return [];
+          const tagsToRemove = new Set(tags.map(normalizeTag));
           const currentTags = this.getTagTexts();
           const indicesToRemove = [];
           currentTags.forEach((tag, index) => {
-            if (tagsToRemove.has(tag)) {
+            if (tagsToRemove.has(normalizeTag(tag))) {
               indicesToRemove.push(index);
             }
           });
-          if (indicesToRemove.length === 0) return;
+          if (indicesToRemove.length === 0) return [];
           const deleteButtons = this.getTagDeleteButtons();
+          const removed = [];
           for (let i = indicesToRemove.length - 1; i >= 0; i--) {
             const index = indicesToRemove[i];
             if (deleteButtons[index]) {
               deleteButtons[index].click();
+              removed.push(currentTags[index]);
               await new Promise((resolve) => setTimeout(resolve, 10));
             }
           }
+          return removed;
         }
         /**
          * 监听商品名变化
@@ -1035,7 +1381,7 @@ System.register("./__monkey.entry-BOr6eGP9.js", ['vue'], (function (exports, mod
          * @param queue 回调队列（注册的回调将按 FIFO 顺序执行）
          * @param timeout 超时时间（毫秒）
          */
-        createQueuedWaitPromise(queue, timeout) {
+        createQueuedWaitPromise(queue2, timeout) {
           return new Promise((resolve) => {
             let settled = false;
             const callback = () => {
@@ -1047,11 +1393,11 @@ System.register("./__monkey.entry-BOr6eGP9.js", ['vue'], (function (exports, mod
             const timer = setTimeout(() => {
               if (settled) return;
               settled = true;
-              const idx = queue.indexOf(callback);
-              if (idx !== -1) queue.splice(idx, 1);
+              const idx = queue2.indexOf(callback);
+              if (idx !== -1) queue2.splice(idx, 1);
               resolve(false);
             }, timeout);
-            queue.push(callback);
+            queue2.push(callback);
           });
         }
         /**
@@ -1835,7 +2181,7 @@ System.register("./__monkey.entry-BOr6eGP9.js", ['vue'], (function (exports, mod
         }
         return target;
       });
-      const ContextMenu = exports("a", /* @__PURE__ */ _export_sfc(_sfc_main$4, [["__scopeId", "data-v-4d60a255"]]));
+      const ContextMenu = exports("e", /* @__PURE__ */ _export_sfc(_sfc_main$4, [["__scopeId", "data-v-4d60a255"]]));
       const _hoisted_1$3 = ["title"];
       const _hoisted_2$3 = ["innerHTML"];
       const _sfc_main$3 = /* @__PURE__ */ defineComponent({
@@ -1919,6 +2265,17 @@ System.register("./__monkey.entry-BOr6eGP9.js", ['vue'], (function (exports, mod
     <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
     <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
   </svg>`,
+        refresh: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <polyline points="23 4 23 10 17 10"></polyline>
+    <polyline points="1 20 1 14 7 14"></polyline>
+    <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+  </svg>`,
+        broom: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <line x1="12" y1="2" x2="12" y2="10"></line>
+    <path d="M7 10h10l3 11H4l3-11z"></path>
+    <line x1="10" y1="17" x2="10" y2="21"></line>
+    <line x1="14" y1="17" x2="14" y2="21"></line>
+  </svg>`,
         // 文件夹
         folderEmpty: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
     <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
@@ -1946,6 +2303,16 @@ System.register("./__monkey.entry-BOr6eGP9.js", ['vue'], (function (exports, mod
         search: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
     <circle cx="11" cy="11" r="8"></circle>
     <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+  </svg>`,
+        radar: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M19.07 4.93A10 10 0 0 0 6.99 3.34"></path>
+    <path d="M4 6h.01"></path>
+    <path d="M2.29 9.62A10 10 0 1 0 21.31 8.35"></path>
+    <path d="M16.24 7.76A6 6 0 1 0 8.23 16.67"></path>
+    <path d="M12 18h.01"></path>
+    <path d="M17.99 11.66A6 6 0 0 1 15.77 16.67"></path>
+    <circle cx="12" cy="12" r="2"></circle>
+    <path d="m13.41 10.59 5.66-5.66"></path>
   </svg>`,
         // 标签
         tag: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -1999,6 +2366,10 @@ System.register("./__monkey.entry-BOr6eGP9.js", ['vue'], (function (exports, mod
         arrowRight: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
     <line x1="5" y1="12" x2="19" y2="12"></line>
     <polyline points="12 5 19 12 12 19"></polyline>
+  </svg>`,
+        link: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
+    <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
   </svg>`
       });
       const _hoisted_1$2 = { class: "modal-container" };
@@ -2107,15 +2478,6 @@ System.register("./__monkey.entry-BOr6eGP9.js", ['vue'], (function (exports, mod
         }
       });
       const Modal = exports("M", /* @__PURE__ */ _export_sfc(_sfc_main$2, [["__scopeId", "data-v-06471afb"]]));
-      var _GM_addValueChangeListener = /* @__PURE__ */ (() => typeof GM_addValueChangeListener != "undefined" ? GM_addValueChangeListener : void 0)();
-      var _GM_deleteValue = /* @__PURE__ */ (() => typeof GM_deleteValue != "undefined" ? GM_deleteValue : void 0)();
-      var _GM_getValue = /* @__PURE__ */ (() => typeof GM_getValue != "undefined" ? GM_getValue : void 0)();
-      var _GM_listValues = /* @__PURE__ */ (() => typeof GM_listValues != "undefined" ? GM_listValues : void 0)();
-      var _GM_notification = /* @__PURE__ */ (() => typeof GM_notification != "undefined" ? GM_notification : void 0)();
-      var _GM_registerMenuCommand = /* @__PURE__ */ (() => typeof GM_registerMenuCommand != "undefined" ? GM_registerMenuCommand : void 0)();
-      var _GM_setClipboard = /* @__PURE__ */ (() => typeof GM_setClipboard != "undefined" ? GM_setClipboard : void 0)();
-      var _GM_setValue = /* @__PURE__ */ (() => typeof GM_setValue != "undefined" ? GM_setValue : void 0)();
-      var _GM_xmlhttpRequest = /* @__PURE__ */ (() => typeof GM_xmlhttpRequest != "undefined" ? GM_xmlhttpRequest : void 0)();
       function createDefaultGlobalTemplates() {
         return {
           nameTemplates: [
@@ -2584,24 +2946,24 @@ System.register("./__monkey.entry-BOr6eGP9.js", ['vue'], (function (exports, mod
          * 没有旧数据时返回 null。
          */
         migrateLegacy() {
-          let stored = null;
+          let stored2 = null;
           try {
-            stored = _GM_getValue(STORAGE_KEY, null);
+            stored2 = _GM_getValue(STORAGE_KEY, null);
           } catch (e) {
             console.error("Failed to read legacy config:", e);
           }
-          if (!stored) return null;
+          if (!stored2) return null;
           try {
-            const parsed = JSON.parse(stored);
+            const parsed = JSON.parse(stored2);
             if ((parsed.schemaVersion ?? 0) < CURRENT_SCHEMA_VERSION) {
-              this.backupRaw(stored, "pre-migration");
+              this.backupRaw(stored2, "pre-migration");
             }
             const data = this.normalize(parsed);
             this.writeAll(data);
             return data;
           } catch (e) {
             console.error("Failed to migrate legacy config, original data backed up:", e);
-            this.backupRaw(stored, "corrupt");
+            this.backupRaw(stored2, "corrupt");
             this.loadRecoveryKey = `${STORAGE_KEY}-corrupt-backup`;
             return null;
           }
@@ -3312,7 +3674,7 @@ System.register("./__monkey.entry-BOr6eGP9.js", ['vue'], (function (exports, mod
           this.show({ message, type: "info", duration });
         }
       }
-      const toast = exports("t", new ToastManager());
+      const toast = exports("a", new ToastManager());
       function useStorage() {
         const storage = ConfigStorage.getInstance();
         return {
@@ -3448,9 +3810,9 @@ System.register("./__monkey.entry-BOr6eGP9.js", ['vue'], (function (exports, mod
         },
         setup(__props) {
           const props = __props;
-          const TagTab = defineAsyncComponent(() => __vitePreload(() => module.import('./TagTab-CNt36rNs-CyNYYZrS.js'), void 0 ));
-          const ItemTab = defineAsyncComponent(() => __vitePreload(() => module.import('./ItemTab-B6BWcZYu-3Y1YAH70.js'), void 0 ));
-          const EditTab = defineAsyncComponent(() => __vitePreload(() => module.import('./EditTab-BOIRUhlP-Cy2tkkQ2.js'), void 0 ));
+          const TagTab = defineAsyncComponent(() => __vitePreload(() => module.import('./TagTab-2AlHFNBy-CgeaXCvX.js'), void 0 ));
+          const ItemTab = defineAsyncComponent(() => __vitePreload(() => module.import('./ItemTab-qOcnCfqz-DP78ULK5.js'), void 0 ));
+          const EditTab = defineAsyncComponent(() => __vitePreload(() => module.import('./EditTab-D1s8kiLL-D_ExOmA1.js'), void 0 ));
           const {
             storage,
             data,
@@ -4124,6 +4486,7 @@ System.register("./__monkey.entry-BOr6eGP9.js", ['vue'], (function (exports, mod
       class TagManager extends PageModule {
         constructor(api) {
           super(api);
+          __publicField(this, "pastingTags", false);
         }
         initialize() {
           this.waitForTagContainer();
@@ -4223,34 +4586,41 @@ System.register("./__monkey.entry-BOr6eGP9.js", ['vue'], (function (exports, mod
          * 从剪贴板粘贴标签
          */
         async pasteTags() {
+          if (this.pastingTags) return;
+          this.pastingTags = true;
           try {
             const text = await navigator.clipboard.readText();
-            const newTags = JSON.parse(text);
-            if (!Array.isArray(newTags) || newTags.length === 0) {
-              throw new Error("无效的标签数据");
-            }
+            const clipboardTags = JSON.parse(text);
+            if (!Array.isArray(clipboardTags)) throw new Error("无效的标签数据");
+            const newTags = clipboardTags.flatMap((tag) => typeof tag === "string" ? [tag.trim()] : []).filter(Boolean);
+            if (!newTags.length) throw new Error("无效的标签数据");
             const tagElements = this.api.tagElements;
             if (!tagElements) throw new Error("找不到标签容器");
-            const { input, container } = tagElements;
-            const existingTags = this.api.getTagTexts();
-            const tagsToAdd = newTags.filter((tag) => !existingTags.includes(tag));
-            if (tagsToAdd.length === 0) {
-              toast.info("所有标签都已存在，无需添加");
-              return;
-            }
-            const progress = this.createProgressTip(container);
+            const existing = new Set(this.api.getTagTexts().map(normalizeTag));
+            const candidates = uniqueTags(newTags).filter((tag) => !existing.has(normalizeTag(tag)));
+            const { picked, dropped } = pickTagsWithinLimit(candidates, this.api.getTagCount());
+            const progress = picked.length ? this.createProgressTip(tagElements.container) : void 0;
+            progress == null ? void 0 : progress.updateProgress(0, picked.length, "正在添加 " + picked.length + " 个标签…");
             try {
-              for (let i = 0; i < tagsToAdd.length; i++) {
-                progress.updateProgress(i + 1, tagsToAdd.length);
-                input.focus();
-                Simulate.input(input, tagsToAdd[i]);
-                await Utils.sleep(1);
-                Simulate.pressEnter(input);
-                await Utils.sleep(1);
+              const { added, failed, skipped } = picked.length ? await this.api.addTags(picked) : { added: [], failed: [], skipped: [] };
+              const duplicates = newTags.length - candidates.length + skipped.length;
+              const parts = [`已添加 ${added.length} 个标签`];
+              if (duplicates > 0) parts.push(`跳过 ${duplicates} 个重复`);
+              if (dropped.length > 0) parts.push(`${dropped.length} 个因 ${TAG_LIMIT} 上限被省略`);
+              const message = parts.join("，");
+              if (failed.length) {
+                progress == null ? void 0 : progress.remove();
+                toast.error(`${message}，${failed.length} 个标签添加失败：${failed.join("、")}`);
+                return;
               }
-              progress.complete(
-                `处理完成！已添加 ${tagsToAdd.length} 个新标签，跳过 ${newTags.length - tagsToAdd.length} 个已存在的标签。`
-              );
+              if (dropped.length) {
+                progress == null ? void 0 : progress.remove();
+                toast.warning(message);
+              } else if (progress) {
+                progress.complete(message);
+              } else {
+                toast.info(message);
+              }
               const pasteBtn = document.querySelector(
                 ".tag-action-buttons button:nth-child(2)"
               );
@@ -4258,7 +4628,7 @@ System.register("./__monkey.entry-BOr6eGP9.js", ['vue'], (function (exports, mod
                 this.flashButtonText(pasteBtn, "已完成");
               }
             } catch (error) {
-              progress.remove();
+              progress == null ? void 0 : progress.remove();
               throw error;
             }
           } catch (error) {
@@ -4267,6 +4637,8 @@ System.register("./__monkey.entry-BOr6eGP9.js", ['vue'], (function (exports, mod
                 "粘贴标签失败：" + (error instanceof Error ? error.message : String(error))
               );
             });
+          } finally {
+            this.pastingTags = false;
           }
         }
         /**
@@ -6445,76 +6817,119 @@ ${errorText}`);
   };
 }));
 
-System.register("./TagTab-CNt36rNs-CyNYYZrS.js", ['vue', './useTreeTab-D4wj6cXg-Cr7vUWQa.js', './__monkey.entry-BOr6eGP9.js'], (function (exports, module) {
+System.register("./TagTab-2AlHFNBy-CgeaXCvX.js", ['vue', './__monkey.entry-BOMcObS0.js', './useTreeTab-B5HeAWtx-DGSC9KUu.js', './ProbeTagsModal-CEVv_wJA-iYc7xnhW.js'], (function (exports, module) {
   'use strict';
-  var defineComponent, computed, createElementBlock, openBlock, createVNode, unref, withCtx, createCommentVNode, createElementVNode, Fragment, renderList, toDisplayString, withModifiers, withDirectives, withKeys, vModelText, createTextVNode, useTreeTab, Tree, tagSearchFilter, _export_sfc, useStorage, withSize, icons, Modal;
+  var defineComponent, computed, ref, onUnmounted, createElementBlock, openBlock, createCommentVNode, createVNode, createElementVNode, unref, createTextVNode, toDisplayString, withCtx, Fragment, renderList, normalizeClass, withModifiers, withDirectives, withKeys, vModelText, _export_sfc, useStorage, tagHeatVersion, getTagHeat, heatLevel, withSize, icons, Modal, toast, uniqueTags, refreshTagHeat, compareTagHeat, getTagHeatTitle, formatHeat, normalizeTag, useTreeTab, Tree, tagSearchFilter, buildKnownModelsFromTrees, ProbeTagsModal, buildTagGroupsForNodes, applyTagsToPage, formatApplyTagsToast;
   return {
     setters: [module => {
       defineComponent = module.defineComponent;
       computed = module.computed;
+      ref = module.ref;
+      onUnmounted = module.onUnmounted;
       createElementBlock = module.createElementBlock;
       openBlock = module.openBlock;
-      createVNode = module.createVNode;
-      unref = module.unref;
-      withCtx = module.withCtx;
       createCommentVNode = module.createCommentVNode;
+      createVNode = module.createVNode;
       createElementVNode = module.createElementVNode;
+      unref = module.unref;
+      createTextVNode = module.createTextVNode;
+      toDisplayString = module.toDisplayString;
+      withCtx = module.withCtx;
       Fragment = module.Fragment;
       renderList = module.renderList;
-      toDisplayString = module.toDisplayString;
+      normalizeClass = module.normalizeClass;
       withModifiers = module.withModifiers;
       withDirectives = module.withDirectives;
       withKeys = module.withKeys;
       vModelText = module.vModelText;
-      createTextVNode = module.createTextVNode;
+    }, module => {
+      _export_sfc = module._;
+      useStorage = module.u;
+      tagHeatVersion = module.t;
+      getTagHeat = module.g;
+      heatLevel = module.h;
+      withSize = module.w;
+      icons = module.i;
+      Modal = module.M;
+      toast = module.a;
+      uniqueTags = module.b;
+      refreshTagHeat = module.r;
+      compareTagHeat = module.c;
+      getTagHeatTitle = module.d;
+      formatHeat = module.f;
+      normalizeTag = module.n;
     }, module => {
       useTreeTab = module.u;
       Tree = module.T;
       tagSearchFilter = module.t;
     }, module => {
-      _export_sfc = module._;
-      useStorage = module.u;
-      withSize = module.w;
-      icons = module.i;
-      Modal = module.M;
+      buildKnownModelsFromTrees = module.b;
+      ProbeTagsModal = module.P;
+      buildTagGroupsForNodes = module.a;
+      applyTagsToPage = module.c;
+      formatApplyTagsToast = module.f;
     }],
     execute: (function () {
 
       const _hoisted_1 = { class: "tag-preset-tab" };
       const _hoisted_2 = {
         key: 0,
+        class: "tag-health-banner"
+      };
+      const _hoisted_3 = { class: "tag-health-left" };
+      const _hoisted_4 = ["innerHTML"];
+      const _hoisted_5 = { class: "tag-health-text" };
+      const _hoisted_6 = ["innerHTML"];
+      const _hoisted_7 = ["aria-label", "onClick"];
+      const _hoisted_8 = ["innerHTML"];
+      const _hoisted_9 = {
+        key: 0,
         class: "tag-custom-content"
       };
-      const _hoisted_3 = { class: "tag-badges-wrapper" };
-      const _hoisted_4 = { class: "tag-text" };
-      const _hoisted_5 = ["onClick"];
-      const _hoisted_6 = ["innerHTML"];
-      const _hoisted_7 = { key: 0 };
-      const _hoisted_8 = { key: 1 };
-      const _hoisted_9 = { class: "form-group" };
-      const _hoisted_10 = { class: "form-group" };
-      const _hoisted_11 = { key: 2 };
-      const _hoisted_12 = { key: 3 };
-      const _hoisted_13 = { class: "modal-message" };
-      const _hoisted_14 = { key: 4 };
-      const _hoisted_15 = {
+      const _hoisted_10 = {
         key: 0,
-        class: "modal-message-with-margin"
+        class: "tag-badges-wrapper"
       };
-      const _hoisted_16 = ["placeholder"];
-      const _hoisted_17 = { key: 5 };
-      const _hoisted_18 = {
-        key: 0,
-        class: "modal-message-with-margin"
+      const _hoisted_11 = ["data-level", "title"];
+      const _hoisted_12 = { class: "tag-text" };
+      const _hoisted_13 = ["data-stale"];
+      const _hoisted_14 = ["onClick"];
+      const _hoisted_15 = ["innerHTML"];
+      const _hoisted_16 = {
+        key: 1,
+        class: "tag-empty-row"
       };
-      const _hoisted_19 = ["placeholder"];
-      const _hoisted_20 = { key: 6 };
-      const _hoisted_21 = { class: "modal-message" };
-      const _hoisted_22 = ["innerHTML"];
-      const _hoisted_23 = ["innerHTML"];
+      const _hoisted_17 = ["onClick"];
+      const _hoisted_18 = ["innerHTML"];
+      const _hoisted_19 = { key: 0 };
+      const _hoisted_20 = { key: 1 };
+      const _hoisted_21 = { class: "form-group" };
+      const _hoisted_22 = { class: "form-group" };
+      const _hoisted_23 = { class: "form-label-row" };
       const _hoisted_24 = ["innerHTML"];
-      const _hoisted_25 = ["innerHTML"];
-      const _hoisted_26 = ["innerHTML"];
+      const _hoisted_25 = { key: 2 };
+      const _hoisted_26 = { key: 3 };
+      const _hoisted_27 = { class: "modal-message" };
+      const _hoisted_28 = { key: 4 };
+      const _hoisted_29 = {
+        key: 0,
+        class: "modal-message-with-margin"
+      };
+      const _hoisted_30 = ["placeholder"];
+      const _hoisted_31 = { key: 5 };
+      const _hoisted_32 = {
+        key: 0,
+        class: "modal-message-with-margin"
+      };
+      const _hoisted_33 = ["placeholder"];
+      const _hoisted_34 = { key: 6 };
+      const _hoisted_35 = { class: "modal-message" };
+      const _hoisted_36 = ["innerHTML"];
+      const _hoisted_37 = ["innerHTML"];
+      const _hoisted_38 = ["innerHTML"];
+      const _hoisted_39 = ["innerHTML"];
+      const _hoisted_40 = ["innerHTML"];
+      const HEAT_REFRESH_LIMIT = 120;
       const _sfc_main = /* @__PURE__ */ defineComponent({
         __name: "TagTab",
         props: {
@@ -6524,6 +6939,91 @@ System.register("./TagTab-CNt36rNs-CyNYYZrS.js", ['vue', './useTreeTab-D4wj6cXg-
           const props = __props;
           const { data, createNode, renameNode } = useStorage();
           const tree = computed(() => data.value.tagTree);
+          const knownModels = computed(() => buildKnownModelsFromTrees(data.value.itemTree, data.value.tagTree));
+          const refreshingNodeHeat = ref(false);
+          let nodeHeatController = null;
+          onUnmounted(() => {
+            nodeHeatController == null ? void 0 : nodeHeatController.abort();
+            nodeHeatController = null;
+          });
+          function getTagHeatMeta(tag) {
+            void tagHeatVersion.value;
+            const heat = getTagHeat(tag);
+            return {
+              count: heat ? formatHeat(heat.count) : void 0,
+              level: heat ? heatLevel(heat.count) : void 0,
+              stale: heat == null ? void 0 : heat.stale,
+              title: getTagHeatTitle(tag)
+            };
+          }
+          const zeroHeatSummary = computed(() => {
+            var _a;
+            void tagHeatVersion.value;
+            let totalRefs = 0;
+            const sampleTags = /* @__PURE__ */ new Set();
+            const affectedNodeIds = [];
+            for (const node of Object.values(tree.value.nodes)) {
+              const tags = (_a = node.data) == null ? void 0 : _a.tags;
+              if (!Array.isArray(tags) || tags.length === 0) continue;
+              let nodeZeroCount = 0;
+              for (const tag of tags) {
+                const heat = getTagHeat(tag);
+                if (heat && heatLevel(heat.count) === "none") {
+                  nodeZeroCount++;
+                  totalRefs++;
+                  sampleTags.add(tag);
+                }
+              }
+              if (nodeZeroCount > 0) {
+                affectedNodeIds.push(node.id);
+              }
+            }
+            return {
+              totalRefs,
+              uniqueTags: Array.from(sampleTags),
+              affectedNodeIds,
+              affectedNodeCount: affectedNodeIds.length
+            };
+          });
+          async function handleCleanZeroHeatTags() {
+            var _a;
+            const summary = zeroHeatSummary.value;
+            if (summary.totalRefs === 0) return;
+            const preview = summary.uniqueTags.slice(0, 8).join("、");
+            const overflow = summary.uniqueTags.length > 8 ? ` 等 ${summary.uniqueTags.length} 个标签` : "";
+            const confirmed = await treeTab.modal.openModal({
+              type: "delete",
+              title: "清理 0 热度标签",
+              formData: {
+                message: `将从 ${summary.affectedNodeCount} 个标签预设中移除 ${summary.totalRefs} 处 0 热度标签：
+${preview}${overflow}
+
+确定继续清理吗？`
+              }
+            });
+            if (!confirmed) return;
+            let removedRefs = 0;
+            let cleanedNodes = 0;
+            for (const nodeId of summary.affectedNodeIds) {
+              const node = tree.value.nodes[nodeId];
+              const tags = (_a = node == null ? void 0 : node.data) == null ? void 0 : _a.tags;
+              if (!node || !Array.isArray(tags)) continue;
+              const kept = tags.filter((tag) => {
+                const heat = getTagHeat(tag);
+                return !(heat && heatLevel(heat.count) === "none");
+              });
+              const diff = tags.length - kept.length;
+              if (diff > 0) {
+                node.data = { tags: kept };
+                node.updatedAt = Date.now();
+                removedRefs += diff;
+                cleanedNodes++;
+              }
+            }
+            if (removedRefs > 0) {
+              toast.success(`已从 ${cleanedNodes} 个预设中清理 ${removedRefs} 处 0 热度标签`);
+            }
+          }
           function hasTags(node) {
             var _a;
             if (!node) return false;
@@ -6565,18 +7065,126 @@ System.register("./TagTab-CNt36rNs-CyNYYZrS.js", ['vue', './useTreeTab-D4wj6cXg-
               });
             }
           }
+          function getTargetNodes(node, selection) {
+            if (selection && selection.length > 0) return selection;
+            return node ? [node] : [];
+          }
+          function collectNodeIdsRecursive(node, result) {
+            if (hasTags(node)) {
+              result.add(node.id);
+            }
+            if (node.children && node.children.length > 0) {
+              node.children.forEach((childId) => {
+                const childNode = tree.value.nodes[childId];
+                if (childNode) {
+                  collectNodeIdsRecursive(childNode, result);
+                }
+              });
+            }
+          }
+          async function applyTagGroupsFromNodeIds(nodeIds) {
+            const groups = buildTagGroupsForNodes(nodeIds, tree.value);
+            if (groups.length === 0) return;
+            const result = await applyTagsToPage(props.api, groups);
+            const notice = formatApplyTagsToast(result);
+            toast[notice.type](notice.message);
+          }
+          async function handleRefreshNodeHeat(nodes) {
+            if (refreshingNodeHeat.value) {
+              toast.info("正在刷新标签热度，请稍候");
+              return;
+            }
+            const allTags = uniqueTags(nodes.flatMap((n) => {
+              var _a;
+              return ((_a = n.data) == null ? void 0 : _a.tags) ?? [];
+            }));
+            if (allTags.length === 0) return;
+            const targets = allTags.slice(0, HEAT_REFRESH_LIMIT);
+            const capped = allTags.length > HEAT_REFRESH_LIMIT;
+            nodeHeatController == null ? void 0 : nodeHeatController.abort();
+            const controller = new AbortController();
+            nodeHeatController = controller;
+            refreshingNodeHeat.value = true;
+            let lastToast = -Infinity;
+            try {
+              const { ok, failed } = await refreshTagHeat(targets, {
+                force: true,
+                signal: controller.signal,
+                onProgress(done, total) {
+                  if (controller.signal.aborted) return;
+                  if (done < total && Date.now() - lastToast >= 3e3) {
+                    lastToast = Date.now();
+                    toast.info(`正在刷新节点标签热度 ${done}/${total}`);
+                  }
+                }
+              });
+              if (controller.signal.aborted) return;
+              const capNote = capped ? `（单次上限 ${HEAT_REFRESH_LIMIT} 个）` : "";
+              if (failed.length) {
+                toast.error(`已刷新 ${ok} 个标签热度，${failed.length} 个失败${capNote}`);
+              } else {
+                toast.success(`已刷新 ${ok} 个标签热度${capNote}`);
+              }
+            } catch {
+              if (!controller.signal.aborted) {
+                toast.error("刷新节点标签热度失败");
+              }
+            } finally {
+              if (nodeHeatController === controller) {
+                nodeHeatController = null;
+                refreshingNodeHeat.value = false;
+              }
+            }
+          }
+          function handleSortNodeTagsByHeat(nodes) {
+            var _a;
+            let sortedNodes = 0;
+            for (const n of nodes) {
+              const tags = (_a = n.data) == null ? void 0 : _a.tags;
+              if (!Array.isArray(tags) || tags.length === 0) continue;
+              n.data = { tags: [...tags].sort(compareTagHeat) };
+              n.updatedAt = Date.now();
+              sortedNodes++;
+            }
+            if (sortedNodes > 0) {
+              toast.success(`已按热度排序 ${sortedNodes} 个预设的标签`);
+            }
+          }
           const customMenuItems = computed(() => [
+            {
+              label: "探测推荐标签",
+              action: (node) => {
+                var _a;
+                if ((_a = node == null ? void 0 : node.data) == null ? void 0 : _a.tags) {
+                  openProbeForNode(node);
+                }
+              },
+              show: (node, selection) => {
+                var _a;
+                return (!selection || selection.length <= 1) && Boolean((_a = node == null ? void 0 : node.data) == null ? void 0 : _a.tags);
+              }
+            },
+            {
+              label: "刷新节点标签热度",
+              action: (node, selection) => {
+                void handleRefreshNodeHeat(getTargetNodes(node, selection));
+              },
+              show: (node, selection) => getTargetNodes(node, selection).some(hasTags)
+            },
+            {
+              label: "按热度排序标签",
+              action: (node, selection) => {
+                handleSortNodeTagsByHeat(getTargetNodes(node, selection));
+              },
+              show: (node, selection) => getTargetNodes(node, selection).some(hasTags),
+              separator: true
+            },
             {
               label: "应用当前节点标签",
               action: (node, selection) => {
-                const tagsToApply = /* @__PURE__ */ new Set();
-                if (selection && selection.length > 0) {
-                  selection.forEach((n) => extractTagsFromNode(n, tagsToApply));
-                } else if (node) {
-                  extractTagsFromNode(node, tagsToApply);
-                }
-                if (tagsToApply.size > 0) {
-                  props.api.addTags(Array.from(tagsToApply));
+                const nodeIds = getTargetNodes(node, selection).filter(hasTags).map((n) => n.id);
+                if (nodeIds.length > 0) {
+                  void applyTagGroupsFromNodeIds(nodeIds);
                 }
               },
               show: (node, selection) => {
@@ -6589,14 +7197,10 @@ System.register("./TagTab-CNt36rNs-CyNYYZrS.js", ['vue', './useTreeTab-D4wj6cXg-
             {
               label: "应用所有标签（递归）",
               action: (node, selection) => {
-                const tagsToApply = /* @__PURE__ */ new Set();
-                if (selection && selection.length > 0) {
-                  selection.forEach((n) => extractTagsRecursive(n, tagsToApply));
-                } else if (node) {
-                  extractTagsRecursive(node, tagsToApply);
-                }
-                if (tagsToApply.size > 0) {
-                  props.api.addTags(Array.from(tagsToApply));
+                const nodeIds = /* @__PURE__ */ new Set();
+                getTargetNodes(node, selection).forEach((n) => collectNodeIdsRecursive(n, nodeIds));
+                if (nodeIds.size > 0) {
+                  void applyTagGroupsFromNodeIds(Array.from(nodeIds));
                 }
               },
               show: shouldShowRecursiveOption,
@@ -6694,8 +7298,106 @@ System.register("./TagTab-CNt36rNs-CyNYYZrS.js", ['vue', './useTreeTab-D4wj6cXg-
               }
             }
           });
+          const showProbeModal = ref(false);
+          const probeMode = ref("node");
+          const probeTargetNodeId = ref(null);
+          const probeInitialQuery = computed(() => {
+            var _a, _b, _c;
+            if (probeMode.value === "editModal") {
+              return String(((_a = treeTab.modal.state.value.formData) == null ? void 0 : _a.name) ?? "").trim();
+            }
+            if (!probeTargetNodeId.value) return "";
+            return ((_c = (_b = tree.value.nodes[probeTargetNodeId.value]) == null ? void 0 : _b.name) == null ? void 0 : _c.trim()) ?? "";
+          });
+          const probeExistingTags = computed(() => {
+            var _a, _b, _c;
+            if (probeMode.value === "editModal") {
+              return parseTags(String(((_a = treeTab.modal.state.value.formData) == null ? void 0 : _a.tagsText) ?? ""));
+            }
+            if (!probeTargetNodeId.value) return [];
+            const tags = (_c = (_b = tree.value.nodes[probeTargetNodeId.value]) == null ? void 0 : _b.data) == null ? void 0 : _c.tags;
+            return Array.isArray(tags) ? tags : [];
+          });
+          const probeExcludeIds = computed(() => probeTargetNodeId.value ? [probeTargetNodeId.value] : []);
+          function openProbeForNode(node) {
+            var _a;
+            if (!((_a = node.data) == null ? void 0 : _a.tags)) return;
+            probeMode.value = "node";
+            probeTargetNodeId.value = node.id;
+            showProbeModal.value = true;
+          }
+          function openProbeForEditModal() {
+            probeMode.value = "editModal";
+            probeTargetNodeId.value = null;
+            showProbeModal.value = true;
+          }
+          function mergeUniqueTags(existing, incoming) {
+            const seen = new Set(existing.map(normalizeTag).filter(Boolean));
+            const added = [];
+            for (const raw of incoming) {
+              const trimmed = raw.trim();
+              const key = normalizeTag(trimmed);
+              if (!key || seen.has(key)) continue;
+              seen.add(key);
+              added.push(trimmed);
+            }
+            return { merged: [...existing, ...added], added };
+          }
+          function handleProbeConfirm(tags) {
+            if (probeMode.value === "editModal") {
+              const formData = treeTab.modal.state.value.formData;
+              if (!formData) return;
+              const existing2 = parseTags(String(formData.tagsText ?? ""));
+              const { merged: merged2, added: added2 } = mergeUniqueTags(existing2, tags);
+              if (added2.length === 0) {
+                toast.info("所选标签均已存在");
+                return;
+              }
+              formData.tagsText = merged2.join("\n");
+              toast.success(`已填入 ${added2.length} 个推荐标签`);
+              return;
+            }
+            if (!probeTargetNodeId.value) return;
+            const node = tree.value.nodes[probeTargetNodeId.value];
+            if (!node || !node.data) return;
+            const existing = Array.isArray(node.data.tags) ? node.data.tags : [];
+            const { merged, added } = mergeUniqueTags(existing, tags);
+            if (added.length === 0) {
+              toast.info("所选标签均已存在");
+              return;
+            }
+            node.data = { tags: merged };
+            node.updatedAt = Date.now();
+            toast.success(`已向「${node.name}」添加 ${added.length} 个标签`);
+          }
           return (_ctx, _cache) => {
             return openBlock(), createElementBlock("div", _hoisted_1, [
+              zeroHeatSummary.value.totalRefs > 0 ? (openBlock(), createElementBlock("div", _hoisted_2, [
+                createElementVNode("div", _hoisted_3, [
+                  createElementVNode("span", {
+                    class: "tag-health-icon",
+                    "aria-hidden": "true",
+                    innerHTML: unref(withSize)(unref(icons).alertCircle, 13)
+                  }, null, 8, _hoisted_4),
+                  createElementVNode("span", _hoisted_5, [
+                    _cache[15] || (_cache[15] = createTextVNode(" 发现 ", -1)),
+                    createElementVNode("strong", null, toDisplayString(zeroHeatSummary.value.totalRefs), 1),
+                    createTextVNode(" 个 0 热度标签（涉及 " + toDisplayString(zeroHeatSummary.value.affectedNodeCount) + " 个预设） ", 1)
+                  ])
+                ]),
+                createElementVNode("button", {
+                  type: "button",
+                  class: "tag-health-clean-btn",
+                  onClick: handleCleanZeroHeatTags
+                }, [
+                  createElementVNode("span", {
+                    class: "btn-icon",
+                    "aria-hidden": "true",
+                    innerHTML: unref(withSize)(unref(icons).broom, 11)
+                  }, null, 8, _hoisted_6),
+                  _cache[16] || (_cache[16] = createElementVNode("span", null, "一键清理", -1))
+                ])
+              ])) : createCommentVNode("", true),
               createVNode(Tree, {
                 tree: unref(treeTab).tree.value,
                 "search-placeholder": "搜索 Tag...",
@@ -6708,29 +7410,76 @@ System.register("./TagTab-CNt36rNs-CyNYYZrS.js", ['vue', './useTreeTab-D4wj6cXg-
                 "on-edit": unref(treeTab).handleEditItem,
                 onSelectionChange: unref(treeTab).handleSelect
               }, {
+                header: withCtx(({ node }) => {
+                  var _a;
+                  return [
+                    ((_a = node.data) == null ? void 0 : _a.tags) ? (openBlock(), createElementBlock("button", {
+                      key: 0,
+                      type: "button",
+                      class: "booth-btn booth-btn-sm booth-btn-ghost tag-node-probe-btn",
+                      title: "探测推荐标签",
+                      "aria-label": `探测「${node.name}」的推荐标签`,
+                      onClick: withModifiers(($event) => openProbeForNode(node), ["stop"])
+                    }, [
+                      createElementVNode("span", {
+                        class: "btn-icon",
+                        "aria-hidden": "true",
+                        innerHTML: unref(withSize)(unref(icons).radar, 12)
+                      }, null, 8, _hoisted_8),
+                      _cache[17] || (_cache[17] = createElementVNode("span", null, "探测", -1))
+                    ], 8, _hoisted_7)) : createCommentVNode("", true)
+                  ];
+                }),
                 default: withCtx(({ node }) => {
                   var _a;
                   return [
-                    ((_a = node.data) == null ? void 0 : _a.tags) ? (openBlock(), createElementBlock("div", _hoisted_2, [
-                      createElementVNode("div", _hoisted_3, [
+                    ((_a = node.data) == null ? void 0 : _a.tags) ? (openBlock(), createElementBlock("div", _hoisted_9, [
+                      node.data.tags.length > 0 ? (openBlock(), createElementBlock("div", _hoisted_10, [
                         (openBlock(true), createElementBlock(Fragment, null, renderList(node.data.tags, (tag, index) => {
-                          return openBlock(), createElementBlock("span", {
-                            key: index,
-                            class: "tag-badge"
+                          return openBlock(), createElementBlock(Fragment, {
+                            key: `${index}-${tag}`
                           }, [
-                            createElementVNode("span", _hoisted_4, toDisplayString(tag), 1),
-                            createElementVNode("button", {
-                              class: "tag-delete-btn",
-                              onClick: withModifiers(($event) => handleDeleteTag(node, index), ["stop"]),
-                              title: "删除此标签"
-                            }, [
-                              createElementVNode("span", {
-                                innerHTML: unref(withSize)(unref(icons).close, 12)
-                              }, null, 8, _hoisted_6)
-                            ], 8, _hoisted_5)
-                          ]);
+                            (openBlock(true), createElementBlock(Fragment, null, renderList([getTagHeatMeta(tag)], (meta) => {
+                              return openBlock(), createElementBlock("span", {
+                                key: tag,
+                                class: normalizeClass(["tag-badge", { "has-heat": meta.count !== void 0 }]),
+                                "data-level": meta.level,
+                                title: meta.title
+                              }, [
+                                createElementVNode("span", _hoisted_12, toDisplayString(tag), 1),
+                                meta.count !== void 0 ? (openBlock(), createElementBlock("span", {
+                                  key: 0,
+                                  class: "tag-heat",
+                                  "data-stale": meta.stale || void 0
+                                }, toDisplayString(meta.count), 9, _hoisted_13)) : createCommentVNode("", true),
+                                createElementVNode("button", {
+                                  class: "tag-delete-btn",
+                                  onClick: withModifiers(($event) => handleDeleteTag(node, index), ["stop"]),
+                                  title: "删除此标签"
+                                }, [
+                                  createElementVNode("span", {
+                                    innerHTML: unref(withSize)(unref(icons).close, 11)
+                                  }, null, 8, _hoisted_15)
+                                ], 8, _hoisted_14)
+                              ], 10, _hoisted_11);
+                            }), 128))
+                          ], 64);
                         }), 128))
-                      ])
+                      ])) : (openBlock(), createElementBlock("div", _hoisted_16, [
+                        _cache[19] || (_cache[19] = createElementVNode("span", { class: "tag-empty-text" }, "暂无标签", -1)),
+                        createElementVNode("button", {
+                          type: "button",
+                          class: "tag-empty-probe-link",
+                          onClick: withModifiers(($event) => openProbeForNode(node), ["stop"])
+                        }, [
+                          createElementVNode("span", {
+                            class: "btn-icon",
+                            "aria-hidden": "true",
+                            innerHTML: unref(withSize)(unref(icons).radar, 11)
+                          }, null, 8, _hoisted_18),
+                          _cache[18] || (_cache[18] = createElementVNode("span", null, "探测推荐标签", -1))
+                        ], 8, _hoisted_17)
+                      ]))
                     ])) : createCommentVNode("", true)
                   ];
                 }),
@@ -6739,6 +7488,7 @@ System.register("./TagTab-CNt36rNs-CyNYYZrS.js", ['vue', './useTreeTab-D4wj6cXg-
               createVNode(Modal, {
                 show: unref(treeTab).modal.state.value.show,
                 title: unref(treeTab).modal.state.value.title,
+                "close-on-esc": !showProbeModal.value,
                 "teleport-to": ".booth-enhancer-sidebar",
                 onClose: unref(treeTab).modal.closeModal
               }, {
@@ -6752,7 +7502,7 @@ System.register("./TagTab-CNt36rNs-CyNYYZrS.js", ['vue', './useTreeTab-D4wj6cXg-
                   }, [
                     createElementVNode("span", {
                       innerHTML: unref(withSize)(unref(icons).close, 16)
-                    }, null, 8, _hoisted_22)
+                    }, null, 8, _hoisted_36)
                   ])) : createCommentVNode("", true),
                   unref(treeTab).modal.state.value.type === "createTag" ? (openBlock(), createElementBlock("button", {
                     key: 1,
@@ -6762,7 +7512,7 @@ System.register("./TagTab-CNt36rNs-CyNYYZrS.js", ['vue', './useTreeTab-D4wj6cXg-
                   }, [
                     createElementVNode("span", {
                       innerHTML: unref(withSize)(unref(icons).check, 16)
-                    }, null, 8, _hoisted_23)
+                    }, null, 8, _hoisted_37)
                   ])) : unref(treeTab).modal.state.value.type === "delete" ? (openBlock(), createElementBlock("button", {
                     key: 2,
                     class: "booth-btn booth-btn-md booth-btn-icon booth-btn-danger",
@@ -6771,7 +7521,7 @@ System.register("./TagTab-CNt36rNs-CyNYYZrS.js", ['vue', './useTreeTab-D4wj6cXg-
                   }, [
                     createElementVNode("span", {
                       innerHTML: unref(withSize)(unref(icons).trash, 16)
-                    }, null, 8, _hoisted_24)
+                    }, null, 8, _hoisted_38)
                   ])) : unref(treeTab).modal.state.value.type === "alert" ? (openBlock(), createElementBlock("button", {
                     key: 3,
                     class: "booth-btn booth-btn-md booth-btn-icon booth-btn-primary",
@@ -6780,7 +7530,7 @@ System.register("./TagTab-CNt36rNs-CyNYYZrS.js", ['vue', './useTreeTab-D4wj6cXg-
                   }, [
                     createElementVNode("span", {
                       innerHTML: unref(withSize)(unref(icons).check, 16)
-                    }, null, 8, _hoisted_25)
+                    }, null, 8, _hoisted_39)
                   ])) : (openBlock(), createElementBlock("button", {
                     key: 4,
                     class: "booth-btn booth-btn-md booth-btn-icon booth-btn-primary",
@@ -6789,11 +7539,11 @@ System.register("./TagTab-CNt36rNs-CyNYYZrS.js", ['vue', './useTreeTab-D4wj6cXg-
                   }, [
                     createElementVNode("span", {
                       innerHTML: unref(withSize)(unref(icons).check, 16)
-                    }, null, 8, _hoisted_26)
+                    }, null, 8, _hoisted_40)
                   ]))
                 ]),
                 default: withCtx(() => [
-                  unref(treeTab).modal.state.value.type === "createFolder" ? (openBlock(), createElementBlock("div", _hoisted_7, [
+                  unref(treeTab).modal.state.value.type === "createFolder" ? (openBlock(), createElementBlock("div", _hoisted_19, [
                     withDirectives(createElementVNode("input", {
                       "onUpdate:modelValue": _cache[0] || (_cache[0] = ($event) => unref(treeTab).modal.state.value.inputValue = $event),
                       type: "text",
@@ -6802,9 +7552,9 @@ System.register("./TagTab-CNt36rNs-CyNYYZrS.js", ['vue', './useTreeTab-D4wj6cXg-
                     }, null, 544), [
                       [vModelText, unref(treeTab).modal.state.value.inputValue]
                     ])
-                  ])) : unref(treeTab).modal.state.value.type === "createTag" ? (openBlock(), createElementBlock("div", _hoisted_8, [
-                    createElementVNode("div", _hoisted_9, [
-                      _cache[14] || (_cache[14] = createElementVNode("label", null, [
+                  ])) : unref(treeTab).modal.state.value.type === "createTag" ? (openBlock(), createElementBlock("div", _hoisted_20, [
+                    createElementVNode("div", _hoisted_21, [
+                      _cache[20] || (_cache[20] = createElementVNode("label", null, [
                         createTextVNode("预设名称 "),
                         createElementVNode("span", { class: "required" }, "*")
                       ], -1)),
@@ -6816,11 +7566,27 @@ System.register("./TagTab-CNt36rNs-CyNYYZrS.js", ['vue', './useTreeTab-D4wj6cXg-
                         [vModelText, unref(treeTab).modal.state.value.formData.name]
                       ])
                     ]),
-                    createElementVNode("div", _hoisted_10, [
-                      _cache[15] || (_cache[15] = createElementVNode("label", null, [
-                        createTextVNode("标签列表 "),
-                        createElementVNode("span", { class: "required" }, "*")
-                      ], -1)),
+                    createElementVNode("div", _hoisted_22, [
+                      createElementVNode("div", _hoisted_23, [
+                        _cache[22] || (_cache[22] = createElementVNode("label", null, [
+                          createTextVNode("标签列表 "),
+                          createElementVNode("span", { class: "required" }, "*")
+                        ], -1)),
+                        createElementVNode("button", {
+                          type: "button",
+                          class: "booth-btn booth-btn-sm booth-btn-ghost modal-probe-btn",
+                          title: "根据预设名称探测 BOOTH 热门商品共现标签",
+                          "aria-label": "探测推荐标签",
+                          onClick: openProbeForEditModal
+                        }, [
+                          createElementVNode("span", {
+                            class: "btn-icon",
+                            "aria-hidden": "true",
+                            innerHTML: unref(withSize)(unref(icons).radar, 12)
+                          }, null, 8, _hoisted_24),
+                          _cache[21] || (_cache[21] = createElementVNode("span", null, "探测推荐", -1))
+                        ])
+                      ]),
                       withDirectives(createElementVNode("textarea", {
                         "onUpdate:modelValue": _cache[3] || (_cache[3] = ($event) => unref(treeTab).modal.state.value.formData.tagsText = $event),
                         class: "modal-textarea-code-small",
@@ -6829,9 +7595,9 @@ System.register("./TagTab-CNt36rNs-CyNYYZrS.js", ['vue', './useTreeTab-D4wj6cXg-
                       }, null, 512), [
                         [vModelText, unref(treeTab).modal.state.value.formData.tagsText]
                       ]),
-                      _cache[16] || (_cache[16] = createElementVNode("small", { class: "form-hint-small" }, ' 💡 直接粘贴从 Booth "复制标签"功能得到的 JSON 数据，或手动输入 ', -1))
+                      _cache[23] || (_cache[23] = createElementVNode("small", { class: "form-hint-small" }, ' 💡 直接粘贴从 Booth "复制标签"功能得到的 JSON 数据，或手动输入 ', -1))
                     ])
-                  ])) : unref(treeTab).modal.state.value.type === "rename" ? (openBlock(), createElementBlock("div", _hoisted_11, [
+                  ])) : unref(treeTab).modal.state.value.type === "rename" ? (openBlock(), createElementBlock("div", _hoisted_25, [
                     withDirectives(createElementVNode("input", {
                       "onUpdate:modelValue": _cache[4] || (_cache[4] = ($event) => unref(treeTab).modal.state.value.inputValue = $event),
                       type: "text",
@@ -6840,51 +7606,63 @@ System.register("./TagTab-CNt36rNs-CyNYYZrS.js", ['vue', './useTreeTab-D4wj6cXg-
                     }, null, 544), [
                       [vModelText, unref(treeTab).modal.state.value.inputValue]
                     ])
-                  ])) : unref(treeTab).modal.state.value.type === "delete" ? (openBlock(), createElementBlock("div", _hoisted_12, [
-                    createElementVNode("p", _hoisted_13, toDisplayString(unref(treeTab).modal.state.value.formData.message), 1)
-                  ])) : unref(treeTab).modal.state.value.type === "input" ? (openBlock(), createElementBlock("div", _hoisted_14, [
-                    unref(treeTab).modal.state.value.message ? (openBlock(), createElementBlock("p", _hoisted_15, toDisplayString(unref(treeTab).modal.state.value.message), 1)) : createCommentVNode("", true),
+                  ])) : unref(treeTab).modal.state.value.type === "delete" ? (openBlock(), createElementBlock("div", _hoisted_26, [
+                    createElementVNode("p", _hoisted_27, toDisplayString(unref(treeTab).modal.state.value.formData.message), 1)
+                  ])) : unref(treeTab).modal.state.value.type === "input" ? (openBlock(), createElementBlock("div", _hoisted_28, [
+                    unref(treeTab).modal.state.value.message ? (openBlock(), createElementBlock("p", _hoisted_29, toDisplayString(unref(treeTab).modal.state.value.message), 1)) : createCommentVNode("", true),
                     withDirectives(createElementVNode("input", {
                       "onUpdate:modelValue": _cache[6] || (_cache[6] = ($event) => unref(treeTab).modal.state.value.inputValue = $event),
                       type: "text",
                       placeholder: unref(treeTab).modal.state.value.placeholder,
                       onKeyup: _cache[7] || (_cache[7] = withKeys(($event) => unref(treeTab).modal.confirmModal(), ["enter"]))
-                    }, null, 40, _hoisted_16), [
+                    }, null, 40, _hoisted_30), [
                       [vModelText, unref(treeTab).modal.state.value.inputValue]
                     ])
-                  ])) : unref(treeTab).modal.state.value.type === "textarea" ? (openBlock(), createElementBlock("div", _hoisted_17, [
-                    unref(treeTab).modal.state.value.message ? (openBlock(), createElementBlock("p", _hoisted_18, toDisplayString(unref(treeTab).modal.state.value.message), 1)) : createCommentVNode("", true),
+                  ])) : unref(treeTab).modal.state.value.type === "textarea" ? (openBlock(), createElementBlock("div", _hoisted_31, [
+                    unref(treeTab).modal.state.value.message ? (openBlock(), createElementBlock("p", _hoisted_32, toDisplayString(unref(treeTab).modal.state.value.message), 1)) : createCommentVNode("", true),
                     withDirectives(createElementVNode("textarea", {
                       "onUpdate:modelValue": _cache[8] || (_cache[8] = ($event) => unref(treeTab).modal.state.value.inputValue = $event),
                       class: "modal-textarea-code",
                       placeholder: unref(treeTab).modal.state.value.placeholder,
                       rows: "4"
-                    }, null, 8, _hoisted_19), [
+                    }, null, 8, _hoisted_33), [
                       [vModelText, unref(treeTab).modal.state.value.inputValue]
                     ])
-                  ])) : unref(treeTab).modal.state.value.type === "alert" ? (openBlock(), createElementBlock("div", _hoisted_20, [
-                    createElementVNode("p", _hoisted_21, toDisplayString(unref(treeTab).modal.state.value.message), 1)
+                  ])) : unref(treeTab).modal.state.value.type === "alert" ? (openBlock(), createElementBlock("div", _hoisted_34, [
+                    createElementVNode("p", _hoisted_35, toDisplayString(unref(treeTab).modal.state.value.message), 1)
                   ])) : createCommentVNode("", true)
                 ]),
                 _: 1
-              }, 8, ["show", "title", "onClose"])
+              }, 8, ["show", "title", "close-on-esc", "onClose"]),
+              createVNode(ProbeTagsModal, {
+                show: showProbeModal.value,
+                "initial-query": probeInitialQuery.value,
+                "existing-tags": probeExistingTags.value,
+                "known-models": knownModels.value,
+                "exclude-model-ids": probeExcludeIds.value,
+                onClose: _cache[14] || (_cache[14] = ($event) => showProbeModal.value = false),
+                onConfirm: handleProbeConfirm
+              }, null, 8, ["show", "initial-query", "existing-tags", "known-models", "exclude-model-ids"])
             ]);
           };
         }
       });
-      const TagTab = exports("default", /* @__PURE__ */ _export_sfc(_sfc_main, [["__scopeId", "data-v-7b073638"]]));
+      const TagTab = exports("default", /* @__PURE__ */ _export_sfc(_sfc_main, [["__scopeId", "data-v-be342240"]]));
 
     })
   };
 }));
 
-System.register("./ItemTab-B6BWcZYu-3Y1YAH70.js", ['vue', './useTreeTab-D4wj6cXg-Cr7vUWQa.js', './__monkey.entry-BOr6eGP9.js'], (function (exports, module) {
+System.register("./ItemTab-qOcnCfqz-DP78ULK5.js", ['vue', './__monkey.entry-BOMcObS0.js', './ProbeTagsModal-CEVv_wJA-iYc7xnhW.js', './useTreeTab-B5HeAWtx-DGSC9KUu.js'], (function (exports, module) {
   'use strict';
-  var defineComponent, computed, createElementBlock, openBlock, createVNode, unref, withCtx, createCommentVNode, createElementVNode, toDisplayString, withDirectives, withKeys, vModelText, createTextVNode, useTreeTab, Tree, itemDataSearchFilter, _export_sfc, useStorage, Modal, withSize, icons;
+  var defineComponent, ref, computed, watch, onUnmounted, createElementBlock, openBlock, createVNode, unref, withCtx, createCommentVNode, createElementVNode, toDisplayString, Fragment, renderList, createTextVNode, withModifiers, withDirectives, withKeys, vModelText, normalizeClass, vModelCheckbox, _export_sfc, useStorage, normalizeTag, uniqueTags, withSize, icons, Modal, toast, extractBoothItemId, buildKnownModelsFromTrees, resolveTagNodeIdsForItem, ProbeTagsModal, extractNameTokens, fetchBoothItemMeta, useTreeTab, Tree, itemDataSearchFilter;
   return {
     setters: [module => {
       defineComponent = module.defineComponent;
+      ref = module.ref;
       computed = module.computed;
+      watch = module.watch;
+      onUnmounted = module.onUnmounted;
       createElementBlock = module.createElementBlock;
       openBlock = module.openBlock;
       createVNode = module.createVNode;
@@ -6893,61 +7671,201 @@ System.register("./ItemTab-B6BWcZYu-3Y1YAH70.js", ['vue', './useTreeTab-D4wj6cXg
       createCommentVNode = module.createCommentVNode;
       createElementVNode = module.createElementVNode;
       toDisplayString = module.toDisplayString;
+      Fragment = module.Fragment;
+      renderList = module.renderList;
+      createTextVNode = module.createTextVNode;
+      withModifiers = module.withModifiers;
       withDirectives = module.withDirectives;
       withKeys = module.withKeys;
       vModelText = module.vModelText;
-      createTextVNode = module.createTextVNode;
+      normalizeClass = module.normalizeClass;
+      vModelCheckbox = module.vModelCheckbox;
+    }, module => {
+      _export_sfc = module._;
+      useStorage = module.u;
+      normalizeTag = module.n;
+      uniqueTags = module.b;
+      withSize = module.w;
+      icons = module.i;
+      Modal = module.M;
+      toast = module.a;
+    }, module => {
+      extractBoothItemId = module.e;
+      buildKnownModelsFromTrees = module.b;
+      resolveTagNodeIdsForItem = module.r;
+      ProbeTagsModal = module.P;
+      extractNameTokens = module.d;
+      fetchBoothItemMeta = module.g;
     }, module => {
       useTreeTab = module.u;
       Tree = module.T;
       itemDataSearchFilter = module.i;
-    }, module => {
-      _export_sfc = module._;
-      useStorage = module.u;
-      Modal = module.M;
-      withSize = module.w;
-      icons = module.i;
     }],
     execute: (function () {
 
       const _hoisted_1 = { class: "item-data-tab" };
-      const _hoisted_2 = {
+      const _hoisted_2 = ["aria-label", "onClick"];
+      const _hoisted_3 = ["innerHTML"];
+      const _hoisted_4 = {
+        key: 0,
+        class: "item-custom-block"
+      };
+      const _hoisted_5 = {
         key: 0,
         class: "item-custom-content"
       };
-      const _hoisted_3 = { class: "item-field" };
-      const _hoisted_4 = { class: "item-field" };
-      const _hoisted_5 = { key: 0 };
-      const _hoisted_6 = { key: 1 };
-      const _hoisted_7 = { class: "form-group" };
-      const _hoisted_8 = { class: "form-group" };
-      const _hoisted_9 = { class: "form-group" };
-      const _hoisted_10 = { key: 2 };
-      const _hoisted_11 = { key: 3 };
-      const _hoisted_12 = { class: "modal-message" };
-      const _hoisted_13 = { key: 4 };
-      const _hoisted_14 = {
-        key: 0,
-        class: "modal-message-with-margin"
+      const _hoisted_6 = { class: "item-field" };
+      const _hoisted_7 = { class: "item-field" };
+      const _hoisted_8 = { class: "item-tag-status-row" };
+      const _hoisted_9 = ["title"];
+      const _hoisted_10 = ["innerHTML"];
+      const _hoisted_11 = ["title"];
+      const _hoisted_12 = ["innerHTML"];
+      const _hoisted_13 = ["onClick"];
+      const _hoisted_14 = ["innerHTML"];
+      const _hoisted_15 = { key: 0 };
+      const _hoisted_16 = {
+        key: 1,
+        class: "item-edit-form"
       };
-      const _hoisted_15 = ["placeholder"];
-      const _hoisted_16 = { key: 5 };
-      const _hoisted_17 = {
-        key: 0,
-        class: "modal-message-with-margin"
-      };
-      const _hoisted_18 = ["placeholder"];
-      const _hoisted_19 = { key: 6 };
-      const _hoisted_20 = { class: "modal-message" };
+      const _hoisted_17 = { class: "form-group" };
+      const _hoisted_18 = { class: "url-fetch-row" };
+      const _hoisted_19 = ["disabled", "onKeydown"];
+      const _hoisted_20 = ["disabled"];
       const _hoisted_21 = ["innerHTML"];
-      const _hoisted_22 = ["innerHTML"];
-      const _hoisted_23 = ["innerHTML"];
-      const _hoisted_24 = ["innerHTML"];
-      const _hoisted_25 = ["innerHTML"];
+      const _hoisted_22 = {
+        key: 0,
+        class: "fetch-meta-error",
+        role: "alert"
+      };
+      const _hoisted_23 = {
+        key: 1,
+        class: "fetched-tags-card"
+      };
+      const _hoisted_24 = { class: "fetched-tags-header" };
+      const _hoisted_25 = { class: "fetched-tags-title" };
+      const _hoisted_26 = { class: "fetched-tags-preview" };
+      const _hoisted_27 = {
+        key: 0,
+        class: "fetched-tag-more"
+      };
+      const _hoisted_28 = { class: "sync-tags-checkbox" };
+      const _hoisted_29 = {
+        class: "inline-check-box",
+        "aria-hidden": "true"
+      };
+      const _hoisted_30 = ["innerHTML"];
+      const _hoisted_31 = { class: "form-group" };
+      const _hoisted_32 = { class: "form-group" };
+      const _hoisted_33 = { class: "form-group" };
+      const _hoisted_34 = { class: "form-label-row" };
+      const _hoisted_35 = ["innerHTML"];
+      const _hoisted_36 = {
+        key: 0,
+        class: "linked-presets-list"
+      };
+      const _hoisted_37 = ["title"];
+      const _hoisted_38 = { class: "linked-preset-count" };
+      const _hoisted_39 = ["onClick"];
+      const _hoisted_40 = ["innerHTML"];
+      const _hoisted_41 = {
+        key: 1,
+        class: "linked-presets-empty"
+      };
+      const _hoisted_42 = {
+        key: 2,
+        class: "tag-picker-panel"
+      };
+      const _hoisted_43 = {
+        key: 0,
+        class: "tag-picker-list"
+      };
+      const _hoisted_44 = ["onClick"];
+      const _hoisted_45 = {
+        class: "picker-check-box",
+        "aria-hidden": "true"
+      };
+      const _hoisted_46 = ["innerHTML"];
+      const _hoisted_47 = ["title"];
+      const _hoisted_48 = { class: "picker-option-count" };
+      const _hoisted_49 = {
+        key: 1,
+        class: "tag-picker-empty"
+      };
+      const _hoisted_50 = { key: 2 };
+      const _hoisted_51 = { key: 3 };
+      const _hoisted_52 = { class: "modal-message" };
+      const _hoisted_53 = { key: 4 };
+      const _hoisted_54 = {
+        key: 0,
+        class: "modal-message-with-margin"
+      };
+      const _hoisted_55 = ["placeholder"];
+      const _hoisted_56 = { key: 5 };
+      const _hoisted_57 = {
+        key: 0,
+        class: "modal-message-with-margin"
+      };
+      const _hoisted_58 = ["placeholder"];
+      const _hoisted_59 = { key: 6 };
+      const _hoisted_60 = { class: "modal-message" };
+      const _hoisted_61 = ["innerHTML"];
+      const _hoisted_62 = ["disabled"];
+      const _hoisted_63 = ["innerHTML"];
+      const _hoisted_64 = ["innerHTML"];
+      const _hoisted_65 = ["innerHTML"];
+      const _hoisted_66 = ["innerHTML"];
       const _sfc_main = /* @__PURE__ */ defineComponent({
         __name: "ItemTab",
         setup(__props) {
           const { data, createNode, renameNode } = useStorage();
+          function getCleanModelName(rawName) {
+            const stripped = rawName.replace(/^\s*(?:【[^】]*】|\[[^\]]*\])+\s*/g, "").trim();
+            const base = stripped || rawName.trim();
+            const tokens = extractNameTokens(base);
+            return tokens[0] || base;
+          }
+          function mergeUniqueTags(existing, incoming) {
+            const seen = new Set(existing.map(normalizeTag).filter(Boolean));
+            const added = [];
+            for (const raw of incoming) {
+              const trimmed = raw.trim();
+              const key = normalizeTag(trimmed);
+              if (!key || seen.has(key)) continue;
+              seen.add(key);
+              added.push(trimmed);
+            }
+            return { merged: [...existing, ...added], added };
+          }
+          function findSameNameTagNode(nameCandidates) {
+            const keys = new Set(nameCandidates.map(normalizeTag).filter(Boolean));
+            if (keys.size === 0) return void 0;
+            return Object.values(data.value.tagTree.nodes).find(
+              (node) => {
+                var _a;
+                return Boolean((_a = node.data) == null ? void 0 : _a.tags) && keys.has(normalizeTag(node.name));
+              }
+            );
+          }
+          const fetchingMeta = ref(false);
+          const fetchMetaError = ref("");
+          const fetchedMeta = ref(null);
+          let fetchController = null;
+          const showTagPicker = ref(false);
+          const tagPickerSearch = ref("");
+          function abortFetchMeta() {
+            if (!fetchController) return;
+            fetchController.abort();
+            fetchController = null;
+            fetchingMeta.value = false;
+          }
+          function resetItemModalHelperState() {
+            abortFetchMeta();
+            fetchMetaError.value = "";
+            fetchedMeta.value = null;
+            showTagPicker.value = false;
+            tagPickerSearch.value = "";
+          }
           const treeTab = useTreeTab({
             tree: () => data.value.itemTree,
             onCreateFolder: (parentId) => {
@@ -6967,25 +7885,264 @@ System.register("./ItemTab-B6BWcZYu-3Y1YAH70.js", ['vue', './useTreeTab-D4wj6cXg
               var _a;
               const node = data.value.itemTree.nodes[nodeId];
               if (!node || !node.data) return;
+              resetItemModalHelperState();
+              const validLinkedIds = (node.data.tagNodeIds ?? []).filter(
+                (id) => {
+                  var _a2, _b;
+                  return Boolean((_b = (_a2 = data.value.tagTree.nodes[id]) == null ? void 0 : _a2.data) == null ? void 0 : _b.tags);
+                }
+              );
               const result = await treeTab.modal.openModal({
                 type: "createItem",
                 title: "编辑商品数据",
                 formData: {
-                  name: node.name,
+                  name: node.data.itemName || node.name,
                   authorName: node.data.authorName || "",
-                  itemUrl: node.data.itemUrl || ""
+                  itemUrl: node.data.itemUrl || "",
+                  tagNodeIds: [...validLinkedIds],
+                  syncOfficialTags: true
                 }
               });
+              const syncedMeta = fetchedMeta.value;
+              resetItemModalHelperState();
               if ((_a = result == null ? void 0 : result.name) == null ? void 0 : _a.trim()) {
                 const trimmedName = result.name.trim();
                 renameNode(data.value.itemTree, nodeId, trimmedName);
-                node.data.authorName = result.authorName.trim();
+                node.data.authorName = String(result.authorName ?? "").trim();
                 node.data.itemName = trimmedName;
-                node.data.itemUrl = result.itemUrl.trim();
+                node.data.itemUrl = String(result.itemUrl ?? "").trim();
+                const nextTagNodeIds = [...new Set(
+                  Array.isArray(result.tagNodeIds) ? result.tagNodeIds : []
+                )].filter((id) => {
+                  var _a2, _b;
+                  return Boolean((_b = (_a2 = data.value.tagTree.nodes[id]) == null ? void 0 : _a2.data) == null ? void 0 : _b.tags);
+                });
+                if (result.syncOfficialTags && syncedMeta && syncedMeta.tags.length > 0) {
+                  const cleanName = getCleanModelName(trimmedName);
+                  let targetTagNode = findSameNameTagNode([cleanName, trimmedName]);
+                  if (targetTagNode && targetTagNode.data) {
+                    const { merged } = mergeUniqueTags(targetTagNode.data.tags, syncedMeta.tags);
+                    targetTagNode.data = { tags: merged };
+                    targetTagNode.updatedAt = Date.now();
+                  } else {
+                    targetTagNode = createNode(
+                      data.value.tagTree,
+                      cleanName || trimmedName,
+                      { tags: uniqueTags(syncedMeta.tags) },
+                      null
+                    );
+                  }
+                  if (targetTagNode && !nextTagNodeIds.includes(targetTagNode.id)) {
+                    nextTagNodeIds.push(targetTagNode.id);
+                  }
+                  toast.success(`已同步官方标签至预设「${targetTagNode.name}」`);
+                }
+                if (nextTagNodeIds.length > 0) {
+                  node.data.tagNodeIds = nextTagNodeIds;
+                } else {
+                  delete node.data.tagNodeIds;
+                }
+                node.updatedAt = Date.now();
               }
             }
           });
-          const customMenuItems = computed(() => []);
+          const canFetchBoothUrl = computed(() => {
+            var _a;
+            if (treeTab.modal.state.value.type !== "createItem") return false;
+            return Boolean(extractBoothItemId(String(((_a = treeTab.modal.state.value.formData) == null ? void 0 : _a.itemUrl) ?? "")));
+          });
+          async function handleFetchBoothMeta() {
+            const formData = treeTab.modal.state.value.formData;
+            if (!formData || fetchingMeta.value) return;
+            const rawUrl = String(formData.itemUrl ?? "").trim();
+            if (!extractBoothItemId(rawUrl)) {
+              fetchMetaError.value = "请输入有效的 BOOTH 商品链接或商品 ID";
+              return;
+            }
+            abortFetchMeta();
+            fetchMetaError.value = "";
+            const controller = new AbortController();
+            fetchController = controller;
+            fetchingMeta.value = true;
+            try {
+              const meta = await fetchBoothItemMeta(rawUrl, controller.signal);
+              if (controller.signal.aborted) return;
+              formData.name = meta.itemName;
+              if (meta.authorName) formData.authorName = meta.authorName;
+              formData.itemUrl = meta.itemUrl;
+              fetchedMeta.value = meta;
+              toast.success(
+                meta.tags.length > 0 ? `已获取商品信息与 ${meta.tags.length} 个官方标签` : "已获取 BOOTH 商品信息"
+              );
+            } catch (error) {
+              if (controller.signal.aborted || error instanceof DOMException && error.name === "AbortError") {
+                return;
+              }
+              fetchMetaError.value = error instanceof Error ? error.message : "获取商品信息失败，请稍后重试";
+            } finally {
+              if (fetchController === controller) {
+                fetchController = null;
+                fetchingMeta.value = false;
+              }
+            }
+          }
+          function handleUrlEnter() {
+            if (canFetchBoothUrl.value && !fetchingMeta.value) {
+              void handleFetchBoothMeta();
+            }
+          }
+          const allTagPresetNodes = computed(() => Object.values(data.value.tagTree.nodes).filter((node) => {
+            var _a;
+            return Boolean((_a = node.data) == null ? void 0 : _a.tags);
+          }).sort((a, b) => a.name.localeCompare(b.name, "ja")));
+          const filteredTagPresetNodes = computed(() => {
+            const keyword = normalizeTag(tagPickerSearch.value);
+            if (!keyword) return allTagPresetNodes.value;
+            return allTagPresetNodes.value.filter((node) => {
+              var _a;
+              return normalizeTag(node.name).includes(keyword) || (((_a = node.data) == null ? void 0 : _a.tags) ?? []).some((tag) => normalizeTag(tag).includes(keyword));
+            });
+          });
+          const selectedFormTagNodes = computed(() => {
+            var _a;
+            const ids = Array.isArray((_a = treeTab.modal.state.value.formData) == null ? void 0 : _a.tagNodeIds) ? treeTab.modal.state.value.formData.tagNodeIds : [];
+            return ids.map((id) => data.value.tagTree.nodes[id]).filter((node) => {
+              var _a2;
+              return Boolean((_a2 = node == null ? void 0 : node.data) == null ? void 0 : _a2.tags);
+            });
+          });
+          function isFormTagNodeSelected(tagNodeId) {
+            var _a;
+            const ids = Array.isArray((_a = treeTab.modal.state.value.formData) == null ? void 0 : _a.tagNodeIds) ? treeTab.modal.state.value.formData.tagNodeIds : [];
+            return ids.includes(tagNodeId);
+          }
+          function toggleFormTagNode(tagNodeId) {
+            const formData = treeTab.modal.state.value.formData;
+            if (!formData) return;
+            if (!Array.isArray(formData.tagNodeIds)) {
+              formData.tagNodeIds = [];
+            }
+            const index = formData.tagNodeIds.indexOf(tagNodeId);
+            if (index >= 0) {
+              formData.tagNodeIds.splice(index, 1);
+            } else {
+              formData.tagNodeIds.push(tagNodeId);
+            }
+          }
+          function getItemTagLinkSummary(node) {
+            var _a;
+            const explicitIds = (((_a = node.data) == null ? void 0 : _a.tagNodeIds) ?? []).filter(
+              (id) => {
+                var _a2, _b, _c;
+                return Boolean((_c = (_b = (_a2 = data.value.tagTree.nodes[id]) == null ? void 0 : _a2.data) == null ? void 0 : _b.tags) == null ? void 0 : _c.length);
+              }
+            );
+            const resolvedIds = resolveTagNodeIdsForItem(node, data.value.tagTree);
+            const presetNames = resolvedIds.map((id) => {
+              var _a2;
+              return (_a2 = data.value.tagTree.nodes[id]) == null ? void 0 : _a2.name;
+            }).filter((name) => Boolean(name));
+            const tagCount = uniqueTags(
+              resolvedIds.flatMap((id) => {
+                var _a2, _b;
+                return ((_b = (_a2 = data.value.tagTree.nodes[id]) == null ? void 0 : _a2.data) == null ? void 0 : _b.tags) ?? [];
+              })
+            ).length;
+            const mode = explicitIds.length > 0 ? "explicit" : resolvedIds.length > 0 ? "auto" : "none";
+            return {
+              mode,
+              presetCount: resolvedIds.length,
+              tagCount,
+              title: mode === "explicit" ? `已显式关联标签预设：${presetNames.join("、")}` : mode === "auto" ? `按名称自动匹配标签预设：${presetNames.join("、")}（编辑可固定关联）` : "尚未关联任何标签预设"
+            };
+          }
+          const showProbeModal = ref(false);
+          const probeTargetItemId = ref(null);
+          const knownModels = computed(() => buildKnownModelsFromTrees(data.value.itemTree, data.value.tagTree));
+          const probeTargetNode = computed(() => probeTargetItemId.value ? data.value.itemTree.nodes[probeTargetItemId.value] ?? null : null);
+          const probeInitialQuery = computed(() => {
+            var _a;
+            const node = probeTargetNode.value;
+            if (!node) return "";
+            return getCleanModelName(((_a = node.data) == null ? void 0 : _a.itemName) || node.name);
+          });
+          const probeExistingTags = computed(() => {
+            const node = probeTargetNode.value;
+            if (!(node == null ? void 0 : node.data)) return [];
+            const linkedIds = resolveTagNodeIdsForItem(node, data.value.tagTree);
+            return uniqueTags(linkedIds.flatMap((id) => {
+              var _a, _b;
+              return ((_b = (_a = data.value.tagTree.nodes[id]) == null ? void 0 : _a.data) == null ? void 0 : _b.tags) ?? [];
+            }));
+          });
+          const probeExcludeIds = computed(() => {
+            const node = probeTargetNode.value;
+            if (!node) return [];
+            return [node.id, ...resolveTagNodeIdsForItem(node, data.value.tagTree)];
+          });
+          function openProbeForItem(node) {
+            if (!node.data) return;
+            probeTargetItemId.value = node.id;
+            showProbeModal.value = true;
+          }
+          function handleProbeConfirm(tags) {
+            if (!probeTargetItemId.value) return;
+            const itemNode = data.value.itemTree.nodes[probeTargetItemId.value];
+            if (!(itemNode == null ? void 0 : itemNode.data)) return;
+            const cleanName = getCleanModelName(itemNode.data.itemName || itemNode.name);
+            const explicitIds = (itemNode.data.tagNodeIds ?? []).filter(
+              (id) => {
+                var _a, _b;
+                return Boolean((_b = (_a = data.value.tagTree.nodes[id]) == null ? void 0 : _a.data) == null ? void 0 : _b.tags);
+              }
+            );
+            let targetTagNode = explicitIds.length > 0 ? data.value.tagTree.nodes[explicitIds[0]] : findSameNameTagNode([cleanName, itemNode.data.itemName || "", itemNode.name]);
+            let addedCount = 0;
+            if (targetTagNode == null ? void 0 : targetTagNode.data) {
+              const { merged, added } = mergeUniqueTags(targetTagNode.data.tags, tags);
+              addedCount = added.length;
+              if (addedCount > 0) {
+                targetTagNode.data = { tags: merged };
+                targetTagNode.updatedAt = Date.now();
+              }
+            } else {
+              const initialTags = uniqueTags(tags);
+              addedCount = initialTags.length;
+              targetTagNode = createNode(
+                data.value.tagTree,
+                cleanName || itemNode.name,
+                { tags: initialTags },
+                null
+              );
+            }
+            const nextLinkedIds = [.../* @__PURE__ */ new Set([...explicitIds, targetTagNode.id])];
+            itemNode.data.tagNodeIds = nextLinkedIds;
+            itemNode.updatedAt = Date.now();
+            if (addedCount > 0) {
+              toast.success(`已为「${itemNode.name}」关联标签预设并写入 ${addedCount} 个标签`);
+            } else {
+              toast.info(`已确认关联标签预设「${targetTagNode.name}」，所选标签均已存在`);
+            }
+          }
+          watch(() => treeTab.modal.state.value.show, (isOpen) => {
+            if (!isOpen) {
+              abortFetchMeta();
+            }
+          });
+          onUnmounted(() => {
+            abortFetchMeta();
+          });
+          const customMenuItems = computed(() => [
+            {
+              label: "探测并关联标签预设",
+              action: (node) => {
+                if (node == null ? void 0 : node.data) {
+                  openProbeForItem(node);
+                }
+              },
+              show: (node, selection) => (!selection || selection.length <= 1) && Boolean(node == null ? void 0 : node.data)
+            }
+          ]);
           return (_ctx, _cache) => {
             return openBlock(), createElementBlock("div", _hoisted_1, [
               createVNode(unref(Tree), {
@@ -7000,76 +8157,147 @@ System.register("./ItemTab-B6BWcZYu-3Y1YAH70.js", ['vue', './useTreeTab-D4wj6cXg
                 "custom-menu-items": customMenuItems.value,
                 onSelectionChange: unref(treeTab).handleSelect
               }, {
-                default: withCtx(({ node }) => {
-                  var _a, _b;
-                  return [
-                    ((_a = node.data) == null ? void 0 : _a.authorName) || ((_b = node.data) == null ? void 0 : _b.itemUrl) ? (openBlock(), createElementBlock("div", _hoisted_2, [
-                      createElementVNode("span", _hoisted_3, toDisplayString(node.data.authorName || "—"), 1),
-                      _cache[15] || (_cache[15] = createElementVNode("span", { class: "item-separator" }, "·", -1)),
-                      createElementVNode("span", _hoisted_4, toDisplayString(node.name), 1)
-                    ])) : createCommentVNode("", true)
-                  ];
-                }),
+                header: withCtx(({ node }) => [
+                  node.data ? (openBlock(), createElementBlock("button", {
+                    key: 0,
+                    type: "button",
+                    class: "booth-btn booth-btn-sm booth-btn-ghost item-node-probe-btn",
+                    title: "探测并关联标签预设",
+                    "aria-label": `探测「${node.name}」的推荐标签`,
+                    onClick: withModifiers(($event) => openProbeForItem(node), ["stop"])
+                  }, [
+                    createElementVNode("span", {
+                      class: "btn-icon",
+                      "aria-hidden": "true",
+                      innerHTML: unref(withSize)(unref(icons).radar, 12)
+                    }, null, 8, _hoisted_3),
+                    _cache[19] || (_cache[19] = createElementVNode("span", null, "探测", -1))
+                  ], 8, _hoisted_2)) : createCommentVNode("", true)
+                ]),
+                default: withCtx(({ node }) => [
+                  node.data ? (openBlock(), createElementBlock("div", _hoisted_4, [
+                    node.data.authorName || node.data.itemUrl ? (openBlock(), createElementBlock("div", _hoisted_5, [
+                      createElementVNode("span", _hoisted_6, toDisplayString(node.data.authorName || "—"), 1),
+                      _cache[20] || (_cache[20] = createElementVNode("span", { class: "item-separator" }, "·", -1)),
+                      createElementVNode("span", _hoisted_7, toDisplayString(node.data.itemName || node.name), 1)
+                    ])) : createCommentVNode("", true),
+                    createElementVNode("div", _hoisted_8, [
+                      (openBlock(true), createElementBlock(Fragment, null, renderList([getItemTagLinkSummary(node)], (summary) => {
+                        return openBlock(), createElementBlock(Fragment, {
+                          key: node.id
+                        }, [
+                          summary.mode === "explicit" ? (openBlock(), createElementBlock("span", {
+                            key: 0,
+                            class: "item-tag-pill item-tag-pill--explicit",
+                            title: summary.title
+                          }, [
+                            createElementVNode("span", {
+                              class: "btn-icon",
+                              "aria-hidden": "true",
+                              innerHTML: unref(withSize)(unref(icons).link, 10)
+                            }, null, 8, _hoisted_10),
+                            createElementVNode("span", null, [
+                              summary.presetCount > 1 ? (openBlock(), createElementBlock(Fragment, { key: 0 }, [
+                                createTextVNode("已关联 " + toDisplayString(summary.presetCount) + " 个预设 · " + toDisplayString(summary.tagCount) + " 标签", 1)
+                              ], 64)) : (openBlock(), createElementBlock(Fragment, { key: 1 }, [
+                                createTextVNode("标签预设 · " + toDisplayString(summary.tagCount) + " 标签", 1)
+                              ], 64))
+                            ])
+                          ], 8, _hoisted_9)) : summary.mode === "auto" ? (openBlock(), createElementBlock("span", {
+                            key: 1,
+                            class: "item-tag-pill item-tag-pill--auto",
+                            title: summary.title
+                          }, [
+                            createElementVNode("span", {
+                              class: "btn-icon",
+                              "aria-hidden": "true",
+                              innerHTML: unref(withSize)(unref(icons).tag, 10)
+                            }, null, 8, _hoisted_12),
+                            createElementVNode("span", null, "自动匹配 · " + toDisplayString(summary.tagCount) + " 标签", 1)
+                          ], 8, _hoisted_11)) : (openBlock(), createElementBlock("button", {
+                            key: 2,
+                            type: "button",
+                            class: "item-empty-probe-link",
+                            title: "探测热门商品共现标签并创建关联预设",
+                            onClick: withModifiers(($event) => openProbeForItem(node), ["stop"])
+                          }, [
+                            createElementVNode("span", {
+                              class: "btn-icon",
+                              "aria-hidden": "true",
+                              innerHTML: unref(withSize)(unref(icons).radar, 11)
+                            }, null, 8, _hoisted_14),
+                            _cache[21] || (_cache[21] = createElementVNode("span", null, "探测并创建标签", -1))
+                          ], 8, _hoisted_13))
+                        ], 64);
+                      }), 128))
+                    ])
+                  ])) : createCommentVNode("", true)
+                ]),
                 _: 1
               }, 8, ["tree", "search-filter", "on-create-folder", "on-create-item", "on-rename", "on-delete", "on-edit", "custom-menu-items", "onSelectionChange"]),
               createVNode(Modal, {
                 show: unref(treeTab).modal.state.value.show,
                 title: unref(treeTab).modal.state.value.title,
+                "close-on-esc": !showProbeModal.value,
                 "teleport-to": ".booth-enhancer-sidebar",
                 onClose: unref(treeTab).modal.closeModal
               }, {
-                footer: withCtx(() => [
-                  unref(treeTab).modal.state.value.type !== "alert" ? (openBlock(), createElementBlock("button", {
-                    key: 0,
-                    class: "booth-btn booth-btn-md booth-btn-icon booth-btn-secondary",
-                    onClick: _cache[10] || (_cache[10] = //@ts-ignore
-                    (...args) => unref(treeTab).modal.closeModal && unref(treeTab).modal.closeModal(...args)),
-                    title: "取消"
-                  }, [
-                    createElementVNode("span", {
-                      innerHTML: unref(withSize)(unref(icons).close, 16)
-                    }, null, 8, _hoisted_21)
-                  ])) : createCommentVNode("", true),
-                  unref(treeTab).modal.state.value.type === "createItem" ? (openBlock(), createElementBlock("button", {
-                    key: 1,
-                    class: "booth-btn booth-btn-md booth-btn-icon booth-btn-primary",
-                    onClick: _cache[11] || (_cache[11] = ($event) => unref(treeTab).modal.confirmModal(unref(treeTab).modal.state.value.formData)),
-                    title: "确定"
-                  }, [
-                    createElementVNode("span", {
-                      innerHTML: unref(withSize)(unref(icons).check, 16)
-                    }, null, 8, _hoisted_22)
-                  ])) : unref(treeTab).modal.state.value.type === "delete" ? (openBlock(), createElementBlock("button", {
-                    key: 2,
-                    class: "booth-btn booth-btn-md booth-btn-icon booth-btn-danger",
-                    onClick: _cache[12] || (_cache[12] = ($event) => unref(treeTab).modal.confirmModal(true)),
-                    title: "删除"
-                  }, [
-                    createElementVNode("span", {
-                      innerHTML: unref(withSize)(unref(icons).trash, 16)
-                    }, null, 8, _hoisted_23)
-                  ])) : unref(treeTab).modal.state.value.type === "alert" ? (openBlock(), createElementBlock("button", {
-                    key: 3,
-                    class: "booth-btn booth-btn-md booth-btn-icon booth-btn-primary",
-                    onClick: _cache[13] || (_cache[13] = ($event) => unref(treeTab).modal.confirmModal()),
-                    title: "确定"
-                  }, [
-                    createElementVNode("span", {
-                      innerHTML: unref(withSize)(unref(icons).check, 16)
-                    }, null, 8, _hoisted_24)
-                  ])) : (openBlock(), createElementBlock("button", {
-                    key: 4,
-                    class: "booth-btn booth-btn-md booth-btn-icon booth-btn-primary",
-                    onClick: _cache[14] || (_cache[14] = ($event) => unref(treeTab).modal.confirmModal()),
-                    title: "确定"
-                  }, [
-                    createElementVNode("span", {
-                      innerHTML: unref(withSize)(unref(icons).check, 16)
-                    }, null, 8, _hoisted_25)
-                  ]))
-                ]),
+                footer: withCtx(() => {
+                  var _a, _b;
+                  return [
+                    unref(treeTab).modal.state.value.type !== "alert" ? (openBlock(), createElementBlock("button", {
+                      key: 0,
+                      class: "booth-btn booth-btn-md booth-btn-icon booth-btn-secondary",
+                      onClick: _cache[13] || (_cache[13] = //@ts-ignore
+                      (...args) => unref(treeTab).modal.closeModal && unref(treeTab).modal.closeModal(...args)),
+                      title: "取消"
+                    }, [
+                      createElementVNode("span", {
+                        innerHTML: unref(withSize)(unref(icons).close, 16)
+                      }, null, 8, _hoisted_61)
+                    ])) : createCommentVNode("", true),
+                    unref(treeTab).modal.state.value.type === "createItem" ? (openBlock(), createElementBlock("button", {
+                      key: 1,
+                      class: "booth-btn booth-btn-md booth-btn-icon booth-btn-primary",
+                      disabled: !((_b = (_a = unref(treeTab).modal.state.value.formData) == null ? void 0 : _a.name) == null ? void 0 : _b.trim()),
+                      onClick: _cache[14] || (_cache[14] = ($event) => unref(treeTab).modal.confirmModal(unref(treeTab).modal.state.value.formData)),
+                      title: "确定"
+                    }, [
+                      createElementVNode("span", {
+                        innerHTML: unref(withSize)(unref(icons).check, 16)
+                      }, null, 8, _hoisted_63)
+                    ], 8, _hoisted_62)) : unref(treeTab).modal.state.value.type === "delete" ? (openBlock(), createElementBlock("button", {
+                      key: 2,
+                      class: "booth-btn booth-btn-md booth-btn-icon booth-btn-danger",
+                      onClick: _cache[15] || (_cache[15] = ($event) => unref(treeTab).modal.confirmModal(true)),
+                      title: "删除"
+                    }, [
+                      createElementVNode("span", {
+                        innerHTML: unref(withSize)(unref(icons).trash, 16)
+                      }, null, 8, _hoisted_64)
+                    ])) : unref(treeTab).modal.state.value.type === "alert" ? (openBlock(), createElementBlock("button", {
+                      key: 3,
+                      class: "booth-btn booth-btn-md booth-btn-icon booth-btn-primary",
+                      onClick: _cache[16] || (_cache[16] = ($event) => unref(treeTab).modal.confirmModal()),
+                      title: "确定"
+                    }, [
+                      createElementVNode("span", {
+                        innerHTML: unref(withSize)(unref(icons).check, 16)
+                      }, null, 8, _hoisted_65)
+                    ])) : (openBlock(), createElementBlock("button", {
+                      key: 4,
+                      class: "booth-btn booth-btn-md booth-btn-icon booth-btn-primary",
+                      onClick: _cache[17] || (_cache[17] = ($event) => unref(treeTab).modal.confirmModal()),
+                      title: "确定"
+                    }, [
+                      createElementVNode("span", {
+                        innerHTML: unref(withSize)(unref(icons).check, 16)
+                      }, null, 8, _hoisted_66)
+                    ]))
+                  ];
+                }),
                 default: withCtx(() => [
-                  unref(treeTab).modal.state.value.type === "createFolder" ? (openBlock(), createElementBlock("div", _hoisted_5, [
+                  unref(treeTab).modal.state.value.type === "createFolder" ? (openBlock(), createElementBlock("div", _hoisted_15, [
                     withDirectives(createElementVNode("input", {
                       "onUpdate:modelValue": _cache[0] || (_cache[0] = ($event) => unref(treeTab).modal.state.value.inputValue = $event),
                       type: "text",
@@ -7078,88 +8306,222 @@ System.register("./ItemTab-B6BWcZYu-3Y1YAH70.js", ['vue', './useTreeTab-D4wj6cXg
                     }, null, 544), [
                       [vModelText, unref(treeTab).modal.state.value.inputValue]
                     ])
-                  ])) : unref(treeTab).modal.state.value.type === "createItem" ? (openBlock(), createElementBlock("div", _hoisted_6, [
-                    createElementVNode("div", _hoisted_7, [
-                      _cache[16] || (_cache[16] = createElementVNode("label", null, [
+                  ])) : unref(treeTab).modal.state.value.type === "createItem" ? (openBlock(), createElementBlock("div", _hoisted_16, [
+                    createElementVNode("div", _hoisted_17, [
+                      _cache[23] || (_cache[23] = createElementVNode("label", null, "商品链接", -1)),
+                      createElementVNode("div", _hoisted_18, [
+                        withDirectives(createElementVNode("input", {
+                          "onUpdate:modelValue": _cache[2] || (_cache[2] = ($event) => unref(treeTab).modal.state.value.formData.itemUrl = $event),
+                          type: "text",
+                          placeholder: "粘贴 BOOTH 链接或商品 ID，如 https://booth.pm/ja/items/5888479",
+                          disabled: fetchingMeta.value,
+                          onKeydown: withKeys(withModifiers(handleUrlEnter, ["prevent"]), ["enter"])
+                        }, null, 40, _hoisted_19), [
+                          [vModelText, unref(treeTab).modal.state.value.formData.itemUrl]
+                        ]),
+                        createElementVNode("button", {
+                          type: "button",
+                          class: "booth-btn booth-btn-sm booth-btn-secondary url-fetch-btn",
+                          title: "从 BOOTH 自动获取商品名称、作者和官方标签",
+                          disabled: !canFetchBoothUrl.value || fetchingMeta.value,
+                          onClick: handleFetchBoothMeta
+                        }, [
+                          createElementVNode("span", {
+                            class: normalizeClass(["btn-icon", { "is-spinning": fetchingMeta.value }]),
+                            "aria-hidden": "true",
+                            innerHTML: unref(withSize)(fetchingMeta.value ? unref(icons).refresh : unref(icons).download, 12)
+                          }, null, 10, _hoisted_21),
+                          createElementVNode("span", null, toDisplayString(fetchingMeta.value ? "获取中" : "获取信息"), 1)
+                        ], 8, _hoisted_20)
+                      ]),
+                      fetchMetaError.value ? (openBlock(), createElementBlock("div", _hoisted_22, toDisplayString(fetchMetaError.value), 1)) : fetchedMeta.value && fetchedMeta.value.tags.length > 0 ? (openBlock(), createElementBlock("div", _hoisted_23, [
+                        createElementVNode("div", _hoisted_24, [
+                          createElementVNode("span", _hoisted_25, "已获取官方标签（" + toDisplayString(fetchedMeta.value.tags.length) + " 个）", 1)
+                        ]),
+                        createElementVNode("div", _hoisted_26, [
+                          (openBlock(true), createElementBlock(Fragment, null, renderList(fetchedMeta.value.tags.slice(0, 6), (tag) => {
+                            return openBlock(), createElementBlock("span", {
+                              key: tag,
+                              class: "fetched-tag-chip"
+                            }, toDisplayString(tag), 1);
+                          }), 128)),
+                          fetchedMeta.value.tags.length > 6 ? (openBlock(), createElementBlock("span", _hoisted_27, " +" + toDisplayString(fetchedMeta.value.tags.length - 6), 1)) : createCommentVNode("", true)
+                        ]),
+                        createElementVNode("label", _hoisted_28, [
+                          withDirectives(createElementVNode("input", {
+                            "onUpdate:modelValue": _cache[3] || (_cache[3] = ($event) => unref(treeTab).modal.state.value.formData.syncOfficialTags = $event),
+                            type: "checkbox",
+                            class: "inline-check-input"
+                          }, null, 512), [
+                            [vModelCheckbox, unref(treeTab).modal.state.value.formData.syncOfficialTags]
+                          ]),
+                          createElementVNode("span", _hoisted_29, [
+                            unref(treeTab).modal.state.value.formData.syncOfficialTags ? (openBlock(), createElementBlock("span", {
+                              key: 0,
+                              class: "inline-check-mark",
+                              innerHTML: unref(withSize)(unref(icons).check, 9, 3)
+                            }, null, 8, _hoisted_30)) : createCommentVNode("", true)
+                          ]),
+                          _cache[22] || (_cache[22] = createElementVNode("span", null, "保存时同步创建/关联同名标签预设", -1))
+                        ])
+                      ])) : createCommentVNode("", true)
+                    ]),
+                    createElementVNode("div", _hoisted_31, [
+                      _cache[24] || (_cache[24] = createElementVNode("label", null, [
                         createTextVNode("商品名称 "),
                         createElementVNode("span", { class: "required" }, "*")
                       ], -1)),
                       withDirectives(createElementVNode("input", {
-                        "onUpdate:modelValue": _cache[2] || (_cache[2] = ($event) => unref(treeTab).modal.state.value.formData.name = $event),
+                        "onUpdate:modelValue": _cache[4] || (_cache[4] = ($event) => unref(treeTab).modal.state.value.formData.name = $event),
                         type: "text",
                         placeholder: "例如：イチゴ - Ichigo"
                       }, null, 512), [
                         [vModelText, unref(treeTab).modal.state.value.formData.name]
                       ])
                     ]),
-                    createElementVNode("div", _hoisted_8, [
-                      _cache[17] || (_cache[17] = createElementVNode("label", null, "作者名称", -1)),
+                    createElementVNode("div", _hoisted_32, [
+                      _cache[25] || (_cache[25] = createElementVNode("label", null, "作者名称", -1)),
                       withDirectives(createElementVNode("input", {
-                        "onUpdate:modelValue": _cache[3] || (_cache[3] = ($event) => unref(treeTab).modal.state.value.formData.authorName = $event),
+                        "onUpdate:modelValue": _cache[5] || (_cache[5] = ($event) => unref(treeTab).modal.state.value.formData.authorName = $event),
                         type: "text",
                         placeholder: "例如：みゅ"
                       }, null, 512), [
                         [vModelText, unref(treeTab).modal.state.value.formData.authorName]
                       ])
                     ]),
-                    createElementVNode("div", _hoisted_9, [
-                      _cache[18] || (_cache[18] = createElementVNode("label", null, "商品链接", -1)),
-                      withDirectives(createElementVNode("input", {
-                        "onUpdate:modelValue": _cache[4] || (_cache[4] = ($event) => unref(treeTab).modal.state.value.formData.itemUrl = $event),
-                        type: "text",
-                        placeholder: "https://booth.pm/..."
-                      }, null, 512), [
-                        [vModelText, unref(treeTab).modal.state.value.formData.itemUrl]
-                      ])
+                    createElementVNode("div", _hoisted_33, [
+                      createElementVNode("div", _hoisted_34, [
+                        _cache[26] || (_cache[26] = createElementVNode("label", null, "关联标签预设", -1)),
+                        createElementVNode("button", {
+                          type: "button",
+                          class: "booth-btn booth-btn-sm booth-btn-ghost picker-toggle-btn",
+                          onClick: _cache[6] || (_cache[6] = ($event) => showTagPicker.value = !showTagPicker.value)
+                        }, [
+                          createElementVNode("span", null, toDisplayString(showTagPicker.value ? "收起列表" : "选择预设"), 1),
+                          createElementVNode("span", {
+                            class: "btn-icon",
+                            "aria-hidden": "true",
+                            innerHTML: unref(withSize)(showTagPicker.value ? unref(icons).chevronUp : unref(icons).chevronDown, 12)
+                          }, null, 8, _hoisted_35)
+                        ])
+                      ]),
+                      selectedFormTagNodes.value.length > 0 ? (openBlock(), createElementBlock("div", _hoisted_36, [
+                        (openBlock(true), createElementBlock(Fragment, null, renderList(selectedFormTagNodes.value, (tagNode) => {
+                          var _a, _b;
+                          return openBlock(), createElementBlock("span", {
+                            key: tagNode.id,
+                            class: "linked-preset-pill"
+                          }, [
+                            createElementVNode("span", {
+                              class: "linked-preset-name",
+                              title: tagNode.name
+                            }, toDisplayString(tagNode.name), 9, _hoisted_37),
+                            createElementVNode("span", _hoisted_38, toDisplayString(((_b = (_a = tagNode.data) == null ? void 0 : _a.tags) == null ? void 0 : _b.length) ?? 0), 1),
+                            createElementVNode("button", {
+                              type: "button",
+                              class: "linked-preset-remove",
+                              title: "取消关联",
+                              onClick: ($event) => toggleFormTagNode(tagNode.id)
+                            }, [
+                              createElementVNode("span", {
+                                innerHTML: unref(withSize)(unref(icons).close, 10)
+                              }, null, 8, _hoisted_40)
+                            ], 8, _hoisted_39)
+                          ]);
+                        }), 128))
+                      ])) : (openBlock(), createElementBlock("div", _hoisted_41, " 未手动关联，编辑商品时将按名称自动匹配标签预设 ")),
+                      showTagPicker.value ? (openBlock(), createElementBlock("div", _hoisted_42, [
+                        withDirectives(createElementVNode("input", {
+                          "onUpdate:modelValue": _cache[7] || (_cache[7] = ($event) => tagPickerSearch.value = $event),
+                          type: "text",
+                          class: "tag-picker-search",
+                          placeholder: "搜索标签预设名称或标签..."
+                        }, null, 512), [
+                          [vModelText, tagPickerSearch.value]
+                        ]),
+                        filteredTagPresetNodes.value.length > 0 ? (openBlock(), createElementBlock("div", _hoisted_43, [
+                          (openBlock(true), createElementBlock(Fragment, null, renderList(filteredTagPresetNodes.value, (tagNode) => {
+                            var _a, _b;
+                            return openBlock(), createElementBlock("button", {
+                              key: tagNode.id,
+                              type: "button",
+                              class: normalizeClass(["tag-picker-option", { "is-selected": isFormTagNodeSelected(tagNode.id) }]),
+                              onClick: ($event) => toggleFormTagNode(tagNode.id)
+                            }, [
+                              createElementVNode("span", _hoisted_45, [
+                                isFormTagNodeSelected(tagNode.id) ? (openBlock(), createElementBlock("span", {
+                                  key: 0,
+                                  class: "inline-check-mark",
+                                  innerHTML: unref(withSize)(unref(icons).check, 9, 3)
+                                }, null, 8, _hoisted_46)) : createCommentVNode("", true)
+                              ]),
+                              createElementVNode("span", {
+                                class: "picker-option-name",
+                                title: tagNode.name
+                              }, toDisplayString(tagNode.name), 9, _hoisted_47),
+                              createElementVNode("span", _hoisted_48, toDisplayString(((_b = (_a = tagNode.data) == null ? void 0 : _a.tags) == null ? void 0 : _b.length) ?? 0) + " 标签", 1)
+                            ], 10, _hoisted_44);
+                          }), 128))
+                        ])) : (openBlock(), createElementBlock("div", _hoisted_49, toDisplayString(allTagPresetNodes.value.length === 0 ? "暂无标签预设，可先通过探测创建" : "未找到匹配的标签预设"), 1))
+                      ])) : createCommentVNode("", true)
                     ])
-                  ])) : unref(treeTab).modal.state.value.type === "rename" ? (openBlock(), createElementBlock("div", _hoisted_10, [
+                  ])) : unref(treeTab).modal.state.value.type === "rename" ? (openBlock(), createElementBlock("div", _hoisted_50, [
                     withDirectives(createElementVNode("input", {
-                      "onUpdate:modelValue": _cache[5] || (_cache[5] = ($event) => unref(treeTab).modal.state.value.inputValue = $event),
+                      "onUpdate:modelValue": _cache[8] || (_cache[8] = ($event) => unref(treeTab).modal.state.value.inputValue = $event),
                       type: "text",
                       placeholder: "新名称",
-                      onKeyup: _cache[6] || (_cache[6] = withKeys(($event) => unref(treeTab).modal.confirmModal(), ["enter"]))
+                      onKeyup: _cache[9] || (_cache[9] = withKeys(($event) => unref(treeTab).modal.confirmModal(), ["enter"]))
                     }, null, 544), [
                       [vModelText, unref(treeTab).modal.state.value.inputValue]
                     ])
-                  ])) : unref(treeTab).modal.state.value.type === "delete" ? (openBlock(), createElementBlock("div", _hoisted_11, [
-                    createElementVNode("p", _hoisted_12, toDisplayString(unref(treeTab).modal.state.value.formData.message), 1)
-                  ])) : unref(treeTab).modal.state.value.type === "input" ? (openBlock(), createElementBlock("div", _hoisted_13, [
-                    unref(treeTab).modal.state.value.message ? (openBlock(), createElementBlock("p", _hoisted_14, toDisplayString(unref(treeTab).modal.state.value.message), 1)) : createCommentVNode("", true),
+                  ])) : unref(treeTab).modal.state.value.type === "delete" ? (openBlock(), createElementBlock("div", _hoisted_51, [
+                    createElementVNode("p", _hoisted_52, toDisplayString(unref(treeTab).modal.state.value.formData.message), 1)
+                  ])) : unref(treeTab).modal.state.value.type === "input" ? (openBlock(), createElementBlock("div", _hoisted_53, [
+                    unref(treeTab).modal.state.value.message ? (openBlock(), createElementBlock("p", _hoisted_54, toDisplayString(unref(treeTab).modal.state.value.message), 1)) : createCommentVNode("", true),
                     withDirectives(createElementVNode("input", {
-                      "onUpdate:modelValue": _cache[7] || (_cache[7] = ($event) => unref(treeTab).modal.state.value.inputValue = $event),
+                      "onUpdate:modelValue": _cache[10] || (_cache[10] = ($event) => unref(treeTab).modal.state.value.inputValue = $event),
                       type: "text",
                       placeholder: unref(treeTab).modal.state.value.placeholder,
-                      onKeyup: _cache[8] || (_cache[8] = withKeys(($event) => unref(treeTab).modal.confirmModal(), ["enter"]))
-                    }, null, 40, _hoisted_15), [
+                      onKeyup: _cache[11] || (_cache[11] = withKeys(($event) => unref(treeTab).modal.confirmModal(), ["enter"]))
+                    }, null, 40, _hoisted_55), [
                       [vModelText, unref(treeTab).modal.state.value.inputValue]
                     ])
-                  ])) : unref(treeTab).modal.state.value.type === "textarea" ? (openBlock(), createElementBlock("div", _hoisted_16, [
-                    unref(treeTab).modal.state.value.message ? (openBlock(), createElementBlock("p", _hoisted_17, toDisplayString(unref(treeTab).modal.state.value.message), 1)) : createCommentVNode("", true),
+                  ])) : unref(treeTab).modal.state.value.type === "textarea" ? (openBlock(), createElementBlock("div", _hoisted_56, [
+                    unref(treeTab).modal.state.value.message ? (openBlock(), createElementBlock("p", _hoisted_57, toDisplayString(unref(treeTab).modal.state.value.message), 1)) : createCommentVNode("", true),
                     withDirectives(createElementVNode("textarea", {
-                      "onUpdate:modelValue": _cache[9] || (_cache[9] = ($event) => unref(treeTab).modal.state.value.inputValue = $event),
+                      "onUpdate:modelValue": _cache[12] || (_cache[12] = ($event) => unref(treeTab).modal.state.value.inputValue = $event),
                       class: "modal-textarea-code",
                       placeholder: unref(treeTab).modal.state.value.placeholder,
                       rows: "4"
-                    }, null, 8, _hoisted_18), [
+                    }, null, 8, _hoisted_58), [
                       [vModelText, unref(treeTab).modal.state.value.inputValue]
                     ])
-                  ])) : unref(treeTab).modal.state.value.type === "alert" ? (openBlock(), createElementBlock("div", _hoisted_19, [
-                    createElementVNode("p", _hoisted_20, toDisplayString(unref(treeTab).modal.state.value.message), 1)
+                  ])) : unref(treeTab).modal.state.value.type === "alert" ? (openBlock(), createElementBlock("div", _hoisted_59, [
+                    createElementVNode("p", _hoisted_60, toDisplayString(unref(treeTab).modal.state.value.message), 1)
                   ])) : createCommentVNode("", true)
                 ]),
                 _: 1
-              }, 8, ["show", "title", "onClose"])
+              }, 8, ["show", "title", "close-on-esc", "onClose"]),
+              createVNode(ProbeTagsModal, {
+                show: showProbeModal.value,
+                "initial-query": probeInitialQuery.value,
+                "existing-tags": probeExistingTags.value,
+                "known-models": knownModels.value,
+                "exclude-model-ids": probeExcludeIds.value,
+                onClose: _cache[18] || (_cache[18] = ($event) => showProbeModal.value = false),
+                onConfirm: handleProbeConfirm
+              }, null, 8, ["show", "initial-query", "existing-tags", "known-models", "exclude-model-ids"])
             ]);
           };
         }
       });
-      const ItemTab = exports("default", /* @__PURE__ */ _export_sfc(_sfc_main, [["__scopeId", "data-v-c58a9f1e"]]));
+      const ItemTab = exports("default", /* @__PURE__ */ _export_sfc(_sfc_main, [["__scopeId", "data-v-d2c5748b"]]));
 
     })
   };
 }));
 
-System.register("./useTreeTab-D4wj6cXg-Cr7vUWQa.js", ['vue', './__monkey.entry-BOr6eGP9.js', './useModal-Cv530RMh-DbZQZjC8.js'], (function (exports, module) {
+System.register("./useTreeTab-B5HeAWtx-DGSC9KUu.js", ['vue', './__monkey.entry-BOMcObS0.js', './ProbeTagsModal-CEVv_wJA-iYc7xnhW.js'], (function (exports, module) {
   'use strict';
   var ref, computed, defineComponent, onMounted, onUnmounted, createElementBlock, openBlock, createCommentVNode, createVNode, withDirectives, createElementVNode, vModelText, renderSlot, Fragment, renderList, createBlock, createSlots, withCtx, mergeProps, withModifiers, normalizeClass, watch, resolveComponent, normalizeStyle, unref, toDisplayString, nextTick, _export_sfc, useStorage, ConfigStorage, ContextMenu, icons, withSize, useModal;
   return {
@@ -7195,7 +8557,7 @@ System.register("./useTreeTab-D4wj6cXg-Cr7vUWQa.js", ['vue', './__monkey.entry-B
       _export_sfc = module._;
       useStorage = module.u;
       ConfigStorage = module.C;
-      ContextMenu = module.a;
+      ContextMenu = module.e;
       icons = module.i;
       withSize = module.w;
     }, module => {
@@ -8117,9 +9479,9 @@ System.register("./useTreeTab-D4wj6cXg-Cr7vUWQa.js", ['vue', './__monkey.entry-B
   };
 }));
 
-System.register("./EditTab-BOIRUhlP-Cy2tkkQ2.js", ['vue', './useModal-Cv530RMh-DbZQZjC8.js', './__monkey.entry-BOr6eGP9.js'], (function (exports, module) {
+System.register("./EditTab-D1s8kiLL-D_ExOmA1.js", ['vue', './ProbeTagsModal-CEVv_wJA-iYc7xnhW.js', './__monkey.entry-BOMcObS0.js'], (function (exports, module) {
   'use strict';
-  var defineComponent, computed, ref, watch, onMounted, createElementBlock, openBlock, Fragment, createVNode, createCommentVNode, unref, withCtx, createElementVNode, withDirectives, createTextVNode, withKeys, vModelText, vModelSelect, toDisplayString, normalizeClass, createBlock, shallowRef, onUnmounted, renderSlot, withModifiers, renderList, vModelCheckbox, normalizeStyle, useSlots, vShow, TransitionGroup, useModal, _export_sfc, useStorage, getSelectedDiscountIndicatorTemplate, getSelectedDescriptionTemplate, getSelectedDiscountTemplate, toast, Modal, withSize, icons, createDefaultItemConfig, getSelectedNameTemplate, cleanMissingFileIds, getStableKey, ConfigStorage, Simulate;
+  var defineComponent, computed, ref, watch, onMounted, createElementBlock, openBlock, Fragment, createVNode, createCommentVNode, unref, withCtx, createElementVNode, withDirectives, createTextVNode, withKeys, vModelText, vModelSelect, toDisplayString, normalizeClass, createBlock, shallowRef, onUnmounted, renderSlot, withModifiers, renderList, normalizeStyle, vModelCheckbox, useSlots, vShow, TransitionGroup, useModal, buildTagGroupsForNodes, collectAdaptedItemNodes, findUnmatchedAdaptedItems, buildKnownModelsFromTrees, planGroupedTags, ProbeTagsModal, extractNameTokens, resolveTagNodeIdsForItem, applyTagsToPage, formatApplyTagsToast, findBestMatchItem, _export_sfc, useStorage, getSelectedDiscountIndicatorTemplate, getSelectedDescriptionTemplate, getSelectedDiscountTemplate, toast, Modal, withSize, icons, createDefaultItemConfig, getSelectedNameTemplate, uniqueTags, getTagHeat, getTagHeatTitle, heatLevel, formatHeat, TAG_LIMIT, refreshTagHeat, ContextMenu, cleanMissingFileIds, getStableKey, ConfigStorage, Simulate, compareTagHeat, normalizeTag, tagHeatVersion;
   return {
     setters: [module => {
       defineComponent = module.defineComponent;
@@ -8148,40 +9510,62 @@ System.register("./EditTab-BOIRUhlP-Cy2tkkQ2.js", ['vue', './useModal-Cv530RMh-D
       renderSlot = module.renderSlot;
       withModifiers = module.withModifiers;
       renderList = module.renderList;
-      vModelCheckbox = module.vModelCheckbox;
       normalizeStyle = module.normalizeStyle;
+      vModelCheckbox = module.vModelCheckbox;
       useSlots = module.useSlots;
       vShow = module.vShow;
       TransitionGroup = module.TransitionGroup;
     }, module => {
       useModal = module.u;
+      buildTagGroupsForNodes = module.a;
+      collectAdaptedItemNodes = module.h;
+      findUnmatchedAdaptedItems = module.i;
+      buildKnownModelsFromTrees = module.b;
+      planGroupedTags = module.p;
+      ProbeTagsModal = module.P;
+      extractNameTokens = module.d;
+      resolveTagNodeIdsForItem = module.r;
+      applyTagsToPage = module.c;
+      formatApplyTagsToast = module.f;
+      findBestMatchItem = module.j;
     }, module => {
       _export_sfc = module._;
       useStorage = module.u;
-      getSelectedDiscountIndicatorTemplate = module.g;
-      getSelectedDescriptionTemplate = module.b;
-      getSelectedDiscountTemplate = module.c;
-      toast = module.t;
+      getSelectedDiscountIndicatorTemplate = module.j;
+      getSelectedDescriptionTemplate = module.k;
+      getSelectedDiscountTemplate = module.l;
+      toast = module.a;
       Modal = module.M;
       withSize = module.w;
       icons = module.i;
-      createDefaultItemConfig = module.d;
-      getSelectedNameTemplate = module.e;
-      cleanMissingFileIds = module.f;
-      getStableKey = module.h;
+      createDefaultItemConfig = module.m;
+      getSelectedNameTemplate = module.o;
+      uniqueTags = module.b;
+      getTagHeat = module.g;
+      getTagHeatTitle = module.d;
+      heatLevel = module.h;
+      formatHeat = module.f;
+      TAG_LIMIT = module.T;
+      refreshTagHeat = module.r;
+      ContextMenu = module.e;
+      cleanMissingFileIds = module.p;
+      getStableKey = module.q;
       ConfigStorage = module.C;
       Simulate = module.S;
+      compareTagHeat = module.c;
+      normalizeTag = module.n;
+      tagHeatVersion = module.t;
     }],
     execute: (function () {
 
-      const _hoisted_1$n = { class: "file-selector" };
-      const _hoisted_2$n = ["onClick"];
-      const _hoisted_3$n = { class: "be-text-sm be-font-medium" };
-      const _hoisted_4$l = {
+      const _hoisted_1$o = { class: "file-selector" };
+      const _hoisted_2$o = ["onClick"];
+      const _hoisted_3$o = { class: "be-text-sm be-font-medium" };
+      const _hoisted_4$m = {
         key: 1,
         class: "empty-hint be-text-center be-text-secondary be-py-md"
       };
-      const _sfc_main$n = /* @__PURE__ */ defineComponent({
+      const _sfc_main$o = /* @__PURE__ */ defineComponent({
         __name: "FileSelector",
         props: {
           files: {},
@@ -8210,7 +9594,7 @@ System.register("./EditTab-BOIRUhlP-Cy2tkkQ2.js", ['vue', './useModal-Cv530RMh-D
           const gridColumns = computed(() => props.columns || 2);
           const emptyHint = computed(() => props.emptyText || "暂无文件，请先上传文件");
           return (_ctx, _cache) => {
-            return openBlock(), createElementBlock("div", _hoisted_1$n, [
+            return openBlock(), createElementBlock("div", _hoisted_1$o, [
               _ctx.files.length > 0 ? (openBlock(), createElementBlock("div", {
                 key: 0,
                 class: "file-grid",
@@ -8226,30 +9610,30 @@ System.register("./EditTab-BOIRUhlP-Cy2tkkQ2.js", ['vue', './useModal-Cv530RMh-D
                     type: "button",
                     onClick: ($event) => toggleFileSelection(file.id)
                   }, [
-                    createElementVNode("span", _hoisted_3$n, toDisplayString(file.name), 1)
-                  ], 10, _hoisted_2$n);
+                    createElementVNode("span", _hoisted_3$o, toDisplayString(file.name), 1)
+                  ], 10, _hoisted_2$o);
                 }), 128))
-              ], 4)) : (openBlock(), createElementBlock("div", _hoisted_4$l, toDisplayString(emptyHint.value), 1))
+              ], 4)) : (openBlock(), createElementBlock("div", _hoisted_4$m, toDisplayString(emptyHint.value), 1))
             ]);
           };
         }
       });
-      const FileSelector = /* @__PURE__ */ _export_sfc(_sfc_main$n, [["__scopeId", "data-v-43c71f00"]]);
-      const _hoisted_1$m = { class: "preview-box be-flex be-flex-column be-gap-xs" };
-      const _hoisted_2$m = {
+      const FileSelector = /* @__PURE__ */ _export_sfc(_sfc_main$o, [["__scopeId", "data-v-43c71f00"]]);
+      const _hoisted_1$n = { class: "preview-box be-flex be-flex-column be-gap-xs" };
+      const _hoisted_2$n = {
         key: 0,
         class: "be-text-xs be-text-secondary"
       };
-      const _hoisted_3$m = {
+      const _hoisted_3$n = {
         key: 1,
         class: "be-text-secondary"
       };
-      const _hoisted_4$k = {
+      const _hoisted_4$l = {
         key: 2,
         class: "be-whitespace-pre-wrap be-break-words be-m-0"
       };
-      const _hoisted_5$h = { key: 3 };
-      const _sfc_main$m = /* @__PURE__ */ defineComponent({
+      const _hoisted_5$i = { key: 3 };
+      const _sfc_main$n = /* @__PURE__ */ defineComponent({
         __name: "PreviewBox",
         props: {
           label: {},
@@ -8259,27 +9643,27 @@ System.register("./EditTab-BOIRUhlP-Cy2tkkQ2.js", ['vue', './useModal-Cv530RMh-D
         },
         setup(__props) {
           return (_ctx, _cache) => {
-            return openBlock(), createElementBlock("div", _hoisted_1$m, [
-              _ctx.label ? (openBlock(), createElementBlock("div", _hoisted_2$m, toDisplayString(_ctx.label), 1)) : createCommentVNode("", true),
-              _ctx.isEmpty ? (openBlock(), createElementBlock("div", _hoisted_3$m, toDisplayString(_ctx.emptyText || "暂无内容"), 1)) : _ctx.type === "pre" ? (openBlock(), createElementBlock("pre", _hoisted_4$k, [
+            return openBlock(), createElementBlock("div", _hoisted_1$n, [
+              _ctx.label ? (openBlock(), createElementBlock("div", _hoisted_2$n, toDisplayString(_ctx.label), 1)) : createCommentVNode("", true),
+              _ctx.isEmpty ? (openBlock(), createElementBlock("div", _hoisted_3$n, toDisplayString(_ctx.emptyText || "暂无内容"), 1)) : _ctx.type === "pre" ? (openBlock(), createElementBlock("pre", _hoisted_4$l, [
                 _cache[0] || (_cache[0] = createTextVNode("      ", -1)),
                 renderSlot(_ctx.$slots, "default", {}, void 0, true),
                 _cache[1] || (_cache[1] = createTextVNode("\n    ", -1))
-              ])) : (openBlock(), createElementBlock("div", _hoisted_5$h, [
+              ])) : (openBlock(), createElementBlock("div", _hoisted_5$i, [
                 renderSlot(_ctx.$slots, "default", {}, void 0, true)
               ]))
             ]);
           };
         }
       });
-      const PreviewBox = /* @__PURE__ */ _export_sfc(_sfc_main$m, [["__scopeId", "data-v-93d09832"]]);
-      const _hoisted_1$l = { class: "section-header-title" };
-      const _hoisted_2$l = {
+      const PreviewBox = /* @__PURE__ */ _export_sfc(_sfc_main$n, [["__scopeId", "data-v-93d09832"]]);
+      const _hoisted_1$m = { class: "section-header-title" };
+      const _hoisted_2$m = {
         key: 1,
         class: "be-text-base be-font-bold"
       };
-      const _hoisted_3$l = { class: "section-content" };
-      const _sfc_main$l = /* @__PURE__ */ defineComponent({
+      const _hoisted_3$m = { class: "section-content" };
+      const _sfc_main$m = /* @__PURE__ */ defineComponent({
         __name: "SectionHeader",
         props: {
           title: { default: "" },
@@ -8329,7 +9713,7 @@ System.register("./EditTab-BOIRUhlP-Cy2tkkQ2.js", ['vue', './useModal-Cv530RMh-D
                 class: normalizeClass(["section-header", { "is-clickable": _ctx.collapsible }]),
                 onClick: toggleCollapse
               }, [
-                createElementVNode("div", _hoisted_1$l, [
+                createElementVNode("div", _hoisted_1$m, [
                   _ctx.collapsible ? (openBlock(), createElementBlock("span", {
                     key: 0,
                     class: normalizeClass(["collapse-icon", { "is-collapsed": isCollapsed.value }])
@@ -8347,7 +9731,7 @@ System.register("./EditTab-BOIRUhlP-Cy2tkkQ2.js", ['vue', './useModal-Cv530RMh-D
                       createElementVNode("polyline", { points: "6 9 12 15 18 9" })
                     ], -1)
                   ]), 2)) : createCommentVNode("", true),
-                  _ctx.title || _ctx.$slots.title ? (openBlock(), createElementBlock("span", _hoisted_2$l, [
+                  _ctx.title || _ctx.$slots.title ? (openBlock(), createElementBlock("span", _hoisted_2$m, [
                     renderSlot(_ctx.$slots, "title", {}, () => [
                       createTextVNode(toDisplayString(_ctx.title), 1)
                     ], true)
@@ -8362,7 +9746,7 @@ System.register("./EditTab-BOIRUhlP-Cy2tkkQ2.js", ['vue', './useModal-Cv530RMh-D
                   renderSlot(_ctx.$slots, "actions", {}, void 0, true)
                 ])) : createCommentVNode("", true)
               ], 2)) : createCommentVNode("", true),
-              withDirectives(createElementVNode("div", _hoisted_3$l, [
+              withDirectives(createElementVNode("div", _hoisted_3$m, [
                 renderSlot(_ctx.$slots, "default", {}, void 0, true)
               ], 512), [
                 [vShow, !isCollapsed.value]
@@ -8371,18 +9755,18 @@ System.register("./EditTab-BOIRUhlP-Cy2tkkQ2.js", ['vue', './useModal-Cv530RMh-D
           };
         }
       });
-      const SectionHeader = /* @__PURE__ */ _export_sfc(_sfc_main$l, [["__scopeId", "data-v-2fa32263"]]);
-      const _hoisted_1$k = { class: "template-selector" };
-      const _hoisted_2$k = {
+      const SectionHeader = /* @__PURE__ */ _export_sfc(_sfc_main$m, [["__scopeId", "data-v-2fa32263"]]);
+      const _hoisted_1$l = { class: "template-selector" };
+      const _hoisted_2$l = {
         key: 0,
         class: "template-selector-label"
       };
-      const _hoisted_3$k = ["value"];
-      const _hoisted_4$j = {
+      const _hoisted_3$l = ["value"];
+      const _hoisted_4$k = {
         key: 2,
         class: "empty-hint"
       };
-      const _sfc_main$k = /* @__PURE__ */ defineComponent({
+      const _sfc_main$l = /* @__PURE__ */ defineComponent({
         __name: "TemplateSelector",
         props: {
           modelValue: { default: "" },
@@ -8416,8 +9800,8 @@ System.register("./EditTab-BOIRUhlP-Cy2tkkQ2.js", ['vue', './useModal-Cv530RMh-D
           }
           watch(() => props.templates, ensureValidSelection, { immediate: true });
           return (_ctx, _cache) => {
-            return openBlock(), createElementBlock("div", _hoisted_1$k, [
-              _ctx.label ? (openBlock(), createElementBlock("label", _hoisted_2$k, toDisplayString(_ctx.label), 1)) : createCommentVNode("", true),
+            return openBlock(), createElementBlock("div", _hoisted_1$l, [
+              _ctx.label ? (openBlock(), createElementBlock("label", _hoisted_2$l, toDisplayString(_ctx.label), 1)) : createCommentVNode("", true),
               _ctx.templates && _ctx.templates.length > 0 ? withDirectives((openBlock(), createElementBlock("select", {
                 key: 1,
                 "onUpdate:modelValue": _cache[0] || (_cache[0] = ($event) => selectedValue.value = $event),
@@ -8427,27 +9811,27 @@ System.register("./EditTab-BOIRUhlP-Cy2tkkQ2.js", ['vue', './useModal-Cv530RMh-D
                   return openBlock(), createElementBlock("option", {
                     key: template.id,
                     value: template.id
-                  }, toDisplayString(template.name), 9, _hoisted_3$k);
+                  }, toDisplayString(template.name), 9, _hoisted_3$l);
                 }), 128))
               ], 512)), [
                 [vModelSelect, selectedValue.value]
-              ]) : (openBlock(), createElementBlock("div", _hoisted_4$j, toDisplayString(_ctx.emptyHint), 1))
+              ]) : (openBlock(), createElementBlock("div", _hoisted_4$k, toDisplayString(_ctx.emptyHint), 1))
             ]);
           };
         }
       });
-      const TemplateSelector = /* @__PURE__ */ _export_sfc(_sfc_main$k, [["__scopeId", "data-v-3d389fdb"]]);
-      const _hoisted_1$j = ["onDragstart", "onDragover"];
-      const _hoisted_2$j = { class: "card-actions" };
-      const _hoisted_3$j = ["innerHTML", "onMousedown", "onTouchstart"];
-      const _hoisted_4$i = { class: "card-number" };
-      const _hoisted_5$g = { class: "actions-content" };
-      const _hoisted_6$f = ["onClick"];
-      const _hoisted_7$d = ["innerHTML"];
-      const _hoisted_8$b = { class: "card-content" };
+      const TemplateSelector = /* @__PURE__ */ _export_sfc(_sfc_main$l, [["__scopeId", "data-v-3d389fdb"]]);
+      const _hoisted_1$k = ["onDragstart", "onDragover"];
+      const _hoisted_2$k = { class: "card-actions" };
+      const _hoisted_3$k = ["innerHTML", "onMousedown", "onTouchstart"];
+      const _hoisted_4$j = { class: "card-number" };
+      const _hoisted_5$h = { class: "actions-content" };
+      const _hoisted_6$h = ["onClick"];
+      const _hoisted_7$f = ["innerHTML"];
+      const _hoisted_8$d = { class: "card-content" };
       const DRAG_THRESHOLD = 10;
       const DEAD_ZONE = 5;
-      const _sfc_main$j = /* @__PURE__ */ defineComponent({
+      const _sfc_main$k = /* @__PURE__ */ defineComponent({
         __name: "DraggableCardList",
         props: {
           items: {},
@@ -8657,7 +10041,7 @@ System.register("./EditTab-BOIRUhlP-Cy2tkkQ2.js", ['vue', './useModal-Cv530RMh-D
                       onDragover: ($event) => onDragOver($event, index),
                       onDrop
                     }, [
-                      createElementVNode("div", _hoisted_2$j, [
+                      createElementVNode("div", _hoisted_2$k, [
                         createElementVNode("span", {
                           class: normalizeClass(["drag-handle", { "is-locked": (_a = props.isItemLocked) == null ? void 0 : _a.call(props, item, getOriginalIndex(item)) }]),
                           innerHTML: ((_b = props.isItemLocked) == null ? void 0 : _b.call(props, item, getOriginalIndex(item))) ? unref(withSize)(unref(icons).lock, 14) : unref(withSize)(unref(icons).moreVertical, 14),
@@ -8666,9 +10050,9 @@ System.register("./EditTab-BOIRUhlP-Cy2tkkQ2.js", ['vue', './useModal-Cv530RMh-D
                           onTouchstart: ($event) => onTouchStart($event, item, getOriginalIndex(item)),
                           onTouchmove: onTouchMove,
                           onTouchend: onTouchEnd
-                        }, null, 42, _hoisted_3$j),
-                        createElementVNode("span", _hoisted_4$i, "#" + toDisplayString(index + 1), 1),
-                        createElementVNode("div", _hoisted_5$g, [
+                        }, null, 42, _hoisted_3$k),
+                        createElementVNode("span", _hoisted_4$j, "#" + toDisplayString(index + 1), 1),
+                        createElementVNode("div", _hoisted_5$h, [
                           renderSlot(_ctx.$slots, "actions", {
                             item,
                             index: getOriginalIndex(item)
@@ -8682,16 +10066,16 @@ System.register("./EditTab-BOIRUhlP-Cy2tkkQ2.js", ['vue', './useModal-Cv530RMh-D
                         }, [
                           createElementVNode("span", {
                             innerHTML: unref(withSize)(unref(icons).trash, 14)
-                          }, null, 8, _hoisted_7$d)
-                        ], 8, _hoisted_6$f)) : createCommentVNode("", true)
+                          }, null, 8, _hoisted_7$f)
+                        ], 8, _hoisted_6$h)) : createCommentVNode("", true)
                       ]),
-                      createElementVNode("div", _hoisted_8$b, [
+                      createElementVNode("div", _hoisted_8$d, [
                         renderSlot(_ctx.$slots, "content", {
                           item,
                           index: getOriginalIndex(item)
                         }, void 0, true)
                       ])
-                    ], 42, _hoisted_1$j);
+                    ], 42, _hoisted_1$k);
                   }), 128))
                 ]),
                 _: 3
@@ -8700,7 +10084,7 @@ System.register("./EditTab-BOIRUhlP-Cy2tkkQ2.js", ['vue', './useModal-Cv530RMh-D
           };
         }
       });
-      const DraggableCardList = /* @__PURE__ */ _export_sfc(_sfc_main$j, [["__scopeId", "data-v-1f5818aa"]]);
+      const DraggableCardList = /* @__PURE__ */ _export_sfc(_sfc_main$k, [["__scopeId", "data-v-1f5818aa"]]);
       function useApiFiles(api) {
         const files = shallowRef([]);
         const refresh = () => {
@@ -9049,16 +10433,16 @@ ${this.smart}`;
         closeButton: "booth-btn booth-btn-md booth-btn-icon booth-btn-secondary",
         saveButton: "booth-btn booth-btn-md booth-btn-icon booth-btn-primary"
       };
-      const _hoisted_1$i = ["innerHTML"];
-      const _hoisted_2$i = ["innerHTML"];
-      const _hoisted_3$i = ["onUpdate:modelValue"];
-      const _hoisted_4$h = { class: "form-group" };
-      const _hoisted_5$f = ["onUpdate:modelValue"];
-      const _hoisted_6$e = {
+      const _hoisted_1$j = ["innerHTML"];
+      const _hoisted_2$j = ["innerHTML"];
+      const _hoisted_3$j = ["onUpdate:modelValue"];
+      const _hoisted_4$i = { class: "form-group" };
+      const _hoisted_5$g = ["onUpdate:modelValue"];
+      const _hoisted_6$g = {
         key: 1,
         class: "empty-hint"
       };
-      const _sfc_main$i = /* @__PURE__ */ defineComponent({
+      const _sfc_main$j = /* @__PURE__ */ defineComponent({
         __name: "DescriptionTemplateModal",
         props: {
           show: { type: Boolean },
@@ -9098,7 +10482,7 @@ ${this.smart}`;
                 }, [
                   createElementVNode("span", {
                     innerHTML: unref(withSize)(unref(icons).plus, 16)
-                  }, null, 8, _hoisted_1$i)
+                  }, null, 8, _hoisted_1$j)
                 ], 2)
               ]),
               default: withCtx(() => [
@@ -9107,7 +10491,7 @@ ${this.smart}`;
                     createElementVNode("p", {
                       class: "form-hint",
                       innerHTML: unref(TEMPLATE_HINTS).full.replace("\n", "<br>")
-                    }, null, 8, _hoisted_2$i),
+                    }, null, 8, _hoisted_2$j),
                     _ctx.globalTemplates.descriptionTemplates && _ctx.globalTemplates.descriptionTemplates.length > 0 ? (openBlock(), createBlock(unref(DraggableCardList), {
                       key: 0,
                       items: _ctx.globalTemplates.descriptionTemplates,
@@ -9121,24 +10505,24 @@ ${this.smart}`;
                           type: "text",
                           placeholder: "输入模板名称",
                           style: { "flex": "1", "min-width": "0" }
-                        }, null, 8, _hoisted_3$i), [
+                        }, null, 8, _hoisted_3$j), [
                           [vModelText, item.name]
                         ])
                       ]),
                       content: withCtx(({ item }) => [
-                        createElementVNode("div", _hoisted_4$h, [
+                        createElementVNode("div", _hoisted_4$i, [
                           _cache[2] || (_cache[2] = createElementVNode("label", null, "模板内容", -1)),
                           withDirectives(createElementVNode("textarea", {
                             "onUpdate:modelValue": ($event) => item.template = $event,
                             rows: "1",
                             placeholder: "输入模板内容"
-                          }, null, 8, _hoisted_5$f), [
+                          }, null, 8, _hoisted_5$g), [
                             [vModelText, item.template]
                           ])
                         ])
                       ]),
                       _: 1
-                    }, 8, ["items", "key-extractor", "onRemove", "onReorder"])) : (openBlock(), createElementBlock("div", _hoisted_6$e, ' 暂无模板，点击"添加模板"创建 '))
+                    }, 8, ["items", "key-extractor", "onRemove", "onReorder"])) : (openBlock(), createElementBlock("div", _hoisted_6$g, ' 暂无模板，点击"添加模板"创建 '))
                   ]),
                   _: 1
                 })
@@ -9148,19 +10532,19 @@ ${this.smart}`;
           };
         }
       });
-      const _hoisted_1$h = ["innerHTML"];
-      const _hoisted_2$h = { class: "form-hint" };
-      const _hoisted_3$h = ["onUpdate:modelValue"];
-      const _hoisted_4$g = { class: "be-flex be-flex-column be-gap-sm" };
-      const _hoisted_5$e = { class: "form-group" };
-      const _hoisted_6$d = ["onUpdate:modelValue"];
-      const _hoisted_7$c = { class: "form-group" };
-      const _hoisted_8$a = ["onUpdate:modelValue"];
-      const _hoisted_9$a = {
+      const _hoisted_1$i = ["innerHTML"];
+      const _hoisted_2$i = { class: "form-hint" };
+      const _hoisted_3$i = ["onUpdate:modelValue"];
+      const _hoisted_4$h = { class: "be-flex be-flex-column be-gap-sm" };
+      const _hoisted_5$f = { class: "form-group" };
+      const _hoisted_6$f = ["onUpdate:modelValue"];
+      const _hoisted_7$e = { class: "form-group" };
+      const _hoisted_8$c = ["onUpdate:modelValue"];
+      const _hoisted_9$c = {
         key: 1,
         class: "empty-hint"
       };
-      const _sfc_main$h = /* @__PURE__ */ defineComponent({
+      const _sfc_main$i = /* @__PURE__ */ defineComponent({
         __name: "DiscountTemplateModal",
         props: {
           show: { type: Boolean },
@@ -9200,13 +10584,13 @@ ${this.smart}`;
                 }, [
                   createElementVNode("span", {
                     innerHTML: unref(withSize)(unref(icons).plus, 16)
-                  }, null, 8, _hoisted_1$h)
+                  }, null, 8, _hoisted_1$i)
                 ], 2)
               ]),
               default: withCtx(() => [
                 createVNode(unref(SectionHeader), null, {
                   default: withCtx(() => [
-                    createElementVNode("p", _hoisted_2$h, [
+                    createElementVNode("p", _hoisted_2$i, [
                       _cache[2] || (_cache[2] = createTextVNode(" 头部：只渲染一次（如总标题）", -1)),
                       _cache[3] || (_cache[3] = createElementVNode("br", null, null, -1)),
                       _cache[4] || (_cache[4] = createTextVNode(" 时段模板：对每个折扣时段循环渲染", -1)),
@@ -9226,36 +10610,36 @@ ${this.smart}`;
                           type: "text",
                           placeholder: "输入模板名称",
                           style: { "flex": "1", "min-width": "0" }
-                        }, null, 8, _hoisted_3$h), [
+                        }, null, 8, _hoisted_3$i), [
                           [vModelText, item.name]
                         ])
                       ]),
                       content: withCtx(({ item }) => [
-                        createElementVNode("div", _hoisted_4$g, [
-                          createElementVNode("div", _hoisted_5$e, [
+                        createElementVNode("div", _hoisted_4$h, [
+                          createElementVNode("div", _hoisted_5$f, [
                             _cache[6] || (_cache[6] = createElementVNode("label", null, "头部（总标题，只渲染一次）", -1)),
                             withDirectives(createElementVNode("input", {
                               "onUpdate:modelValue": ($event) => item.header = $event,
                               type: "text",
                               placeholder: "如: ◆[セール開催中]◆"
-                            }, null, 8, _hoisted_6$d), [
+                            }, null, 8, _hoisted_6$f), [
                               [vModelText, item.header]
                             ])
                           ]),
-                          createElementVNode("div", _hoisted_7$c, [
+                          createElementVNode("div", _hoisted_7$e, [
                             _cache[7] || (_cache[7] = createElementVNode("label", null, "时段模板（每个折扣时段循环渲染）", -1)),
                             withDirectives(createElementVNode("textarea", {
                               "onUpdate:modelValue": ($event) => item.periodTemplate = $event,
                               rows: "3",
                               placeholder: "如: ⏰ {折扣开始时间} - {折扣结束时间} ({折扣百分比}% OFF)\n- 単品: {原价} JPY >> {折扣价} JPY"
-                            }, null, 8, _hoisted_8$a), [
+                            }, null, 8, _hoisted_8$c), [
                               [vModelText, item.periodTemplate]
                             ])
                           ])
                         ])
                       ]),
                       _: 1
-                    }, 8, ["items", "key-extractor", "onRemove", "onReorder"])) : (openBlock(), createElementBlock("div", _hoisted_9$a, ' 暂无模板，点击"添加模板"创建 '))
+                    }, 8, ["items", "key-extractor", "onRemove", "onReorder"])) : (openBlock(), createElementBlock("div", _hoisted_9$c, ' 暂无模板，点击"添加模板"创建 '))
                   ]),
                   _: 1
                 })
@@ -9265,38 +10649,38 @@ ${this.smart}`;
           };
         }
       });
-      const _hoisted_1$g = { class: "be-flex be-flex-column be-gap-sm" };
-      const _hoisted_2$g = { class: "form-group" };
-      const _hoisted_3$g = {
+      const _hoisted_1$h = { class: "be-flex be-flex-column be-gap-sm" };
+      const _hoisted_2$h = { class: "form-group" };
+      const _hoisted_3$h = {
         key: 0,
         class: "form-group"
       };
-      const _hoisted_4$f = { class: "form-hint" };
-      const _hoisted_5$d = { class: "be-flex be-gap-sm be-flex-wrap" };
-      const _hoisted_6$c = { class: "be-p-xs be-px-sm be-text-sm be-text-secondary" };
-      const _hoisted_7$b = { class: "be-p-xs be-px-sm be-text-sm be-text-secondary" };
-      const _hoisted_8$9 = ["innerHTML"];
-      const _hoisted_9$9 = ["innerHTML"];
-      const _hoisted_10$7 = { class: "be-flex be-align-center be-gap-sm be-mb-sm" };
-      const _hoisted_11$7 = {
+      const _hoisted_4$g = { class: "form-hint" };
+      const _hoisted_5$e = { class: "be-flex be-gap-sm be-flex-wrap" };
+      const _hoisted_6$e = { class: "be-p-xs be-px-sm be-text-sm be-text-secondary" };
+      const _hoisted_7$d = { class: "be-p-xs be-px-sm be-text-sm be-text-secondary" };
+      const _hoisted_8$b = ["innerHTML"];
+      const _hoisted_9$b = ["innerHTML"];
+      const _hoisted_10$9 = { class: "be-flex be-align-center be-gap-sm be-mb-sm" };
+      const _hoisted_11$9 = {
         class: "booth-toggle",
         title: "启用打折功能"
       };
-      const _hoisted_12$6 = { key: 0 };
-      const _hoisted_13$4 = {
+      const _hoisted_12$8 = { key: 0 };
+      const _hoisted_13$7 = {
         key: 0,
         class: "empty-hint be-mt-sm"
       };
-      const _hoisted_14$3 = { class: "be-flex be-align-center be-gap-xs be-flex-1" };
-      const _hoisted_15$3 = ["onUpdate:modelValue"];
-      const _hoisted_16$3 = {
+      const _hoisted_14$6 = { class: "be-flex be-align-center be-gap-xs be-flex-1" };
+      const _hoisted_15$6 = ["onUpdate:modelValue"];
+      const _hoisted_16$6 = {
         key: 0,
         class: "period-active-badge"
       };
-      const _hoisted_17$3 = { class: "be-flex be-gap-xs" };
-      const _hoisted_18$3 = ["onUpdate:modelValue"];
-      const _hoisted_19$3 = ["onUpdate:modelValue"];
-      const _sfc_main$g = /* @__PURE__ */ defineComponent({
+      const _hoisted_17$6 = { class: "be-flex be-gap-xs" };
+      const _hoisted_18$5 = ["onUpdate:modelValue"];
+      const _hoisted_19$5 = ["onUpdate:modelValue"];
+      const _sfc_main$h = /* @__PURE__ */ defineComponent({
         __name: "PricingModal",
         props: {
           show: { type: Boolean },
@@ -9372,10 +10756,10 @@ ${this.smart}`;
                 onClose: _cache[5] || (_cache[5] = ($event) => emit("close"))
               }, {
                 default: withCtx(() => [
-                  createElementVNode("div", _hoisted_1$g, [
+                  createElementVNode("div", _hoisted_1$h, [
                     createVNode(unref(SectionHeader), { title: "价格配置" }, {
                       default: withCtx(() => [
-                        createElementVNode("div", _hoisted_2$g, [
+                        createElementVNode("div", _hoisted_2$h, [
                           _cache[7] || (_cache[7] = createElementVNode("label", null, "普通 Variation 价格 (¥)", -1)),
                           withDirectives(createElementVNode("input", {
                             "onUpdate:modelValue": _cache[0] || (_cache[0] = ($event) => _ctx.itemConfig.pricing.normalVariationPrice = $event),
@@ -9391,9 +10775,9 @@ ${this.smart}`;
                             ]
                           ])
                         ]),
-                        hasFullsetVariation.value ? (openBlock(), createElementBlock("div", _hoisted_3$g, [
+                        hasFullsetVariation.value ? (openBlock(), createElementBlock("div", _hoisted_3$h, [
                           _cache[8] || (_cache[8] = createElementVNode("label", null, "Fullset 价格 (¥)", -1)),
-                          createElementVNode("p", _hoisted_4$f, "建议: ¥" + toDisplayString(suggestedPrice.value), 1),
+                          createElementVNode("p", _hoisted_4$g, "建议: ¥" + toDisplayString(suggestedPrice.value), 1),
                           withDirectives(createElementVNode("input", {
                             "onUpdate:modelValue": _cache[1] || (_cache[1] = ($event) => _ctx.itemConfig.pricing.fullsetPrice = $event),
                             type: "number",
@@ -9408,12 +10792,12 @@ ${this.smart}`;
                             ]
                           ])
                         ])) : createCommentVNode("", true),
-                        createElementVNode("div", _hoisted_5$d, [
-                          createElementVNode("span", _hoisted_6$c, [
+                        createElementVNode("div", _hoisted_5$e, [
+                          createElementVNode("span", _hoisted_6$e, [
                             _cache[9] || (_cache[9] = createTextVNode(" 总支持数: ", -1)),
                             createElementVNode("strong", null, toDisplayString(totalSupport.value), 1)
                           ]),
-                          createElementVNode("span", _hoisted_7$b, [
+                          createElementVNode("span", _hoisted_7$d, [
                             createTextVNode(" 当前折后: ¥" + toDisplayString(normalDiscountedPrice.value), 1),
                             hasFullsetVariation.value ? (openBlock(), createElementBlock(Fragment, { key: 0 }, [
                               createTextVNode(" / Fullset ¥" + toDisplayString(fullsetDiscountedPrice.value), 1)
@@ -9434,7 +10818,7 @@ ${this.smart}`;
                         }, [
                           createElementVNode("span", {
                             innerHTML: unref(withSize)(unref(icons).settings, 14)
-                          }, null, 8, _hoisted_8$9)
+                          }, null, 8, _hoisted_8$b)
                         ])) : createCommentVNode("", true),
                         _ctx.itemConfig.discount.enabled ? (openBlock(), createElementBlock("button", {
                           key: 1,
@@ -9445,12 +10829,12 @@ ${this.smart}`;
                         }, [
                           createElementVNode("span", {
                             innerHTML: unref(withSize)(unref(icons).plus, 14)
-                          }, null, 8, _hoisted_9$9)
+                          }, null, 8, _hoisted_9$b)
                         ])) : createCommentVNode("", true)
                       ]),
                       default: withCtx(() => [
-                        createElementVNode("div", _hoisted_10$7, [
-                          createElementVNode("label", _hoisted_11$7, [
+                        createElementVNode("div", _hoisted_10$9, [
+                          createElementVNode("label", _hoisted_11$9, [
                             withDirectives(createElementVNode("input", {
                               "onUpdate:modelValue": _cache[3] || (_cache[3] = ($event) => _ctx.itemConfig.discount.enabled = $event),
                               type: "checkbox"
@@ -9461,7 +10845,7 @@ ${this.smart}`;
                             _cache[11] || (_cache[11] = createElementVNode("span", { class: "toggle-label" }, "启用打折", -1))
                           ])
                         ]),
-                        _ctx.itemConfig.discount.enabled ? (openBlock(), createElementBlock("div", _hoisted_12$6, [
+                        _ctx.itemConfig.discount.enabled ? (openBlock(), createElementBlock("div", _hoisted_12$8, [
                           createVNode(TemplateSelector, {
                             modelValue: _ctx.itemConfig.selectedTemplates.discountTemplateId,
                             "onUpdate:modelValue": _cache[4] || (_cache[4] = ($event) => _ctx.itemConfig.selectedTemplates.discountTemplateId = $event),
@@ -9469,7 +10853,7 @@ ${this.smart}`;
                             label: "选择折扣模板",
                             "empty-hint": "请先在折扣模板配置中添加模板"
                           }, null, 8, ["modelValue", "templates"]),
-                          _ctx.itemConfig.discount.periods.length === 0 ? (openBlock(), createElementBlock("div", _hoisted_13$4, ' 暂无折扣时段，点击"+"添加 ')) : (openBlock(), createBlock(unref(DraggableCardList), {
+                          _ctx.itemConfig.discount.periods.length === 0 ? (openBlock(), createElementBlock("div", _hoisted_13$7, ' 暂无折扣时段，点击"+"添加 ')) : (openBlock(), createBlock(unref(DraggableCardList), {
                             key: 1,
                             items: _ctx.itemConfig.discount.periods,
                             "key-extractor": (item) => item.id,
@@ -9477,7 +10861,7 @@ ${this.smart}`;
                             onReorder: onPeriodReorder
                           }, {
                             actions: withCtx(({ item: period }) => [
-                              createElementVNode("div", _hoisted_14$3, [
+                              createElementVNode("div", _hoisted_14$6, [
                                 withDirectives(createElementVNode("input", {
                                   "onUpdate:modelValue": ($event) => period.discountPercent = $event,
                                   type: "number",
@@ -9485,7 +10869,7 @@ ${this.smart}`;
                                   max: "100",
                                   placeholder: "%",
                                   style: { "width": "60px", "height": "26px" }
-                                }, null, 8, _hoisted_15$3), [
+                                }, null, 8, _hoisted_15$6), [
                                   [
                                     vModelText,
                                     period.discountPercent,
@@ -9494,16 +10878,16 @@ ${this.smart}`;
                                   ]
                                 ]),
                                 _cache[12] || (_cache[12] = createElementVNode("span", { class: "be-text-xs be-text-secondary" }, "% OFF", -1)),
-                                isPeriodActive(period) ? (openBlock(), createElementBlock("span", _hoisted_16$3, "生效中")) : createCommentVNode("", true)
+                                isPeriodActive(period) ? (openBlock(), createElementBlock("span", _hoisted_16$6, "生效中")) : createCommentVNode("", true)
                               ])
                             ]),
                             content: withCtx(({ item: period }) => [
-                              createElementVNode("div", _hoisted_17$3, [
+                              createElementVNode("div", _hoisted_17$6, [
                                 withDirectives(createElementVNode("input", {
                                   "onUpdate:modelValue": ($event) => period.startDate = $event,
                                   type: "datetime-local",
                                   style: { "flex": "1", "height": "26px" }
-                                }, null, 8, _hoisted_18$3), [
+                                }, null, 8, _hoisted_18$5), [
                                   [vModelText, period.startDate]
                                 ]),
                                 _cache[13] || (_cache[13] = createElementVNode("span", {
@@ -9514,7 +10898,7 @@ ${this.smart}`;
                                   "onUpdate:modelValue": ($event) => period.endDate = $event,
                                   type: "datetime-local",
                                   style: { "flex": "1", "height": "26px" }
-                                }, null, 8, _hoisted_19$3), [
+                                }, null, 8, _hoisted_19$5), [
                                   [vModelText, period.endDate]
                                 ])
                               ])
@@ -9540,7 +10924,7 @@ ${this.smart}`;
                 ]),
                 _: 1
               }, 8, ["show"]),
-              createVNode(_sfc_main$h, {
+              createVNode(_sfc_main$i, {
                 show: showDiscountTemplateModal.value,
                 "global-templates": _ctx.globalTemplates,
                 onClose: _cache[6] || (_cache[6] = ($event) => showDiscountTemplateModal.value = false)
@@ -9549,25 +10933,25 @@ ${this.smart}`;
           };
         }
       });
-      const PricingModal = /* @__PURE__ */ _export_sfc(_sfc_main$g, [["__scopeId", "data-v-2b10b38e"]]);
-      const _hoisted_1$f = { class: "be-flex be-flex-column be-gap-sm" };
-      const _hoisted_2$f = { class: "form-hint be-text-xs be-text-secondary" };
-      const _hoisted_3$f = { class: "be-flex be-gap-xs be-align-center" };
-      const _hoisted_4$e = { class: "be-text-xs be-text-secondary be-flex-shrink-0" };
-      const _hoisted_5$c = {
+      const PricingModal = /* @__PURE__ */ _export_sfc(_sfc_main$h, [["__scopeId", "data-v-2b10b38e"]]);
+      const _hoisted_1$g = { class: "be-flex be-flex-column be-gap-sm" };
+      const _hoisted_2$g = { class: "form-hint be-text-xs be-text-secondary" };
+      const _hoisted_3$g = { class: "be-flex be-gap-xs be-align-center" };
+      const _hoisted_4$f = { class: "be-text-xs be-text-secondary be-flex-shrink-0" };
+      const _hoisted_5$d = {
         key: 0,
         class: "item-select-list"
       };
-      const _hoisted_6$b = ["onClick"];
-      const _hoisted_7$a = { class: "item-select-card__name" };
-      const _hoisted_8$8 = { class: "item-select-card__author" };
-      const _hoisted_9$8 = {
+      const _hoisted_6$d = ["onClick"];
+      const _hoisted_7$c = { class: "item-select-card__name" };
+      const _hoisted_8$a = { class: "item-select-card__author" };
+      const _hoisted_9$a = {
         key: 1,
         class: "empty-hint"
       };
-      const _hoisted_10$6 = ["innerHTML"];
-      const _hoisted_11$6 = ["innerHTML"];
-      const _sfc_main$f = /* @__PURE__ */ defineComponent({
+      const _hoisted_10$8 = ["innerHTML"];
+      const _hoisted_11$8 = ["innerHTML"];
+      const _sfc_main$g = /* @__PURE__ */ defineComponent({
         __name: "SelectItemModal",
         props: {
           show: { type: Boolean },
@@ -9634,7 +11018,7 @@ ${this.smart}`;
                 }, [
                   createElementVNode("span", {
                     innerHTML: unref(withSize)(unref(icons).close, 16)
-                  }, null, 8, _hoisted_10$6)
+                  }, null, 8, _hoisted_10$8)
                 ]),
                 createElementVNode("button", {
                   class: "booth-btn booth-btn-md booth-btn-icon booth-btn-primary",
@@ -9644,13 +11028,13 @@ ${this.smart}`;
                 }, [
                   createElementVNode("span", {
                     innerHTML: unref(withSize)(unref(icons).check, 16)
-                  }, null, 8, _hoisted_11$6)
+                  }, null, 8, _hoisted_11$8)
                 ])
               ]),
               default: withCtx(() => [
-                createElementVNode("div", _hoisted_1$f, [
-                  createElementVNode("p", _hoisted_2$f, " 点击选择/取消商品关联（已选择: " + toDisplayString(selectedItemIds.value.size) + "） ", 1),
-                  createElementVNode("div", _hoisted_3$f, [
+                createElementVNode("div", _hoisted_1$g, [
+                  createElementVNode("p", _hoisted_2$g, " 点击选择/取消商品关联（已选择: " + toDisplayString(selectedItemIds.value.size) + "） ", 1),
+                  createElementVNode("div", _hoisted_3$g, [
                     withDirectives(createElementVNode("input", {
                       "onUpdate:modelValue": _cache[0] || (_cache[0] = ($event) => itemSearchKeyword.value = $event),
                       type: "text",
@@ -9660,9 +11044,9 @@ ${this.smart}`;
                     }, null, 512), [
                       [vModelText, itemSearchKeyword.value]
                     ]),
-                    createElementVNode("span", _hoisted_4$e, toDisplayString(filteredItemNodes.value.length) + " 个商品 ", 1)
+                    createElementVNode("span", _hoisted_4$f, toDisplayString(filteredItemNodes.value.length) + " 个商品 ", 1)
                   ]),
-                  filteredItemNodes.value.length > 0 ? (openBlock(), createElementBlock("div", _hoisted_5$c, [
+                  filteredItemNodes.value.length > 0 ? (openBlock(), createElementBlock("div", _hoisted_5$d, [
                     (openBlock(true), createElementBlock(Fragment, null, renderList(filteredItemNodes.value, (nodeId) => {
                       var _a, _b;
                       return openBlock(), createElementBlock("button", {
@@ -9671,11 +11055,11 @@ ${this.smart}`;
                         type: "button",
                         onClick: ($event) => toggleItemSelection(nodeId)
                       }, [
-                        createElementVNode("span", _hoisted_7$a, toDisplayString(((_a = _ctx.itemTree.nodes[nodeId].data) == null ? void 0 : _a.itemName) || _ctx.itemTree.nodes[nodeId].name), 1),
-                        createElementVNode("span", _hoisted_8$8, toDisplayString((_b = _ctx.itemTree.nodes[nodeId].data) == null ? void 0 : _b.authorName), 1)
-                      ], 10, _hoisted_6$b);
+                        createElementVNode("span", _hoisted_7$c, toDisplayString(((_a = _ctx.itemTree.nodes[nodeId].data) == null ? void 0 : _a.itemName) || _ctx.itemTree.nodes[nodeId].name), 1),
+                        createElementVNode("span", _hoisted_8$a, toDisplayString((_b = _ctx.itemTree.nodes[nodeId].data) == null ? void 0 : _b.authorName), 1)
+                      ], 10, _hoisted_6$d);
                     }), 128))
-                  ])) : (openBlock(), createElementBlock("div", _hoisted_9$8, toDisplayString(itemSearchKeyword.value ? "未找到匹配的商品" : "暂无商品数据，请先在 ItemTab 中添加"), 1))
+                  ])) : (openBlock(), createElementBlock("div", _hoisted_9$a, toDisplayString(itemSearchKeyword.value ? "未找到匹配的商品" : "暂无商品数据，请先在 ItemTab 中添加"), 1))
                 ])
               ]),
               _: 1
@@ -9683,11 +11067,11 @@ ${this.smart}`;
           };
         }
       });
-      const SelectItemModal = /* @__PURE__ */ _export_sfc(_sfc_main$f, [["__scopeId", "data-v-9c42d516"]]);
-      const _hoisted_1$e = ["innerHTML"];
-      const _hoisted_2$e = ["innerHTML"];
-      const _hoisted_3$e = { class: "form-group" };
-      const _sfc_main$e = /* @__PURE__ */ defineComponent({
+      const SelectItemModal = /* @__PURE__ */ _export_sfc(_sfc_main$g, [["__scopeId", "data-v-9c42d516"]]);
+      const _hoisted_1$f = ["innerHTML"];
+      const _hoisted_2$f = ["innerHTML"];
+      const _hoisted_3$f = { class: "form-group" };
+      const _sfc_main$f = /* @__PURE__ */ defineComponent({
         __name: "ItemDescriptionSection",
         props: {
           itemConfig: {},
@@ -9772,7 +11156,7 @@ ${this.smart}`;
                 }, [
                   createElementVNode("span", {
                     innerHTML: unref(withSize)(unref(icons).edit, 14)
-                  }, null, 8, _hoisted_1$e)
+                  }, null, 8, _hoisted_1$f)
                 ]),
                 createElementVNode("button", {
                   class: "booth-btn booth-btn-sm booth-btn-primary",
@@ -9782,11 +11166,11 @@ ${this.smart}`;
                 }, [
                   createElementVNode("span", {
                     innerHTML: unref(withSize)(unref(icons).send, 14)
-                  }, null, 8, _hoisted_2$e)
+                  }, null, 8, _hoisted_2$f)
                 ])
               ]),
               default: withCtx(() => [
-                createElementVNode("div", _hoisted_3$e, [
+                createElementVNode("div", _hoisted_3$f, [
                   createVNode(unref(TemplateSelector), {
                     modelValue: _ctx.itemConfig.selectedTemplates.descriptionTemplateId,
                     "onUpdate:modelValue": _cache[0] || (_cache[0] = ($event) => _ctx.itemConfig.selectedTemplates.descriptionTemplateId = $event),
@@ -9812,16 +11196,16 @@ ${this.smart}`;
           };
         }
       });
-      const _hoisted_1$d = ["innerHTML"];
-      const _hoisted_2$d = ["onUpdate:modelValue"];
-      const _hoisted_3$d = { class: "be-flex be-flex-column be-gap-sm" };
-      const _hoisted_4$d = { class: "form-group" };
-      const _hoisted_5$b = ["onUpdate:modelValue"];
-      const _hoisted_6$a = {
+      const _hoisted_1$e = ["innerHTML"];
+      const _hoisted_2$e = ["onUpdate:modelValue"];
+      const _hoisted_3$e = { class: "be-flex be-flex-column be-gap-sm" };
+      const _hoisted_4$e = { class: "form-group" };
+      const _hoisted_5$c = ["onUpdate:modelValue"];
+      const _hoisted_6$c = {
         key: 1,
         class: "empty-hint"
       };
-      const _sfc_main$d = /* @__PURE__ */ defineComponent({
+      const _sfc_main$e = /* @__PURE__ */ defineComponent({
         __name: "DiscountIndicatorTemplateModal",
         props: {
           show: { type: Boolean },
@@ -9861,7 +11245,7 @@ ${this.smart}`;
                 }, [
                   createElementVNode("span", {
                     innerHTML: unref(withSize)(unref(icons).plus, 16)
-                  }, null, 8, _hoisted_1$d)
+                  }, null, 8, _hoisted_1$e)
                 ], 2)
               ]),
               default: withCtx(() => [
@@ -9881,26 +11265,26 @@ ${this.smart}`;
                           type: "text",
                           placeholder: "输入模板名称",
                           style: { "flex": "1", "min-width": "0" }
-                        }, null, 8, _hoisted_2$d), [
+                        }, null, 8, _hoisted_2$e), [
                           [vModelText, template.name]
                         ])
                       ]),
                       content: withCtx(({ item }) => [
-                        createElementVNode("div", _hoisted_3$d, [
-                          createElementVNode("div", _hoisted_4$d, [
+                        createElementVNode("div", _hoisted_3$e, [
+                          createElementVNode("div", _hoisted_4$e, [
                             _cache[2] || (_cache[2] = createElementVNode("label", null, "模板内容", -1)),
                             withDirectives(createElementVNode("input", {
                               "onUpdate:modelValue": ($event) => item.template = $event,
                               type: "text",
                               placeholder: "如: [SALE] 或 🔥 或 [-{折扣百分比}%]"
-                            }, null, 8, _hoisted_5$b), [
+                            }, null, 8, _hoisted_5$c), [
                               [vModelText, item.template]
                             ])
                           ])
                         ])
                       ]),
                       _: 1
-                    }, 8, ["items", "key-extractor", "onRemove", "onReorder"])) : (openBlock(), createElementBlock("div", _hoisted_6$a, ' 暂无模板，点击"添加模板"创建 '))
+                    }, 8, ["items", "key-extractor", "onRemove", "onReorder"])) : (openBlock(), createElementBlock("div", _hoisted_6$c, ' 暂无模板，点击"添加模板"创建 '))
                   ]),
                   _: 1,
                   __: [3]
@@ -9911,22 +11295,22 @@ ${this.smart}`;
           };
         }
       });
-      const _hoisted_1$c = ["innerHTML"];
-      const _hoisted_2$c = ["innerHTML"];
-      const _hoisted_3$c = ["innerHTML"];
-      const _hoisted_4$c = ["onUpdate:modelValue"];
-      const _hoisted_5$a = ["onClick"];
-      const _hoisted_6$9 = ["innerHTML"];
-      const _hoisted_7$9 = { class: "be-flex be-flex-column be-gap-sm" };
-      const _hoisted_8$7 = { class: "form-group" };
-      const _hoisted_9$7 = ["onUpdate:modelValue"];
-      const _hoisted_10$5 = {
+      const _hoisted_1$d = ["innerHTML"];
+      const _hoisted_2$d = ["innerHTML"];
+      const _hoisted_3$d = ["innerHTML"];
+      const _hoisted_4$d = ["onUpdate:modelValue"];
+      const _hoisted_5$b = ["onClick"];
+      const _hoisted_6$b = ["innerHTML"];
+      const _hoisted_7$b = { class: "be-flex be-flex-column be-gap-sm" };
+      const _hoisted_8$9 = { class: "form-group" };
+      const _hoisted_9$9 = ["onUpdate:modelValue"];
+      const _hoisted_10$7 = {
         key: 1,
         class: "empty-hint"
       };
-      const _hoisted_11$5 = { class: "be-text-primary be-text-lg be-font-semibold" };
-      const _hoisted_12$5 = ["innerHTML"];
-      const _sfc_main$c = /* @__PURE__ */ defineComponent({
+      const _hoisted_11$7 = { class: "be-text-primary be-text-lg be-font-semibold" };
+      const _hoisted_12$7 = ["innerHTML"];
+      const _sfc_main$d = /* @__PURE__ */ defineComponent({
         __name: "NameTemplateModal",
         props: {
           show: { type: Boolean },
@@ -10016,7 +11400,7 @@ ${this.smart}`;
                   }, [
                     createElementVNode("span", {
                       innerHTML: unref(withSize)(unref(icons).plus, 16)
-                    }, null, 8, _hoisted_1$c)
+                    }, null, 8, _hoisted_1$d)
                   ], 2),
                   createElementVNode("button", {
                     class: normalizeClass(unref(BUTTON_CLASSES).addButton),
@@ -10026,7 +11410,7 @@ ${this.smart}`;
                   }, [
                     createElementVNode("span", {
                       innerHTML: unref(withSize)(unref(icons).settings, 16)
-                    }, null, 8, _hoisted_2$c)
+                    }, null, 8, _hoisted_2$d)
                   ], 2)
                 ]),
                 default: withCtx(() => [
@@ -10035,7 +11419,7 @@ ${this.smart}`;
                       createElementVNode("p", {
                         class: "form-hint",
                         innerHTML: unref(TEMPLATE_HINTS).full.replace("\n", "<br>")
-                      }, null, 8, _hoisted_3$c),
+                      }, null, 8, _hoisted_3$d),
                       _ctx.globalTemplates.nameTemplates && _ctx.globalTemplates.nameTemplates.length > 0 ? (openBlock(), createBlock(unref(DraggableCardList), {
                         key: 0,
                         items: _ctx.globalTemplates.nameTemplates,
@@ -10049,7 +11433,7 @@ ${this.smart}`;
                             type: "text",
                             placeholder: "输入模板名称",
                             style: { "flex": "1", "min-width": "0" }
-                          }, null, 8, _hoisted_4$c), [
+                          }, null, 8, _hoisted_4$d), [
                             [vModelText, template.name]
                           ]),
                           createElementVNode("button", {
@@ -10060,32 +11444,32 @@ ${this.smart}`;
                           }, [
                             createElementVNode("span", {
                               innerHTML: unref(withSize)(unref(icons).eye, 14)
-                            }, null, 8, _hoisted_6$9)
-                          ], 8, _hoisted_5$a)
+                            }, null, 8, _hoisted_6$b)
+                          ], 8, _hoisted_5$b)
                         ]),
                         content: withCtx(({ item }) => [
-                          createElementVNode("div", _hoisted_7$9, [
-                            createElementVNode("div", _hoisted_8$7, [
+                          createElementVNode("div", _hoisted_7$b, [
+                            createElementVNode("div", _hoisted_8$9, [
                               _cache[6] || (_cache[6] = createElementVNode("label", null, "模板内容", -1)),
                               withDirectives(createElementVNode("textarea", {
                                 "onUpdate:modelValue": ($event) => item.template = $event,
                                 rows: "1",
                                 placeholder: "输入模板内容"
-                              }, null, 8, _hoisted_9$7), [
+                              }, null, 8, _hoisted_9$9), [
                                 [vModelText, item.template]
                               ])
                             ])
                           ])
                         ]),
                         _: 1
-                      }, 8, ["items", "key-extractor", "onRemove", "onReorder"])) : (openBlock(), createElementBlock("div", _hoisted_10$5, ' 暂无模板，点击"添加模板"创建 '))
+                      }, 8, ["items", "key-extractor", "onRemove", "onReorder"])) : (openBlock(), createElementBlock("div", _hoisted_10$7, ' 暂无模板，点击"添加模板"创建 '))
                     ]),
                     _: 1
                   })
                 ]),
                 _: 1
               }, 8, ["show"]),
-              createVNode(_sfc_main$d, {
+              createVNode(_sfc_main$e, {
                 show: showDiscountIndicatorModal.value,
                 "global-templates": _ctx.globalTemplates,
                 onClose: _cache[3] || (_cache[3] = ($event) => showDiscountIndicatorModal.value = false)
@@ -10104,7 +11488,7 @@ ${this.smart}`;
                   }, [
                     createElementVNode("span", {
                       innerHTML: unref(withSize)(unref(icons).close, 16)
-                    }, null, 8, _hoisted_12$5)
+                    }, null, 8, _hoisted_12$7)
                   ], 2)
                 ]),
                 default: withCtx(() => [
@@ -10113,7 +11497,7 @@ ${this.smart}`;
                     type: "text"
                   }, {
                     default: withCtx(() => [
-                      createElementVNode("span", _hoisted_11$5, toDisplayString(previewTemplate.value), 1)
+                      createElementVNode("span", _hoisted_11$7, toDisplayString(previewTemplate.value), 1)
                     ]),
                     _: 1
                   })
@@ -10124,16 +11508,16 @@ ${this.smart}`;
           };
         }
       });
-      const _hoisted_1$b = ["innerHTML"];
-      const _hoisted_2$b = { class: "modal-content" };
-      const _hoisted_3$b = { class: "form-group" };
-      const _hoisted_4$b = { class: "form-group" };
-      const _hoisted_5$9 = { class: "form-group" };
-      const _hoisted_6$8 = { class: "form-group" };
-      const _hoisted_7$8 = { class: "be-text-primary be-text-lg be-font-semibold" };
-      const _hoisted_8$6 = ["innerHTML"];
-      const _hoisted_9$6 = ["innerHTML"];
-      const _sfc_main$b = /* @__PURE__ */ defineComponent({
+      const _hoisted_1$c = ["innerHTML"];
+      const _hoisted_2$c = { class: "modal-content" };
+      const _hoisted_3$c = { class: "form-group" };
+      const _hoisted_4$c = { class: "form-group" };
+      const _hoisted_5$a = { class: "form-group" };
+      const _hoisted_6$a = { class: "form-group" };
+      const _hoisted_7$a = { class: "be-text-primary be-text-lg be-font-semibold" };
+      const _hoisted_8$8 = ["innerHTML"];
+      const _hoisted_9$8 = ["innerHTML"];
+      const _sfc_main$c = /* @__PURE__ */ defineComponent({
         __name: "NameModal",
         props: {
           show: { type: Boolean },
@@ -10217,7 +11601,7 @@ ${this.smart}`;
                   }, [
                     createElementVNode("span", {
                       innerHTML: unref(withSize)(unref(icons).settings, 16)
-                    }, null, 8, _hoisted_1$b)
+                    }, null, 8, _hoisted_1$c)
                   ], 2)
                 ]),
                 footer: withCtx(() => [
@@ -10228,7 +11612,7 @@ ${this.smart}`;
                   }, [
                     createElementVNode("span", {
                       innerHTML: unref(withSize)(unref(icons).close, 16)
-                    }, null, 8, _hoisted_8$6)
+                    }, null, 8, _hoisted_8$8)
                   ], 2),
                   createElementVNode("button", {
                     class: normalizeClass(unref(BUTTON_CLASSES).saveButton),
@@ -10237,12 +11621,12 @@ ${this.smart}`;
                   }, [
                     createElementVNode("span", {
                       innerHTML: unref(withSize)(unref(icons).check, 16)
-                    }, null, 8, _hoisted_9$6)
+                    }, null, 8, _hoisted_9$8)
                   ], 2)
                 ]),
                 default: withCtx(() => [
-                  createElementVNode("div", _hoisted_2$b, [
-                    createElementVNode("div", _hoisted_3$b, [
+                  createElementVNode("div", _hoisted_2$c, [
+                    createElementVNode("div", _hoisted_3$c, [
                       _cache[9] || (_cache[9] = createElementVNode("label", null, "商品基础名称", -1)),
                       withDirectives(createElementVNode("input", {
                         "onUpdate:modelValue": _cache[1] || (_cache[1] = ($event) => _ctx.itemConfig.itemName = $event),
@@ -10252,7 +11636,7 @@ ${this.smart}`;
                         [vModelText, _ctx.itemConfig.itemName]
                       ])
                     ]),
-                    createElementVNode("div", _hoisted_4$b, [
+                    createElementVNode("div", _hoisted_4$c, [
                       _cache[11] || (_cache[11] = createElementVNode("label", null, "商品类型", -1)),
                       withDirectives(createElementVNode("select", {
                         "onUpdate:modelValue": _cache[2] || (_cache[2] = ($event) => _ctx.itemConfig.itemType = $event)
@@ -10263,7 +11647,7 @@ ${this.smart}`;
                         [vModelSelect, _ctx.itemConfig.itemType]
                       ])
                     ]),
-                    createElementVNode("div", _hoisted_5$9, [
+                    createElementVNode("div", _hoisted_5$a, [
                       _cache[12] || (_cache[12] = createElementVNode("label", null, [
                         createTextVNode("商品类型名称 "),
                         createElementVNode("span", { class: "label-hint" }, "(用于生成复数形式，如 Avatar → Avatars)")
@@ -10283,7 +11667,7 @@ ${this.smart}`;
                       label: "选择商品名模板",
                       "empty-hint": "请先在全局模板配置中添加商品名模板"
                     }, null, 8, ["modelValue", "templates"]),
-                    createElementVNode("div", _hoisted_6$8, [
+                    createElementVNode("div", _hoisted_6$a, [
                       createVNode(TemplateSelector, {
                         modelValue: _ctx.itemConfig.selectedTemplates.discountIndicatorTemplateId,
                         "onUpdate:modelValue": _cache[5] || (_cache[5] = ($event) => _ctx.itemConfig.selectedTemplates.discountIndicatorTemplateId = $event),
@@ -10299,7 +11683,7 @@ ${this.smart}`;
                       type: "text"
                     }, {
                       default: withCtx(() => [
-                        createElementVNode("span", _hoisted_7$8, toDisplayString(previewName.value), 1)
+                        createElementVNode("span", _hoisted_7$a, toDisplayString(previewName.value), 1)
                       ]),
                       _: 1
                     })) : createCommentVNode("", true)
@@ -10307,7 +11691,7 @@ ${this.smart}`;
                 ]),
                 _: 1
               }, 8, ["show"]),
-              createVNode(_sfc_main$c, {
+              createVNode(_sfc_main$d, {
                 show: showTemplateModal.value,
                 "global-templates": _ctx.globalTemplates,
                 "item-config": _ctx.itemConfig,
@@ -10318,11 +11702,11 @@ ${this.smart}`;
           };
         }
       });
-      const _hoisted_1$a = ["innerHTML"];
-      const _hoisted_2$a = ["innerHTML"];
-      const _hoisted_3$a = { class: "form-group" };
-      const _hoisted_4$a = { class: "be-text-primary" };
-      const _sfc_main$a = /* @__PURE__ */ defineComponent({
+      const _hoisted_1$b = ["innerHTML"];
+      const _hoisted_2$b = ["innerHTML"];
+      const _hoisted_3$b = { class: "form-group" };
+      const _hoisted_4$b = { class: "be-text-primary" };
+      const _sfc_main$b = /* @__PURE__ */ defineComponent({
         __name: "ItemNameSection",
         props: {
           itemConfig: {},
@@ -10365,7 +11749,7 @@ ${this.smart}`;
                   }, [
                     createElementVNode("span", {
                       innerHTML: unref(withSize)(unref(icons).edit, 14)
-                    }, null, 8, _hoisted_1$a)
+                    }, null, 8, _hoisted_1$b)
                   ]),
                   createElementVNode("button", {
                     class: "booth-btn booth-btn-sm booth-btn-primary",
@@ -10375,11 +11759,11 @@ ${this.smart}`;
                   }, [
                     createElementVNode("span", {
                       innerHTML: unref(withSize)(unref(icons).send, 14)
-                    }, null, 8, _hoisted_2$a)
+                    }, null, 8, _hoisted_2$b)
                   ])
                 ]),
                 default: withCtx(() => [
-                  createElementVNode("div", _hoisted_3$a, [
+                  createElementVNode("div", _hoisted_3$b, [
                     withDirectives(createElementVNode("input", {
                       "onUpdate:modelValue": _cache[1] || (_cache[1] = ($event) => _ctx.itemConfig.itemName = $event),
                       type: "text",
@@ -10394,14 +11778,14 @@ ${this.smart}`;
                     type: "text"
                   }, {
                     default: withCtx(() => [
-                      createElementVNode("span", _hoisted_4$a, toDisplayString(previewName.value), 1)
+                      createElementVNode("span", _hoisted_4$b, toDisplayString(previewName.value), 1)
                     ]),
                     _: 1
                   })) : createCommentVNode("", true)
                 ]),
                 _: 1
               }),
-              createVNode(_sfc_main$b, {
+              createVNode(_sfc_main$c, {
                 show: showNameModal.value,
                 "item-config": _ctx.itemConfig,
                 "global-templates": _ctx.globalTemplates,
@@ -10414,17 +11798,17 @@ ${this.smart}`;
           };
         }
       });
-      const _hoisted_1$9 = ["innerHTML"];
-      const _hoisted_2$9 = { class: "be-flex be-flex-column be-gap-sm" };
-      const _hoisted_3$9 = ["onUpdate:modelValue"];
-      const _hoisted_4$9 = { class: "be-flex be-flex-column be-gap-sm" };
-      const _hoisted_5$8 = { class: "form-group" };
-      const _hoisted_6$7 = ["onUpdate:modelValue"];
-      const _hoisted_7$7 = {
+      const _hoisted_1$a = ["innerHTML"];
+      const _hoisted_2$a = { class: "be-flex be-flex-column be-gap-sm" };
+      const _hoisted_3$a = ["onUpdate:modelValue"];
+      const _hoisted_4$a = { class: "be-flex be-flex-column be-gap-sm" };
+      const _hoisted_5$9 = { class: "form-group" };
+      const _hoisted_6$9 = ["onUpdate:modelValue"];
+      const _hoisted_7$9 = {
         key: 1,
         class: "empty-hint"
       };
-      const _sfc_main$9 = /* @__PURE__ */ defineComponent({
+      const _sfc_main$a = /* @__PURE__ */ defineComponent({
         __name: "ItemInfoTemplateModal",
         props: {
           show: { type: Boolean },
@@ -10463,11 +11847,11 @@ ${this.smart}`;
                 }, [
                   createElementVNode("span", {
                     innerHTML: unref(withSize)(unref(icons).plus, 16)
-                  }, null, 8, _hoisted_1$9)
+                  }, null, 8, _hoisted_1$a)
                 ], 2)
               ]),
               default: withCtx(() => [
-                createElementVNode("div", _hoisted_2$9, [
+                createElementVNode("div", _hoisted_2$a, [
                   createVNode(unref(SectionHeader), null, {
                     default: withCtx(() => [
                       _cache[3] || (_cache[3] = createElementVNode("p", { class: "form-hint" }, "可用变量: {作者名}, {商品名}, {商品链接}", -1)),
@@ -10486,26 +11870,26 @@ ${this.smart}`;
                             type: "text",
                             placeholder: "输入模板名称",
                             style: { "flex": "1", "min-width": "0" }
-                          }, null, 8, _hoisted_3$9), [
+                          }, null, 8, _hoisted_3$a), [
                             [vModelText, item.name]
                           ])
                         ]),
                         content: withCtx(({ item }) => [
-                          createElementVNode("div", _hoisted_4$9, [
-                            createElementVNode("div", _hoisted_5$8, [
+                          createElementVNode("div", _hoisted_4$a, [
+                            createElementVNode("div", _hoisted_5$9, [
                               _cache[2] || (_cache[2] = createElementVNode("label", null, "模板内容", -1)),
                               withDirectives(createElementVNode("textarea", {
                                 "onUpdate:modelValue": ($event) => item.template = $event,
                                 rows: "3",
                                 placeholder: "输入模板内容"
-                              }, null, 8, _hoisted_6$7), [
+                              }, null, 8, _hoisted_6$9), [
                                 [vModelText, item.template]
                               ])
                             ])
                           ])
                         ]),
                         _: 1
-                      }, 8, ["items", "key-extractor", "onRemove", "onReorder"])) : (openBlock(), createElementBlock("div", _hoisted_7$7, ' 暂无模板，点击"添加模板"创建 '))
+                      }, 8, ["items", "key-extractor", "onRemove", "onReorder"])) : (openBlock(), createElementBlock("div", _hoisted_7$9, ' 暂无模板，点击"添加模板"创建 '))
                     ]),
                     _: 1,
                     __: [3, 4, 5]
@@ -10517,17 +11901,17 @@ ${this.smart}`;
           };
         }
       });
-      const _hoisted_1$8 = ["innerHTML"];
-      const _hoisted_2$8 = { class: "be-flex be-flex-column be-gap-sm" };
-      const _hoisted_3$8 = ["onUpdate:modelValue"];
-      const _hoisted_4$8 = { class: "be-flex be-flex-column be-gap-sm" };
-      const _hoisted_5$7 = { class: "form-group" };
-      const _hoisted_6$6 = ["onUpdate:modelValue"];
-      const _hoisted_7$6 = {
+      const _hoisted_1$9 = ["innerHTML"];
+      const _hoisted_2$9 = { class: "be-flex be-flex-column be-gap-sm" };
+      const _hoisted_3$9 = ["onUpdate:modelValue"];
+      const _hoisted_4$9 = { class: "be-flex be-flex-column be-gap-sm" };
+      const _hoisted_5$8 = { class: "form-group" };
+      const _hoisted_6$8 = ["onUpdate:modelValue"];
+      const _hoisted_7$8 = {
         key: 1,
         class: "empty-hint"
       };
-      const _sfc_main$8 = /* @__PURE__ */ defineComponent({
+      const _sfc_main$9 = /* @__PURE__ */ defineComponent({
         __name: "LogTemplateModal",
         props: {
           show: { type: Boolean },
@@ -10566,11 +11950,11 @@ ${this.smart}`;
                 }, [
                   createElementVNode("span", {
                     innerHTML: unref(withSize)(unref(icons).plus, 16)
-                  }, null, 8, _hoisted_1$8)
+                  }, null, 8, _hoisted_1$9)
                 ], 2)
               ]),
               default: withCtx(() => [
-                createElementVNode("div", _hoisted_2$8, [
+                createElementVNode("div", _hoisted_2$9, [
                   createVNode(unref(SectionHeader), null, {
                     default: withCtx(() => [
                       _cache[3] || (_cache[3] = createElementVNode("p", { class: "form-hint" }, "可用变量: {日期}, {内容}", -1)),
@@ -10588,26 +11972,26 @@ ${this.smart}`;
                             type: "text",
                             placeholder: "输入模板名称",
                             style: { "flex": "1", "min-width": "0" }
-                          }, null, 8, _hoisted_3$8), [
+                          }, null, 8, _hoisted_3$9), [
                             [vModelText, item.name]
                           ])
                         ]),
                         content: withCtx(({ item }) => [
-                          createElementVNode("div", _hoisted_4$8, [
-                            createElementVNode("div", _hoisted_5$7, [
+                          createElementVNode("div", _hoisted_4$9, [
+                            createElementVNode("div", _hoisted_5$8, [
                               _cache[2] || (_cache[2] = createElementVNode("label", null, "模板内容", -1)),
                               withDirectives(createElementVNode("textarea", {
                                 "onUpdate:modelValue": ($event) => item.template = $event,
                                 rows: "2",
                                 placeholder: "输入模板内容"
-                              }, null, 8, _hoisted_6$6), [
+                              }, null, 8, _hoisted_6$8), [
                                 [vModelText, item.template]
                               ])
                             ])
                           ])
                         ]),
                         _: 1
-                      }, 8, ["items", "key-extractor", "onRemove", "onReorder"])) : (openBlock(), createElementBlock("div", _hoisted_7$6, ' 暂无模板，点击"添加模板"创建 '))
+                      }, 8, ["items", "key-extractor", "onRemove", "onReorder"])) : (openBlock(), createElementBlock("div", _hoisted_7$8, ' 暂无模板，点击"添加模板"创建 '))
                     ]),
                     _: 1,
                     __: [3, 4]
@@ -10619,32 +12003,32 @@ ${this.smart}`;
           };
         }
       });
-      const _hoisted_1$7 = ["innerHTML"];
-      const _hoisted_2$7 = { class: "be-flex be-flex-column be-gap-sm" };
-      const _hoisted_3$7 = ["innerHTML"];
-      const _hoisted_4$7 = ["onUpdate:modelValue"];
-      const _hoisted_5$6 = ["onUpdate:modelValue"];
-      const _hoisted_6$5 = { class: "be-flex be-flex-column be-gap-sm" };
-      const _hoisted_7$5 = { class: "form-group" };
-      const _hoisted_8$5 = ["onUpdate:modelValue"];
-      const _hoisted_9$5 = {
+      const _hoisted_1$8 = ["innerHTML"];
+      const _hoisted_2$8 = { class: "be-flex be-flex-column be-gap-sm" };
+      const _hoisted_3$8 = ["innerHTML"];
+      const _hoisted_4$8 = ["onUpdate:modelValue"];
+      const _hoisted_5$7 = ["onUpdate:modelValue"];
+      const _hoisted_6$7 = { class: "be-flex be-flex-column be-gap-sm" };
+      const _hoisted_7$7 = { class: "form-group" };
+      const _hoisted_8$7 = ["onUpdate:modelValue"];
+      const _hoisted_9$7 = {
         key: 0,
         class: "form-group"
       };
-      const _hoisted_10$4 = ["onUpdate:modelValue"];
-      const _hoisted_11$4 = {
+      const _hoisted_10$6 = ["onUpdate:modelValue"];
+      const _hoisted_11$6 = {
         key: 1,
         class: "form-hint be-text-xs be-text-secondary"
       };
-      const _hoisted_12$4 = {
+      const _hoisted_12$6 = {
         key: 2,
         class: "form-hint be-text-xs be-text-secondary"
       };
-      const _hoisted_13$3 = {
+      const _hoisted_13$6 = {
         key: 1,
         class: "empty-hint"
       };
-      const _sfc_main$7 = /* @__PURE__ */ defineComponent({
+      const _sfc_main$8 = /* @__PURE__ */ defineComponent({
         __name: "SectionTemplateModal",
         props: {
           show: { type: Boolean },
@@ -10683,17 +12067,17 @@ ${this.smart}`;
                 }, [
                   createElementVNode("span", {
                     innerHTML: unref(withSize)(unref(icons).plus, 16)
-                  }, null, 8, _hoisted_1$7)
+                  }, null, 8, _hoisted_1$8)
                 ], 2)
               ]),
               default: withCtx(() => [
-                createElementVNode("div", _hoisted_2$7, [
+                createElementVNode("div", _hoisted_2$8, [
                   createVNode(unref(SectionHeader), null, {
                     default: withCtx(() => [
                       createElementVNode("p", {
                         class: "form-hint",
                         innerHTML: unref(TEMPLATE_HINTS).full.replace("\n", "<br>")
-                      }, null, 8, _hoisted_3$7),
+                      }, null, 8, _hoisted_3$8),
                       _cache[5] || (_cache[5] = createElementVNode("p", { class: "form-hint be-text-xs be-text-secondary" }, [
                         createElementVNode("strong", null, "模板类型说明："),
                         createElementVNode("br"),
@@ -10725,7 +12109,7 @@ ${this.smart}`;
                             createElementVNode("option", { value: "normal" }, "普通", -1),
                             createElementVNode("option", { value: "log" }, "日志", -1),
                             createElementVNode("option", { value: "iteminfo" }, "商品信息", -1)
-                          ]), 8, _hoisted_4$7), [
+                          ]), 8, _hoisted_4$8), [
                             [vModelSelect, item.type]
                           ]),
                           withDirectives(createElementVNode("input", {
@@ -10733,36 +12117,36 @@ ${this.smart}`;
                             type: "text",
                             placeholder: "输入模板名称",
                             style: { "flex": "1", "min-width": "0" }
-                          }, null, 8, _hoisted_5$6), [
+                          }, null, 8, _hoisted_5$7), [
                             [vModelText, item.name]
                           ])
                         ]),
                         content: withCtx(({ item }) => [
-                          createElementVNode("div", _hoisted_6$5, [
-                            createElementVNode("div", _hoisted_7$5, [
+                          createElementVNode("div", _hoisted_6$7, [
+                            createElementVNode("div", _hoisted_7$7, [
                               _cache[3] || (_cache[3] = createElementVNode("label", null, "Headline", -1)),
                               withDirectives(createElementVNode("input", {
                                 "onUpdate:modelValue": ($event) => item.headline = $event,
                                 type: "text",
                                 placeholder: "输入 Headline"
-                              }, null, 8, _hoisted_8$5), [
+                              }, null, 8, _hoisted_8$7), [
                                 [vModelText, item.headline]
                               ])
                             ]),
-                            item.type === "normal" || !item.type ? (openBlock(), createElementBlock("div", _hoisted_9$5, [
+                            item.type === "normal" || !item.type ? (openBlock(), createElementBlock("div", _hoisted_9$7, [
                               _cache[4] || (_cache[4] = createElementVNode("label", null, "Body", -1)),
                               withDirectives(createElementVNode("textarea", {
                                 "onUpdate:modelValue": ($event) => item.body = $event,
                                 rows: "1",
                                 placeholder: "输入 Body"
-                              }, null, 8, _hoisted_10$4), [
+                              }, null, 8, _hoisted_10$6), [
                                 [vModelText, item.body]
                               ])
-                            ])) : item.type === "log" ? (openBlock(), createElementBlock("p", _hoisted_11$4, " 日志类型的 Section 内容由日志条目动态生成，无需手动填写 Body ")) : item.type === "iteminfo" ? (openBlock(), createElementBlock("p", _hoisted_12$4, " 商品信息类型的 Section 内容将自动从 Variations 关联的商品生成，无需手动填写 Body ")) : createCommentVNode("", true)
+                            ])) : item.type === "log" ? (openBlock(), createElementBlock("p", _hoisted_11$6, " 日志类型的 Section 内容由日志条目动态生成，无需手动填写 Body ")) : item.type === "iteminfo" ? (openBlock(), createElementBlock("p", _hoisted_12$6, " 商品信息类型的 Section 内容将自动从 Variations 关联的商品生成，无需手动填写 Body ")) : createCommentVNode("", true)
                           ])
                         ]),
                         _: 1
-                      }, 8, ["items", "key-extractor", "onRemove", "onReorder"])) : (openBlock(), createElementBlock("div", _hoisted_13$3, ' 暂无模板，点击"添加模板"创建 '))
+                      }, 8, ["items", "key-extractor", "onRemove", "onReorder"])) : (openBlock(), createElementBlock("div", _hoisted_13$6, ' 暂无模板，点击"添加模板"创建 '))
                     ]),
                     _: 1,
                     __: [5]
@@ -10774,22 +12158,22 @@ ${this.smart}`;
           };
         }
       });
-      const _hoisted_1$6 = { class: "be-flex be-flex-column be-gap-sm" };
-      const _hoisted_2$6 = { class: "template-grid" };
-      const _hoisted_3$6 = { class: "be-flex be-align-center be-gap-xs" };
-      const _hoisted_4$6 = ["innerHTML"];
-      const _hoisted_5$5 = ["onClick"];
-      const _hoisted_6$4 = {
+      const _hoisted_1$7 = { class: "be-flex be-flex-column be-gap-sm" };
+      const _hoisted_2$7 = { class: "template-grid" };
+      const _hoisted_3$7 = { class: "be-flex be-align-center be-gap-xs" };
+      const _hoisted_4$7 = ["innerHTML"];
+      const _hoisted_5$6 = ["onClick"];
+      const _hoisted_6$6 = {
         class: "be-flex be-flex-column",
         style: { "gap": "4px" }
       };
-      const _hoisted_7$4 = { class: "be-flex be-align-center be-gap-xs" };
-      const _hoisted_8$4 = { class: "be-text-sm be-font-medium" };
-      const _hoisted_9$4 = {
+      const _hoisted_7$6 = { class: "be-flex be-align-center be-gap-xs" };
+      const _hoisted_8$6 = { class: "be-text-sm be-font-medium" };
+      const _hoisted_9$6 = {
         key: 0,
         class: "be-text-xs be-text-secondary be-truncate"
       };
-      const _sfc_main$6 = /* @__PURE__ */ defineComponent({
+      const _sfc_main$7 = /* @__PURE__ */ defineComponent({
         __name: "SectionTemplateSelectorModal",
         props: {
           show: { type: Boolean },
@@ -10832,18 +12216,18 @@ ${this.smart}`;
               onClose: _cache[0] || (_cache[0] = ($event) => emit("close"))
             }, {
               default: withCtx(() => [
-                createElementVNode("div", _hoisted_1$6, [
+                createElementVNode("div", _hoisted_1$7, [
                   _cache[2] || (_cache[2] = createElementVNode("p", { class: "form-hint be-text-xs be-text-secondary" }, " 点击创建空白 Section 或从模板快速创建 ", -1)),
-                  createElementVNode("div", _hoisted_2$6, [
+                  createElementVNode("div", _hoisted_2$7, [
                     createElementVNode("button", {
                       class: "template-item booth-btn booth-btn-sm booth-btn-ghost be-justify-start",
                       type: "button",
                       onClick: handleCreateEmpty
                     }, [
-                      createElementVNode("div", _hoisted_3$6, [
+                      createElementVNode("div", _hoisted_3$7, [
                         createElementVNode("span", {
                           innerHTML: unref(withSize)(unref(icons).plus, 14)
-                        }, null, 8, _hoisted_4$6),
+                        }, null, 8, _hoisted_4$7),
                         _cache[1] || (_cache[1] = createElementVNode("span", { class: "be-text-sm be-font-medium" }, "创建空 Section", -1))
                       ])
                     ]),
@@ -10854,9 +12238,9 @@ ${this.smart}`;
                         type: "button",
                         onClick: ($event) => handleSelectTemplate(template)
                       }, [
-                        createElementVNode("div", _hoisted_6$4, [
-                          createElementVNode("div", _hoisted_7$4, [
-                            createElementVNode("span", _hoisted_8$4, toDisplayString(template.name || "未命名模板"), 1),
+                        createElementVNode("div", _hoisted_6$6, [
+                          createElementVNode("div", _hoisted_7$6, [
+                            createElementVNode("span", _hoisted_8$6, toDisplayString(template.name || "未命名模板"), 1),
                             createElementVNode("span", {
                               class: "be-text-xs be-px-xs be-py-1 be-rounded",
                               style: normalizeStyle({
@@ -10865,9 +12249,9 @@ ${this.smart}`;
                               })
                             }, toDisplayString(getTypeStyle(template.type).label), 5)
                           ]),
-                          template.headline ? (openBlock(), createElementBlock("div", _hoisted_9$4, toDisplayString(template.headline), 1)) : createCommentVNode("", true)
+                          template.headline ? (openBlock(), createElementBlock("div", _hoisted_9$6, toDisplayString(template.headline), 1)) : createCommentVNode("", true)
                         ])
-                      ], 8, _hoisted_5$5);
+                      ], 8, _hoisted_5$6);
                     }), 128))
                   ])
                 ])
@@ -10877,51 +12261,51 @@ ${this.smart}`;
           };
         }
       });
-      const SectionTemplateSelectorModal = /* @__PURE__ */ _export_sfc(_sfc_main$6, [["__scopeId", "data-v-70ec8f42"]]);
-      const _hoisted_1$5 = ["innerHTML"];
-      const _hoisted_2$5 = ["innerHTML"];
-      const _hoisted_3$5 = ["innerHTML"];
-      const _hoisted_4$5 = ["innerHTML"];
-      const _hoisted_5$4 = {
+      const SectionTemplateSelectorModal = /* @__PURE__ */ _export_sfc(_sfc_main$7, [["__scopeId", "data-v-70ec8f42"]]);
+      const _hoisted_1$6 = ["innerHTML"];
+      const _hoisted_2$6 = ["innerHTML"];
+      const _hoisted_3$6 = ["innerHTML"];
+      const _hoisted_4$6 = ["innerHTML"];
+      const _hoisted_5$5 = {
         key: 0,
         class: "empty-hint"
       };
-      const _hoisted_6$3 = ["value", "onChange"];
-      const _hoisted_7$3 = ["onUpdate:modelValue"];
-      const _hoisted_8$3 = ["innerHTML"];
-      const _hoisted_9$3 = ["innerHTML"];
-      const _hoisted_10$3 = ["onClick"];
-      const _hoisted_11$3 = ["innerHTML"];
-      const _hoisted_12$3 = {
+      const _hoisted_6$5 = ["value", "onChange"];
+      const _hoisted_7$5 = ["onUpdate:modelValue"];
+      const _hoisted_8$5 = ["innerHTML"];
+      const _hoisted_9$5 = ["innerHTML"];
+      const _hoisted_10$5 = ["onClick"];
+      const _hoisted_11$5 = ["innerHTML"];
+      const _hoisted_12$5 = {
         key: 0,
         class: "form-group"
       };
-      const _hoisted_13$2 = ["onUpdate:modelValue"];
-      const _hoisted_14$2 = {
+      const _hoisted_13$5 = ["onUpdate:modelValue"];
+      const _hoisted_14$5 = {
         key: 1,
         class: "be-flex be-flex-column be-gap-sm"
       };
-      const _hoisted_15$2 = { class: "be-flex be-align-center be-gap-sm be-flex-1" };
-      const _hoisted_16$2 = ["onUpdate:modelValue"];
-      const _hoisted_17$2 = ["value"];
-      const _hoisted_18$2 = { class: "be-text-xs be-text-secondary be-flex-shrink-0" };
-      const _hoisted_19$2 = ["onClick"];
-      const _hoisted_20$2 = ["innerHTML"];
-      const _hoisted_21$2 = {
+      const _hoisted_15$5 = { class: "be-flex be-align-center be-gap-sm be-flex-1" };
+      const _hoisted_16$5 = ["onUpdate:modelValue"];
+      const _hoisted_17$5 = ["value"];
+      const _hoisted_18$4 = { class: "be-text-xs be-text-secondary be-flex-shrink-0" };
+      const _hoisted_19$4 = ["onClick"];
+      const _hoisted_20$4 = ["innerHTML"];
+      const _hoisted_21$4 = {
         key: 0,
         class: "empty-hint"
       };
-      const _hoisted_22$2 = ["onUpdate:modelValue", "onKeyup"];
-      const _hoisted_23$2 = ["onClick"];
-      const _hoisted_24$2 = ["innerHTML"];
-      const _hoisted_25$2 = ["onUpdate:modelValue", "placeholder"];
-      const _hoisted_26$2 = { class: "form-group" };
-      const _hoisted_27$2 = ["onUpdate:modelValue"];
-      const _hoisted_28$2 = {
+      const _hoisted_22$4 = ["onUpdate:modelValue", "onKeyup"];
+      const _hoisted_23$4 = ["onClick"];
+      const _hoisted_24$4 = ["innerHTML"];
+      const _hoisted_25$4 = ["onUpdate:modelValue", "placeholder"];
+      const _hoisted_26$4 = { class: "form-group" };
+      const _hoisted_27$4 = ["onUpdate:modelValue"];
+      const _hoisted_28$4 = {
         key: 2,
         class: "be-flex be-flex-column be-gap-sm"
       };
-      const _sfc_main$5 = /* @__PURE__ */ defineComponent({
+      const _sfc_main$6 = /* @__PURE__ */ defineComponent({
         __name: "SectionsListSection",
         props: {
           itemConfig: {},
@@ -11109,7 +12493,7 @@ ${this.smart}`;
                   }, [
                     createElementVNode("span", {
                       innerHTML: unref(withSize)(unref(icons).download, 14)
-                    }, null, 8, _hoisted_1$5)
+                    }, null, 8, _hoisted_1$6)
                   ]),
                   createElementVNode("button", {
                     class: "booth-btn booth-btn-sm booth-btn-secondary",
@@ -11119,7 +12503,7 @@ ${this.smart}`;
                   }, [
                     createElementVNode("span", {
                       innerHTML: unref(withSize)(unref(icons).plus, 14)
-                    }, null, 8, _hoisted_2$5)
+                    }, null, 8, _hoisted_2$6)
                   ]),
                   createElementVNode("button", {
                     class: "booth-btn booth-btn-sm booth-btn-secondary",
@@ -11129,7 +12513,7 @@ ${this.smart}`;
                   }, [
                     createElementVNode("span", {
                       innerHTML: unref(withSize)(unref(icons).edit, 14)
-                    }, null, 8, _hoisted_3$5)
+                    }, null, 8, _hoisted_3$6)
                   ]),
                   createElementVNode("button", {
                     class: "booth-btn booth-btn-sm booth-btn-primary",
@@ -11139,11 +12523,11 @@ ${this.smart}`;
                   }, [
                     createElementVNode("span", {
                       innerHTML: unref(withSize)(unref(icons).send, 14)
-                    }, null, 8, _hoisted_4$5)
+                    }, null, 8, _hoisted_4$6)
                   ])
                 ]),
                 default: withCtx(() => [
-                  _ctx.itemConfig.sections.length === 0 ? (openBlock(), createElementBlock("div", _hoisted_5$4, ' 暂无 Sections，点击"添加"或"从页面导入" ')) : (openBlock(), createBlock(unref(DraggableCardList), {
+                  _ctx.itemConfig.sections.length === 0 ? (openBlock(), createElementBlock("div", _hoisted_5$5, ' 暂无 Sections，点击"添加"或"从页面导入" ')) : (openBlock(), createBlock(unref(DraggableCardList), {
                     key: 1,
                     items: _ctx.itemConfig.sections,
                     "key-extractor": (item) => item.id,
@@ -11160,14 +12544,14 @@ ${this.smart}`;
                         createElementVNode("option", { value: "normal" }, "普通", -1),
                         createElementVNode("option", { value: "log" }, "日志", -1),
                         createElementVNode("option", { value: "iteminfo" }, "商品信息", -1)
-                      ]), 40, _hoisted_6$3),
+                      ]), 40, _hoisted_6$5),
                       withDirectives(createElementVNode("input", {
                         "onUpdate:modelValue": ($event) => section.headline = $event,
                         type: "text",
                         class: "be-flex-1 be-p-xs be-px-sm be-text-base be-min-w-0",
                         style: { "height": "28px" },
                         placeholder: "输入 Headline"
-                      }, null, 8, _hoisted_7$3), [
+                      }, null, 8, _hoisted_7$5), [
                         [vModelText, section.headline]
                       ]),
                       section.type === "log" ? (openBlock(), createElementBlock("button", {
@@ -11179,7 +12563,7 @@ ${this.smart}`;
                       }, [
                         createElementVNode("span", {
                           innerHTML: unref(withSize)(unref(icons).edit, 14)
-                        }, null, 8, _hoisted_8$3)
+                        }, null, 8, _hoisted_8$5)
                       ])) : createCommentVNode("", true),
                       section.type === "iteminfo" ? (openBlock(), createElementBlock("button", {
                         key: 1,
@@ -11190,7 +12574,7 @@ ${this.smart}`;
                       }, [
                         createElementVNode("span", {
                           innerHTML: unref(withSize)(unref(icons).edit, 14)
-                        }, null, 8, _hoisted_9$3)
+                        }, null, 8, _hoisted_9$5)
                       ])) : createCommentVNode("", true),
                       createElementVNode("button", {
                         class: "booth-btn booth-btn-ghost booth-btn-icon booth-btn-sm",
@@ -11200,22 +12584,22 @@ ${this.smart}`;
                       }, [
                         createElementVNode("span", {
                           innerHTML: unref(withSize)(unref(icons).eye, 14)
-                        }, null, 8, _hoisted_11$3)
-                      ], 8, _hoisted_10$3)
+                        }, null, 8, _hoisted_11$5)
+                      ], 8, _hoisted_10$5)
                     ]),
                     content: withCtx(({ item: section, index }) => [
-                      section.type === "normal" ? (openBlock(), createElementBlock("div", _hoisted_12$3, [
+                      section.type === "normal" ? (openBlock(), createElementBlock("div", _hoisted_12$5, [
                         withDirectives(createElementVNode("textarea", {
                           "onUpdate:modelValue": ($event) => section.body = $event,
                           rows: "1",
                           placeholder: "输入 Body"
-                        }, null, 8, _hoisted_13$2), [
+                        }, null, 8, _hoisted_13$5), [
                           [vModelText, section.body]
                         ])
-                      ])) : section.type === "log" ? (openBlock(), createElementBlock("div", _hoisted_14$2, [
+                      ])) : section.type === "log" ? (openBlock(), createElementBlock("div", _hoisted_14$5, [
                         createVNode(unref(SectionHeader), { "no-border": "" }, {
                           title: withCtx(() => [
-                            createElementVNode("div", _hoisted_15$2, [
+                            createElementVNode("div", _hoisted_15$5, [
                               _cache[10] || (_cache[10] = createElementVNode("span", { class: "be-text-sm be-text-secondary be-flex-shrink-0" }, "选择日志模板:", -1)),
                               withDirectives(createElementVNode("select", {
                                 "onUpdate:modelValue": ($event) => section.logTemplateId = $event,
@@ -11227,15 +12611,15 @@ ${this.smart}`;
                                   return openBlock(), createElementBlock("option", {
                                     key: template.id,
                                     value: template.id
-                                  }, toDisplayString(template.name), 9, _hoisted_17$2);
+                                  }, toDisplayString(template.name), 9, _hoisted_17$5);
                                 }), 128))
-                              ], 8, _hoisted_16$2), [
+                              ], 8, _hoisted_16$5), [
                                 [vModelSelect, section.logTemplateId]
                               ])
                             ])
                           ]),
                           actions: withCtx(() => [
-                            createElementVNode("span", _hoisted_18$2, toDisplayString(section.logEntries.length) + " 条 ", 1),
+                            createElementVNode("span", _hoisted_18$4, toDisplayString(section.logEntries.length) + " 条 ", 1),
                             createElementVNode("button", {
                               class: "booth-btn booth-btn-sm booth-btn-secondary",
                               type: "button",
@@ -11244,11 +12628,11 @@ ${this.smart}`;
                             }, [
                               createElementVNode("span", {
                                 innerHTML: unref(withSize)(unref(icons).plus, 14)
-                              }, null, 8, _hoisted_20$2)
-                            ], 8, _hoisted_19$2)
+                              }, null, 8, _hoisted_20$4)
+                            ], 8, _hoisted_19$4)
                           ]),
                           default: withCtx(() => [
-                            section.logEntries.length === 0 ? (openBlock(), createElementBlock("div", _hoisted_21$2, ' 暂无日志，点击"添加日志"创建 ')) : (openBlock(), createBlock(unref(DraggableCardList), {
+                            section.logEntries.length === 0 ? (openBlock(), createElementBlock("div", _hoisted_21$4, ' 暂无日志，点击"添加日志"创建 ')) : (openBlock(), createBlock(unref(DraggableCardList), {
                               key: 1,
                               items: section.logEntries,
                               "key-extractor": (item) => item.id,
@@ -11264,7 +12648,7 @@ ${this.smart}`;
                                   placeholder: "yyyy/mm/dd",
                                   title: "输入日期（支持 2025/10/15、2025-10-15 等格式）",
                                   onKeyup: withKeys(($event) => convertDateToTimestamp(entry.id), ["enter"])
-                                }, null, 40, _hoisted_22$2), [
+                                }, null, 40, _hoisted_22$4), [
                                   [vModelText, dateInputs.value[entry.id]]
                                 ]),
                                 createElementVNode("button", {
@@ -11276,8 +12660,8 @@ ${this.smart}`;
                                 }, [
                                   createElementVNode("span", {
                                     innerHTML: unref(withSize)(unref(icons).arrowRight, 14)
-                                  }, null, 8, _hoisted_24$2)
-                                ], 8, _hoisted_23$2),
+                                  }, null, 8, _hoisted_24$4)
+                                ], 8, _hoisted_23$4),
                                 withDirectives(createElementVNode("input", {
                                   "onUpdate:modelValue": ($event) => entry.date = $event,
                                   type: "number",
@@ -11285,7 +12669,7 @@ ${this.smart}`;
                                   style: { "height": "28px" },
                                   placeholder: unref(formatDate)(Date.now()),
                                   title: "Timestamp（自动转换后会填入这里）"
-                                }, null, 8, _hoisted_25$2), [
+                                }, null, 8, _hoisted_25$4), [
                                   [
                                     vModelText,
                                     entry.date,
@@ -11295,13 +12679,13 @@ ${this.smart}`;
                                 ])
                               ]),
                               content: withCtx(({ item: entry }) => [
-                                createElementVNode("div", _hoisted_26$2, [
+                                createElementVNode("div", _hoisted_26$4, [
                                   withDirectives(createElementVNode("textarea", {
                                     "onUpdate:modelValue": ($event) => entry.content = $event,
                                     rows: "1",
                                     placeholder: "输入日志内容",
                                     style: { "min-height": "32px", "max-height": "80px" }
-                                  }, null, 8, _hoisted_27$2), [
+                                  }, null, 8, _hoisted_27$4), [
                                     [vModelText, entry.content]
                                   ])
                                 ])
@@ -11311,7 +12695,7 @@ ${this.smart}`;
                           ]),
                           _: 2
                         }, 1024)
-                      ])) : section.type === "iteminfo" ? (openBlock(), createElementBlock("div", _hoisted_28$2, [
+                      ])) : section.type === "iteminfo" ? (openBlock(), createElementBlock("div", _hoisted_28$4, [
                         createVNode(unref(SectionHeader), null, {
                           default: withCtx(() => [
                             createVNode(TemplateSelector, {
@@ -11338,17 +12722,17 @@ ${this.smart}`;
                 onClose: _cache[4] || (_cache[4] = ($event) => showSectionTemplateSelectorModal.value = false),
                 onSelect: handleTemplateSelect
               }, null, 8, ["show", "global-templates"]),
-              createVNode(_sfc_main$7, {
+              createVNode(_sfc_main$8, {
                 show: showSectionTemplateModal.value,
                 "global-templates": _ctx.globalTemplates,
                 onClose: _cache[5] || (_cache[5] = ($event) => showSectionTemplateModal.value = false)
               }, null, 8, ["show", "global-templates"]),
-              createVNode(_sfc_main$8, {
+              createVNode(_sfc_main$9, {
                 show: showLogTemplateModal.value,
                 "global-templates": _ctx.globalTemplates,
                 onClose: _cache[6] || (_cache[6] = ($event) => showLogTemplateModal.value = false)
               }, null, 8, ["show", "global-templates"]),
-              createVNode(_sfc_main$9, {
+              createVNode(_sfc_main$a, {
                 show: showItemInfoTemplateModal.value,
                 "global-templates": _ctx.globalTemplates,
                 onClose: _cache[7] || (_cache[7] = ($event) => showItemInfoTemplateModal.value = false)
@@ -11357,26 +12741,586 @@ ${this.smart}`;
           };
         }
       });
-      const SectionsListSection = /* @__PURE__ */ _export_sfc(_sfc_main$5, [["__scopeId", "data-v-40a62b51"]]);
-      const _hoisted_1$4 = { class: "be-flex be-flex-column be-gap-sm" };
-      const _hoisted_2$4 = { class: "form-hint be-text-xs be-text-secondary" };
-      const _hoisted_3$4 = { class: "be-flex be-gap-xs be-align-center" };
-      const _hoisted_4$4 = { class: "be-text-xs be-text-secondary be-flex-shrink-0" };
-      const _hoisted_5$3 = {
-        key: 0,
-        class: "tag-select-list",
-        style: { "display": "grid", "grid-template-columns": "repeat(2, 1fr)", "gap": "8px", "max-height": "400px", "overflow-y": "auto" }
+      const SectionsListSection = /* @__PURE__ */ _export_sfc(_sfc_main$6, [["__scopeId", "data-v-40a62b51"]]);
+      const _hoisted_1$5 = { class: "clean-tags-body" };
+      const _hoisted_2$5 = { class: "quick-toolbar" };
+      const _hoisted_3$5 = { class: "quick-free-group" };
+      const _hoisted_4$5 = { class: "quick-stepper" };
+      const _hoisted_5$4 = ["disabled"];
+      const _hoisted_6$4 = ["value", "max", "disabled", "onKeydown"];
+      const _hoisted_7$4 = ["disabled"];
+      const _hoisted_8$4 = ["title", "disabled"];
+      const _hoisted_9$4 = { class: "quick-bulk-actions" };
+      const _hoisted_10$4 = ["disabled"];
+      const _hoisted_11$4 = ["disabled"];
+      const _hoisted_12$4 = { class: "heat-status-block" };
+      const _hoisted_13$4 = { class: "heat-status-row" };
+      const _hoisted_14$4 = {
+        class: "heat-status-text",
+        "aria-live": "polite"
       };
-      const _hoisted_6$2 = ["onClick"];
-      const _hoisted_7$2 = { style: { "display": "flex", "flex-direction": "column", "gap": "2px", "width": "100%" } };
-      const _hoisted_8$2 = { class: "be-text-sm be-font-medium" };
-      const _hoisted_9$2 = { style: { "display": "flex", "flex-wrap": "wrap", "gap": "4px" } };
-      const _hoisted_10$2 = {
+      const _hoisted_15$4 = { class: "refresh-progress-pill" };
+      const _hoisted_16$4 = {
+        key: 1,
+        class: "heat-status-msg"
+      };
+      const _hoisted_17$4 = {
+        key: 2,
+        class: "heat-status-msg is-muted"
+      };
+      const _hoisted_18$3 = {
+        key: 3,
+        class: "heat-status-msg"
+      };
+      const _hoisted_19$3 = ["title", "disabled"];
+      const _hoisted_20$3 = ["innerHTML"];
+      const _hoisted_21$3 = {
+        key: 0,
+        class: "refresh-progress-track",
+        "aria-hidden": "true"
+      };
+      const _hoisted_22$3 = {
+        key: 0,
+        class: "clean-tags-list",
+        role: "group",
+        "aria-label": "页面标签列表"
+      };
+      const _hoisted_23$3 = ["checked", "disabled", "onChange"];
+      const _hoisted_24$3 = {
+        class: "row-checkbox",
+        "aria-hidden": "true"
+      };
+      const _hoisted_25$3 = ["innerHTML"];
+      const _hoisted_26$3 = { class: "row-main" };
+      const _hoisted_27$3 = ["title"];
+      const _hoisted_28$3 = {
+        key: 0,
+        class: "tag-protected-pill",
+        title: "该标签位于当前待应用列表中，默认不自动勾选"
+      };
+      const _hoisted_29$3 = ["data-level", "data-stale", "title"];
+      const _hoisted_30$3 = {
         key: 1,
         class: "empty-hint"
       };
-      const _hoisted_11$2 = ["innerHTML"];
-      const _hoisted_12$2 = ["innerHTML"];
+      const _hoisted_31$3 = { class: "clean-modal-footer" };
+      const _hoisted_32$3 = { class: "tag-capacity-row" };
+      const _hoisted_33$3 = { class: "tag-capacity-metrics" };
+      const _hoisted_34$3 = { class: "capacity-metric" };
+      const _hoisted_35$2 = { class: "capacity-metric" };
+      const _hoisted_36$2 = {
+        key: 0,
+        class: "capacity-warning-pill",
+        title: "已勾选的标签中包含当前待应用的标签"
+      };
+      const _hoisted_37$2 = {
+        class: "tag-capacity-bar",
+        "aria-hidden": "true"
+      };
+      const _hoisted_38$1 = { class: "footer-action-row" };
+      const _hoisted_39 = { class: "footer-hint" };
+      const _hoisted_40 = ["innerHTML"];
+      const _hoisted_41 = { class: "footer-actions" };
+      const _hoisted_42 = ["disabled"];
+      const _hoisted_43 = ["disabled"];
+      const AUTO_REFRESH_LIMIT$1 = 60;
+      const _sfc_main$5 = /* @__PURE__ */ defineComponent({
+        __name: "CleanTagsModal",
+        props: {
+          show: { type: Boolean },
+          api: {},
+          pageTags: {},
+          protectedTags: {},
+          suggestedCount: { default: 0 }
+        },
+        emits: ["close"],
+        setup(__props, { emit: __emit }) {
+          const props = __props;
+          const emit = __emit;
+          const selectedKeys = ref(/* @__PURE__ */ new Set());
+          const freeSlotsInput = ref(5);
+          const hasManualSelection = ref(false);
+          const autoRefreshing = ref(false);
+          const manualRefreshing = ref(false);
+          const refreshDone = ref(0);
+          const refreshTotal = ref(0);
+          const removing = ref(false);
+          let refreshController = null;
+          function compareTagHeatAscUnknownLast(a, b) {
+            var _a, _b;
+            const heatA = (_a = getTagHeat(a)) == null ? void 0 : _a.count;
+            const heatB = (_b = getTagHeat(b)) == null ? void 0 : _b.count;
+            if (heatA === void 0 && heatB === void 0) return 0;
+            if (heatA === void 0) return 1;
+            if (heatB === void 0) return -1;
+            return heatA - heatB;
+          }
+          const protectedKeySet = computed(() => new Set(
+            props.protectedTags.map(normalizeTag).filter(Boolean)
+          ));
+          const uniquePageTags = computed(() => uniqueTags(props.pageTags));
+          const rows = computed(() => {
+            void tagHeatVersion.value;
+            return [...uniquePageTags.value].sort(compareTagHeatAscUnknownLast).map((tag) => {
+              const key = normalizeTag(tag);
+              const heat = getTagHeat(tag);
+              return {
+                tag,
+                key,
+                heat,
+                count: heat ? formatHeat(heat.count) : void 0,
+                level: heat ? heatLevel(heat.count) : "unknown",
+                stale: heat == null ? void 0 : heat.stale,
+                title: getTagHeatTitle(tag) ?? "暂无热度数据，可点击上方刷新热度",
+                isProtected: protectedKeySet.value.has(key)
+              };
+            });
+          });
+          const knownHeatCount = computed(() => rows.value.filter((row) => row.heat !== null).length);
+          const eligibleColdestRows = computed(() => rows.value.filter((row) => row.heat !== null && !row.isProtected));
+          const nonProtectedRows = computed(() => rows.value.filter((row) => !row.isProtected));
+          const selectedRows = computed(() => rows.value.filter((row) => selectedKeys.value.has(row.key)));
+          const selectedTags = computed(() => selectedRows.value.map((row) => row.tag));
+          const selectedCount = computed(() => selectedRows.value.length);
+          const selectedProtectedCount = computed(() => selectedRows.value.filter((row) => row.isProtected).length);
+          const removedPageTagCount = computed(() => props.pageTags.filter(
+            (tag) => selectedKeys.value.has(normalizeTag(tag))
+          ).length);
+          const afterPageCount = computed(() => Math.max(0, props.pageTags.length - removedPageTagCount.value));
+          const capacityBars = computed(() => {
+            const kept = Math.min(100, afterPageCount.value / TAG_LIMIT * 100);
+            const removingWidth = Math.min(100 - kept, removedPageTagCount.value / TAG_LIMIT * 100);
+            return { kept, removing: removingWidth };
+          });
+          const refreshing = computed(() => autoRefreshing.value || manualRefreshing.value);
+          const refreshPercent = computed(() => refreshTotal.value > 0 ? Math.min(100, Math.round(refreshDone.value / refreshTotal.value * 100)) : 0);
+          const maxStepCount = computed(() => Math.max(
+            1,
+            eligibleColdestRows.value.length || nonProtectedRows.value.length || rows.value.length
+          ));
+          const allNonProtectedSelected = computed(() => nonProtectedRows.value.length > 0 && nonProtectedRows.value.every((row) => selectedKeys.value.has(row.key)));
+          const quickSelectDisabled = computed(() => eligibleColdestRows.value.length === 0 || removing.value);
+          const quickSelectTitle = computed(() => {
+            if (!rows.value.length) return "当前页面暂无标签";
+            if (!eligibleColdestRows.value.length) {
+              return knownHeatCount.value === 0 ? "暂无已知热度标签，请先等待或点击刷新热度" : "已知热度的标签均为待应用标签，请手动勾选";
+            }
+            const actual = Math.min(freeSlotsInput.value, eligibleColdestRows.value.length);
+            return `自动勾选热度最低的 ${actual} 个非待应用标签`;
+          });
+          function clampStepCount(value) {
+            const parsed = Number.isFinite(value) ? Math.floor(value) : 1;
+            return Math.max(1, Math.min(maxStepCount.value, parsed));
+          }
+          function selectColdest(count, markManual = true) {
+            const target = Math.max(0, Math.min(count, eligibleColdestRows.value.length));
+            selectedKeys.value = new Set(eligibleColdestRows.value.slice(0, target).map((row) => row.key));
+            if (markManual) hasManualSelection.value = true;
+          }
+          function stepFreeCount(delta) {
+            if (quickSelectDisabled.value) return;
+            freeSlotsInput.value = clampStepCount(freeSlotsInput.value + delta);
+            selectColdest(freeSlotsInput.value, true);
+          }
+          function handleFreeInput(event) {
+            const raw = event.target.value;
+            if (raw === "") return;
+            const parsed = Number.parseInt(raw, 10);
+            if (!Number.isFinite(parsed) || parsed < 1) return;
+            freeSlotsInput.value = clampStepCount(parsed);
+            if (!quickSelectDisabled.value) {
+              selectColdest(freeSlotsInput.value, true);
+            }
+          }
+          function handleFreeBlur() {
+            freeSlotsInput.value = clampStepCount(freeSlotsInput.value);
+          }
+          function applyQuickSelect() {
+            if (quickSelectDisabled.value) return;
+            freeSlotsInput.value = clampStepCount(freeSlotsInput.value);
+            selectColdest(freeSlotsInput.value, true);
+          }
+          function toggleRow(key) {
+            if (removing.value) return;
+            const next = new Set(selectedKeys.value);
+            if (next.has(key)) next.delete(key);
+            else next.add(key);
+            selectedKeys.value = next;
+            hasManualSelection.value = true;
+          }
+          function selectAll() {
+            if (removing.value || !nonProtectedRows.value.length) return;
+            selectedKeys.value = new Set(nonProtectedRows.value.map((row) => row.key));
+            hasManualSelection.value = true;
+          }
+          function clearSelection() {
+            if (removing.value || selectedCount.value === 0) return;
+            selectedKeys.value = /* @__PURE__ */ new Set();
+            hasManualSelection.value = true;
+          }
+          function abortRefresh() {
+            if (!refreshController) return;
+            refreshController.abort();
+            refreshController = null;
+            autoRefreshing.value = false;
+            manualRefreshing.value = false;
+            refreshDone.value = 0;
+            refreshTotal.value = 0;
+          }
+          async function runRefresh(mode) {
+            if (!uniquePageTags.value.length) {
+              if (mode === "manual") toast.info("当前页面暂无可刷新的标签");
+              return;
+            }
+            abortRefresh();
+            const targets = mode === "auto" ? uniquePageTags.value.filter((tag) => {
+              var _a;
+              return ((_a = getTagHeat(tag)) == null ? void 0 : _a.stale) !== false;
+            }).slice(0, AUTO_REFRESH_LIMIT$1) : uniquePageTags.value;
+            if (!targets.length) {
+              if (mode === "manual") toast.info("暂无需要刷新的标签");
+              return;
+            }
+            const controller = new AbortController();
+            refreshController = controller;
+            refreshDone.value = 0;
+            refreshTotal.value = targets.length;
+            if (mode === "auto") autoRefreshing.value = true;
+            else manualRefreshing.value = true;
+            try {
+              const { ok, failed } = await refreshTagHeat(targets, {
+                force: mode === "manual",
+                signal: controller.signal,
+                onProgress(done, total) {
+                  if (controller.signal.aborted) return;
+                  refreshDone.value = done;
+                  refreshTotal.value = total;
+                }
+              });
+              if (controller.signal.aborted) return;
+              if (mode === "auto" && !hasManualSelection.value && props.suggestedCount > 0 && eligibleColdestRows.value.length > 0) {
+                selectColdest(freeSlotsInput.value, false);
+              }
+              if (mode === "manual") {
+                if (failed.length) toast.error(`已刷新 ${ok} 个标签的热度，${failed.length} 个刷新失败`);
+                else toast.success(`已刷新 ${ok} 个标签的热度`);
+              }
+            } catch {
+              if (!controller.signal.aborted && mode === "manual") {
+                toast.error("刷新标签热度失败");
+              }
+            } finally {
+              if (refreshController === controller) {
+                refreshController = null;
+                autoRefreshing.value = false;
+                manualRefreshing.value = false;
+                refreshDone.value = 0;
+                refreshTotal.value = 0;
+              }
+            }
+          }
+          function handleClose() {
+            if (removing.value) return;
+            abortRefresh();
+            emit("close");
+          }
+          async function handleConfirmRemove() {
+            if (removing.value || selectedCount.value === 0) return;
+            abortRefresh();
+            removing.value = true;
+            const toRemove = [...selectedTags.value];
+            try {
+              const removed = await props.api.removeTags(toRemove);
+              if (removed.length < toRemove.length) {
+                toast.warning(
+                  removed.length > 0 ? `已移除 ${removed.length} 个低热度标签（所选 ${toRemove.length} 个，部分可能已不存在）` : "未能移除所选标签，请检查页面状态后重试"
+                );
+              } else {
+                toast.success(`已移除 ${removed.length} 个低热度标签`);
+              }
+              emit("close");
+            } catch {
+              toast.error("移除标签失败，请重试");
+            } finally {
+              removing.value = false;
+            }
+          }
+          watch(() => props.show, (isOpen) => {
+            if (isOpen) {
+              selectedKeys.value = /* @__PURE__ */ new Set();
+              hasManualSelection.value = false;
+              const defaultCount = props.suggestedCount > 0 ? props.suggestedCount : Math.min(5, Math.max(1, uniquePageTags.value.length));
+              freeSlotsInput.value = Math.max(1, Math.min(defaultCount, Math.max(1, uniquePageTags.value.length)));
+              if (props.suggestedCount > 0 && eligibleColdestRows.value.length > 0) {
+                selectColdest(freeSlotsInput.value, false);
+              }
+              void runRefresh("auto");
+            } else {
+              abortRefresh();
+            }
+          });
+          onUnmounted(() => {
+            abortRefresh();
+          });
+          return (_ctx, _cache) => {
+            return openBlock(), createBlock(Modal, {
+              show: _ctx.show,
+              title: "清理低热度标签",
+              size: "lg",
+              "close-on-click-outside": !removing.value,
+              "close-on-esc": !removing.value,
+              "teleport-to": ".booth-enhancer-sidebar",
+              onClose: handleClose
+            }, {
+              footer: withCtx(() => [
+                createElementVNode("div", _hoisted_31$3, [
+                  createElementVNode("div", {
+                    class: normalizeClass(["tag-capacity", {
+                      "is-overflow": afterPageCount.value >= unref(TAG_LIMIT),
+                      "has-selection": selectedCount.value > 0
+                    }])
+                  }, [
+                    createElementVNode("div", _hoisted_32$3, [
+                      createElementVNode("div", _hoisted_33$3, [
+                        createElementVNode("span", _hoisted_34$3, [
+                          _cache[11] || (_cache[11] = createElementVNode("span", {
+                            class: "capacity-dot capacity-dot--removing",
+                            "aria-hidden": "true"
+                          }, null, -1)),
+                          createElementVNode("span", null, [
+                            _cache[9] || (_cache[9] = createTextVNode("已选 ", -1)),
+                            createElementVNode("strong", null, toDisplayString(selectedCount.value), 1),
+                            _cache[10] || (_cache[10] = createTextVNode(" 个", -1))
+                          ])
+                        ]),
+                        _cache[14] || (_cache[14] = createElementVNode("span", {
+                          class: "capacity-sep",
+                          "aria-hidden": "true"
+                        }, "·", -1)),
+                        createElementVNode("span", _hoisted_35$2, [
+                          _cache[13] || (_cache[13] = createElementVNode("span", {
+                            class: "capacity-dot capacity-dot--existing",
+                            "aria-hidden": "true"
+                          }, null, -1)),
+                          createElementVNode("span", null, [
+                            _cache[12] || (_cache[12] = createTextVNode("清理后页面标签 ", -1)),
+                            createElementVNode("strong", null, toDisplayString(afterPageCount.value), 1),
+                            createTextVNode("/" + toDisplayString(unref(TAG_LIMIT)), 1)
+                          ])
+                        ])
+                      ]),
+                      selectedProtectedCount.value > 0 ? (openBlock(), createElementBlock("span", _hoisted_36$2, "含 " + toDisplayString(selectedProtectedCount.value) + " 个待应用", 1)) : createCommentVNode("", true)
+                    ]),
+                    createElementVNode("div", _hoisted_37$2, [
+                      capacityBars.value.kept > 0 ? (openBlock(), createElementBlock("span", {
+                        key: 0,
+                        class: "tag-capacity-segment tag-capacity-segment--existing",
+                        style: normalizeStyle({ width: `${capacityBars.value.kept}%` })
+                      }, null, 4)) : createCommentVNode("", true),
+                      capacityBars.value.removing > 0 ? (openBlock(), createElementBlock("span", {
+                        key: 1,
+                        class: "tag-capacity-segment tag-capacity-segment--removing",
+                        style: normalizeStyle({ width: `${capacityBars.value.removing}%` })
+                      }, null, 4)) : createCommentVNode("", true)
+                    ])
+                  ], 2),
+                  createElementVNode("div", _hoisted_38$1, [
+                    createElementVNode("span", _hoisted_39, [
+                      createElementVNode("span", {
+                        class: "footer-hint-icon",
+                        "aria-hidden": "true",
+                        innerHTML: unref(withSize)(unref(icons).info, 12)
+                      }, null, 8, _hoisted_40),
+                      _cache[15] || (_cache[15] = createElementVNode("span", null, "移除不可撤销，保存商品前可刷新页面还原", -1))
+                    ]),
+                    createElementVNode("div", _hoisted_41, [
+                      createElementVNode("button", {
+                        type: "button",
+                        class: "booth-btn booth-btn-md booth-btn-secondary",
+                        disabled: removing.value,
+                        onClick: handleClose
+                      }, "取消", 8, _hoisted_42),
+                      createElementVNode("button", {
+                        type: "button",
+                        class: "booth-btn booth-btn-md booth-btn-danger",
+                        disabled: selectedCount.value === 0 || removing.value,
+                        onClick: handleConfirmRemove
+                      }, toDisplayString(removing.value ? "移除中..." : `移除 ${selectedCount.value} 个标签`), 9, _hoisted_43)
+                    ])
+                  ])
+                ])
+              ]),
+              default: withCtx(() => [
+                createElementVNode("div", _hoisted_1$5, [
+                  createElementVNode("div", _hoisted_2$5, [
+                    createElementVNode("div", _hoisted_3$5, [
+                      _cache[3] || (_cache[3] = createElementVNode("span", { class: "quick-label" }, "腾出", -1)),
+                      createElementVNode("div", _hoisted_4$5, [
+                        createElementVNode("button", {
+                          type: "button",
+                          class: "booth-btn booth-btn-sm stepper-btn",
+                          title: "减少数量",
+                          "aria-label": "减少腾出名额数",
+                          disabled: quickSelectDisabled.value || freeSlotsInput.value <= 1,
+                          onClick: _cache[0] || (_cache[0] = ($event) => stepFreeCount(-1))
+                        }, "-", 8, _hoisted_5$4),
+                        createElementVNode("input", {
+                          value: freeSlotsInput.value,
+                          type: "number",
+                          min: "1",
+                          max: maxStepCount.value,
+                          step: "1",
+                          class: "stepper-input",
+                          "aria-label": "腾出名额数量",
+                          disabled: quickSelectDisabled.value,
+                          onInput: handleFreeInput,
+                          onBlur: handleFreeBlur,
+                          onKeydown: withKeys(withModifiers(applyQuickSelect, ["prevent"]), ["enter"])
+                        }, null, 40, _hoisted_6$4),
+                        createElementVNode("button", {
+                          type: "button",
+                          class: "booth-btn booth-btn-sm stepper-btn",
+                          title: "增加数量",
+                          "aria-label": "增加腾出名额数",
+                          disabled: quickSelectDisabled.value || freeSlotsInput.value >= maxStepCount.value,
+                          onClick: _cache[1] || (_cache[1] = ($event) => stepFreeCount(1))
+                        }, "+", 8, _hoisted_7$4)
+                      ]),
+                      _cache[4] || (_cache[4] = createElementVNode("span", { class: "quick-label" }, "个名额", -1)),
+                      createElementVNode("button", {
+                        type: "button",
+                        class: "booth-btn booth-btn-sm quick-apply-btn",
+                        title: quickSelectTitle.value,
+                        disabled: quickSelectDisabled.value,
+                        onClick: applyQuickSelect
+                      }, "选最冷", 8, _hoisted_8$4)
+                    ]),
+                    createElementVNode("div", _hoisted_9$4, [
+                      createElementVNode("button", {
+                        type: "button",
+                        class: "booth-btn booth-btn-sm booth-btn-ghost bulk-btn",
+                        title: "全选非「待应用」的页面标签",
+                        disabled: removing.value || !nonProtectedRows.value.length || allNonProtectedSelected.value,
+                        onClick: selectAll
+                      }, "全选", 8, _hoisted_10$4),
+                      createElementVNode("button", {
+                        type: "button",
+                        class: "booth-btn booth-btn-sm booth-btn-ghost bulk-btn",
+                        title: "清空已选标签",
+                        disabled: removing.value || selectedCount.value === 0,
+                        onClick: clearSelection
+                      }, "清空", 8, _hoisted_11$4)
+                    ])
+                  ]),
+                  createElementVNode("div", _hoisted_12$4, [
+                    createElementVNode("div", _hoisted_13$4, [
+                      createElementVNode("div", _hoisted_14$4, [
+                        refreshing.value ? (openBlock(), createElementBlock(Fragment, { key: 0 }, [
+                          createElementVNode("span", _hoisted_15$4, toDisplayString(refreshDone.value) + "/" + toDisplayString(refreshTotal.value), 1),
+                          _cache[5] || (_cache[5] = createElementVNode("span", { class: "heat-status-msg" }, "正在获取页面标签热度...", -1))
+                        ], 64)) : rows.value.length === 0 ? (openBlock(), createElementBlock("span", _hoisted_16$4, "当前页面暂无标签")) : knownHeatCount.value === 0 ? (openBlock(), createElementBlock("span", _hoisted_17$4, "暂无热度数据，点击「刷新热度」获取")) : (openBlock(), createElementBlock("span", _hoisted_18$3, [
+                          _cache[6] || (_cache[6] = createTextVNode(" 共 ", -1)),
+                          createElementVNode("strong", null, toDisplayString(rows.value.length), 1),
+                          _cache[7] || (_cache[7] = createTextVNode(" 个页面标签 · 已知热度 ", -1)),
+                          createElementVNode("strong", null, toDisplayString(knownHeatCount.value), 1),
+                          knownHeatCount.value < rows.value.length ? (openBlock(), createElementBlock(Fragment, { key: 0 }, [
+                            createTextVNode("（未知排最后）")
+                          ], 64)) : createCommentVNode("", true)
+                        ]))
+                      ]),
+                      createElementVNode("button", {
+                        type: "button",
+                        class: normalizeClass(["booth-btn booth-btn-sm booth-btn-ghost heat-refresh-btn", { "is-refreshing": refreshing.value }]),
+                        title: refreshing.value ? `热度获取中 ${refreshDone.value}/${refreshTotal.value}` : "重新获取当前页面所有标签的热度",
+                        disabled: refreshing.value || removing.value || !rows.value.length,
+                        onClick: _cache[2] || (_cache[2] = ($event) => runRefresh("manual"))
+                      }, [
+                        createElementVNode("span", {
+                          class: normalizeClass(["btn-icon", { "is-spinning": refreshing.value }]),
+                          innerHTML: unref(withSize)(unref(icons).refresh, 12)
+                        }, null, 10, _hoisted_20$3),
+                        _cache[8] || (_cache[8] = createElementVNode("span", null, "刷新热度", -1))
+                      ], 10, _hoisted_19$3)
+                    ]),
+                    refreshing.value && refreshTotal.value > 0 ? (openBlock(), createElementBlock("div", _hoisted_21$3, [
+                      createElementVNode("span", {
+                        class: "refresh-progress-fill",
+                        style: normalizeStyle({ width: `${refreshPercent.value}%` })
+                      }, null, 4)
+                    ])) : createCommentVNode("", true)
+                  ]),
+                  rows.value.length > 0 ? (openBlock(), createElementBlock("div", _hoisted_22$3, [
+                    (openBlock(true), createElementBlock(Fragment, null, renderList(rows.value, (row) => {
+                      return openBlock(), createElementBlock("label", {
+                        key: row.key,
+                        class: normalizeClass(["clean-tag-row", {
+                          "is-selected": selectedKeys.value.has(row.key),
+                          "is-protected": row.isProtected,
+                          "is-disabled": removing.value
+                        }])
+                      }, [
+                        createElementVNode("input", {
+                          type: "checkbox",
+                          class: "row-checkbox-input",
+                          checked: selectedKeys.value.has(row.key),
+                          disabled: removing.value,
+                          onChange: ($event) => toggleRow(row.key)
+                        }, null, 40, _hoisted_23$3),
+                        createElementVNode("span", _hoisted_24$3, [
+                          selectedKeys.value.has(row.key) ? (openBlock(), createElementBlock("span", {
+                            key: 0,
+                            class: "row-checkbox-check",
+                            innerHTML: unref(withSize)(unref(icons).check, 10, 2.8)
+                          }, null, 8, _hoisted_25$3)) : createCommentVNode("", true)
+                        ]),
+                        createElementVNode("span", _hoisted_26$3, [
+                          createElementVNode("span", {
+                            class: "row-tag-text",
+                            title: row.tag
+                          }, toDisplayString(row.tag), 9, _hoisted_27$3),
+                          row.isProtected ? (openBlock(), createElementBlock("span", _hoisted_28$3, "待应用")) : createCommentVNode("", true)
+                        ]),
+                        createElementVNode("span", {
+                          class: "tag-heat",
+                          "data-level": row.level,
+                          "data-stale": row.stale || void 0,
+                          title: row.title
+                        }, toDisplayString(row.count ?? "未知"), 9, _hoisted_29$3)
+                      ], 2);
+                    }), 128))
+                  ])) : (openBlock(), createElementBlock("div", _hoisted_30$3, " 当前页面还没有任何标签，无需清理 "))
+                ])
+              ]),
+              _: 1
+            }, 8, ["show", "close-on-click-outside", "close-on-esc"]);
+          };
+        }
+      });
+      const CleanTagsModal = /* @__PURE__ */ _export_sfc(_sfc_main$5, [["__scopeId", "data-v-ef7ab996"]]);
+      const _hoisted_1$4 = { class: "be-flex be-flex-column be-gap-sm" };
+      const _hoisted_2$4 = { class: "tag-modal-toolbar" };
+      const _hoisted_3$4 = ["aria-pressed", "title"];
+      const _hoisted_4$4 = { class: "tag-modal-meta" };
+      const _hoisted_5$3 = { class: "tag-modal-count" };
+      const _hoisted_6$3 = {
+        key: 0,
+        class: "tag-select-list"
+      };
+      const _hoisted_7$3 = ["onClick"];
+      const _hoisted_8$3 = { class: "tag-select-card__header" };
+      const _hoisted_9$3 = { class: "tag-select-card__name" };
+      const _hoisted_10$3 = ["innerHTML"];
+      const _hoisted_11$3 = { class: "tag-select-card__tags" };
+      const _hoisted_12$3 = ["data-level", "title"];
+      const _hoisted_13$3 = { class: "tag-text" };
+      const _hoisted_14$3 = ["data-stale"];
+      const _hoisted_15$3 = {
+        key: 1,
+        class: "empty-hint"
+      };
+      const _hoisted_16$3 = ["innerHTML"];
+      const _hoisted_17$3 = ["innerHTML"];
+      const AUTO_REFRESH_LIMIT = 60;
       const _sfc_main$4 = /* @__PURE__ */ defineComponent({
         __name: "SelectTagModal",
         props: {
@@ -11390,6 +13334,7 @@ ${this.smart}`;
           const emit = __emit;
           const tagSearchKeyword = ref("");
           const selectedTagNodeIds = ref(/* @__PURE__ */ new Set());
+          const sortByHeat = ref(false);
           function collectTagNodesInOrder(nodeIds, result = []) {
             var _a;
             for (const nodeId of nodeIds) {
@@ -11419,6 +13364,41 @@ ${this.smart}`;
               return nodeName.includes(keyword) || tagsText.includes(keyword);
             });
           });
+          const visibleTags = computed(() => props.show ? filteredTagNodes.value.flatMap((id) => {
+            var _a, _b;
+            return ((_b = (_a = props.tagTree.nodes[id]) == null ? void 0 : _a.data) == null ? void 0 : _b.tags) ?? [];
+          }) : []);
+          const tagBadgesByNode = computed(() => Object.fromEntries(filteredTagNodes.value.map((id) => {
+            var _a, _b;
+            const tags = uniqueTags(((_b = (_a = props.tagTree.nodes[id]) == null ? void 0 : _a.data) == null ? void 0 : _b.tags) ?? []);
+            if (sortByHeat.value) tags.sort(compareTagHeat);
+            return [id, tags.map((tag) => {
+              const heat = getTagHeat(tag);
+              return {
+                tag,
+                count: heat ? formatHeat(heat.count) : void 0,
+                level: heat ? heatLevel(heat.count) : void 0,
+                stale: heat == null ? void 0 : heat.stale,
+                title: getTagHeatTitle(tag)
+              };
+            })];
+          })));
+          watch(visibleTags, (tags, _, onCleanup) => {
+            const pending = uniqueTags(tags).filter((tag) => {
+              var _a;
+              return ((_a = getTagHeat(tag)) == null ? void 0 : _a.stale) !== false;
+            }).slice(0, AUTO_REFRESH_LIMIT);
+            if (!pending.length) return;
+            const controller = new AbortController();
+            const timer = setTimeout(() => {
+              void refreshTagHeat(pending, { signal: controller.signal }).catch(() => {
+              });
+            }, 800);
+            onCleanup(() => {
+              clearTimeout(timer);
+              controller.abort();
+            });
+          }, { immediate: true });
           function isTagNodeSelected(nodeId) {
             return selectedTagNodeIds.value.has(nodeId);
           }
@@ -11450,18 +13430,18 @@ ${this.smart}`;
               show: _ctx.show,
               title: "选择标签预设",
               "teleport-to": ".booth-enhancer-sidebar",
-              onClose: _cache[2] || (_cache[2] = ($event) => emit("close"))
+              onClose: _cache[3] || (_cache[3] = ($event) => emit("close"))
             }, {
               footer: withCtx(() => [
                 createElementVNode("button", {
                   class: "booth-btn booth-btn-md booth-btn-icon booth-btn-secondary",
                   type: "button",
                   title: "取消",
-                  onClick: _cache[1] || (_cache[1] = ($event) => emit("close"))
+                  onClick: _cache[2] || (_cache[2] = ($event) => emit("close"))
                 }, [
                   createElementVNode("span", {
                     innerHTML: unref(withSize)(unref(icons).close, 16)
-                  }, null, 8, _hoisted_11$2)
+                  }, null, 8, _hoisted_16$3)
                 ]),
                 createElementVNode("button", {
                   class: "booth-btn booth-btn-md booth-btn-icon booth-btn-primary",
@@ -11471,52 +13451,83 @@ ${this.smart}`;
                 }, [
                   createElementVNode("span", {
                     innerHTML: unref(withSize)(unref(icons).check, 16)
-                  }, null, 8, _hoisted_12$2)
+                  }, null, 8, _hoisted_17$3)
                 ])
               ]),
               default: withCtx(() => [
                 createElementVNode("div", _hoisted_1$4, [
-                  createElementVNode("p", _hoisted_2$4, " 点击选择/取消标签预设（已选择: " + toDisplayString(selectedTagNodeIds.value.size) + "） ", 1),
-                  createElementVNode("div", _hoisted_3$4, [
+                  createElementVNode("div", _hoisted_2$4, [
                     withDirectives(createElementVNode("input", {
                       "onUpdate:modelValue": _cache[0] || (_cache[0] = ($event) => tagSearchKeyword.value = $event),
                       type: "text",
-                      class: "be-flex-1",
-                      placeholder: "搜索标签预设或标签内容...",
-                      style: { "padding": "6px 10px", "border": "1px solid #e0e0e0", "border-radius": "4px", "font-size": "12px" }
+                      class: "be-flex-1 be-min-w-0",
+                      placeholder: "搜索标签预设或标签内容..."
                     }, null, 512), [
                       [vModelText, tagSearchKeyword.value]
                     ]),
-                    createElementVNode("span", _hoisted_4$4, toDisplayString(filteredTagNodes.value.length) + " 个预设 ", 1)
+                    createElementVNode("button", {
+                      type: "button",
+                      class: normalizeClass(["booth-btn booth-btn-sm heat-sort-btn be-flex-shrink-0", { "is-active": sortByHeat.value }]),
+                      "aria-pressed": sortByHeat.value,
+                      title: sortByHeat.value ? "已按标签热度从高到低排序，点击恢复默认顺序" : "按标签热度从高到低排序",
+                      onClick: _cache[1] || (_cache[1] = ($event) => sortByHeat.value = !sortByHeat.value)
+                    }, _cache[4] || (_cache[4] = [
+                      createElementVNode("span", {
+                        class: "sort-icon",
+                        "aria-hidden": "true"
+                      }, [
+                        createElementVNode("span"),
+                        createElementVNode("span"),
+                        createElementVNode("span")
+                      ], -1),
+                      createElementVNode("span", null, "热度排序", -1)
+                    ]), 10, _hoisted_3$4)
                   ]),
-                  filteredTagNodes.value.length > 0 ? (openBlock(), createElementBlock("div", _hoisted_5$3, [
+                  createElementVNode("div", _hoisted_4$4, [
+                    createElementVNode("span", null, [
+                      _cache[5] || (_cache[5] = createTextVNode("点击卡片选择或取消（已选 ", -1)),
+                      createElementVNode("strong", null, toDisplayString(selectedTagNodeIds.value.size), 1),
+                      _cache[6] || (_cache[6] = createTextVNode("）", -1))
+                    ]),
+                    createElementVNode("span", _hoisted_5$3, toDisplayString(filteredTagNodes.value.length) + " 个预设", 1)
+                  ]),
+                  filteredTagNodes.value.length > 0 ? (openBlock(), createElementBlock("div", _hoisted_6$3, [
                     (openBlock(true), createElementBlock(Fragment, null, renderList(filteredTagNodes.value, (nodeId) => {
-                      var _a;
                       return openBlock(), createElementBlock("button", {
                         key: nodeId,
-                        class: "tag-select-btn booth-btn booth-btn-sm booth-btn-ghost be-text-left",
+                        class: normalizeClass(["tag-select-card", { "is-selected": isTagNodeSelected(nodeId) }]),
                         type: "button",
-                        style: normalizeStyle({
-                          padding: "6px 8px",
-                          backgroundColor: isTagNodeSelected(nodeId) ? "rgba(59, 130, 246, 0.1)" : void 0,
-                          borderColor: isTagNodeSelected(nodeId) ? "rgba(59, 130, 246, 0.3)" : void 0
-                        }),
                         onClick: ($event) => toggleTagNode(nodeId)
                       }, [
-                        createElementVNode("div", _hoisted_7$2, [
-                          createElementVNode("span", _hoisted_8$2, toDisplayString(_ctx.tagTree.nodes[nodeId].name), 1),
-                          createElementVNode("div", _hoisted_9$2, [
-                            (openBlock(true), createElementBlock(Fragment, null, renderList((_a = _ctx.tagTree.nodes[nodeId].data) == null ? void 0 : _a.tags, (tag, index) => {
-                              return openBlock(), createElementBlock("span", {
-                                key: index,
-                                class: "tag-badge-preview"
-                              }, toDisplayString(tag), 1);
-                            }), 128))
-                          ])
+                        createElementVNode("div", _hoisted_8$3, [
+                          createElementVNode("span", _hoisted_9$3, toDisplayString(_ctx.tagTree.nodes[nodeId].name), 1),
+                          isTagNodeSelected(nodeId) ? (openBlock(), createElementBlock("span", {
+                            key: 0,
+                            class: "tag-select-card__check",
+                            "aria-hidden": "true",
+                            innerHTML: unref(withSize)(unref(icons).check, 12)
+                          }, null, 8, _hoisted_10$3)) : createCommentVNode("", true)
+                        ]),
+                        createElementVNode("div", _hoisted_11$3, [
+                          (openBlock(true), createElementBlock(Fragment, null, renderList(tagBadgesByNode.value[nodeId], (badge) => {
+                            return openBlock(), createElementBlock("span", {
+                              key: badge.tag,
+                              class: normalizeClass(["tag-badge-preview", { "has-heat": badge.count !== void 0 }]),
+                              "data-level": badge.level,
+                              title: badge.title
+                            }, [
+                              createElementVNode("span", _hoisted_13$3, toDisplayString(badge.tag), 1),
+                              badge.count !== void 0 ? (openBlock(), createElementBlock("span", {
+                                key: 0,
+                                class: "tag-heat",
+                                "data-stale": badge.stale || void 0
+                              }, toDisplayString(badge.count), 9, _hoisted_14$3)) : createCommentVNode("", true)
+                            ], 10, _hoisted_12$3);
+                          }), 128))
                         ])
-                      ], 12, _hoisted_6$2);
+                      ], 10, _hoisted_7$3);
                     }), 128))
-                  ])) : (openBlock(), createElementBlock("div", _hoisted_10$2, toDisplayString(tagSearchKeyword.value ? "未找到匹配的标签预设" : "暂无标签预设，请先在 Tag 标签页创建"), 1))
+                  ])) : (openBlock(), createElementBlock("div", _hoisted_15$3, toDisplayString(tagSearchKeyword.value ? "未找到匹配的标签预设" : "暂无标签预设，请先在 Tag 标签页创建"), 1))
                 ])
               ]),
               _: 1
@@ -11524,12 +13535,74 @@ ${this.smart}`;
           };
         }
       });
-      const SelectTagModal = /* @__PURE__ */ _export_sfc(_sfc_main$4, [["__scopeId", "data-v-98423bb6"]]);
-      const _hoisted_1$3 = ["innerHTML"];
-      const _hoisted_2$3 = ["innerHTML"];
+      const SelectTagModal = /* @__PURE__ */ _export_sfc(_sfc_main$4, [["__scopeId", "data-v-d65fddb8"]]);
+      const _hoisted_1$3 = {
+        key: 0,
+        class: "refresh-progress",
+        "aria-live": "polite"
+      };
+      const _hoisted_2$3 = ["disabled"];
       const _hoisted_3$3 = ["innerHTML"];
-      const _hoisted_4$3 = { class: "tag-badges-wrapper" };
-      const _hoisted_5$2 = { class: "tag-text" };
+      const _hoisted_4$3 = ["innerHTML"];
+      const _hoisted_5$2 = {
+        key: 0,
+        class: "more-attention-dot",
+        "aria-hidden": "true"
+      };
+      const _hoisted_6$2 = ["innerHTML"];
+      const _hoisted_7$2 = ["disabled"];
+      const _hoisted_8$2 = ["innerHTML"];
+      const _hoisted_9$2 = {
+        key: 0,
+        class: "tag-badges-wrapper"
+      };
+      const _hoisted_10$2 = ["data-level", "title"];
+      const _hoisted_11$2 = { class: "tag-text" };
+      const _hoisted_12$2 = ["data-stale"];
+      const _hoisted_13$2 = {
+        key: 1,
+        class: "tags-empty-state"
+      };
+      const _hoisted_14$2 = ["disabled"];
+      const _hoisted_15$2 = ["innerHTML"];
+      const _hoisted_16$2 = {
+        key: 0,
+        class: "unmatched-models-strip"
+      };
+      const _hoisted_17$2 = { class: "unmatched-models-label" };
+      const _hoisted_18$2 = { class: "unmatched-models-pills" };
+      const _hoisted_19$2 = ["title", "disabled", "onClick"];
+      const _hoisted_20$2 = ["innerHTML"];
+      const _hoisted_21$2 = { class: "unmatched-model-name" };
+      const _hoisted_22$2 = ["disabled"];
+      const _hoisted_23$2 = { class: "tag-capacity-row" };
+      const _hoisted_24$2 = { class: "tag-capacity-metrics" };
+      const _hoisted_25$2 = { class: "capacity-metric" };
+      const _hoisted_26$2 = { class: "capacity-metric" };
+      const _hoisted_27$2 = { class: "capacity-metric" };
+      const _hoisted_28$2 = {
+        key: 0,
+        class: "capacity-overflow-pill"
+      };
+      const _hoisted_29$2 = {
+        class: "tag-capacity-bar",
+        "aria-hidden": "true"
+      };
+      const _hoisted_30$2 = {
+        key: 0,
+        class: "tag-capacity-warning"
+      };
+      const _hoisted_31$2 = ["innerHTML"];
+      const _hoisted_32$2 = { class: "warning-body" };
+      const _hoisted_33$2 = ["innerHTML"];
+      const _hoisted_34$2 = {
+        key: 1,
+        class: "tag-capacity-warning"
+      };
+      const _hoisted_35$1 = ["innerHTML"];
+      const _hoisted_36$1 = { class: "warning-body" };
+      const _hoisted_37$1 = ["innerHTML"];
+      const NEAR_LIMIT_THRESHOLD = 90;
       const _sfc_main$3 = /* @__PURE__ */ defineComponent({
         __name: "TagsSection",
         props: {
@@ -11542,42 +13615,218 @@ ${this.smart}`;
         setup(__props, { expose: __expose, emit: __emit }) {
           const props = __props;
           const emit = __emit;
+          const { createNode } = useStorage();
           const showSelectTagModal = ref(false);
-          function extractTagsFromNodeIds(nodeIds) {
+          const showCleanTagsModal = ref(false);
+          const showProbeTagsModal = ref(false);
+          const probeTargetItemId = ref(null);
+          const moreMenu = ref({ show: false, x: 0, y: 0 });
+          function getCleanProbeQuery(rawName) {
+            const stripped = rawName.replace(/^\s*(?:【[^】]*】|\[[^\]]*\])+\s*/g, "").trim();
+            const base = stripped || rawName.trim();
+            const tokens = extractNameTokens(base);
+            return tokens[0] || base;
+          }
+          function mergeUniqueTags(existing, incoming) {
+            const seen = new Set(existing.map(normalizeTag).filter(Boolean));
+            const added = [];
+            for (const raw of incoming) {
+              const trimmed = raw.trim();
+              const key = normalizeTag(trimmed);
+              if (!key || seen.has(key)) continue;
+              seen.add(key);
+              added.push(trimmed);
+            }
+            return { merged: [...existing, ...added], added };
+          }
+          const allTags = computed(() => uniqueTags(
+            (props.itemConfig.tagNodeIds || []).flatMap((id) => {
+              var _a, _b;
+              return ((_b = (_a = props.tagTree.nodes[id]) == null ? void 0 : _a.data) == null ? void 0 : _b.tags) ?? [];
+            })
+          ));
+          const tagGroups = computed(() => buildTagGroupsForNodes(
+            props.itemConfig.tagNodeIds || [],
+            props.tagTree,
+            2
+          ));
+          const badges = computed(() => allTags.value.map((tag) => {
+            const heat = getTagHeat(tag);
+            return {
+              tag,
+              count: heat ? formatHeat(heat.count) : void 0,
+              level: heat ? heatLevel(heat.count) : void 0,
+              stale: heat == null ? void 0 : heat.stale,
+              title: getTagHeatTitle(tag)
+            };
+          }));
+          const adaptedItems = computed(() => collectAdaptedItemNodes(props.itemConfig, props.itemTree));
+          const unmatchedItems = computed(() => findUnmatchedAdaptedItems(props.itemConfig, props.itemTree, props.tagTree));
+          const knownModels = computed(() => buildKnownModelsFromTrees(props.itemTree, props.tagTree));
+          const pageTags = ref(props.api.getTagTexts());
+          const applyPlan = computed(() => planGroupedTags(tagGroups.value, pageTags.value, pageTags.value.length));
+          const applying = ref(false);
+          const refreshing = ref(false);
+          const refreshStatus = ref("");
+          let tagObserver;
+          const remainingSlots = computed(() => Math.max(0, TAG_LIMIT - pageTags.value.length - applyPlan.value.picked.length));
+          const capacityBars = computed(() => {
+            const existing = Math.min(100, pageTags.value.length / TAG_LIMIT * 100);
+            const add = Math.min(100 - existing, applyPlan.value.picked.length / TAG_LIMIT * 100);
+            return { existing, add };
+          });
+          const refreshProgress = computed(() => {
             var _a;
-            const tagsSet = /* @__PURE__ */ new Set();
-            for (const nodeId of nodeIds) {
-              const node = props.tagTree.nodes[nodeId];
-              if ((_a = node == null ? void 0 : node.data) == null ? void 0 : _a.tags) {
-                node.data.tags.forEach((tag) => tagsSet.add(tag));
+            return ((_a = refreshStatus.value.match(/\d+\/\d+/)) == null ? void 0 : _a[0]) ?? "";
+          });
+          const needsCleanAttention = computed(() => pageTags.value.length >= NEAR_LIMIT_THRESHOLD || applyPlan.value.dropped.length > 0);
+          const showCapacityStatus = computed(() => allTags.value.length > 0 || pageTags.value.length >= NEAR_LIMIT_THRESHOLD);
+          const suggestedCleanCount = computed(() => {
+            if (applyPlan.value.dropped.length > 0) return applyPlan.value.dropped.length;
+            if (pageTags.value.length >= NEAR_LIMIT_THRESHOLD) {
+              return Math.max(1, pageTags.value.length - (NEAR_LIMIT_THRESHOLD - 10));
+            }
+            return 0;
+          });
+          const probeQuickQueries = computed(() => {
+            const unmatchedSet = new Set(unmatchedItems.value.map((item) => item.id));
+            const ordered = [
+              ...unmatchedItems.value,
+              ...adaptedItems.value.filter((item) => !unmatchedSet.has(item.id))
+            ];
+            return ordered.map((item) => {
+              var _a, _b;
+              const label = (((_a = item.data) == null ? void 0 : _a.itemName) || item.name || "").trim();
+              return {
+                id: item.id,
+                label,
+                query: getCleanProbeQuery(label),
+                unmatched: unmatchedSet.has(item.id),
+                itemUrl: (_b = item.data) == null ? void 0 : _b.itemUrl
+              };
+            }).filter((item) => Boolean(item.query));
+          });
+          const probeInitialQuery = computed(() => {
+            var _a, _b, _c, _d, _e, _f, _g;
+            if (probeTargetItemId.value) {
+              const target = props.itemTree.nodes[probeTargetItemId.value];
+              const targetName = (((_a = target == null ? void 0 : target.data) == null ? void 0 : _a.itemName) || (target == null ? void 0 : target.name) || "").trim();
+              if (targetName) return getCleanProbeQuery(targetName);
+            }
+            if (unmatchedItems.value.length > 0) {
+              const first = unmatchedItems.value[0];
+              const firstName = (((_b = first.data) == null ? void 0 : _b.itemName) || first.name || "").trim();
+              if (firstName) return getCleanProbeQuery(firstName);
+            }
+            if (adaptedItems.value.length > 0) {
+              const first = adaptedItems.value[0];
+              const firstName = (((_c = first.data) == null ? void 0 : _c.itemName) || first.name || "").trim();
+              if (firstName) return getCleanProbeQuery(firstName);
+            }
+            for (const id of props.itemConfig.tagNodeIds || []) {
+              const name = (_e = (_d = props.tagTree.nodes[id]) == null ? void 0 : _d.name) == null ? void 0 : _e.trim();
+              if (name) return name;
+            }
+            return ((_f = props.itemConfig.itemName) == null ? void 0 : _f.trim()) || ((_g = props.api.name) == null ? void 0 : _g.trim()) || "";
+          });
+          const probePresetNameHint = computed(() => {
+            var _a;
+            if (probeTargetItemId.value) {
+              const target = props.itemTree.nodes[probeTargetItemId.value];
+              const name = (((_a = target == null ? void 0 : target.data) == null ? void 0 : _a.itemName) || (target == null ? void 0 : target.name) || "").trim();
+              if (name) return name;
+            }
+            return void 0;
+          });
+          const moreMenuItems = computed(() => [
+            {
+              label: refreshing.value ? refreshStatus.value || "正在刷新标签热度..." : "刷新标签热度",
+              icon: withSize(icons.refresh, 14),
+              disabled: refreshing.value || !allTags.value.length,
+              action: () => {
+                void handleRefreshHeat();
+              }
+            },
+            {
+              label: needsCleanAttention.value ? "清理低热度标签（建议）" : "清理低热度标签",
+              icon: withSize(icons.broom, 14),
+              disabled: !pageTags.value.length,
+              separator: true,
+              action: () => {
+                openCleanTagsModal();
+              }
+            },
+            {
+              label: "按 Variations 重新匹配（覆盖手动选择）",
+              icon: withSize(icons.magic, 14),
+              action: () => {
+                handleResync();
               }
             }
-            return Array.from(tagsSet);
+          ]);
+          function toggleMoreMenu(event) {
+            if (moreMenu.value.show) {
+              moreMenu.value.show = false;
+              return;
+            }
+            const btn = event.currentTarget;
+            const rect = btn == null ? void 0 : btn.getBoundingClientRect();
+            moreMenu.value = {
+              show: true,
+              x: rect ? rect.left : event.clientX,
+              y: rect ? rect.bottom + 4 : event.clientY
+            };
           }
-          const allTags = computed(() => {
-            return extractTagsFromNodeIds(props.itemConfig.tagNodeIds || []);
-          });
-          function smartFetchTags(mode = "merge", silent = false) {
-            var _a;
-            const matchedNodeIds = /* @__PURE__ */ new Set();
-            for (const variation of props.itemConfig.variations) {
-              if (variation.isFullset || !variation.fileItemMap) continue;
-              const itemIds = Object.values(variation.fileItemMap).flat().filter(Boolean);
-              for (const itemId of itemIds) {
-                const itemNode = props.itemTree.nodes[itemId];
-                if (!(itemNode == null ? void 0 : itemNode.data)) continue;
-                const { itemName, authorName } = itemNode.data;
-                const itemNameLower = (itemName == null ? void 0 : itemName.toLowerCase()) || "";
-                const authorNameLower = (authorName == null ? void 0 : authorName.toLowerCase()) || "";
-                if (!itemNameLower && !authorNameLower) continue;
-                for (const nodeId in props.tagTree.nodes) {
-                  const tagNode = props.tagTree.nodes[nodeId];
-                  if (!((_a = tagNode.data) == null ? void 0 : _a.tags) || tagNode.data.tags.length === 0) continue;
-                  const nodeName = tagNode.name.toLowerCase();
-                  if (itemNameLower && nodeName.includes(itemNameLower) || authorNameLower && nodeName.includes(authorNameLower)) {
-                    matchedNodeIds.add(nodeId);
+          function openCleanTagsModal() {
+            pageTags.value = props.api.getTagTexts();
+            showCleanTagsModal.value = true;
+          }
+          function openProbeTagsModal(itemNode) {
+            probeTargetItemId.value = (itemNode == null ? void 0 : itemNode.id) ?? null;
+            pageTags.value = props.api.getTagTexts();
+            showProbeTagsModal.value = true;
+          }
+          watch(allTags, (tags, _, onCleanup) => {
+            if (!tags.length) return;
+            const controller = new AbortController();
+            const timer = setTimeout(() => {
+              void refreshTagHeat(tags, { signal: controller.signal }).catch(() => {
+              });
+            }, 800);
+            onCleanup(() => {
+              clearTimeout(timer);
+              controller.abort();
+            });
+          }, { immediate: true });
+          async function handleRefreshHeat() {
+            if (refreshing.value || !allTags.value.length) return;
+            refreshing.value = true;
+            let lastToast = -Infinity;
+            try {
+              const { ok, failed } = await refreshTagHeat(allTags.value, {
+                force: true,
+                onProgress(done, total) {
+                  refreshStatus.value = `热度刷新中 ${done}/${total}`;
+                  if (done < total && Date.now() - lastToast >= 3e3) {
+                    lastToast = Date.now();
+                    toast.info(refreshStatus.value);
                   }
                 }
+              });
+              if (failed.length) toast.error(`已刷新 ${ok} 个标签的热度，${failed.length} 个刷新失败`);
+              else toast.success(`已刷新 ${ok} 个标签的热度`);
+            } catch {
+              toast.error("保存标签热度失败");
+            } finally {
+              refreshing.value = false;
+              refreshStatus.value = "";
+            }
+          }
+          function smartFetchTags(mode = "merge", silent = false) {
+            const matchedNodeIds = /* @__PURE__ */ new Set();
+            for (const itemNode of collectAdaptedItemNodes(props.itemConfig, props.itemTree)) {
+              for (const tagNodeId of resolveTagNodeIdsForItem(itemNode, props.tagTree)) {
+                matchedNodeIds.add(tagNodeId);
               }
             }
             if (!props.itemConfig.tagNodeIds) {
@@ -11626,21 +13875,104 @@ ${this.smart}`;
             if ((((_a = props.itemConfig.tagNodeIds) == null ? void 0 : _a.length) ?? 0) === 0) {
               smartFetchTags("merge", true);
             }
+            pageTags.value = props.api.getTagTexts();
+            const container = document.getElementById("item_tag");
+            if (container) {
+              tagObserver = new MutationObserver(() => {
+                pageTags.value = props.api.getTagTexts();
+              });
+              tagObserver.observe(container.parentElement ?? container, {
+                childList: true,
+                subtree: true,
+                characterData: true
+              });
+            }
           });
-          async function applyTags() {
-            const tagsToApply = extractTagsFromNodeIds(props.itemConfig.tagNodeIds || []);
-            if (tagsToApply.length === 0) {
+          onUnmounted(() => tagObserver == null ? void 0 : tagObserver.disconnect());
+          async function applyTagList(tags) {
+            if (applying.value) return;
+            if (tags.length === 0) {
               toast.info("没有可应用的标签");
               return;
             }
-            const newTags = tagsToApply.filter((tag) => !props.api.hasTag(tag));
-            if (newTags.length > 0) {
-              await props.api.addTags(newTags);
-              toast.success(`已添加 ${newTags.length} 个新标签`);
-              emit("applied");
-            } else {
-              toast.info("所有标签已存在，无需添加");
+            applying.value = true;
+            try {
+              const result = await applyTagsToPage(props.api, tags);
+              const notice = formatApplyTagsToast(result);
+              toast[notice.type](notice.message);
+              if (result.added.length) emit("applied");
+            } finally {
+              applying.value = false;
             }
+          }
+          async function applyTags() {
+            if (applying.value) return;
+            if (tagGroups.value.length === 0) {
+              toast.info("没有可应用的标签");
+              return;
+            }
+            applying.value = true;
+            try {
+              const result = await applyTagsToPage(props.api, tagGroups.value);
+              const notice = formatApplyTagsToast(result);
+              toast[notice.type](notice.message);
+              if (result.added.length) emit("applied");
+            } finally {
+              applying.value = false;
+            }
+          }
+          function saveProbedTagsAsPreset(tags, meta) {
+            var _a;
+            const presetName = meta.presetName.trim() || meta.query.trim();
+            if (!presetName || tags.length === 0) return;
+            const itemNode = meta.quickQueryId ? props.itemTree.nodes[meta.quickQueryId] : void 0;
+            const explicitItemTagIds = (((_a = itemNode == null ? void 0 : itemNode.data) == null ? void 0 : _a.tagNodeIds) ?? []).filter(
+              (id) => {
+                var _a2, _b;
+                return Boolean((_b = (_a2 = props.tagTree.nodes[id]) == null ? void 0 : _a2.data) == null ? void 0 : _b.tags);
+              }
+            );
+            const normalizedNameKeys = new Set(
+              [presetName, getCleanProbeQuery(presetName), meta.query].map(normalizeTag).filter(Boolean)
+            );
+            let targetTagNode = explicitItemTagIds.length > 0 ? props.tagTree.nodes[explicitItemTagIds[0]] : Object.values(props.tagTree.nodes).find(
+              (node) => {
+                var _a2;
+                return Boolean((_a2 = node.data) == null ? void 0 : _a2.tags) && normalizedNameKeys.has(normalizeTag(node.name));
+              }
+            );
+            if (targetTagNode == null ? void 0 : targetTagNode.data) {
+              const { merged, added } = mergeUniqueTags(targetTagNode.data.tags, tags);
+              if (added.length > 0) {
+                targetTagNode.data = { tags: merged };
+                targetTagNode.updatedAt = Date.now();
+              }
+            } else {
+              targetTagNode = createNode(
+                props.tagTree,
+                getCleanProbeQuery(presetName) || presetName,
+                { tags: uniqueTags(tags) },
+                null
+              );
+            }
+            if (!props.itemConfig.tagNodeIds) {
+              props.itemConfig.tagNodeIds = [];
+            }
+            if (!props.itemConfig.tagNodeIds.includes(targetTagNode.id)) {
+              props.itemConfig.tagNodeIds.push(targetTagNode.id);
+            }
+            if (itemNode == null ? void 0 : itemNode.data) {
+              const nextItemLinks = [.../* @__PURE__ */ new Set([...itemNode.data.tagNodeIds ?? [], targetTagNode.id])];
+              itemNode.data.tagNodeIds = nextItemLinks;
+              itemNode.updatedAt = Date.now();
+            }
+            toast.info(`已同步保存至标签预设「${targetTagNode.name}」`);
+          }
+          function handleProbeConfirm(tags, meta) {
+            if (meta == null ? void 0 : meta.saveAsPreset) {
+              saveProbedTagsAsPreset(tags, meta);
+            }
+            void applyTagList(tags);
           }
           __expose({
             applyTags
@@ -11653,56 +13985,239 @@ ${this.smart}`;
                 "section-id": "edit-tags"
               }, {
                 actions: withCtx(() => [
+                  refreshing.value && refreshProgress.value ? (openBlock(), createElementBlock("span", _hoisted_1$3, toDisplayString(refreshProgress.value), 1)) : createCommentVNode("", true),
                   createElementVNode("button", {
                     class: "booth-btn booth-btn-sm booth-btn-ghost",
                     type: "button",
-                    title: "根据 Variations 重新匹配（会清除手动选择）",
-                    onClick: handleResync
+                    title: "探测推荐标签",
+                    "aria-label": "探测推荐标签",
+                    disabled: applying.value,
+                    onClick: _cache[0] || (_cache[0] = ($event) => openProbeTagsModal())
                   }, [
                     createElementVNode("span", {
-                      innerHTML: unref(withSize)(unref(icons).magic, 14)
-                    }, null, 8, _hoisted_1$3)
-                  ]),
+                      class: "btn-icon",
+                      innerHTML: unref(withSize)(unref(icons).radar, 14)
+                    }, null, 8, _hoisted_3$3)
+                  ], 8, _hoisted_2$3),
+                  createElementVNode("button", {
+                    class: normalizeClass(["booth-btn booth-btn-sm booth-btn-ghost more-actions-btn", { "has-attention": needsCleanAttention.value && pageTags.value.length > 0 }]),
+                    type: "button",
+                    title: "更多标签操作",
+                    "aria-label": "更多标签操作",
+                    onClick: _cache[1] || (_cache[1] = withModifiers(($event) => toggleMoreMenu($event), ["stop"]))
+                  }, [
+                    createElementVNode("span", {
+                      class: "btn-icon",
+                      innerHTML: unref(withSize)(unref(icons).moreVertical, 14)
+                    }, null, 8, _hoisted_4$3),
+                    needsCleanAttention.value && pageTags.value.length > 0 ? (openBlock(), createElementBlock("span", _hoisted_5$2)) : createCommentVNode("", true)
+                  ], 2),
                   createElementVNode("button", {
                     class: "booth-btn booth-btn-sm booth-btn-secondary",
                     type: "button",
                     title: "选择标签预设",
-                    onClick: _cache[0] || (_cache[0] = ($event) => showSelectTagModal.value = true)
+                    onClick: _cache[2] || (_cache[2] = ($event) => showSelectTagModal.value = true)
                   }, [
                     createElementVNode("span", {
+                      class: "btn-icon",
                       innerHTML: unref(withSize)(unref(icons).edit, 14)
-                    }, null, 8, _hoisted_2$3)
+                    }, null, 8, _hoisted_6$2)
                   ]),
                   createElementVNode("button", {
                     class: "booth-btn booth-btn-sm booth-btn-primary",
                     type: "button",
                     title: "应用到页面",
+                    disabled: applying.value,
                     onClick: applyTags
                   }, [
                     createElementVNode("span", {
+                      class: "btn-icon",
                       innerHTML: unref(withSize)(unref(icons).send, 14)
-                    }, null, 8, _hoisted_3$3)
-                  ])
+                    }, null, 8, _hoisted_8$2)
+                  ], 8, _hoisted_7$2)
                 ]),
                 default: withCtx(() => [
-                  createVNode(unref(PreviewBox), {
-                    "is-empty": allTags.value.length === 0,
-                    "empty-text": "标签会根据 Variations 自动匹配，也可以手动选择"
-                  }, {
+                  createVNode(unref(PreviewBox), null, {
                     default: withCtx(() => [
-                      createElementVNode("div", _hoisted_4$3, [
-                        (openBlock(true), createElementBlock(Fragment, null, renderList(allTags.value, (tag, index) => {
+                      allTags.value.length > 0 ? (openBlock(), createElementBlock("div", _hoisted_9$2, [
+                        (openBlock(true), createElementBlock(Fragment, null, renderList(badges.value, (badge) => {
                           return openBlock(), createElementBlock("span", {
-                            key: index,
-                            class: "tag-badge"
+                            key: badge.tag,
+                            class: normalizeClass(["tag-badge", { "has-heat": badge.count !== void 0 }]),
+                            "data-level": badge.level,
+                            title: badge.title
                           }, [
-                            createElementVNode("span", _hoisted_5$2, toDisplayString(tag), 1)
-                          ]);
+                            createElementVNode("span", _hoisted_11$2, toDisplayString(badge.tag), 1),
+                            badge.count !== void 0 ? (openBlock(), createElementBlock("span", {
+                              key: 0,
+                              class: "tag-heat",
+                              "data-stale": badge.stale || void 0
+                            }, toDisplayString(badge.count), 9, _hoisted_12$2)) : createCommentVNode("", true)
+                          ], 10, _hoisted_10$2);
                         }), 128))
-                      ])
+                      ])) : (openBlock(), createElementBlock("div", _hoisted_13$2, [
+                        _cache[11] || (_cache[11] = createElementVNode("span", { class: "be-text-secondary" }, "标签会根据 Variations 自动匹配，也可手动选择或", -1)),
+                        createElementVNode("button", {
+                          type: "button",
+                          class: "empty-probe-link",
+                          disabled: applying.value,
+                          onClick: _cache[3] || (_cache[3] = ($event) => openProbeTagsModal())
+                        }, [
+                          createElementVNode("span", {
+                            class: "btn-icon",
+                            "aria-hidden": "true",
+                            innerHTML: unref(withSize)(unref(icons).radar, 11)
+                          }, null, 8, _hoisted_15$2),
+                          _cache[10] || (_cache[10] = createElementVNode("span", null, "探测推荐标签", -1))
+                        ], 8, _hoisted_14$2)
+                      ]))
                     ]),
                     _: 1
-                  }, 8, ["is-empty"])
+                  }),
+                  unmatchedItems.value.length > 0 ? (openBlock(), createElementBlock("div", _hoisted_16$2, [
+                    createElementVNode("div", _hoisted_17$2, [
+                      _cache[14] || (_cache[14] = createElementVNode("span", {
+                        class: "unmatched-dot",
+                        "aria-hidden": "true"
+                      }, null, -1)),
+                      createElementVNode("span", null, [
+                        _cache[12] || (_cache[12] = createTextVNode("有 ", -1)),
+                        createElementVNode("strong", null, toDisplayString(unmatchedItems.value.length), 1),
+                        _cache[13] || (_cache[13] = createTextVNode(" 个适配模型未关联标签：", -1))
+                      ])
+                    ]),
+                    createElementVNode("div", _hoisted_18$2, [
+                      (openBlock(true), createElementBlock(Fragment, null, renderList(unmatchedItems.value.slice(0, 4), (item) => {
+                        var _a, _b;
+                        return openBlock(), createElementBlock("button", {
+                          key: item.id,
+                          type: "button",
+                          class: "unmatched-model-pill",
+                          title: `点击为「${((_a = item.data) == null ? void 0 : _a.itemName) || item.name}」探测推荐标签`,
+                          disabled: applying.value,
+                          onClick: ($event) => openProbeTagsModal(item)
+                        }, [
+                          createElementVNode("span", {
+                            class: "btn-icon",
+                            "aria-hidden": "true",
+                            innerHTML: unref(withSize)(unref(icons).radar, 10)
+                          }, null, 8, _hoisted_20$2),
+                          createElementVNode("span", _hoisted_21$2, toDisplayString(((_b = item.data) == null ? void 0 : _b.itemName) || item.name), 1)
+                        ], 8, _hoisted_19$2);
+                      }), 128)),
+                      unmatchedItems.value.length > 4 ? (openBlock(), createElementBlock("button", {
+                        key: 0,
+                        type: "button",
+                        class: "unmatched-model-pill unmatched-model-pill--more",
+                        title: "在探测窗口中查看全部适配模型",
+                        disabled: applying.value,
+                        onClick: _cache[4] || (_cache[4] = ($event) => openProbeTagsModal())
+                      }, "+" + toDisplayString(unmatchedItems.value.length - 4), 9, _hoisted_22$2)) : createCommentVNode("", true)
+                    ])
+                  ])) : createCommentVNode("", true),
+                  showCapacityStatus.value ? (openBlock(), createElementBlock("div", {
+                    key: 1,
+                    class: normalizeClass(["tag-capacity", {
+                      "is-overflow": applyPlan.value.dropped.length > 0,
+                      "is-near-limit": !applyPlan.value.dropped.length && pageTags.value.length >= NEAR_LIMIT_THRESHOLD
+                    }])
+                  }, [
+                    createElementVNode("div", _hoisted_23$2, [
+                      createElementVNode("div", _hoisted_24$2, [
+                        createElementVNode("span", _hoisted_25$2, [
+                          _cache[16] || (_cache[16] = createElementVNode("span", {
+                            class: "capacity-dot capacity-dot--existing",
+                            "aria-hidden": "true"
+                          }, null, -1)),
+                          createElementVNode("span", null, [
+                            _cache[15] || (_cache[15] = createTextVNode("已有 ", -1)),
+                            createElementVNode("strong", null, toDisplayString(pageTags.value.length), 1),
+                            createTextVNode("/" + toDisplayString(unref(TAG_LIMIT)), 1)
+                          ])
+                        ]),
+                        _cache[20] || (_cache[20] = createElementVNode("span", {
+                          class: "capacity-sep",
+                          "aria-hidden": "true"
+                        }, "·", -1)),
+                        createElementVNode("span", _hoisted_26$2, [
+                          _cache[18] || (_cache[18] = createElementVNode("span", {
+                            class: "capacity-dot capacity-dot--add",
+                            "aria-hidden": "true"
+                          }, null, -1)),
+                          createElementVNode("span", null, [
+                            _cache[17] || (_cache[17] = createTextVNode("本次添加 ", -1)),
+                            createElementVNode("strong", null, toDisplayString(applyPlan.value.picked.length), 1)
+                          ])
+                        ]),
+                        _cache[21] || (_cache[21] = createElementVNode("span", {
+                          class: "capacity-sep",
+                          "aria-hidden": "true"
+                        }, "·", -1)),
+                        createElementVNode("span", _hoisted_27$2, [
+                          createElementVNode("span", null, [
+                            _cache[19] || (_cache[19] = createTextVNode("剩余 ", -1)),
+                            createElementVNode("strong", null, toDisplayString(remainingSlots.value), 1)
+                          ])
+                        ])
+                      ]),
+                      applyPlan.value.dropped.length ? (openBlock(), createElementBlock("span", _hoisted_28$2, " 超出 " + toDisplayString(applyPlan.value.dropped.length), 1)) : createCommentVNode("", true)
+                    ]),
+                    createElementVNode("div", _hoisted_29$2, [
+                      capacityBars.value.existing > 0 ? (openBlock(), createElementBlock("span", {
+                        key: 0,
+                        class: "tag-capacity-segment tag-capacity-segment--existing",
+                        style: normalizeStyle({ width: `${capacityBars.value.existing}%` })
+                      }, null, 4)) : createCommentVNode("", true),
+                      capacityBars.value.add > 0 ? (openBlock(), createElementBlock("span", {
+                        key: 1,
+                        class: "tag-capacity-segment tag-capacity-segment--add",
+                        style: normalizeStyle({ width: `${capacityBars.value.add}%` })
+                      }, null, 4)) : createCommentVNode("", true)
+                    ]),
+                    applyPlan.value.dropped.length ? (openBlock(), createElementBlock("div", _hoisted_30$2, [
+                      createElementVNode("span", {
+                        class: "warning-icon",
+                        "aria-hidden": "true",
+                        innerHTML: unref(withSize)(unref(icons).alertCircle, 12)
+                      }, null, 8, _hoisted_31$2),
+                      createElementVNode("span", _hoisted_32$2, [
+                        createElementVNode("span", null, "超出的 " + toDisplayString(applyPlan.value.dropped.length) + " 个标签按热度从低到高省略（每个预设保底保留 2 个核心高热标签）", 1),
+                        createElementVNode("button", {
+                          type: "button",
+                          class: "capacity-clean-link",
+                          onClick: openCleanTagsModal
+                        }, [
+                          createElementVNode("span", {
+                            class: "btn-icon",
+                            "aria-hidden": "true",
+                            innerHTML: unref(withSize)(unref(icons).broom, 11)
+                          }, null, 8, _hoisted_33$2),
+                          _cache[22] || (_cache[22] = createElementVNode("span", null, "清理低热度标签", -1))
+                        ])
+                      ])
+                    ])) : pageTags.value.length >= NEAR_LIMIT_THRESHOLD ? (openBlock(), createElementBlock("div", _hoisted_34$2, [
+                      createElementVNode("span", {
+                        class: "warning-icon",
+                        "aria-hidden": "true",
+                        innerHTML: unref(withSize)(unref(icons).alertCircle, 12)
+                      }, null, 8, _hoisted_35$1),
+                      createElementVNode("span", _hoisted_36$1, [
+                        createElementVNode("span", null, "页面标签接近上限（" + toDisplayString(pageTags.value.length) + "/" + toDisplayString(unref(TAG_LIMIT)) + "），可清理低热度标签腾出名额", 1),
+                        createElementVNode("button", {
+                          type: "button",
+                          class: "capacity-clean-link",
+                          onClick: openCleanTagsModal
+                        }, [
+                          createElementVNode("span", {
+                            class: "btn-icon",
+                            "aria-hidden": "true",
+                            innerHTML: unref(withSize)(unref(icons).broom, 11)
+                          }, null, 8, _hoisted_37$1),
+                          _cache[23] || (_cache[23] = createElementVNode("span", null, "清理低热度标签", -1))
+                        ])
+                      ])
+                    ])) : createCommentVNode("", true)
+                  ], 2)) : createCommentVNode("", true)
                 ]),
                 _: 1
               }),
@@ -11710,93 +14225,40 @@ ${this.smart}`;
                 show: showSelectTagModal.value,
                 "item-config": _ctx.itemConfig,
                 "tag-tree": _ctx.tagTree,
-                onClose: _cache[1] || (_cache[1] = ($event) => showSelectTagModal.value = false),
-                onSave: _cache[2] || (_cache[2] = ($event) => showSelectTagModal.value = false)
-              }, null, 8, ["show", "item-config", "tag-tree"])
+                onClose: _cache[5] || (_cache[5] = ($event) => showSelectTagModal.value = false),
+                onSave: _cache[6] || (_cache[6] = ($event) => showSelectTagModal.value = false)
+              }, null, 8, ["show", "item-config", "tag-tree"]),
+              createVNode(CleanTagsModal, {
+                show: showCleanTagsModal.value,
+                api: _ctx.api,
+                "page-tags": pageTags.value,
+                "protected-tags": allTags.value,
+                "suggested-count": suggestedCleanCount.value,
+                onClose: _cache[7] || (_cache[7] = ($event) => showCleanTagsModal.value = false)
+              }, null, 8, ["show", "api", "page-tags", "protected-tags", "suggested-count"]),
+              createVNode(unref(ContextMenu), {
+                show: moreMenu.value.show,
+                x: moreMenu.value.x,
+                y: moreMenu.value.y,
+                items: moreMenuItems.value,
+                onClose: _cache[8] || (_cache[8] = ($event) => moreMenu.value.show = false)
+              }, null, 8, ["show", "x", "y", "items"]),
+              createVNode(ProbeTagsModal, {
+                show: showProbeTagsModal.value,
+                "initial-query": probeInitialQuery.value,
+                "existing-tags": pageTags.value,
+                "known-models": knownModels.value,
+                "quick-queries": probeQuickQueries.value,
+                "allow-save-preset": true,
+                "preset-name-hint": probePresetNameHint.value,
+                onClose: _cache[9] || (_cache[9] = ($event) => showProbeTagsModal.value = false),
+                onConfirm: handleProbeConfirm
+              }, null, 8, ["show", "initial-query", "existing-tags", "known-models", "quick-queries", "preset-name-hint"])
             ], 64);
           };
         }
       });
-      const TagsSection = /* @__PURE__ */ _export_sfc(_sfc_main$3, [["__scopeId", "data-v-355608ad"]]);
-      const MIN_MATCH_SCORE_THRESHOLD = 0.4;
-      const WORD_BOUNDARY_BONUS = 0.1;
-      function normalizeString(str) {
-        return str.toLowerCase().replace(/\.(zip|rar|7z|unitypackage)$/i, "").replace(/[_\-\s]?v?\d+[\._]\d+[\._]?\d*/gi, "").replace(/[(\[（【][^)\]）】]*[)\]）】]/g, "").replace(/[\s\-_\.]/g, "").trim();
-      }
-      function longestCommonSubstring(str1, str2) {
-        if (!str1 || !str2) return "";
-        const m = str1.length;
-        const n = str2.length;
-        let maxLength = 0;
-        let endIndex = 0;
-        const dp = new Array(n + 1).fill(0);
-        for (let i = 1; i <= m; i++) {
-          let prev = 0;
-          for (let j = 1; j <= n; j++) {
-            const temp = dp[j];
-            if (str1[i - 1] === str2[j - 1]) {
-              dp[j] = prev + 1;
-              if (dp[j] > maxLength) {
-                maxLength = dp[j];
-                endIndex = i;
-              }
-            } else {
-              dp[j] = 0;
-            }
-            prev = temp;
-          }
-        }
-        return maxLength > 0 ? str1.substring(endIndex - maxLength, endIndex) : "";
-      }
-      function calculateMatchScore(fileName, itemName) {
-        if (!itemName || !fileName) return 0;
-        if (fileName === itemName) return 1;
-        if (fileName.startsWith(itemName)) return 0.95;
-        if (fileName.includes(itemName)) {
-          const position = fileName.indexOf(itemName);
-          const relativePosition = position / fileName.length;
-          return 0.92 - relativePosition * 0.15;
-        }
-        if (itemName.includes(fileName)) return 0.6;
-        const lcs = longestCommonSubstring(fileName, itemName);
-        if (lcs.length === 0) return 0;
-        const lcsRatio = lcs.length / itemName.length;
-        if (lcsRatio >= 0.8) {
-          return 0.5 + lcsRatio * 0.3;
-        }
-        const minLen = Math.min(itemName.length, fileName.length);
-        return lcs.length / minLen * 0.5;
-      }
-      function isWordBoundaryMatch(originalFileName, normalizedItemName) {
-        const lowerFileName = originalFileName.toLowerCase();
-        const index = lowerFileName.indexOf(normalizedItemName.toLowerCase());
-        if (index === -1) return false;
-        const charBefore = index > 0 ? lowerFileName[index - 1] : "";
-        const isBoundaryBefore = index === 0 || /[\s\-_\.]/.test(charBefore);
-        const endIndex = index + normalizedItemName.length;
-        const charAfter = endIndex < lowerFileName.length ? lowerFileName[endIndex] : "";
-        const isBoundaryAfter = endIndex === lowerFileName.length || /[\s\-_\.]/.test(charAfter);
-        return isBoundaryBefore && isBoundaryAfter;
-      }
-      function findBestMatchItem(fileName, itemTree) {
-        var _a;
-        if (!fileName || !itemTree) return null;
-        const normalizedFileName = normalizeString(fileName);
-        let bestMatch = null;
-        for (const [nodeId, node] of Object.entries(itemTree.nodes)) {
-          const itemName = (_a = node.data) == null ? void 0 : _a.itemName;
-          if (!itemName) continue;
-          const normalizedItemName = normalizeString(itemName);
-          let score = calculateMatchScore(normalizedFileName, normalizedItemName);
-          if (score > 0 && isWordBoundaryMatch(fileName, normalizedItemName)) {
-            score += WORD_BOUNDARY_BONUS;
-          }
-          if (score > 0 && (!bestMatch || score > bestMatch.score)) {
-            bestMatch = { itemId: nodeId, score };
-          }
-        }
-        return bestMatch && bestMatch.score >= MIN_MATCH_SCORE_THRESHOLD ? bestMatch.itemId : null;
-      }
+      const TagsSection = /* @__PURE__ */ _export_sfc(_sfc_main$3, [["__scopeId", "data-v-891738da"]]);
       const _hoisted_1$2 = { class: "be-flex be-flex-column be-gap-sm" };
       const _hoisted_2$2 = { class: "be-text-xs be-text-secondary" };
       const _hoisted_3$2 = ["innerHTML"];
@@ -11937,7 +14399,8 @@ ${this.smart}`;
           itemConfig: {},
           api: {},
           modal: {},
-          itemTree: {}
+          itemTree: {},
+          tagTree: {}
         },
         emits: ["applied"],
         setup(__props, { expose: __expose, emit: __emit }) {
@@ -11973,7 +14436,7 @@ ${this.smart}`;
               for (const fileId of fileIds) {
                 const file = files.find((f) => f.id === fileId);
                 if (!file) continue;
-                const matchedItemId = findBestMatchItem(file.name, props.itemTree);
+                const matchedItemId = findBestMatchItem(file.name, props.itemTree, props.tagTree);
                 if (matchedItemId) {
                   fileItemMap[fileId] = [matchedItemId];
                 }
@@ -12285,7 +14748,7 @@ ${this.smart}`;
             let skippedCount = 0;
             const commonFiles = [];
             for (const file of files) {
-              const matchedItemId = findBestMatchItem(file.name, props.itemTree);
+              const matchedItemId = findBestMatchItem(file.name, props.itemTree, props.tagTree);
               if (matchedItemId) {
                 const node = props.itemTree.nodes[matchedItemId];
                 const itemName = (((_a = node == null ? void 0 : node.data) == null ? void 0 : _a.itemName) || (node == null ? void 0 : node.name) || file.name).trim();
@@ -12327,7 +14790,7 @@ ${this.smart}`;
               props.itemConfig.discount
             );
             const file = fileId ? reactiveFiles.value.find((candidate) => candidate.id === fileId) : void 0;
-            const matchedItemId = file ? findBestMatchItem(file.name, props.itemTree) : null;
+            const matchedItemId = file ? findBestMatchItem(file.name, props.itemTree, props.tagTree) : null;
             const matchedNode = matchedItemId ? props.itemTree.nodes[matchedItemId] : void 0;
             props.itemConfig.variations.push({
               name: ((_a = matchedNode == null ? void 0 : matchedNode.data) == null ? void 0 : _a.itemName) || (matchedNode == null ? void 0 : matchedNode.name) || "",
@@ -12372,7 +14835,7 @@ ${fileNames}
             }
             unconfiguredFiles.forEach((file) => createVariationForFile(file.id));
             const matchedCount = unconfiguredFiles.filter(
-              (file) => Boolean(findBestMatchItem(file.name, props.itemTree))
+              (file) => Boolean(findBestMatchItem(file.name, props.itemTree, props.tagTree))
             ).length;
             const details = matchedCount > 0 ? `，自动匹配 ${matchedCount} 个模型` : "";
             toast.success(`已为 ${unconfiguredFiles.length} 个文件创建 Variation${details}`);
@@ -12534,7 +14997,7 @@ ${fileNames}
               }
               const file = files.find((f) => f.id === fileId);
               if (!file) continue;
-              const matchedItemId = findBestMatchItem(file.name, props.itemTree);
+              const matchedItemId = findBestMatchItem(file.name, props.itemTree, props.tagTree);
               if (matchedItemId) {
                 variation.fileItemMap[fileId] = [matchedItemId];
                 if (!firstMatchedItemId) {
@@ -13036,7 +15499,7 @@ ${fileNames}
           };
         }
       });
-      const VariationsListSection = /* @__PURE__ */ _export_sfc(_sfc_main$1, [["__scopeId", "data-v-f3a4e588"]]);
+      const VariationsListSection = /* @__PURE__ */ _export_sfc(_sfc_main$1, [["__scopeId", "data-v-dc0a1c56"]]);
       const _hoisted_1 = ["innerHTML"];
       const _hoisted_2 = { key: 0 };
       const _hoisted_3 = { class: "form-group" };
@@ -13220,21 +15683,21 @@ ${fileNames}
             return parts.join("\n\n");
           });
           async function handleCreateItem() {
-            var _a, _b;
+            var _a, _b, _c;
             const result = await modal.openModal({
               type: "createItem",
               title: "创建商品配置",
               formData: {
-                itemName: "",
+                itemName: ((_a = props.api.name) == null ? void 0 : _a.trim()) || "",
                 itemType: "adaptation",
                 itemTypeName: "Avatar"
               }
             });
-            if (((_a = result == null ? void 0 : result.itemName) == null ? void 0 : _a.trim()) && currentItemId.value) {
+            if (((_b = result == null ? void 0 : result.itemName) == null ? void 0 : _b.trim()) && currentItemId.value) {
               const config = createDefaultItemConfig(currentItemId.value);
               config.itemName = result.itemName.trim();
               config.itemType = result.itemType;
-              const typeName = (_b = result.itemTypeName) == null ? void 0 : _b.trim();
+              const typeName = (_c = result.itemTypeName) == null ? void 0 : _c.trim();
               if (typeName) {
                 config.itemTypeName = typeName;
               }
@@ -13533,7 +15996,7 @@ ${fileNames}
                   ])
                 ]),
                 createElementVNode("div", _hoisted_28, [
-                  createVNode(_sfc_main$a, {
+                  createVNode(_sfc_main$b, {
                     ref_key: "itemNameSectionRef",
                     ref: itemNameSectionRef,
                     "item-config": currentItemConfig.value,
@@ -13543,7 +16006,7 @@ ${fileNames}
                     "total-support": totalSupport.value,
                     "item-tree": unref(data).itemTree
                   }, null, 8, ["item-config", "global-templates", "template-vars", "api", "total-support", "item-tree"]),
-                  createVNode(_sfc_main$e, {
+                  createVNode(_sfc_main$f, {
                     ref_key: "itemDescriptionSectionRef",
                     ref: itemDescriptionSectionRef,
                     "item-config": currentItemConfig.value,
@@ -13579,8 +16042,9 @@ ${fileNames}
                     "item-config": currentItemConfig.value,
                     api: _ctx.api,
                     modal: unref(modal),
-                    "item-tree": unref(data).itemTree
-                  }, null, 8, ["item-config", "api", "modal", "item-tree"])) : createCommentVNode("", true)
+                    "item-tree": unref(data).itemTree,
+                    "tag-tree": unref(data).tagTree
+                  }, null, 8, ["item-config", "api", "modal", "item-tree", "tag-tree"])) : createCommentVNode("", true)
                 ]),
                 createVNode(unref(Modal), {
                   show: modalState.value.show && isPreviewModal.value,
@@ -13651,7 +16115,7 @@ ${fileNames}
                   ]),
                   _: 1
                 }, 8, ["show", "title", "onClose"]),
-                createVNode(_sfc_main$i, {
+                createVNode(_sfc_main$j, {
                   show: showDescTemplateModal.value,
                   "global-templates": globalTemplates.value,
                   onClose: _cache[15] || (_cache[15] = ($event) => showDescTemplateModal.value = false)
@@ -13667,22 +16131,81 @@ ${fileNames}
           };
         }
       });
-      const EditTab = exports("default", /* @__PURE__ */ _export_sfc(_sfc_main, [["__scopeId", "data-v-f26ba94f"]]));
+      const EditTab = exports("default", /* @__PURE__ */ _export_sfc(_sfc_main, [["__scopeId", "data-v-ad3172a3"]]));
 
     })
   };
 }));
 
-System.register("./useModal-Cv530RMh-DbZQZjC8.js", ['vue'], (function (exports, module) {
+System.register("./ProbeTagsModal-CEVv_wJA-iYc7xnhW.js", ['vue', './__monkey.entry-BOMcObS0.js'], (function (exports, module) {
   'use strict';
-  var ref;
+  var defineComponent, ref, computed, watch, onUnmounted, createBlock, openBlock, withCtx, createElementVNode, createElementBlock, createCommentVNode, Fragment, renderList, normalizeClass, toDisplayString, withDirectives, withKeys, withModifiers, vModelText, unref, vModelCheckbox, createTextVNode, normalizeStyle, _export_sfc, refreshTagHeat, TAG_LIMIT, normalizeTag, uniqueTags, tagHeatVersion, getTagHeat, getTagHeatTitle, heatLevel, formatHeat, Modal, withSize, icons, pickTagsWithinLimit, toast, enqueueTagRequest, pickTagsWithinLimitByGroups, _GM_getValue, recordTagHeat, parseTagCount, _GM_xmlhttpRequest, _GM_setValue;
   return {
     setters: [module => {
+      defineComponent = module.defineComponent;
       ref = module.ref;
+      computed = module.computed;
+      watch = module.watch;
+      onUnmounted = module.onUnmounted;
+      createBlock = module.createBlock;
+      openBlock = module.openBlock;
+      withCtx = module.withCtx;
+      createElementVNode = module.createElementVNode;
+      createElementBlock = module.createElementBlock;
+      createCommentVNode = module.createCommentVNode;
+      Fragment = module.Fragment;
+      renderList = module.renderList;
+      normalizeClass = module.normalizeClass;
+      toDisplayString = module.toDisplayString;
+      withDirectives = module.withDirectives;
+      withKeys = module.withKeys;
+      withModifiers = module.withModifiers;
+      vModelText = module.vModelText;
+      unref = module.unref;
+      vModelCheckbox = module.vModelCheckbox;
+      createTextVNode = module.createTextVNode;
+      normalizeStyle = module.normalizeStyle;
+    }, module => {
+      _export_sfc = module._;
+      refreshTagHeat = module.r;
+      TAG_LIMIT = module.T;
+      normalizeTag = module.n;
+      uniqueTags = module.b;
+      tagHeatVersion = module.t;
+      getTagHeat = module.g;
+      getTagHeatTitle = module.d;
+      heatLevel = module.h;
+      formatHeat = module.f;
+      Modal = module.M;
+      withSize = module.w;
+      icons = module.i;
+      pickTagsWithinLimit = module.s;
+      toast = module.a;
+      enqueueTagRequest = module.v;
+      pickTagsWithinLimitByGroups = module.x;
+      _GM_getValue = module.y;
+      recordTagHeat = module.z;
+      parseTagCount = module.A;
+      _GM_xmlhttpRequest = module.B;
+      _GM_setValue = module.D;
     }],
     execute: (function () {
 
-      exports("u", useModal);
+      exports({
+        a: buildTagGroupsForNodes,
+        b: buildKnownModelsFromTrees,
+        c: applyTagsToPage,
+        d: extractNameTokens,
+        e: extractBoothItemId,
+        f: formatApplyTagsToast,
+        g: fetchBoothItemMeta,
+        h: collectAdaptedItemNodes,
+        i: findUnmatchedAdaptedItems,
+        j: findBestMatchItem,
+        p: planGroupedTags,
+        r: resolveTagNodeIdsForItem,
+        u: useModal
+      });
 
       function useModal() {
         const state = ref({
@@ -13740,6 +16263,1637 @@ System.register("./useModal-Cv530RMh-DbZQZjC8.js", ['vue'], (function (exports, 
           confirm
         };
       }
+      const MIN_MATCH_SCORE_THRESHOLD = 0.4;
+      const WORD_BOUNDARY_BONUS = 0.1;
+      const GENERIC_MODEL_TAGS = /* @__PURE__ */ new Set([
+        "vrchat",
+        "vrc",
+        "3d",
+        "3dモデル",
+        "3d衣装",
+        "3dアバター",
+        "avatar",
+        "model",
+        "original",
+        "unity",
+        "liltoon",
+        "modularavatar",
+        "ma対応",
+        "対応",
+        "オリジナル",
+        "アバター",
+        "衣装",
+        "小物",
+        "アクセサリー",
+        "ヘア",
+        "髪",
+        "靴",
+        "眼鏡"
+      ]);
+      function isGenericModelTag(value) {
+        const key = value.trim().normalize("NFKC").toLowerCase();
+        return GENERIC_MODEL_TAGS.has(key) || GENERIC_MODEL_TAGS.has(key.replace(/\s*対応$/, ""));
+      }
+      function normalizeString(str) {
+        return str.toLowerCase().replace(/\.(zip|rar|7z|unitypackage)$/i, "").replace(/[_\-\s]?v?\d+[\._]\d+[\._]?\d*/gi, "").replace(/[(\[（【][^)\]）】]*[)\]）】]/g, "").replace(/[\s\-_\.]/g, "").trim();
+      }
+      function longestCommonSubstring(str1, str2) {
+        if (!str1 || !str2) return "";
+        const m = str1.length;
+        const n = str2.length;
+        let maxLength = 0;
+        let endIndex = 0;
+        const dp = new Array(n + 1).fill(0);
+        for (let i = 1; i <= m; i++) {
+          let prev = 0;
+          for (let j = 1; j <= n; j++) {
+            const temp = dp[j];
+            if (str1[i - 1] === str2[j - 1]) {
+              dp[j] = prev + 1;
+              if (dp[j] > maxLength) {
+                maxLength = dp[j];
+                endIndex = i;
+              }
+            } else {
+              dp[j] = 0;
+            }
+            prev = temp;
+          }
+        }
+        return maxLength > 0 ? str1.substring(endIndex - maxLength, endIndex) : "";
+      }
+      function calculateMatchScore(fileName, itemName) {
+        if (!itemName || !fileName) return 0;
+        if (fileName === itemName) return 1;
+        if (fileName.startsWith(itemName)) return 0.95;
+        if (fileName.includes(itemName)) {
+          const position = fileName.indexOf(itemName);
+          const relativePosition = position / fileName.length;
+          return 0.92 - relativePosition * 0.15;
+        }
+        if (itemName.includes(fileName)) return 0.6;
+        const lcs = longestCommonSubstring(fileName, itemName);
+        if (lcs.length === 0) return 0;
+        const lcsRatio = lcs.length / itemName.length;
+        if (lcsRatio >= 0.8) {
+          return 0.5 + lcsRatio * 0.3;
+        }
+        const minLen = Math.min(itemName.length, fileName.length);
+        return lcs.length / minLen * 0.5;
+      }
+      function isWordBoundaryMatch(originalFileName, normalizedItemName) {
+        const lowerFileName = originalFileName.toLowerCase();
+        const index = lowerFileName.indexOf(normalizedItemName.toLowerCase());
+        if (index === -1) return false;
+        const charBefore = index > 0 ? lowerFileName[index - 1] : "";
+        const isBoundaryBefore = index === 0 || /[\s\-_\.]/.test(charBefore);
+        const endIndex = index + normalizedItemName.length;
+        const charAfter = endIndex < lowerFileName.length ? lowerFileName[endIndex] : "";
+        const isBoundaryAfter = endIndex === lowerFileName.length || /[\s\-_\.]/.test(charAfter);
+        return isBoundaryBefore && isBoundaryAfter;
+      }
+      function findBestMatchItem(fileName, itemTree, tagTree) {
+        var _a, _b, _c;
+        if (!fileName || !itemTree) return null;
+        const normalizedFileName = normalizeString(fileName);
+        const aliasFileName = fileName.normalize("NFKC");
+        const normalizedAliasFileName = normalizeString(aliasFileName);
+        let bestMatch = null;
+        for (const [nodeId, node] of Object.entries(itemTree.nodes)) {
+          const normalizedItemName = normalizeString(((_a = node.data) == null ? void 0 : _a.itemName) ?? "");
+          let score = calculateMatchScore(normalizedFileName, normalizedItemName);
+          if (score > 0 && isWordBoundaryMatch(fileName, normalizedItemName)) {
+            score += WORD_BOUNDARY_BONUS;
+          }
+          if (tagTree) {
+            const aliases = /* @__PURE__ */ new Set();
+            for (const id of ((_b = node.data) == null ? void 0 : _b.tagNodeIds) ?? []) {
+              const tagNode = tagTree.nodes[id];
+              if (!tagNode) continue;
+              if (tagNode.name) aliases.add(tagNode.name);
+              for (const tag of ((_c = tagNode.data) == null ? void 0 : _c.tags) ?? []) {
+                if (isGenericModelTag(tag)) continue;
+                aliases.add(tag);
+                if (tag.trim().endsWith("対応")) {
+                  const stem = tag.trim().slice(0, -2).trim();
+                  if (stem.length >= 2) aliases.add(stem);
+                }
+              }
+            }
+            for (const alias of aliases) {
+              if (isGenericModelTag(alias)) continue;
+              const key = normalizeString(alias.normalize("NFKC"));
+              let aliasScore = calculateMatchScore(normalizedAliasFileName, key);
+              if (aliasScore > 0 && isWordBoundaryMatch(aliasFileName, key)) {
+                aliasScore += WORD_BOUNDARY_BONUS;
+              }
+              score = Math.max(score, aliasScore * 0.95);
+            }
+          }
+          if (score > 0 && (!bestMatch || score > bestMatch.score)) {
+            bestMatch = { itemId: nodeId, score };
+          }
+        }
+        return bestMatch && bestMatch.score >= MIN_MATCH_SCORE_THRESHOLD ? bestMatch.itemId : null;
+      }
+      function extractNameTokens(name) {
+        return uniqueTags(name.split(/[-–—|/／『』「」()（）【】]/)).filter((token) => normalizeTag(token).length >= 2 && !isGenericModelTag(token));
+      }
+      function collectAdaptedItemNodes(itemConfig, itemTree) {
+        const ids = new Set(
+          itemConfig.variations.filter((variation) => !variation.isFullset).flatMap((variation) => Object.values(variation.fileItemMap ?? {}).flat())
+        );
+        return [...ids].flatMap((id) => {
+          const node = itemTree.nodes[id];
+          return (node == null ? void 0 : node.data) ? [node] : [];
+        });
+      }
+      function modelNameKeys(name) {
+        return uniqueTags([name, ...extractNameTokens(name)]).filter((token) => !isGenericModelTag(token)).map((token) => normalizeTag(token).replace(/\s*対応$/, "")).filter(Boolean);
+      }
+      function containsName(text, name) {
+        if (name.length < 2) return false;
+        if (!/^[a-z0-9]/.test(name) && !/[a-z0-9]$/.test(name)) return text.includes(name);
+        for (let index = text.indexOf(name); index !== -1; index = text.indexOf(name, index + 1)) {
+          const joinedStart = /^[a-z0-9]/.test(name) && /[a-z0-9]/.test(text.charAt(index - 1));
+          const joinedEnd = /[a-z0-9]$/.test(name) && /[a-z0-9]/.test(text.charAt(index + name.length));
+          if (!joinedStart && !joinedEnd) return true;
+        }
+        return false;
+      }
+      function resolveTagNodeIdsForItem(itemNode, tagTree) {
+        var _a, _b;
+        const explicit = [...new Set(((_a = itemNode.data) == null ? void 0 : _a.tagNodeIds) ?? [])].filter((id) => {
+          var _a2, _b2, _c;
+          return (_c = (_b2 = (_a2 = tagTree.nodes[id]) == null ? void 0 : _a2.data) == null ? void 0 : _b2.tags) == null ? void 0 : _c.length;
+        });
+        if (explicit.length) return explicit;
+        const itemKeys = [((_b = itemNode.data) == null ? void 0 : _b.itemName) ?? "", itemNode.name].flatMap(modelNameKeys);
+        return Object.entries(tagTree.nodes).flatMap(([id, node]) => {
+          var _a2, _b2;
+          if (!((_b2 = (_a2 = node.data) == null ? void 0 : _a2.tags) == null ? void 0 : _b2.length)) return [];
+          const matches = modelNameKeys(node.name).some((tagKey) => itemKeys.some(
+            (itemKey) => itemKey === tagKey || containsName(itemKey, tagKey) || containsName(tagKey, itemKey)
+          ));
+          return matches ? [id] : [];
+        });
+      }
+      function findUnmatchedAdaptedItems(itemConfig, itemTree, tagTree) {
+        const selected = new Set(itemConfig.tagNodeIds ?? []);
+        return collectAdaptedItemNodes(itemConfig, itemTree).filter((node) => !resolveTagNodeIdsForItem(node, tagTree).some((id) => selected.has(id)));
+      }
+      function buildTagGroupsForNodes(nodeIds, tagTree, minKeepPerNode = 2) {
+        return [...new Set(nodeIds)].flatMap((id) => {
+          var _a, _b;
+          const tags = (_b = (_a = tagTree.nodes[id]) == null ? void 0 : _a.data) == null ? void 0 : _b.tags;
+          return (tags == null ? void 0 : tags.length) ? [{ id, tags, minKeep: minKeepPerNode }] : [];
+        });
+      }
+      function planGroupedTags(groups, existingTags, existingCount = existingTags.length, limit = TAG_LIMIT) {
+        const existing = new Set(existingTags.map(normalizeTag));
+        const filtered = groups.map((group) => ({
+          ...group,
+          tags: group.tags.filter((tag) => !existing.has(normalizeTag(tag)))
+        }));
+        return pickTagsWithinLimitByGroups(filtered, existingCount, limit);
+      }
+      function buildKnownModelsFromTrees(itemTree, tagTree) {
+        const items = Object.values(itemTree.nodes).flatMap((node) => {
+          var _a, _b;
+          const name = (_b = (_a = node.data) == null ? void 0 : _a.itemName) == null ? void 0 : _b.trim();
+          return name ? [{ id: node.id, name }] : [];
+        });
+        const presets = Object.values(tagTree.nodes).flatMap((node) => {
+          var _a;
+          const name = node.name.trim();
+          const tags = (_a = node.data) == null ? void 0 : _a.tags;
+          return name && (tags == null ? void 0 : tags.length) ? [{ id: node.id, name, tags }] : [];
+        });
+        return [...items, ...presets];
+      }
+      function isGroupedInput(input) {
+        return typeof input[0] === "object";
+      }
+      async function applyTagsToPage(api, input, opts) {
+        const plan = () => {
+          const existingTags = api.getTagTexts();
+          const existingCount = api.getTagCount();
+          if (isGroupedInput(input)) return planGroupedTags(input, existingTags, existingCount, void 0 );
+          const existing = new Set(existingTags.map(normalizeTag));
+          const candidates = input.filter((tag) => !existing.has(normalizeTag(tag)));
+          return pickTagsWithinLimit(candidates, existingCount, void 0 );
+        };
+        let { picked, dropped } = plan();
+        if (picked.length && dropped.length) {
+          await refreshTagHeat([...picked, ...dropped]).catch(() => {
+          });
+          ({ picked, dropped } = plan());
+        }
+        const { added, failed } = picked.length ? await api.addTags(picked) : { added: [], failed: [] };
+        return { added, dropped, failed, alreadyExists: !added.length && !dropped.length && !failed.length };
+      }
+      function formatApplyTagsToast({ added, dropped, failed, alreadyExists }) {
+        if (alreadyExists) return { type: "info", message: "所有标签已存在，无需添加" };
+        const message = ["已添加 " + added.length + " 个标签"];
+        if (dropped.length) message.push(dropped.length + " 个标签超出上限，已省略");
+        if (failed.length) message.push(failed.length + " 个标签添加失败：" + failed.join("、"));
+        const type = failed.length ? "error" : dropped.length ? "warning" : "success";
+        return { type, message: message.join("，") };
+      }
+      const PROBE_SAMPLE_DEFAULT = 20;
+      const CACHE_KEY = "booth-enhancer-tag-probe-v1";
+      const CACHE_TTL = 7 * 24 * 60 * 60 * 1e3;
+      const CACHE_LIMIT = 50;
+      const ITEMS_URL = "https://booth.pm/ja/items";
+      const MAX_ITEM_TAGS_DEFAULT = 50;
+      function normalizeSample(sample = PROBE_SAMPLE_DEFAULT) {
+        return Number.isNaN(sample) ? PROBE_SAMPLE_DEFAULT : Math.max(5, Math.min(40, Math.trunc(sample)));
+      }
+      function getCachedProbe(query, opts) {
+        const key = normalizeTag(query);
+        const stored = _GM_getValue(CACHE_KEY, {});
+        if (!Object.prototype.hasOwnProperty.call(stored, key)) return null;
+        const result = stored[key];
+        if (opts && (result.requestedSample !== normalizeSample(opts.sample) || result.filterCrowded !== (opts.filterCrowded ?? true))) return null;
+        return Date.now() - result.fetchedAt < CACHE_TTL ? result : null;
+      }
+      function cacheProbe(key, result) {
+        const stored = _GM_getValue(CACHE_KEY, {});
+        const newest = Object.entries({ ...stored, [key]: result }).sort(([, a], [, b]) => b.fetchedAt - a.fetchedAt).slice(0, CACHE_LIMIT);
+        _GM_setValue(CACHE_KEY, Object.fromEntries(newest));
+      }
+      function compareText(a, b) {
+        if (a < b) return -1;
+        return a === b ? 0 : 1;
+      }
+      function buildOtherModelTagMap(query, knownModels, excludeIds) {
+        var _a;
+        const normalizedQuery = normalizeTag(query);
+        const tagOwners = /* @__PURE__ */ new Map();
+        for (const model of knownModels) {
+          for (const tag of model.tags ?? []) {
+            const key = normalizeTag(tag);
+            const owners = tagOwners.get(key) ?? /* @__PURE__ */ new Set();
+            owners.add(model.id);
+            tagOwners.set(key, owners);
+          }
+        }
+        const matchesQuery = (key) => key === normalizedQuery || normalizedQuery.length >= 2 && key.includes(normalizedQuery);
+        const otherModelTags = /* @__PURE__ */ new Map();
+        for (const model of knownModels) {
+          const name = model.name.trim();
+          const nameKey = normalizeTag(name);
+          if (!nameKey || (excludeIds == null ? void 0 : excludeIds.has(model.id)) || matchesQuery(nameKey) || nameKey.length >= 2 && normalizedQuery.includes(nameKey)) continue;
+          const segments = extractNameTokens(name).map(normalizeTag);
+          const identifiers = [nameKey, ...segments];
+          for (const tag of model.tags ?? []) {
+            const key = normalizeTag(tag);
+            if (((_a = tagOwners.get(key)) == null ? void 0 : _a.size) === 1 && (key.endsWith("対応") || segments.some((segment) => key.includes(segment)))) {
+              identifiers.push(key);
+            }
+          }
+          for (const key of identifiers) {
+            if (key && !matchesQuery(key) && !isGenericModelTag(key) && !otherModelTags.has(key)) {
+              otherModelTags.set(key, name);
+            }
+          }
+        }
+        return otherModelTags;
+      }
+      function aggregateProbeTags(listOfTagArrays, sampled) {
+        const totals = /* @__PURE__ */ new Map();
+        for (const tags of listOfTagArrays) {
+          const seen = /* @__PURE__ */ new Set();
+          for (const tag of new Set(tags.map((tag2) => tag2.trim()))) {
+            const key = normalizeTag(tag);
+            if (!key) continue;
+            let total = totals.get(key);
+            if (!total) {
+              total = { count: 0, spellings: /* @__PURE__ */ new Map() };
+              totals.set(key, total);
+            }
+            if (!seen.has(key)) {
+              seen.add(key);
+              total.count++;
+            }
+            total.spellings.set(tag, (total.spellings.get(tag) ?? 0) + 1);
+          }
+        }
+        return [...totals.entries()].sort(([a, left], [b, right]) => right.count - left.count || compareText(a, b)).map(([, { count, spellings }]) => {
+          const [[tag]] = [...spellings.entries()].sort(([a, left], [b, right]) => right - left || compareText(a, b));
+          return { tag, count, ratio: sampled > 0 ? count / sampled : 0 };
+        });
+      }
+      function abortError() {
+        return new DOMException("请求已取消", "AbortError");
+      }
+      async function requestPage(url, signal) {
+        let request;
+        const abort = () => request == null ? void 0 : request.abort();
+        try {
+          return await new Promise((resolve, reject) => {
+            request = _GM_xmlhttpRequest({
+              method: "GET",
+              url,
+              anonymous: true,
+              timeout: 12e3,
+              onload(response) {
+                if (response.status === 200) resolve(response.responseText);
+                else reject(new Error("HTTP 状态码 " + response.status));
+              },
+              onerror: () => reject(new Error("网络请求失败")),
+              ontimeout: () => reject(new Error("请求超时")),
+              onabort: () => reject(abortError())
+            });
+            signal.addEventListener("abort", abort, { once: true });
+          });
+        } finally {
+          signal.removeEventListener("abort", abort);
+        }
+      }
+      const requests = /* @__PURE__ */ new Map();
+      function fetchPage(url, signal) {
+        if (signal == null ? void 0 : signal.aborted) return Promise.reject(abortError());
+        let pending = requests.get(url);
+        if (!pending) {
+          const controller = new AbortController();
+          const promise = enqueueTagRequest(() => requestPage(url, controller.signal), controller.signal);
+          pending = { controller, promise, waiters: 0 };
+          requests.set(url, pending);
+        }
+        const request = pending;
+        request.waiters++;
+        return new Promise((resolve, reject) => {
+          const release = () => {
+            signal == null ? void 0 : signal.removeEventListener("abort", cancel);
+            if (--request.waiters === 0) requests.delete(url);
+          };
+          const cancel = () => {
+            release();
+            reject(abortError());
+            if (request.waiters === 0) request.controller.abort();
+          };
+          signal == null ? void 0 : signal.addEventListener("abort", cancel, { once: true });
+          void request.promise.then(
+            (body) => {
+              if (signal == null ? void 0 : signal.aborted) return;
+              release();
+              resolve(body);
+            },
+            (error) => {
+              if (signal == null ? void 0 : signal.aborted) return;
+              release();
+              reject(error);
+            }
+          );
+        });
+      }
+      function parseProductTags(item) {
+        if (!Array.isArray(item == null ? void 0 : item.tags)) throw new Error("商品缺少标签数据");
+        return item.tags.flatMap((tag) => {
+          if (!tag || typeof tag !== "object") return [];
+          const { name } = tag;
+          return typeof name === "string" ? [name] : [];
+        });
+      }
+      async function fetchProductTags(id, signal) {
+        const json = await fetchPage(ITEMS_URL + "/" + id + ".json", signal);
+        return parseProductTags(JSON.parse(json));
+      }
+      function extractBoothItemId(input) {
+        var _a;
+        const value = input.trim();
+        if (/^\d+$/.test(value)) return value;
+        try {
+          const url = new URL(value);
+          if (url.protocol !== "https:" && url.protocol !== "http:") return null;
+          if (url.hostname !== "booth.pm" && !url.hostname.endsWith(".booth.pm")) return null;
+          return ((_a = url.pathname.match(/^\/(?:[a-z]{2}(?:-[a-z]{2})?\/)?items\/(\d+)(?:\/edit)?\/?$/i)) == null ? void 0 : _a[1]) ?? null;
+        } catch {
+          return null;
+        }
+      }
+      async function fetchBoothItemMeta(urlOrId, signal) {
+        var _a;
+        const itemId = extractBoothItemId(urlOrId);
+        if (!itemId) throw new Error("请输入有效的 BOOTH 商品链接或商品 ID");
+        const fallbackUrl = ITEMS_URL + "/" + itemId;
+        const json = await fetchPage(fallbackUrl + ".json", signal);
+        let item;
+        try {
+          item = JSON.parse(json);
+        } catch {
+          throw new Error("无法读取 BOOTH 商品数据");
+        }
+        const itemName = typeof (item == null ? void 0 : item.name) === "string" ? item.name.trim() : "";
+        if (!itemName) throw new Error("BOOTH 商品缺少名称");
+        const authorName = typeof ((_a = item == null ? void 0 : item.shop) == null ? void 0 : _a.name) === "string" ? item.shop.name.trim() : "";
+        const itemUrl = typeof (item == null ? void 0 : item.url) === "string" && item.url.trim() || fallbackUrl;
+        return { itemId, itemName, authorName, itemUrl, tags: uniqueTags(parseProductTags(item)) };
+      }
+      async function probeModelTags(query, opts) {
+        var _a;
+        const signal = opts == null ? void 0 : opts.signal;
+        if (signal == null ? void 0 : signal.aborted) throw abortError();
+        query = query.trim();
+        const key = normalizeTag(query);
+        const requestedSample = normalizeSample(opts == null ? void 0 : opts.sample);
+        const filterCrowded = (opts == null ? void 0 : opts.filterCrowded) ?? true;
+        const maxItemTags = (opts == null ? void 0 : opts.maxItemTags) ?? MAX_ITEM_TAGS_DEFAULT;
+        const canCache = !filterCrowded || maxItemTags === MAX_ITEM_TAGS_DEFAULT;
+        if (!(opts == null ? void 0 : opts.force) && canCache) {
+          const cached = getCachedProbe(query, { sample: requestedSample, filterCrowded });
+          if (cached) return cached;
+        }
+        let html;
+        try {
+          html = await fetchPage(ITEMS_URL + "?tags%5B%5D=" + encodeURIComponent(query) + "&sort=popularity", signal);
+        } catch {
+          if (signal == null ? void 0 : signal.aborted) throw abortError();
+          throw new Error("无法获取该标签的商品列表");
+        }
+        if (signal == null ? void 0 : signal.aborted) throw abortError();
+        try {
+          recordTagHeat(query, parseTagCount(html));
+        } catch {
+        }
+        const ids = [...new Set([...html.matchAll(/data-product-id="(\d+)"/g)].map((match) => match[1]))].slice(0, requestedSample);
+        let done = 0;
+        (_a = opts == null ? void 0 : opts.onProgress) == null ? void 0 : _a.call(opts, done, ids.length);
+        const results = await Promise.all(ids.map(async (id) => {
+          var _a2;
+          let tags2 = null;
+          try {
+            tags2 = await fetchProductTags(id, signal);
+          } catch {
+            if (signal == null ? void 0 : signal.aborted) throw abortError();
+          }
+          if (signal == null ? void 0 : signal.aborted) throw abortError();
+          (_a2 = opts == null ? void 0 : opts.onProgress) == null ? void 0 : _a2.call(opts, ++done, ids.length);
+          return tags2;
+        }));
+        if (signal == null ? void 0 : signal.aborted) throw abortError();
+        const successful = results.filter((result2) => result2 !== null);
+        if (ids.length > 0 && successful.length === 0) throw new Error("无法获取任何样本商品的标签");
+        let samples = successful;
+        let crowdedFallback = false;
+        if (filterCrowded) {
+          const filtered = successful.filter((tags2) => tags2.length <= maxItemTags);
+          if (filtered.length >= 3 || successful.length < 3 && filtered.length >= 1) {
+            samples = filtered;
+          } else {
+            crowdedFallback = filtered.length < successful.length;
+          }
+        }
+        const sampled = samples.length;
+        const tags = aggregateProbeTags(samples, sampled);
+        const queryTag = tags.find(({ tag }) => normalizeTag(tag) === key);
+        if (queryTag) queryTag.isQuery = true;
+        const result = {
+          query,
+          sampled,
+          failed: ids.length - successful.length,
+          tags,
+          fetchedAt: Date.now(),
+          requestedSample,
+          filterCrowded,
+          crowdedSkipped: successful.length - sampled,
+          crowdedFallback
+        };
+        if (canCache) cacheProbe(key, result);
+        return result;
+      }
+      const _hoisted_1 = { class: "probe-tags-body" };
+      const _hoisted_2 = { class: "probe-controls" };
+      const _hoisted_3 = {
+        key: 0,
+        class: "quick-queries-row"
+      };
+      const _hoisted_4 = { class: "quick-queries-pills" };
+      const _hoisted_5 = ["title", "disabled", "onClick"];
+      const _hoisted_6 = {
+        key: 0,
+        class: "quick-query-dot",
+        "aria-hidden": "true"
+      };
+      const _hoisted_7 = { class: "quick-query-label" };
+      const _hoisted_8 = { class: "probe-query-row" };
+      const _hoisted_9 = ["disabled"];
+      const _hoisted_10 = ["disabled"];
+      const _hoisted_11 = ["innerHTML"];
+      const _hoisted_12 = { class: "probe-options-row" };
+      const _hoisted_13 = { class: "probe-options-left" };
+      const _hoisted_14 = { class: "sample-control" };
+      const _hoisted_15 = {
+        class: "sample-segmented",
+        role: "radiogroup",
+        "aria-label": "采样商品数量"
+      };
+      const _hoisted_16 = ["aria-checked", "aria-label", "disabled", "onClick"];
+      const _hoisted_17 = ["disabled"];
+      const _hoisted_18 = {
+        class: "inline-check-box",
+        "aria-hidden": "true"
+      };
+      const _hoisted_19 = ["innerHTML"];
+      const _hoisted_20 = ["disabled"];
+      const _hoisted_21 = ["innerHTML"];
+      const _hoisted_22 = {
+        key: 0,
+        class: "probe-status-card",
+        "aria-live": "polite"
+      };
+      const _hoisted_23 = { class: "status-card-top" };
+      const _hoisted_24 = { class: "status-card-left" };
+      const _hoisted_25 = { class: "progress-pill" };
+      const _hoisted_26 = { class: "status-msg" };
+      const _hoisted_27 = {
+        class: "progress-track",
+        "aria-hidden": "true"
+      };
+      const _hoisted_28 = {
+        key: 1,
+        class: "probe-error-card",
+        role: "alert"
+      };
+      const _hoisted_29 = ["innerHTML"];
+      const _hoisted_30 = { class: "error-body" };
+      const _hoisted_31 = { class: "error-desc" };
+      const _hoisted_32 = {
+        key: 2,
+        class: "probe-placeholder"
+      };
+      const _hoisted_33 = ["innerHTML"];
+      const _hoisted_34 = {
+        key: 3,
+        class: "probe-placeholder"
+      };
+      const _hoisted_35 = ["innerHTML"];
+      const _hoisted_36 = { class: "placeholder-title" };
+      const _hoisted_37 = { class: "result-meta-block" };
+      const _hoisted_38 = { class: "result-meta-row" };
+      const _hoisted_39 = {
+        class: "result-meta-left",
+        "aria-live": "polite"
+      };
+      const _hoisted_40 = { class: "progress-pill" };
+      const _hoisted_41 = { class: "meta-msg" };
+      const _hoisted_42 = {
+        key: 0,
+        class: "fallback-pill",
+        title: "符合单模型条件的样本不足 3 件，已自动使用全部样本统计"
+      };
+      const _hoisted_43 = ["title"];
+      const _hoisted_44 = ["title", "aria-label"];
+      const _hoisted_45 = ["innerHTML"];
+      const _hoisted_46 = {
+        key: 0,
+        class: "progress-track",
+        "aria-hidden": "true"
+      };
+      const _hoisted_47 = { class: "tier-toolbar" };
+      const _hoisted_48 = {
+        class: "tier-tabs",
+        role: "tablist",
+        "aria-label": "按出现频率筛选"
+      };
+      const _hoisted_49 = ["aria-selected", "onClick"];
+      const _hoisted_50 = { class: "tier-tab-count" };
+      const _hoisted_51 = { class: "quick-actions" };
+      const _hoisted_52 = ["disabled"];
+      const _hoisted_53 = ["disabled"];
+      const _hoisted_54 = {
+        class: "probe-tags-list",
+        role: "group",
+        "aria-label": "探测推荐标签列表"
+      };
+      const _hoisted_55 = ["aria-expanded"];
+      const _hoisted_56 = { class: "tier-group-left" };
+      const _hoisted_57 = ["innerHTML"];
+      const _hoisted_58 = { class: "tier-group-title" };
+      const _hoisted_59 = { class: "tier-group-range" };
+      const _hoisted_60 = { class: "tier-group-count" };
+      const _hoisted_61 = {
+        key: 0,
+        class: "tier-selected-pill"
+      };
+      const _hoisted_62 = { class: "tier-toggle-hint" };
+      const _hoisted_63 = {
+        key: 1,
+        class: "tier-group-header"
+      };
+      const _hoisted_64 = { class: "tier-group-left" };
+      const _hoisted_65 = ["data-tier"];
+      const _hoisted_66 = { class: "tier-group-title" };
+      const _hoisted_67 = { class: "tier-group-range" };
+      const _hoisted_68 = { class: "tier-group-count" };
+      const _hoisted_69 = {
+        key: 0,
+        class: "tier-empty-hint"
+      };
+      const _hoisted_70 = ["checked", "disabled", "aria-label", "onChange"];
+      const _hoisted_71 = {
+        class: "row-checkbox",
+        "aria-hidden": "true"
+      };
+      const _hoisted_72 = ["innerHTML"];
+      const _hoisted_73 = { class: "row-main" };
+      const _hoisted_74 = ["title"];
+      const _hoisted_75 = {
+        key: 0,
+        class: "tag-pill tag-pill--query",
+        title: "本次探测的查询标签"
+      };
+      const _hoisted_76 = {
+        key: 1,
+        class: "tag-pill tag-pill--official",
+        title: "模型官方 BOOTH 页面自带的标签"
+      };
+      const _hoisted_77 = ["title"];
+      const _hoisted_78 = {
+        key: 3,
+        class: "tag-pill tag-pill--existing",
+        title: "目标中已包含该标签，不可重复勾选"
+      };
+      const _hoisted_79 = ["title"];
+      const _hoisted_80 = { class: "row-freq-text" };
+      const _hoisted_81 = {
+        class: "row-freq-track",
+        "aria-hidden": "true"
+      };
+      const _hoisted_82 = ["data-tier"];
+      const _hoisted_83 = ["data-level", "data-stale", "title"];
+      const _hoisted_84 = { class: "probe-modal-footer" };
+      const _hoisted_85 = { class: "tag-capacity-row" };
+      const _hoisted_86 = { class: "tag-capacity-metrics" };
+      const _hoisted_87 = { class: "capacity-metric" };
+      const _hoisted_88 = { class: "capacity-metric" };
+      const _hoisted_89 = {
+        key: 0,
+        class: "capacity-overflow-pill"
+      };
+      const _hoisted_90 = {
+        class: "tag-capacity-bar",
+        "aria-hidden": "true"
+      };
+      const _hoisted_91 = {
+        key: 0,
+        class: "tag-capacity-warning"
+      };
+      const _hoisted_92 = ["innerHTML"];
+      const _hoisted_93 = ["disabled"];
+      const _hoisted_94 = {
+        class: "inline-check-box",
+        "aria-hidden": "true"
+      };
+      const _hoisted_95 = ["innerHTML"];
+      const _hoisted_96 = ["title"];
+      const _hoisted_97 = { class: "footer-action-row" };
+      const _hoisted_98 = ["innerHTML"];
+      const _hoisted_99 = { key: 0 };
+      const _hoisted_100 = { key: 1 };
+      const _hoisted_101 = { class: "footer-actions" };
+      const _hoisted_102 = ["disabled"];
+      const CORE_RATIO_THRESHOLD = 0.7;
+      const COMMON_RATIO_THRESHOLD = 0.3;
+      const HEAT_QUERY_LIMIT = 60;
+      const _sfc_main = /* @__PURE__ */ defineComponent({
+        __name: "ProbeTagsModal",
+        props: {
+          show: { type: Boolean },
+          initialQuery: { default: "" },
+          existingTags: {},
+          protectedLimit: { default: TAG_LIMIT },
+          knownModels: {},
+          excludeModelIds: {},
+          quickQueries: {},
+          allowSavePreset: { type: Boolean, default: false },
+          presetNameHint: {},
+          officialTags: {}
+        },
+        emits: ["confirm", "close"],
+        setup(__props, { emit: __emit }) {
+          const props = __props;
+          const emit = __emit;
+          const SAMPLE_OPTIONS = [10, 20, 30, 40];
+          const queryInput = ref("");
+          const sampleSize = ref(PROBE_SAMPLE_DEFAULT);
+          const filterCrowded = ref(true);
+          const activeQuickQueryId = ref(void 0);
+          const saveAsPreset = ref(false);
+          const probeResult = ref(null);
+          const loadedFromCache = ref(false);
+          const probing = ref(false);
+          const probingQuery = ref("");
+          const probeDone = ref(0);
+          const probeTotal = ref(0);
+          const probeError = ref("");
+          const lastProbeForce = ref(false);
+          const selectedKeys = ref(/* @__PURE__ */ new Set());
+          const activeTier = ref("all");
+          const longTailExpanded = ref(false);
+          const heatRefreshing = ref(false);
+          const heatDone = ref(0);
+          const heatTotal = ref(0);
+          let probeController = null;
+          let heatController = null;
+          function classifyTier(ratio) {
+            if (ratio >= CORE_RATIO_THRESHOLD) return "core";
+            if (ratio >= COMMON_RATIO_THRESHOLD) return "common";
+            return "longtail";
+          }
+          function formatAge(timestamp) {
+            const minutes = Math.max(0, Math.floor((Date.now() - timestamp) / 6e4));
+            if (minutes === 0) return "不到 1 分钟";
+            if (minutes >= 1440) return `${Math.floor(minutes / 1440)} 天`;
+            if (minutes >= 60) return `${Math.floor(minutes / 60)} 小时`;
+            return `${minutes} 分钟`;
+          }
+          const trimmedQuery = computed(() => queryInput.value.trim());
+          const tagLimit = computed(() => Math.max(1, props.protectedLimit));
+          const existingKeySet = computed(() => new Set(
+            props.existingTags.map(normalizeTag).filter(Boolean)
+          ));
+          const officialKeySet = computed(() => new Set(
+            (props.officialTags ?? []).map(normalizeTag).filter(Boolean)
+          ));
+          const unaddedOfficialTags = computed(() => uniqueTags(props.officialTags ?? []).filter((tag) => !existingKeySet.value.has(normalizeTag(tag))));
+          const activeQuickQuery = computed(() => {
+            var _a;
+            return (_a = props.quickQueries) == null ? void 0 : _a.find((item) => item.id === activeQuickQueryId.value);
+          });
+          const resolvedPresetName = computed(() => {
+            var _a, _b, _c, _d, _e;
+            return ((_b = (_a = activeQuickQuery.value) == null ? void 0 : _a.label) == null ? void 0 : _b.trim()) || ((_c = props.presetNameHint) == null ? void 0 : _c.trim()) || ((_e = (_d = probeResult.value) == null ? void 0 : _d.query) == null ? void 0 : _e.trim()) || trimmedQuery.value;
+          });
+          const otherModelMap = computed(() => {
+            var _a, _b;
+            if (!((_a = props.knownModels) == null ? void 0 : _a.length)) return /* @__PURE__ */ new Map();
+            const query = ((_b = probeResult.value) == null ? void 0 : _b.query) || trimmedQuery.value;
+            if (!query) return /* @__PURE__ */ new Map();
+            const excludeIds = new Set(props.excludeModelIds ?? []);
+            if (activeQuickQueryId.value) excludeIds.add(activeQuickQueryId.value);
+            return buildOtherModelTagMap(query, props.knownModels, excludeIds);
+          });
+          const rows = computed(() => {
+            void tagHeatVersion.value;
+            const result = probeResult.value;
+            if (!result || result.sampled === 0) return [];
+            const otherModels = otherModelMap.value;
+            const officialSet = officialKeySet.value;
+            return result.tags.map((item) => {
+              const key = normalizeTag(item.tag);
+              const heat = getTagHeat(item.tag);
+              return {
+                tag: item.tag,
+                key,
+                count: item.count,
+                ratio: item.ratio,
+                percent: Math.max(0, Math.min(100, Math.round(item.ratio * 100))),
+                tier: classifyTier(item.ratio),
+                isQuery: Boolean(item.isQuery),
+                isExisting: existingKeySet.value.has(key),
+                isOfficial: officialSet.has(key),
+                suspectedOtherModel: otherModels.get(key),
+                heat,
+                heatText: heat ? formatHeat(heat.count) : void 0,
+                heatLevel: heat ? heatLevel(heat.count) : "unknown",
+                heatStale: heat == null ? void 0 : heat.stale,
+                heatTitle: getTagHeatTitle(item.tag) ?? "未查询热度，可点击上方「查询热度」获取"
+              };
+            });
+          });
+          const coreRows = computed(() => rows.value.filter((row) => row.tier === "core"));
+          const commonRows = computed(() => rows.value.filter((row) => row.tier === "common"));
+          const longTailRows = computed(() => rows.value.filter((row) => row.tier === "longtail"));
+          const coreSelectableRows = computed(() => coreRows.value.filter((row) => !row.isExisting && !row.suspectedOtherModel));
+          const longTailSelectedCount = computed(() => longTailRows.value.filter((row) => selectedKeys.value.has(row.key)).length);
+          const selectedRows = computed(() => rows.value.filter((row) => !row.isExisting && selectedKeys.value.has(row.key)));
+          const selectedTags = computed(() => selectedRows.value.map((row) => row.tag));
+          const selectedCount = computed(() => selectedRows.value.length);
+          const selectedSuspectedCount = computed(() => selectedRows.value.filter((row) => Boolean(row.suspectedOtherModel)).length);
+          const isExactCoreSelection = computed(() => {
+            if (coreSelectableRows.value.length === 0) return false;
+            if (selectedCount.value !== coreSelectableRows.value.length) return false;
+            return coreSelectableRows.value.every((row) => selectedKeys.value.has(row.key));
+          });
+          const hasResults = computed(() => Boolean(probeResult.value && probeResult.value.sampled > 0));
+          const isEmptyResult = computed(() => Boolean(probeResult.value && probeResult.value.sampled === 0));
+          const cacheAgeText = computed(() => probeResult.value ? formatAge(probeResult.value.fetchedAt) : "");
+          const probePercent = computed(() => probeTotal.value > 0 ? Math.min(100, Math.round(probeDone.value / probeTotal.value * 100)) : 0);
+          const heatPercent = computed(() => heatTotal.value > 0 ? Math.min(100, Math.round(heatDone.value / heatTotal.value * 100)) : 0);
+          const tierTabs = computed(() => [
+            { id: "all", label: "全部", count: rows.value.length },
+            { id: "core", label: "核心", count: coreRows.value.length },
+            { id: "common", label: "常见", count: commonRows.value.length },
+            { id: "longtail", label: "长尾", count: longTailRows.value.length }
+          ]);
+          const visibleTierGroups = computed(() => {
+            const allGroups = [
+              {
+                tier: "core",
+                label: "核心",
+                range: "≥70%",
+                items: coreRows.value,
+                collapsible: false,
+                expanded: true
+              },
+              {
+                tier: "common",
+                label: "常见",
+                range: "30%–70%",
+                items: commonRows.value,
+                collapsible: false,
+                expanded: true
+              },
+              {
+                tier: "longtail",
+                label: "长尾",
+                range: "<30%",
+                items: longTailRows.value,
+                collapsible: activeTier.value === "all",
+                expanded: activeTier.value === "longtail" || longTailExpanded.value
+              }
+            ];
+            if (activeTier.value === "all") {
+              return allGroups.filter((group) => group.items.length > 0);
+            }
+            return allGroups.filter((group) => group.tier === activeTier.value);
+          });
+          const prioritizedHeatCandidates = computed(() => {
+            void tagHeatVersion.value;
+            const ordered = uniqueTags([
+              ...selectedTags.value,
+              ...coreRows.value.map((row) => row.tag),
+              ...commonRows.value.map((row) => row.tag),
+              ...longTailRows.value.map((row) => row.tag)
+            ]);
+            const pending = ordered.filter((tag) => {
+              var _a;
+              return ((_a = getTagHeat(tag)) == null ? void 0 : _a.stale) !== false;
+            });
+            return {
+              pending: pending.slice(0, HEAT_QUERY_LIMIT),
+              allCapped: ordered.slice(0, HEAT_QUERY_LIMIT)
+            };
+          });
+          const heatButtonText = computed(() => {
+            if (heatRefreshing.value) return "取消查询";
+            return prioritizedHeatCandidates.value.pending.length > 0 ? "查询热度" : "刷新热度";
+          });
+          const heatButtonTitle = computed(() => {
+            if (heatRefreshing.value) return `热度查询中 ${heatDone.value}/${heatTotal.value}，点击取消`;
+            const pendingCount = prioritizedHeatCandidates.value.pending.length;
+            if (pendingCount > 0) {
+              return `查询前 ${pendingCount} 个未缓存标签的热度（优先已勾选与高频项，上限 ${HEAT_QUERY_LIMIT}）`;
+            }
+            const cappedCount = prioritizedHeatCandidates.value.allCapped.length;
+            return `强制刷新前 ${cappedCount} 个标签的热度（上限 ${HEAT_QUERY_LIMIT}）`;
+          });
+          const existingCount = computed(() => props.existingTags.length);
+          const totalAfterAdd = computed(() => existingCount.value + selectedCount.value);
+          const overflowCount = computed(() => Math.max(0, totalAfterAdd.value - tagLimit.value));
+          const isOverflow = computed(() => totalAfterAdd.value > tagLimit.value);
+          const capacityBars = computed(() => {
+            const existing = Math.min(100, existingCount.value / tagLimit.value * 100);
+            const adding = Math.min(100 - existing, selectedCount.value / tagLimit.value * 100);
+            return { existing, adding };
+          });
+          function applyDefaultSelection() {
+            selectedKeys.value = new Set(coreSelectableRows.value.map((row) => row.key));
+          }
+          function selectCore() {
+            if (probing.value || coreSelectableRows.value.length === 0) return;
+            applyDefaultSelection();
+          }
+          function clearSelection() {
+            if (probing.value || selectedCount.value === 0) return;
+            selectedKeys.value = /* @__PURE__ */ new Set();
+          }
+          function toggleRow(row) {
+            if (probing.value || row.isExisting) return;
+            const next = new Set(selectedKeys.value);
+            if (next.has(row.key)) next.delete(row.key);
+            else next.add(row.key);
+            selectedKeys.value = next;
+          }
+          function abortProbe() {
+            if (!probeController) return;
+            probeController.abort();
+            probeController = null;
+            probing.value = false;
+            probingQuery.value = "";
+            probeDone.value = 0;
+            probeTotal.value = 0;
+          }
+          function abortHeat() {
+            if (!heatController) return;
+            heatController.abort();
+            heatController = null;
+            heatRefreshing.value = false;
+            heatDone.value = 0;
+            heatTotal.value = 0;
+          }
+          function cancelProbe() {
+            abortProbe();
+          }
+          function loadCachedForQuery(query) {
+            const trimmed = query.trim();
+            const cached = trimmed ? getCachedProbe(trimmed, { sample: sampleSize.value, filterCrowded: filterCrowded.value }) : null;
+            activeTier.value = "all";
+            longTailExpanded.value = false;
+            if (cached) {
+              probeResult.value = cached;
+              loadedFromCache.value = true;
+              applyDefaultSelection();
+              return true;
+            }
+            probeResult.value = null;
+            loadedFromCache.value = false;
+            selectedKeys.value = /* @__PURE__ */ new Set();
+            return false;
+          }
+          function selectQuickQuery(item) {
+            if (probing.value) return;
+            abortHeat();
+            probeError.value = "";
+            activeQuickQueryId.value = item.id;
+            queryInput.value = item.query;
+            if (props.allowSavePreset) {
+              saveAsPreset.value = Boolean(item.unmatched);
+            }
+            loadCachedForQuery(item.query);
+          }
+          function handleQueryInput() {
+            var _a;
+            const currentKey = normalizeTag(queryInput.value);
+            const matched = (_a = props.quickQueries) == null ? void 0 : _a.find((item) => normalizeTag(item.query) === currentKey);
+            activeQuickQueryId.value = matched == null ? void 0 : matched.id;
+          }
+          function handleApplyOfficialTags() {
+            if (probing.value || unaddedOfficialTags.value.length === 0) return;
+            const tagsToEmit = [...unaddedOfficialTags.value];
+            abortProbe();
+            abortHeat();
+            emit("confirm", tagsToEmit, {
+              query: trimmedQuery.value,
+              saveAsPreset: Boolean(props.allowSavePreset && saveAsPreset.value),
+              presetName: resolvedPresetName.value,
+              quickQueryId: activeQuickQueryId.value
+            });
+            emit("close");
+          }
+          async function handleProbe(force) {
+            const query = trimmedQuery.value;
+            if (!query || probing.value) return;
+            abortHeat();
+            probeError.value = "";
+            lastProbeForce.value = force;
+            if (!force) {
+              const cached = getCachedProbe(query, {
+                sample: sampleSize.value,
+                filterCrowded: filterCrowded.value
+              });
+              if (cached) {
+                probeResult.value = cached;
+                loadedFromCache.value = true;
+                activeTier.value = "all";
+                longTailExpanded.value = false;
+                applyDefaultSelection();
+                return;
+              }
+            }
+            abortProbe();
+            const controller = new AbortController();
+            probeController = controller;
+            probing.value = true;
+            probingQuery.value = query;
+            probeDone.value = 0;
+            probeTotal.value = 0;
+            try {
+              const result = await probeModelTags(query, {
+                sample: sampleSize.value,
+                filterCrowded: filterCrowded.value,
+                force,
+                signal: controller.signal,
+                onProgress(done, total) {
+                  if (controller.signal.aborted) return;
+                  probeDone.value = done;
+                  probeTotal.value = total;
+                }
+              });
+              if (controller.signal.aborted) return;
+              probeResult.value = result;
+              loadedFromCache.value = false;
+              activeTier.value = "all";
+              longTailExpanded.value = false;
+              applyDefaultSelection();
+            } catch (error) {
+              if (controller.signal.aborted || error instanceof DOMException && error.name === "AbortError") {
+                return;
+              }
+              probeError.value = error instanceof Error ? error.message : "探测请求失败，请稍后重试";
+            } finally {
+              if (probeController === controller) {
+                probeController = null;
+                probing.value = false;
+                probingQuery.value = "";
+                probeDone.value = 0;
+                probeTotal.value = 0;
+              }
+            }
+          }
+          async function handleQueryHeat() {
+            if (heatRefreshing.value) {
+              abortHeat();
+              return;
+            }
+            if (!hasResults.value || probing.value) return;
+            const { pending, allCapped } = prioritizedHeatCandidates.value;
+            const force = pending.length === 0;
+            const targets = force ? allCapped : pending;
+            if (targets.length === 0) return;
+            const controller = new AbortController();
+            heatController = controller;
+            heatRefreshing.value = true;
+            heatDone.value = 0;
+            heatTotal.value = targets.length;
+            try {
+              const { ok, failed } = await refreshTagHeat(targets, {
+                force,
+                signal: controller.signal,
+                onProgress(done, total) {
+                  if (controller.signal.aborted) return;
+                  heatDone.value = done;
+                  heatTotal.value = total;
+                }
+              });
+              if (controller.signal.aborted) return;
+              if (failed.length) {
+                toast.error(`已获取 ${ok} 个标签热度，${failed.length} 个失败`);
+              } else if (ok > 0) {
+                toast.success(`已获取 ${ok} 个标签热度`);
+              }
+            } catch {
+              if (!controller.signal.aborted) {
+                toast.error("查询标签热度失败");
+              }
+            } finally {
+              if (heatController === controller) {
+                heatController = null;
+                heatRefreshing.value = false;
+                heatDone.value = 0;
+                heatTotal.value = 0;
+              }
+            }
+          }
+          function handleClose() {
+            abortProbe();
+            abortHeat();
+            emit("close");
+          }
+          function handleConfirm() {
+            var _a;
+            if (selectedCount.value === 0 || probing.value) return;
+            const tagsToEmit = [...selectedTags.value];
+            const meta = {
+              query: ((_a = probeResult.value) == null ? void 0 : _a.query) || trimmedQuery.value,
+              saveAsPreset: Boolean(props.allowSavePreset && saveAsPreset.value),
+              presetName: resolvedPresetName.value,
+              quickQueryId: activeQuickQueryId.value
+            };
+            abortProbe();
+            abortHeat();
+            emit("confirm", tagsToEmit, meta);
+            emit("close");
+          }
+          watch(existingKeySet, (existing) => {
+            let changed = false;
+            const next = /* @__PURE__ */ new Set();
+            for (const key of selectedKeys.value) {
+              if (existing.has(key)) changed = true;
+              else next.add(key);
+            }
+            if (changed) selectedKeys.value = next;
+          });
+          watch(() => props.show, (isOpen) => {
+            var _a;
+            if (isOpen) {
+              abortProbe();
+              abortHeat();
+              probeError.value = "";
+              activeTier.value = "all";
+              longTailExpanded.value = false;
+              sampleSize.value = PROBE_SAMPLE_DEFAULT;
+              filterCrowded.value = true;
+              queryInput.value = props.initialQuery.trim();
+              const matchedQuick = (_a = props.quickQueries) == null ? void 0 : _a.find(
+                (item) => normalizeTag(item.query) === normalizeTag(queryInput.value)
+              );
+              activeQuickQueryId.value = matchedQuick == null ? void 0 : matchedQuick.id;
+              saveAsPreset.value = Boolean(props.allowSavePreset && (matchedQuick == null ? void 0 : matchedQuick.unmatched));
+              loadCachedForQuery(queryInput.value);
+            } else {
+              abortProbe();
+              abortHeat();
+            }
+          });
+          onUnmounted(() => {
+            abortProbe();
+            abortHeat();
+          });
+          return (_ctx, _cache) => {
+            return openBlock(), createBlock(Modal, {
+              show: _ctx.show,
+              title: "探测推荐标签",
+              size: "lg",
+              "teleport-to": ".booth-enhancer-sidebar",
+              onClose: handleClose
+            }, {
+              footer: withCtx(() => [
+                createElementVNode("div", _hoisted_84, [
+                  createElementVNode("div", {
+                    class: normalizeClass(["tag-capacity", { "is-overflow": isOverflow.value }])
+                  }, [
+                    createElementVNode("div", _hoisted_85, [
+                      createElementVNode("div", _hoisted_86, [
+                        createElementVNode("span", _hoisted_87, [
+                          _cache[24] || (_cache[24] = createElementVNode("span", {
+                            class: "capacity-dot capacity-dot--add",
+                            "aria-hidden": "true"
+                          }, null, -1)),
+                          createElementVNode("span", null, [
+                            _cache[22] || (_cache[22] = createTextVNode("已选 ", -1)),
+                            createElementVNode("strong", null, toDisplayString(selectedCount.value), 1),
+                            _cache[23] || (_cache[23] = createTextVNode(" 个", -1))
+                          ])
+                        ]),
+                        _cache[27] || (_cache[27] = createElementVNode("span", {
+                          class: "capacity-sep",
+                          "aria-hidden": "true"
+                        }, "·", -1)),
+                        createElementVNode("span", _hoisted_88, [
+                          _cache[26] || (_cache[26] = createElementVNode("span", {
+                            class: "capacity-dot capacity-dot--existing",
+                            "aria-hidden": "true"
+                          }, null, -1)),
+                          createElementVNode("span", null, [
+                            _cache[25] || (_cache[25] = createTextVNode("合并后 ", -1)),
+                            createElementVNode("strong", null, toDisplayString(totalAfterAdd.value), 1),
+                            createTextVNode("/" + toDisplayString(tagLimit.value), 1)
+                          ])
+                        ])
+                      ]),
+                      isOverflow.value ? (openBlock(), createElementBlock("span", _hoisted_89, " 超出 " + toDisplayString(overflowCount.value), 1)) : createCommentVNode("", true)
+                    ]),
+                    createElementVNode("div", _hoisted_90, [
+                      capacityBars.value.existing > 0 ? (openBlock(), createElementBlock("span", {
+                        key: 0,
+                        class: "tag-capacity-segment tag-capacity-segment--existing",
+                        style: normalizeStyle({ width: `${capacityBars.value.existing}%` })
+                      }, null, 4)) : createCommentVNode("", true),
+                      capacityBars.value.adding > 0 ? (openBlock(), createElementBlock("span", {
+                        key: 1,
+                        class: "tag-capacity-segment tag-capacity-segment--add",
+                        style: normalizeStyle({ width: `${capacityBars.value.adding}%` })
+                      }, null, 4)) : createCommentVNode("", true)
+                    ]),
+                    isOverflow.value ? (openBlock(), createElementBlock("div", _hoisted_91, [
+                      createElementVNode("span", {
+                        class: "warning-icon",
+                        "aria-hidden": "true",
+                        innerHTML: unref(withSize)(unref(icons).alertCircle, 12)
+                      }, null, 8, _hoisted_92),
+                      createElementVNode("span", null, " 将超过 " + toDisplayString(tagLimit.value) + " 个标签上限（超出 " + toDisplayString(overflowCount.value) + " 个），仍可确认，应用时会按热度截断或后续清理 ", 1)
+                    ])) : createCommentVNode("", true)
+                  ], 2),
+                  _ctx.allowSavePreset ? (openBlock(), createElementBlock("label", {
+                    key: 0,
+                    class: normalizeClass(["save-preset-row", { "is-disabled": probing.value }])
+                  }, [
+                    withDirectives(createElementVNode("input", {
+                      "onUpdate:modelValue": _cache[7] || (_cache[7] = ($event) => saveAsPreset.value = $event),
+                      type: "checkbox",
+                      class: "inline-check-input",
+                      disabled: probing.value
+                    }, null, 8, _hoisted_93), [
+                      [vModelCheckbox, saveAsPreset.value]
+                    ]),
+                    createElementVNode("span", _hoisted_94, [
+                      saveAsPreset.value ? (openBlock(), createElementBlock("span", {
+                        key: 0,
+                        class: "inline-check-mark",
+                        innerHTML: unref(withSize)(unref(icons).check, 9, 3)
+                      }, null, 8, _hoisted_95)) : createCommentVNode("", true)
+                    ]),
+                    _cache[28] || (_cache[28] = createElementVNode("span", { class: "save-preset-text" }, "同时保存为标签预设", -1)),
+                    resolvedPresetName.value ? (openBlock(), createElementBlock("span", {
+                      key: 0,
+                      class: "save-preset-name",
+                      title: resolvedPresetName.value
+                    }, " （" + toDisplayString(resolvedPresetName.value) + "） ", 9, _hoisted_96)) : createCommentVNode("", true)
+                  ], 2)) : createCommentVNode("", true),
+                  createElementVNode("div", _hoisted_97, [
+                    createElementVNode("span", {
+                      class: normalizeClass(["footer-hint", { "is-warning": selectedSuspectedCount.value > 0 }])
+                    }, [
+                      createElementVNode("span", {
+                        class: "footer-hint-icon",
+                        "aria-hidden": "true",
+                        innerHTML: unref(withSize)(selectedSuspectedCount.value > 0 ? unref(icons).alertCircle : unref(icons).info, 12)
+                      }, null, 8, _hoisted_98),
+                      selectedSuspectedCount.value > 0 ? (openBlock(), createElementBlock("span", _hoisted_99, " 已勾选 " + toDisplayString(selectedSuspectedCount.value) + " 个疑似其他模型标签，请注意核对 ", 1)) : (openBlock(), createElementBlock("span", _hoisted_100, " 高频项常含跨模型共现词，已自动跳过已知其他模型标签 "))
+                    ], 2),
+                    createElementVNode("div", _hoisted_101, [
+                      createElementVNode("button", {
+                        type: "button",
+                        class: "booth-btn booth-btn-md booth-btn-secondary",
+                        onClick: handleClose
+                      }, "取消"),
+                      createElementVNode("button", {
+                        type: "button",
+                        class: "booth-btn booth-btn-md booth-btn-primary",
+                        disabled: selectedCount.value === 0 || probing.value,
+                        onClick: handleConfirm
+                      }, "添加 " + toDisplayString(selectedCount.value) + " 个标签", 9, _hoisted_102)
+                    ])
+                  ])
+                ])
+              ]),
+              default: withCtx(() => [
+                createElementVNode("div", _hoisted_1, [
+                  createElementVNode("div", _hoisted_2, [
+                    _ctx.quickQueries && _ctx.quickQueries.length > 0 ? (openBlock(), createElementBlock("div", _hoisted_3, [
+                      _cache[8] || (_cache[8] = createElementVNode("span", { class: "option-label" }, "适配模型", -1)),
+                      createElementVNode("div", _hoisted_4, [
+                        (openBlock(true), createElementBlock(Fragment, null, renderList(_ctx.quickQueries, (item) => {
+                          return openBlock(), createElementBlock("button", {
+                            key: item.id,
+                            type: "button",
+                            class: normalizeClass(["quick-query-pill", {
+                              "is-active": activeQuickQueryId.value === item.id,
+                              "is-unmatched": item.unmatched
+                            }]),
+                            title: item.unmatched ? `${item.label}（未关联标签预设，点击切换）` : `${item.label}（点击切换）`,
+                            disabled: probing.value,
+                            onClick: ($event) => selectQuickQuery(item)
+                          }, [
+                            item.unmatched ? (openBlock(), createElementBlock("span", _hoisted_6)) : createCommentVNode("", true),
+                            createElementVNode("span", _hoisted_7, toDisplayString(item.label), 1)
+                          ], 10, _hoisted_5);
+                        }), 128))
+                      ])
+                    ])) : createCommentVNode("", true),
+                    createElementVNode("div", _hoisted_8, [
+                      withDirectives(createElementVNode("input", {
+                        "onUpdate:modelValue": _cache[0] || (_cache[0] = ($event) => queryInput.value = $event),
+                        type: "text",
+                        class: "probe-query-input",
+                        placeholder: "输入模型名或标签，如 ショコラ",
+                        "aria-label": "模型名或标签",
+                        disabled: probing.value,
+                        onInput: handleQueryInput,
+                        onKeydown: _cache[1] || (_cache[1] = withKeys(withModifiers(($event) => handleProbe(false), ["prevent"]), ["enter"]))
+                      }, null, 40, _hoisted_9), [
+                        [vModelText, queryInput.value]
+                      ]),
+                      createElementVNode("button", {
+                        type: "button",
+                        class: "booth-btn booth-btn-sm booth-btn-primary probe-submit-btn",
+                        "aria-label": "开始探测推荐标签",
+                        disabled: !trimmedQuery.value || probing.value,
+                        onClick: _cache[2] || (_cache[2] = ($event) => handleProbe(false))
+                      }, [
+                        createElementVNode("span", {
+                          class: "btn-icon",
+                          "aria-hidden": "true",
+                          innerHTML: unref(withSize)(unref(icons).radar, 13)
+                        }, null, 8, _hoisted_11),
+                        _cache[9] || (_cache[9] = createElementVNode("span", null, "探测", -1))
+                      ], 8, _hoisted_10)
+                    ]),
+                    createElementVNode("div", _hoisted_12, [
+                      createElementVNode("div", _hoisted_13, [
+                        createElementVNode("div", _hoisted_14, [
+                          _cache[10] || (_cache[10] = createElementVNode("span", { class: "option-label" }, "采样", -1)),
+                          createElementVNode("div", _hoisted_15, [
+                            (openBlock(), createElementBlock(Fragment, null, renderList(SAMPLE_OPTIONS, (size) => {
+                              return createElementVNode("button", {
+                                key: size,
+                                type: "button",
+                                role: "radio",
+                                class: normalizeClass(["booth-btn booth-btn-sm segment-btn", { "is-active": sampleSize.value === size }]),
+                                "aria-checked": sampleSize.value === size,
+                                "aria-label": `采样 ${size} 件商品`,
+                                disabled: probing.value,
+                                onClick: ($event) => sampleSize.value = size
+                              }, toDisplayString(size), 11, _hoisted_16);
+                            }), 64))
+                          ])
+                        ]),
+                        createElementVNode("label", {
+                          class: normalizeClass(["crowded-filter-toggle", { "is-disabled": probing.value }]),
+                          title: "过滤标签超过 50 个的多模型合集商品，减少跨模型干扰"
+                        }, [
+                          withDirectives(createElementVNode("input", {
+                            "onUpdate:modelValue": _cache[3] || (_cache[3] = ($event) => filterCrowded.value = $event),
+                            type: "checkbox",
+                            class: "inline-check-input",
+                            disabled: probing.value
+                          }, null, 8, _hoisted_17), [
+                            [vModelCheckbox, filterCrowded.value]
+                          ]),
+                          createElementVNode("span", _hoisted_18, [
+                            filterCrowded.value ? (openBlock(), createElementBlock("span", {
+                              key: 0,
+                              class: "inline-check-mark",
+                              innerHTML: unref(withSize)(unref(icons).check, 9, 3)
+                            }, null, 8, _hoisted_19)) : createCommentVNode("", true)
+                          ]),
+                          _cache[11] || (_cache[11] = createElementVNode("span", null, "过滤多模型合集", -1))
+                        ], 2)
+                      ]),
+                      createElementVNode("button", {
+                        type: "button",
+                        class: "booth-btn booth-btn-sm booth-btn-ghost force-probe-btn",
+                        title: "忽略缓存，按当前采样量重新从 BOOTH 抓取",
+                        "aria-label": "强制重新探测",
+                        disabled: !trimmedQuery.value || probing.value,
+                        onClick: _cache[4] || (_cache[4] = ($event) => handleProbe(true))
+                      }, [
+                        createElementVNode("span", {
+                          class: "btn-icon",
+                          "aria-hidden": "true",
+                          innerHTML: unref(withSize)(unref(icons).refresh, 12)
+                        }, null, 8, _hoisted_21),
+                        _cache[12] || (_cache[12] = createElementVNode("span", null, "重新探测", -1))
+                      ], 8, _hoisted_20)
+                    ])
+                  ]),
+                  probing.value ? (openBlock(), createElementBlock("div", _hoisted_22, [
+                    createElementVNode("div", _hoisted_23, [
+                      createElementVNode("div", _hoisted_24, [
+                        createElementVNode("span", _hoisted_25, [
+                          probeTotal.value > 0 ? (openBlock(), createElementBlock(Fragment, { key: 0 }, [
+                            createTextVNode(toDisplayString(probeDone.value) + "/" + toDisplayString(probeTotal.value), 1)
+                          ], 64)) : (openBlock(), createElementBlock(Fragment, { key: 1 }, [
+                            createTextVNode("检索中")
+                          ], 64))
+                        ]),
+                        createElementVNode("span", _hoisted_26, [
+                          probeTotal.value > 0 ? (openBlock(), createElementBlock(Fragment, { key: 0 }, [
+                            createTextVNode("正在分析「" + toDisplayString(probingQuery.value) + "」样本商品标签...", 1)
+                          ], 64)) : (openBlock(), createElementBlock(Fragment, { key: 1 }, [
+                            createTextVNode("正在检索「" + toDisplayString(probingQuery.value) + "」热门商品列表...", 1)
+                          ], 64))
+                        ])
+                      ]),
+                      createElementVNode("button", {
+                        type: "button",
+                        class: "booth-btn booth-btn-sm booth-btn-ghost cancel-btn",
+                        "aria-label": "取消探测",
+                        onClick: cancelProbe
+                      }, "取消")
+                    ]),
+                    createElementVNode("div", _hoisted_27, [
+                      createElementVNode("span", {
+                        class: normalizeClass(["progress-fill", { "is-indeterminate": probeTotal.value === 0 }]),
+                        style: normalizeStyle(probeTotal.value > 0 ? { width: `${probePercent.value}%` } : void 0)
+                      }, null, 6)
+                    ])
+                  ])) : probeError.value ? (openBlock(), createElementBlock("div", _hoisted_28, [
+                    createElementVNode("span", {
+                      class: "error-icon",
+                      "aria-hidden": "true",
+                      innerHTML: unref(withSize)(unref(icons).alertCircle, 16)
+                    }, null, 8, _hoisted_29),
+                    createElementVNode("div", _hoisted_30, [
+                      _cache[13] || (_cache[13] = createElementVNode("div", { class: "error-title" }, "探测失败", -1)),
+                      createElementVNode("div", _hoisted_31, toDisplayString(probeError.value), 1)
+                    ]),
+                    createElementVNode("button", {
+                      type: "button",
+                      class: "booth-btn booth-btn-sm booth-btn-secondary retry-btn",
+                      "aria-label": "重试探测",
+                      onClick: _cache[5] || (_cache[5] = ($event) => handleProbe(lastProbeForce.value))
+                    }, "重试")
+                  ])) : !probeResult.value ? (openBlock(), createElementBlock("div", _hoisted_32, [
+                    createElementVNode("div", {
+                      class: "placeholder-icon",
+                      "aria-hidden": "true",
+                      innerHTML: unref(withSize)(unref(icons).radar, 24)
+                    }, null, 8, _hoisted_33),
+                    _cache[14] || (_cache[14] = createElementVNode("div", { class: "placeholder-title" }, "探测热门商品共现标签", -1)),
+                    _cache[15] || (_cache[15] = createElementVNode("p", { class: "placeholder-desc" }, " 输入模型名后点击「探测」，统计 BOOTH 热门商品中高频出现的标签供勾选添加 ", -1)),
+                    unaddedOfficialTags.value.length > 0 ? (openBlock(), createElementBlock("button", {
+                      key: 0,
+                      type: "button",
+                      class: "booth-btn booth-btn-sm booth-btn-secondary official-quick-btn",
+                      onClick: handleApplyOfficialTags
+                    }, " 直接采用官方页 " + toDisplayString(unaddedOfficialTags.value.length) + " 个标签 ", 1)) : createCommentVNode("", true)
+                  ])) : isEmptyResult.value ? (openBlock(), createElementBlock("div", _hoisted_34, [
+                    createElementVNode("div", {
+                      class: "placeholder-icon is-muted",
+                      "aria-hidden": "true",
+                      innerHTML: unref(withSize)(unref(icons).search, 22)
+                    }, null, 8, _hoisted_35),
+                    createElementVNode("div", _hoisted_36, "「" + toDisplayString(probeResult.value.query) + "」下没有商品", 1),
+                    _cache[16] || (_cache[16] = createElementVNode("p", { class: "placeholder-desc" }, " BOOTH 暂无使用该标签的商品，请检查拼写或改用模型日文原名后重试 ", -1))
+                  ])) : hasResults.value && probeResult.value ? (openBlock(), createElementBlock(Fragment, { key: 4 }, [
+                    createElementVNode("div", _hoisted_37, [
+                      createElementVNode("div", _hoisted_38, [
+                        createElementVNode("div", _hoisted_39, [
+                          heatRefreshing.value ? (openBlock(), createElementBlock(Fragment, { key: 0 }, [
+                            createElementVNode("span", _hoisted_40, toDisplayString(heatDone.value) + "/" + toDisplayString(heatTotal.value), 1),
+                            _cache[17] || (_cache[17] = createElementVNode("span", { class: "meta-msg" }, "正在查询标签热度...", -1))
+                          ], 64)) : (openBlock(), createElementBlock(Fragment, { key: 1 }, [
+                            createElementVNode("span", _hoisted_41, [
+                              _cache[18] || (_cache[18] = createTextVNode(" 样本 ", -1)),
+                              createElementVNode("strong", null, toDisplayString(probeResult.value.sampled), 1),
+                              _cache[19] || (_cache[19] = createTextVNode(" 件", -1)),
+                              probeResult.value.failed > 0 ? (openBlock(), createElementBlock(Fragment, { key: 0 }, [
+                                createTextVNode("（" + toDisplayString(probeResult.value.failed) + " 失败）", 1)
+                              ], 64)) : createCommentVNode("", true),
+                              _cache[20] || (_cache[20] = createTextVNode(" · ", -1)),
+                              createElementVNode("strong", null, toDisplayString(rows.value.length), 1),
+                              _cache[21] || (_cache[21] = createTextVNode(" 个标签", -1)),
+                              probeResult.value.crowdedSkipped && probeResult.value.crowdedSkipped > 0 ? (openBlock(), createElementBlock(Fragment, { key: 1 }, [
+                                createTextVNode(" · 已过滤 " + toDisplayString(probeResult.value.crowdedSkipped) + " 个多模型合集", 1)
+                              ], 64)) : createCommentVNode("", true)
+                            ]),
+                            probeResult.value.crowdedFallback ? (openBlock(), createElementBlock("span", _hoisted_42, "单模型样本不足，已回退全量样本")) : createCommentVNode("", true),
+                            loadedFromCache.value ? (openBlock(), createElementBlock("span", {
+                              key: 1,
+                              class: "cache-pill",
+                              title: `结果来自本地缓存（${cacheAgeText.value}前抓取），可点击「重新探测」刷新`
+                            }, "缓存于 " + toDisplayString(cacheAgeText.value) + "前", 9, _hoisted_43)) : createCommentVNode("", true)
+                          ], 64))
+                        ]),
+                        createElementVNode("button", {
+                          type: "button",
+                          class: normalizeClass(["booth-btn booth-btn-sm booth-btn-ghost heat-query-btn", { "is-refreshing": heatRefreshing.value }]),
+                          title: heatButtonTitle.value,
+                          "aria-label": heatButtonTitle.value,
+                          onClick: handleQueryHeat
+                        }, [
+                          createElementVNode("span", {
+                            class: "btn-icon",
+                            "aria-hidden": "true",
+                            innerHTML: unref(withSize)(heatRefreshing.value ? unref(icons).close : unref(icons).refresh, 12)
+                          }, null, 8, _hoisted_45),
+                          createElementVNode("span", null, toDisplayString(heatButtonText.value), 1)
+                        ], 10, _hoisted_44)
+                      ]),
+                      heatRefreshing.value && heatTotal.value > 0 ? (openBlock(), createElementBlock("div", _hoisted_46, [
+                        createElementVNode("span", {
+                          class: "progress-fill",
+                          style: normalizeStyle({ width: `${heatPercent.value}%` })
+                        }, null, 4)
+                      ])) : createCommentVNode("", true)
+                    ]),
+                    createElementVNode("div", _hoisted_47, [
+                      createElementVNode("div", _hoisted_48, [
+                        (openBlock(true), createElementBlock(Fragment, null, renderList(tierTabs.value, (tab) => {
+                          return openBlock(), createElementBlock("button", {
+                            key: tab.id,
+                            type: "button",
+                            role: "tab",
+                            class: normalizeClass(["tier-tab", { "is-active": activeTier.value === tab.id }]),
+                            "aria-selected": activeTier.value === tab.id,
+                            onClick: ($event) => activeTier.value = tab.id
+                          }, [
+                            createElementVNode("span", null, toDisplayString(tab.label), 1),
+                            createElementVNode("span", _hoisted_50, toDisplayString(tab.count), 1)
+                          ], 10, _hoisted_49);
+                        }), 128))
+                      ]),
+                      createElementVNode("div", _hoisted_51, [
+                        createElementVNode("button", {
+                          type: "button",
+                          class: "booth-btn booth-btn-sm quick-core-btn",
+                          title: "勾选所有未已有的核心标签（出现率 ≥ 70%）",
+                          disabled: coreSelectableRows.value.length === 0 || isExactCoreSelection.value,
+                          onClick: selectCore
+                        }, "选中核心", 8, _hoisted_52),
+                        createElementVNode("button", {
+                          type: "button",
+                          class: "booth-btn booth-btn-sm booth-btn-ghost bulk-btn",
+                          title: "清空已选标签",
+                          disabled: selectedCount.value === 0,
+                          onClick: clearSelection
+                        }, "清空", 8, _hoisted_53)
+                      ])
+                    ]),
+                    createElementVNode("div", _hoisted_54, [
+                      (openBlock(true), createElementBlock(Fragment, null, renderList(visibleTierGroups.value, (group) => {
+                        return openBlock(), createElementBlock(Fragment, {
+                          key: group.tier
+                        }, [
+                          group.collapsible ? (openBlock(), createElementBlock("button", {
+                            key: 0,
+                            type: "button",
+                            class: "tier-group-header is-collapsible",
+                            "aria-expanded": group.expanded,
+                            onClick: _cache[6] || (_cache[6] = ($event) => longTailExpanded.value = !longTailExpanded.value)
+                          }, [
+                            createElementVNode("span", _hoisted_56, [
+                              createElementVNode("span", {
+                                class: "tier-chevron",
+                                "aria-hidden": "true",
+                                innerHTML: unref(withSize)(group.expanded ? unref(icons).chevronDown : unref(icons).chevronRight, 12)
+                              }, null, 8, _hoisted_57),
+                              createElementVNode("span", _hoisted_58, toDisplayString(group.label), 1),
+                              createElementVNode("span", _hoisted_59, toDisplayString(group.range), 1),
+                              createElementVNode("span", _hoisted_60, toDisplayString(group.items.length), 1),
+                              !group.expanded && longTailSelectedCount.value > 0 ? (openBlock(), createElementBlock("span", _hoisted_61, " 已选 " + toDisplayString(longTailSelectedCount.value), 1)) : createCommentVNode("", true)
+                            ]),
+                            createElementVNode("span", _hoisted_62, toDisplayString(group.expanded ? "收起" : "点击展开"), 1)
+                          ], 8, _hoisted_55)) : (openBlock(), createElementBlock("div", _hoisted_63, [
+                            createElementVNode("span", _hoisted_64, [
+                              createElementVNode("span", {
+                                class: "tier-dot",
+                                "data-tier": group.tier,
+                                "aria-hidden": "true"
+                              }, null, 8, _hoisted_65),
+                              createElementVNode("span", _hoisted_66, toDisplayString(group.label), 1),
+                              createElementVNode("span", _hoisted_67, toDisplayString(group.range), 1),
+                              createElementVNode("span", _hoisted_68, toDisplayString(group.items.length), 1)
+                            ])
+                          ])),
+                          group.expanded ? (openBlock(), createElementBlock(Fragment, { key: 2 }, [
+                            group.items.length === 0 ? (openBlock(), createElementBlock("div", _hoisted_69, " 该分段暂无标签 ")) : createCommentVNode("", true),
+                            (openBlock(true), createElementBlock(Fragment, null, renderList(group.items, (row) => {
+                              return openBlock(), createElementBlock("label", {
+                                key: row.key,
+                                class: normalizeClass(["probe-tag-row", {
+                                  "is-selected": !row.isExisting && selectedKeys.value.has(row.key),
+                                  "is-existing": row.isExisting,
+                                  "is-suspected-other": !row.isExisting && Boolean(row.suspectedOtherModel)
+                                }])
+                              }, [
+                                createElementVNode("input", {
+                                  type: "checkbox",
+                                  class: "row-checkbox-input",
+                                  checked: !row.isExisting && selectedKeys.value.has(row.key),
+                                  disabled: row.isExisting,
+                                  "aria-label": row.isExisting ? `${row.tag}（已有）` : row.tag,
+                                  onChange: ($event) => toggleRow(row)
+                                }, null, 40, _hoisted_70),
+                                createElementVNode("span", _hoisted_71, [
+                                  !row.isExisting && selectedKeys.value.has(row.key) ? (openBlock(), createElementBlock("span", {
+                                    key: 0,
+                                    class: "row-checkbox-check",
+                                    innerHTML: unref(withSize)(unref(icons).check, 10, 2.8)
+                                  }, null, 8, _hoisted_72)) : createCommentVNode("", true)
+                                ]),
+                                createElementVNode("span", _hoisted_73, [
+                                  createElementVNode("span", {
+                                    class: "row-tag-text",
+                                    title: row.tag
+                                  }, toDisplayString(row.tag), 9, _hoisted_74),
+                                  row.isQuery ? (openBlock(), createElementBlock("span", _hoisted_75, "查询词")) : createCommentVNode("", true),
+                                  row.isOfficial ? (openBlock(), createElementBlock("span", _hoisted_76, "官方页")) : createCommentVNode("", true),
+                                  row.suspectedOtherModel ? (openBlock(), createElementBlock("span", {
+                                    key: 2,
+                                    class: "tag-pill tag-pill--other-model",
+                                    title: `该标签属于已知其他模型「${row.suspectedOtherModel}」，已默认排除勾选`
+                                  }, "疑似其他模型 · " + toDisplayString(row.suspectedOtherModel), 9, _hoisted_77)) : createCommentVNode("", true),
+                                  row.isExisting ? (openBlock(), createElementBlock("span", _hoisted_78, "已有")) : createCommentVNode("", true)
+                                ]),
+                                createElementVNode("span", {
+                                  class: "row-freq",
+                                  title: `在 ${probeResult.value.sampled} 件样本商品中出现 ${row.count} 次（${row.percent}%）`
+                                }, [
+                                  createElementVNode("span", _hoisted_80, toDisplayString(row.count) + "/" + toDisplayString(probeResult.value.sampled), 1),
+                                  createElementVNode("span", _hoisted_81, [
+                                    createElementVNode("span", {
+                                      class: "row-freq-fill",
+                                      "data-tier": row.tier,
+                                      style: normalizeStyle({ width: `${row.percent}%` })
+                                    }, null, 12, _hoisted_82)
+                                  ])
+                                ], 8, _hoisted_79),
+                                createElementVNode("span", {
+                                  class: "tag-heat",
+                                  "data-level": row.heatLevel,
+                                  "data-stale": row.heatStale || void 0,
+                                  title: row.heatTitle
+                                }, toDisplayString(row.heatText ?? "—"), 9, _hoisted_83)
+                              ], 2);
+                            }), 128))
+                          ], 64)) : createCommentVNode("", true)
+                        ], 64);
+                      }), 128))
+                    ])
+                  ], 64)) : createCommentVNode("", true)
+                ])
+              ]),
+              _: 1
+            }, 8, ["show"]);
+          };
+        }
+      });
+      const ProbeTagsModal = exports("P", /* @__PURE__ */ _export_sfc(_sfc_main, [["__scopeId", "data-v-30043135"]]));
 
     })
   };

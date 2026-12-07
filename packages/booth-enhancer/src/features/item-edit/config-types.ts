@@ -25,6 +25,8 @@ export interface ItemData {
   authorName: string;
   itemName: string;
   itemUrl: string;
+  /** 显式关联适配模型与标签预设节点，优先于模糊名称匹配。 */
+  tagNodeIds?: string[];
 }
 
 // 树存储结构（扁平化）

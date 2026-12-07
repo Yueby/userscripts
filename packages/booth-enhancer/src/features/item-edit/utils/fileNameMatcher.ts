@@ -20,6 +20,7 @@
 export interface MatchableNode {
   data?: {
     itemName?: string;
+    tagNodeIds?: string[];
     [key: string]: any;
   };
 }
@@ -28,8 +29,23 @@ export interface MatchableTree {
   nodes: Record<string, MatchableNode>;
 }
 
+interface MatchableTagTree {
+  nodes: Record<string, { name?: string; data?: { tags?: string[] } }>;
+}
+
 export const MIN_MATCH_SCORE_THRESHOLD = 0.4;
 export const WORD_BOUNDARY_BONUS = 0.1;
+
+const GENERIC_MODEL_TAGS = new Set([
+  'vrchat', 'vrc', '3d', '3dモデル', '3d衣装', '3dアバター', 'avatar', 'model',
+  'original', 'unity', 'liltoon', 'modularavatar', 'ma対応', '対応', 'オリジナル',
+  'アバター', '衣装', '小物', 'アクセサリー', 'ヘア', '髪', '靴', '眼鏡',
+]);
+
+export function isGenericModelTag(value: string): boolean {
+  const key = value.trim().normalize('NFKC').toLowerCase();
+  return GENERIC_MODEL_TAGS.has(key) || GENERIC_MODEL_TAGS.has(key.replace(/\s*対応$/, ''));
+}
 
 /**
  * 归一化文件名/商品名，去掉噪音字符
@@ -142,25 +158,51 @@ export function isWordBoundaryMatch(
  */
 export function findBestMatchItem(
   fileName: string,
-  itemTree: MatchableTree | null | undefined
+  itemTree: MatchableTree | null | undefined,
+  tagTree?: MatchableTagTree,
 ): string | null {
   if (!fileName || !itemTree) return null;
   
   const normalizedFileName = normalizeString(fileName);
+  const aliasFileName = fileName.normalize('NFKC');
+  const normalizedAliasFileName = normalizeString(aliasFileName);
   let bestMatch: { itemId: string; score: number } | null = null;
   
   for (const [nodeId, node] of Object.entries(itemTree.nodes)) {
-    const itemName = node.data?.itemName;
-    if (!itemName) continue;
-    
-    const normalizedItemName = normalizeString(itemName);
+    const normalizedItemName = normalizeString(node.data?.itemName ?? '');
     let score = calculateMatchScore(normalizedFileName, normalizedItemName);
     
     // 独立词匹配加分
     if (score > 0 && isWordBoundaryMatch(fileName, normalizedItemName)) {
       score += WORD_BOUNDARY_BONUS;
     }
-    
+
+    if (tagTree) {
+      const aliases = new Set<string>();
+      for (const id of node.data?.tagNodeIds ?? []) {
+        const tagNode = tagTree.nodes[id];
+        if (!tagNode) continue;
+        if (tagNode.name) aliases.add(tagNode.name);
+        for (const tag of tagNode.data?.tags ?? []) {
+          if (isGenericModelTag(tag)) continue;
+          aliases.add(tag);
+          if (tag.trim().endsWith('対応')) {
+            const stem = tag.trim().slice(0, -2).trim();
+            if (stem.length >= 2) aliases.add(stem);
+          }
+        }
+      }
+      for (const alias of aliases) {
+        if (isGenericModelTag(alias)) continue;
+        const key = normalizeString(alias.normalize('NFKC'));
+        let aliasScore = calculateMatchScore(normalizedAliasFileName, key);
+        if (aliasScore > 0 && isWordBoundaryMatch(aliasFileName, key)) {
+          aliasScore += WORD_BOUNDARY_BONUS;
+        }
+        score = Math.max(score, aliasScore * 0.95);
+      }
+    }
+
     if (score > 0 && (!bestMatch || score > bestMatch.score)) {
       bestMatch = { itemId: nodeId, score };
     }
