@@ -1,19 +1,23 @@
 import { GM_xmlhttpRequest } from '$';
 import {
-  encodeInviteCode, normalizeServerUrl,
-  type ConnectRoomParams, type CreateRoomInviteResult, type CreateRoomParams, type CreateRoomResult, type HealthInfo,
-  type InviteMemberResult, type InvitePreviewResult, type JoinRoomResult, type PresencePeer, type RecordMeta,
-  type RecordWriteResult, type RemoteRecord, type RevisionDetail, type RevisionMeta, type RoomInviteInfo, type RoomSummary, type SyncMember,
-  type WsServerEvent
+  normalizeServerUrl, type DeviceIdentity, type HealthInfo, type PresencePeer, type RecordMeta,
+  type RecordWriteResult, type RemoteRecord, type RevisionDetail, type RevisionMeta, type SpaceSummary, type WsServerEvent
 } from './types';
 
 const requestTimeout = 15_000;
 const socketOpenTimeout = 6_000;
-export const invalidTokenMessage = '成员令牌无效或已被撤销，请使用新的邀请码重新连接。';
 
 type Conflict = Extract<RecordWriteResult<RecordMeta>, { conflict: true }>;
 type DeleteRecordResult = { ok: true; record?: never } | Conflict;
-type HttpMethod = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
+type HttpMethod = 'GET' | 'POST' | 'PUT' | 'DELETE';
+
+interface ClientParams {
+  serverUrl: string;
+  password: string;
+  deviceId: string;
+  nickname?: string;
+  tabId?: string;
+}
 
 export interface WebSocketCallbacks {
   onOpen?: (socket: WebSocket) => void;
@@ -29,22 +33,18 @@ export class CloudSyncError extends Error {
   }
 }
 
-function httpError(status: number, response: unknown, hasMemberToken: boolean): CloudSyncError {
+function httpError(status: number, response: unknown): CloudSyncError {
   const error = response as { error?: unknown } | null;
   const detail = typeof error?.error === 'string' ? error.error : undefined;
   const messages: Record<number, string> = {
-    401: hasMemberToken ? invalidTokenMessage : detail || invalidTokenMessage,
-    403: detail || '没有执行此操作的权限，请检查房主权限或管理员密钥。',
-    404: detail || '找不到同步房间或记录，请检查服务器地址和房间 ID。',
+    401: '访问密码错误',
+    403: detail && detail !== '访问密码错误' ? detail : '确认密码错误',
+    404: '记录不存在',
     409: '云端记录已更新，请重新同步后再试。',
-    413: '云端记录不能超过 2 MB，请缩小记录后重试。'
+    413: '单条数据超过 2 MB 上限',
+    503: detail || '服务端尚未配置访问密码，请检查服务器设置。'
   };
   return new CloudSyncError(status, messages[status] ?? detail ?? `同步请求失败（HTTP ${status}）。`);
-}
-
-function roomApiPath(roomId: string): string {
-  if (!/^[A-Za-z0-9_-]{8,64}$/.test(roomId)) throw new Error('房间 ID 无效。');
-  return `/api/rooms/${roomId}`;
 }
 
 function networkError(url: string, timedOut = false): CloudSyncError {
@@ -59,11 +59,10 @@ function networkError(url: string, timedOut = false): CloudSyncError {
 function request<T>(
   url: string,
   method: HttpMethod,
-  options: { token?: string; body?: unknown; acceptConflict?: boolean } = {}
+  options: { headers?: Record<string, string>; body?: unknown; acceptConflict?: boolean } = {}
 ): Promise<T> {
   return new Promise((resolve, reject) => {
-    const headers: Record<string, string> = { Accept: 'application/json' };
-    if (options.token) headers.Authorization = `Bearer ${options.token}`;
+    const headers: Record<string, string> = { Accept: 'application/json', ...options.headers };
     if (options.body !== undefined) headers['Content-Type'] = 'application/json';
     const data = options.body === undefined ? undefined : JSON.stringify(options.body);
     try {
@@ -95,7 +94,7 @@ function request<T>(
           } else if (status >= 200 && status < 300) {
             resolve(response as T);
           } else {
-            reject(httpError(status, response, options.token !== undefined));
+            reject(httpError(status, response));
           }
         },
         ontimeout: () => reject(networkError(url, true)),
@@ -110,17 +109,17 @@ function request<T>(
 
 export class CloudSyncClient {
   readonly serverUrl: string;
-  private readonly roomId: string;
-  private readonly roomUrl: string;
-  private readonly token: string;
-  private roomName = '';
+  private readonly password: string;
+  private readonly deviceId: string;
+  private readonly tabId: string;
+  private nickname: string;
 
-  constructor({ serverUrl, roomId, token }: ConnectRoomParams) {
-    const path = roomApiPath(roomId);
+  constructor({ serverUrl, password, deviceId, nickname = '', tabId = crypto.randomUUID() }: ClientParams) {
     this.serverUrl = normalizeServerUrl(serverUrl);
-    this.roomId = roomId;
-    this.roomUrl = `${this.serverUrl}${path}`;
-    this.token = token;
+    this.password = password;
+    this.deviceId = deviceId;
+    this.tabId = tabId;
+    this.nickname = nickname.trim();
   }
 
   static async checkHealth(serverUrl: string): Promise<HealthInfo> {
@@ -131,41 +130,30 @@ export class CloudSyncClient {
     return health;
   }
 
-  static createRoom(serverUrl: string, params: CreateRoomParams): Promise<CreateRoomResult> {
-    const { roomName, ownerName, adminSecret } = params;
-    return request(`${normalizeServerUrl(serverUrl)}/api/rooms`, 'POST', {
-      body: { roomName, ownerName, adminSecret }
-    });
+  static getSummaryFor(params: ClientParams): Promise<SpaceSummary> {
+    return new CloudSyncClient(params).getSummary();
   }
 
-  static getSummaryFor(serverUrl: string, roomId: string, token: string): Promise<RoomSummary> {
-    return new CloudSyncClient({ serverUrl, roomId, token }).getSummary();
-  }
-
-  static previewInvite(serverUrl: string, roomId: string, inviteToken: string): Promise<Omit<InvitePreviewResult, 'localStats'>> {
-    return request(`${normalizeServerUrl(serverUrl)}${roomApiPath(roomId)}/invite-preview`, 'POST', {
-      body: { inviteToken }
-    });
-  }
-
-  static joinWithInvite(serverUrl: string, roomId: string, inviteToken: string, memberName: string): Promise<JoinRoomResult> {
-    return request(`${normalizeServerUrl(serverUrl)}${roomApiPath(roomId)}/join`, 'POST', {
-      body: { inviteToken, memberName }
-    });
+  setNickname(nickname: string): void {
+    this.nickname = nickname.trim();
   }
 
   private request<T>(path: string, method: HttpMethod = 'GET', body?: unknown, acceptConflict = false): Promise<T> {
-    return request(`${this.roomUrl}${path}`, method, { token: this.token, body, acceptConflict });
+    const headers: Record<string, string> = {
+      Authorization: `Bearer ${this.password}`,
+      'X-Device-Id': this.deviceId,
+      'X-Tab-Id': this.tabId
+    };
+    if (this.nickname) headers['X-Device-Name'] = encodeURIComponent(this.nickname);
+    return request(`${this.serverUrl}/api${path}`, method, { headers, body, acceptConflict });
   }
 
   private recordPath(key: string): string {
     return `/records/${encodeURIComponent(key)}`;
   }
 
-  async getSummary(): Promise<RoomSummary> {
-    const summary = await this.request<RoomSummary>('/summary');
-    this.roomName = summary.room.roomName;
-    return summary;
+  getSummary(): Promise<SpaceSummary> {
+    return this.request('/summary');
   }
 
   async getRecords(keys?: readonly string[]): Promise<RemoteRecord[]> {
@@ -215,63 +203,29 @@ export class CloudSyncClient {
     return record;
   }
 
-  async listMembers(): Promise<SyncMember[]> {
-    const { members } = await this.request<{ members: SyncMember[] }>('/members');
-    return members;
-  }
-
-  async listInvites(): Promise<RoomInviteInfo[]> {
-    const { invites } = await this.request<{ invites: RoomInviteInfo[] }>('/invites');
-    return invites;
-  }
-
-  async createRoomInvite(rotate?: boolean): Promise<CreateRoomInviteResult> {
-    const roomName = this.roomName || (await this.getSummary()).room.roomName;
-    const { invite, inviteToken } = await this.request<Omit<CreateRoomInviteResult, 'inviteCode'>>(
-      '/invites', 'POST', { rotate }
-    );
-    const inviteCode = encodeInviteCode({
-      v: 1, kind: 'invite', serverUrl: this.serverUrl, roomId: this.roomId, roomName, inviteToken
-    });
-    return { invite, inviteToken, inviteCode };
-  }
-
-  async revokeInvite(inviteId: string): Promise<void> {
-    await this.request(`/invites/${encodeURIComponent(inviteId)}`, 'DELETE');
-  }
-
-  async inviteMember(name: string): Promise<InviteMemberResult> {
-    const roomName = this.roomName || (await this.getSummary()).room.roomName;
-    const { member, token } = await this.request<Omit<InviteMemberResult, 'inviteCode'>>('/members', 'POST', { name });
-    const inviteCode = encodeInviteCode({
-      v: 1, kind: 'member', serverUrl: this.serverUrl, roomId: this.roomId, roomName, token, memberName: member.name
-    });
-    return { member, token, inviteCode };
-  }
-
-  async revokeMember(memberId: string): Promise<void> {
-    await this.request(`/members/${encodeURIComponent(memberId)}`, 'DELETE');
-  }
-
-  async renameRoom(roomName: string): Promise<RoomSummary['room']> {
-    const { room } = await this.request<{ room: RoomSummary['room'] }>('/room', 'PATCH', { roomName });
-    this.roomName = room.roomName;
-    return room;
-  }
-
   sendHttpPresence(
-    clientId: string,
     activeItemId: string | null,
-    activeTab: string | null
-  ): Promise<{ presence: PresencePeer[]; records: RecordMeta[] }> {
-    return this.request('/presence', 'POST', { clientId, activeItemId, activeTab });
+    activeTab: string | null,
+    name?: string
+  ): Promise<{ me: DeviceIdentity; presence: PresencePeer[]; records: RecordMeta[] }> {
+    return this.request('/presence', 'POST', { activeItemId, activeTab, name });
   }
 
-  openWebSocket(clientId: string, callbacks: WebSocketCallbacks): WebSocket | null {
+  resetDatabase(password: string): Promise<{ ok: true; resetAt: number }> {
+    return this.request('/reset', 'POST', { password });
+  }
+
+  openWebSocket(callbacks: WebSocketCallbacks): WebSocket | null {
     let socket: WebSocket;
     try {
-      const url = this.roomUrl.replace(/^http/, 'ws');
-      socket = new WebSocket(`${url}/ws?token=${encodeURIComponent(this.token)}&clientId=${encodeURIComponent(clientId)}`);
+      const url = this.serverUrl.replace(/^http/, 'ws');
+      const query = [
+        `password=${encodeURIComponent(this.password)}`,
+        `deviceId=${encodeURIComponent(this.deviceId)}`,
+        `tabId=${encodeURIComponent(this.tabId)}`,
+        `name=${encodeURIComponent(this.nickname)}`
+      ].join('&');
+      socket = new WebSocket(`${url}/api/ws?${query}`);
     } catch {
       callbacks.onOpenFailure?.();
       return null;
@@ -309,7 +263,7 @@ export class CloudSyncClient {
     socket.addEventListener('close', ({ code }) => {
       clearTimeout(timeout);
       if (failed) return;
-      if (opened || code === 4003) callbacks.onClose?.(code);
+      if (opened) callbacks.onClose?.(code);
       else failOpen();
     });
     return socket;

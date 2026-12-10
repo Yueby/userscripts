@@ -1,8 +1,7 @@
 import { computed, readonly, toRefs } from 'vue';
 import {
   CloudSyncClient, CloudSyncManager,
-  type ConnectRoomParams, type CreateAndConnectParams, type InitialSyncStrategy,
-  type InspectInviteParams, type JoinWithInviteParams
+  type ConnectSpaceParams, type CursorPayload, type InitialSyncStrategy
 } from '../modules/sync';
 
 export function useCloudSync() {
@@ -13,30 +12,25 @@ export function useCloudSync() {
     state,
     ...toRefs(state),
     otherOnlinePeers: computed(() => manager.getOtherOnlinePeers()),
-    start: (activeItemId: string | null, activeTab: string) => manager.start(activeItemId, activeTab),
+    visibleRemoteCursors: computed(() => manager.getVisibleRemoteCursors()),
+    start: (activeItemId: string | null, activeTab: string | null) => manager.start(activeItemId, activeTab),
     stop: () => manager.stop(),
-    updateActivity: (activeItemId: string | null, activeTab: string) => manager.updateActivity(activeItemId, activeTab),
+    updateActivity: (activeItemId: string | null, activeTab: string | null) => manager.updateActivity(activeItemId, activeTab),
     checkHealth: (serverUrl: string) => CloudSyncClient.checkHealth(serverUrl),
-    inspectRoom: (params: ConnectRoomParams) => manager.inspectRoom(params),
-    inspectInvite: (params: InspectInviteParams) => manager.inspectInvite(params),
-    joinWithInviteAndConnect: (params: JoinWithInviteParams, strategy: InitialSyncStrategy) =>
-      manager.joinWithInviteAndConnect(params, strategy),
-    createRoomAndConnect: (params: CreateAndConnectParams) => manager.createRoomAndConnect(params),
-    connectWithStrategy: (params: ConnectRoomParams, strategy: InitialSyncStrategy) => manager.connectWithStrategy(params, strategy),
+    inspectSpace: (params: Pick<ConnectSpaceParams, 'serverUrl' | 'password' | 'nickname'>) => manager.inspectSpace(params),
+    connectWithStrategy: (params: ConnectSpaceParams, strategy: InitialSyncStrategy) => manager.connectWithStrategy(params, strategy),
     syncNow: () => manager.syncNow(),
-    getPeersOnItem: (itemId: string) => manager.getPeersOnItem(itemId),
+    getPeersOnItem: (itemId: string | null) => manager.getPeersOnItem(itemId),
     getOtherOnlinePeers: () => manager.getOtherOnlinePeers(),
-    inviteMember: (name: string) => manager.inviteMember(name),
-    listInvites: () => manager.listInvites(),
-    createRoomInvite: (rotate?: boolean) => manager.createRoomInvite(rotate),
-    revokeInvite: (inviteId: string) => manager.revokeInvite(inviteId),
-    revokeMember: (memberId: string) => manager.revokeMember(memberId),
-    renameRoom: (name: string) => manager.renameRoom(name),
+    hasOtherPeerOnSameContext: () => manager.hasOtherPeerOnSameContext(),
+    sendCursor: (payload: Omit<CursorPayload, 'activeItemId' | 'activeTab'>) => manager.sendCursor(payload),
     listRevisions: (key: string) => manager.listRevisions(key),
     getRevision: (key: string, revId: number) => manager.getRevision(key, revId),
     restoreRevision: (key: string, revId: number) => manager.restoreRevision(key, revId),
+    setNickname: (nickname: string) => manager.setNickname(nickname),
     setAutoSync: (enabled: boolean) => manager.setAutoSync(enabled),
-    disconnect: () => manager.disconnect(),
-    getCurrentOwnerInviteCode: () => manager.getCurrentOwnerInviteCode()
+    setShowCursors: (enabled: boolean) => manager.setShowCursors(enabled),
+    resetDatabase: (confirmPassword: string) => manager.resetDatabase(confirmPassword),
+    disconnect: () => manager.disconnect()
   };
 }

@@ -313,7 +313,8 @@ const handleContextmenu = (event: MouseEvent, node: Node) => {
       @drop="handleDrop"
     >
       <!-- 节点整体容器（上下层一体） -->
-      <div 
+      <div
+        :data-node-id="node.id"
         :class="[
           'node-item', 
           { 

@@ -1,5 +1,8 @@
 <template>
-  <section :class="['section-header-container', { 'no-header': !hasHeader, 'no-border': noBorder, 'is-collapsed': collapsible && isCollapsed }]">
+  <section
+    :data-section-id="sectionId || undefined"
+    :class="['section-header-container', { 'no-header': !hasHeader, 'no-border': noBorder, 'is-collapsed': collapsible && isCollapsed }]"
+  >
     <div v-if="hasHeader" class="section-header" :class="{ 'is-clickable': collapsible }" @click="toggleCollapse">
       <div class="section-header-title">
         <span v-if="collapsible" class="collapse-icon" :class="{ 'is-collapsed': isCollapsed }">

@@ -3,36 +3,41 @@ import { reactive } from 'vue';
 import type { GlobalTemplateConfig, ItemData, NodeTree, SingleItemConfig, TagData } from '../../config-types';
 import { ConfigStorage } from '../ConfigStorage';
 import { mergeItemConfig, mergeNodeTree, mergeTemplates } from '../configMerge';
-import { CloudSyncClient, CloudSyncError, invalidTokenMessage } from './CloudSyncClient';
+import { CloudSyncClient, CloudSyncError } from './CloudSyncClient';
 import {
-  encodeInviteCode, isItemRecordKey, normalizeServerUrl, sharedRecordKeys,
-  type CloudBaseStore, type ConnectRoomParams, type CreateAndConnectParams, type CreateRoomInviteResult,
-  type InitialSyncStrategy, type InspectInviteParams, type InvitePreviewResult, type JoinWithInviteParams,
-  type PresencePeer, type RecordMeta, type RemoteRecord, type RoomInspectResult, type RoomInviteInfo,
-  type RoomSummary, type SyncConfig, type SyncMember, type SyncState,
-  type WsClientMessage, type WsServerEvent
+  isItemRecordKey, sharedRecordKeys,
+  type CloudBaseStore, type ConnectSpaceParams, type CursorPayload, type DeviceIdentity, type InitialSyncStrategy,
+  type PeerCursorEvent, type PresencePeer, type RecordMeta, type RemoteCursorState, type RemoteRecord,
+  type SpaceInspectResult, type SpaceSummary, type SyncConfig, type SyncState, type WsClientMessage, type WsServerEvent
 } from './types';
 
-const configKey = 'booth-enhancer-cloud-sync-v1';
-const cloudBaseKey = 'booth-enhancer-cloud-base-v1';
+const deviceIdKey = 'booth-enhancer-cloud-device-id-v1';
+const configKey = 'booth-enhancer-cloud-sync-v2';
+const cloudBaseKey = 'booth-enhancer-cloud-base-v2';
 const autoPushDelay = 1200;
 const httpPollInterval = 8000;
 const heartbeatInterval = 20_000;
+const cursorExpiryInterval = 2000;
+const cursorLifetime = 6500;
 const maxWriteAttempts = 3;
+const invalidPasswordMessage = '访问密码错误';
 
 type LocalRecord = NonNullable<ReturnType<ConfigStorage['getSyncableRecord']>>;
 type Timer = ReturnType<typeof setTimeout>;
+type Activity = Pick<PresencePeer, 'activeItemId' | 'activeTab'>;
+type OutgoingCursor = Omit<CursorPayload, keyof Activity>;
+type DatabaseReset = NonNullable<SyncState['lastDbReset']>;
 
 interface Session {
   config: SyncConfig;
   client: CloudSyncClient;
   base: CloudBaseStore;
-  revoked: boolean;
+  authFailed: boolean;
+  resetAt: number | null;
 }
 
 interface StoredBase {
   serverUrl: string;
-  roomId: string;
   records: CloudBaseStore;
 }
 
@@ -62,35 +67,45 @@ function mergePayload(key: string, base: LocalRecord | undefined, local: LocalRe
     : mergeNodeTree(base as NodeTree<ItemData> | undefined, local as NodeTree<ItemData>, remote as NodeTree<ItemData>);
 }
 
-function sameRoom(a: Pick<SyncConfig, 'serverUrl' | 'roomId'>, b: Pick<SyncConfig, 'serverUrl' | 'roomId'>): boolean {
-  return a.serverUrl === b.serverUrl && a.roomId === b.roomId;
+function getDeviceId(): string {
+  const stored = GM_getValue(deviceIdKey, '');
+  if (typeof stored === 'string' && /^[A-Za-z0-9_-]{4,64}$/.test(stored)) return stored;
+  const deviceId = crypto.randomUUID();
+  GM_setValue(deviceIdKey, deviceId);
+  return deviceId;
+}
+
+function displayName(nickname: string, ipMasked: string): string {
+  return Array.from(nickname).slice(0, 40).join('') || ipMasked;
 }
 
 export class CloudSyncManager {
   private static instance: CloudSyncManager | undefined;
+  private readonly deviceId = getDeviceId();
 
   readonly state = reactive<SyncState>({
     configured: false,
     config: null,
+    deviceId: this.deviceId,
     status: 'disconnected',
     transport: 'none',
     error: null,
     lastSyncAt: null,
     syncingKeys: [],
     me: null,
-    members: [],
     presence: [],
     remoteRecords: [],
-    lastRemoteUpdate: null
+    remoteCursors: Object.create(null),
+    lastRemoteUpdate: null,
+    lastDbReset: null
   });
 
   private readonly storage = ConfigStorage.getInstance();
-  private readonly clientId = crypto.randomUUID();
+  private readonly tabId = crypto.randomUUID();
   private session: Session | null = null;
   private generation = 0;
   private started = false;
-  private activeItemId: string | null = null;
-  private activeTab: string | null = null;
+  private readonly activity = reactive<Activity>({ activeItemId: null, activeTab: null });
   private unsubscribeSave: (() => void) | null = null;
   private operation: Promise<unknown> = Promise.resolve();
   private syncJob: Promise<void> | null = null;
@@ -103,6 +118,8 @@ export class CloudSyncManager {
   private socketDrops = 0;
   private httpPolling = false;
   private httpPollPending = false;
+  private cursorVisible = false;
+  private cursorTimer: Timer | undefined;
 
   private constructor() {
     this.loadConfig();
@@ -117,10 +134,15 @@ export class CloudSyncManager {
 
   private loadConfig(): void {
     const config = readStored<SyncConfig>(configKey);
-    if (this.session && config && sameRoom(this.session.config, config) && this.session.config.token === config.token) {
-      const autoSyncEnabled = config.autoSync && !this.session.config.autoSync;
-      this.session.config = config;
+    if (config) config.deviceId = this.deviceId;
+    const { session } = this;
+    if (session && config && session.config.serverUrl === config.serverUrl && session.config.password === config.password) {
+      const previous = session.config;
+      if (previous.showCursors && !config.showCursors) this.disableCursors();
+      session.config = config;
       this.state.config = config;
+      const nicknameChanged = previous.nickname !== config.nickname;
+      if (nicknameChanged) this.updateNickname(session);
       if (!config.enabled) {
         this.stopTransport();
         this.clearPushTimer();
@@ -128,33 +150,33 @@ export class CloudSyncManager {
       } else if (this.started && this.state.transport === 'none' && this.state.status === 'disconnected') {
         this.startTransport();
       }
-      if (autoSyncEnabled) this.schedulePush();
+      if (config.autoSync && !previous.autoSync) this.schedulePush();
+      if (!config.autoSync) this.clearPushTimer();
       return;
     }
     this.generation++;
-    let session: Session | null = null;
-    if (config?.serverUrl && config.roomId && config.token) {
+    let nextSession: Session | null = null;
+    if (config?.serverUrl && config.password) {
       try {
-        const client = new CloudSyncClient(config);
-        session = { config, client, base: this.readBase(config), revoked: false };
+        const client = new CloudSyncClient({ ...config, tabId: this.tabId });
+        nextSession = { config, client, base: this.readBase(config), authFailed: false, resetAt: null };
       } catch {
         // A malformed stored connection can be replaced by connecting again.
       }
     }
-    this.setSession(session);
+    this.setSession(nextSession);
   }
 
   private readBase(config: SyncConfig): CloudBaseStore {
     const base = readStored<StoredBase>(cloudBaseKey);
-    return base && sameRoom(base, config) ? base.records ?? {} : {};
+    return base?.serverUrl === config.serverUrl ? base.records ?? {} : {};
   }
 
   private writeBase(config: SyncConfig, records: CloudBaseStore): void {
-    const { serverUrl, roomId } = config;
-    GM_setValue(cloudBaseKey, JSON.stringify({ serverUrl, roomId, records }));
+    GM_setValue(cloudBaseKey, JSON.stringify({ serverUrl: config.serverUrl, records }));
   }
 
-  private setSession(session: Session | null, summary?: RoomSummary): void {
+  private setSession(session: Session | null, summary?: SpaceSummary): void {
     this.stopTransport();
     this.clearPushTimer();
     this.syncRequested = false;
@@ -167,15 +189,15 @@ export class CloudSyncManager {
     this.state.lastSyncAt = null;
     this.state.syncingKeys = [];
     this.state.me = null;
-    this.state.members = [];
     this.state.presence = [];
     this.state.remoteRecords = [];
     this.state.lastRemoteUpdate = null;
+    this.state.lastDbReset = null;
     if (session && summary) this.applySummary(session, summary);
     if (this.started) this.startTransport();
   }
 
-  private commitConnection(session: Session, summary: RoomSummary): void {
+  private commitConnection(session: Session, summary: SpaceSummary): void {
     this.writeBase(session.config, session.base);
     this.writeConfig(session.config);
     this.generation++;
@@ -188,21 +210,6 @@ export class CloudSyncManager {
     GM_setValue(configKey, JSON.stringify(config));
   }
 
-  private createSession(client: CloudSyncClient, room: RoomSummary['room'], me: SyncMember, token: string, autoSync: boolean): Session {
-    const config: SyncConfig = {
-      enabled: true,
-      autoSync,
-      serverUrl: client.serverUrl,
-      roomId: room.roomId,
-      roomName: room.roomName,
-      token,
-      memberId: me.memberId,
-      memberName: me.name,
-      role: me.role,
-      color: me.color
-    };
-    return { config, client, base: {}, revoked: false };
-  }
 
   private enqueue<T>(work: () => Promise<T>): Promise<T> {
     const result = this.operation.then(work);
@@ -215,31 +222,32 @@ export class CloudSyncManager {
   }
 
   private requireSession(): Session {
-    if (this.session?.revoked) throw new CloudSyncError(401, invalidTokenMessage);
-    if (!this.session?.config.enabled) throw new Error('请先连接云同步房间。');
+    if (this.session?.authFailed) throw new CloudSyncError(401, invalidPasswordMessage);
+    if (!this.session?.config.enabled) throw new Error('请先连接云同步服务器。');
     return this.session;
   }
 
-  private ensureSession(session: Session): void {
+  private ensureSession(session: Session, resetAt = session.resetAt): void {
     if (session !== this.session) throw new Error('同步连接已更改，请重试。');
     this.requireSession();
+    if (resetAt !== session.resetAt) throw new Error('云端数据库已重置，请重试。');
   }
 
   private reportError(session: Session, error: unknown): void {
     if (session !== this.session) return;
     if (error instanceof CloudSyncError && error.status === 401) {
-      session.revoked = true;
+      session.authFailed = true;
       this.stopTransport();
       this.clearPushTimer();
       this.state.presence = [];
-      this.state.error = invalidTokenMessage;
-    } else if (!session.revoked) {
+      this.state.error = invalidPasswordMessage;
+    } else if (!session.authFailed) {
       this.state.error = error instanceof Error ? error.message : '云同步失败，请重试。';
     }
     this.state.status = 'error';
   }
 
-  start(activeItemId: string | null, activeTab: string): void {
+  start(activeItemId: string | null, activeTab: string | null): void {
     this.updateActivity(activeItemId, activeTab);
     this.activate();
   }
@@ -268,17 +276,20 @@ export class CloudSyncManager {
     if (this.state.status !== 'error') this.state.status = 'disconnected';
   }
 
-  updateActivity(activeItemId: string | null, activeTab: string): void {
-    if (this.activeItemId === activeItemId && this.activeTab === activeTab) return;
-    this.activeItemId = activeItemId;
-    this.activeTab = activeTab;
+  updateActivity(activeItemId: string | null, activeTab: string | null): void {
+    if (this.activity.activeItemId === activeItemId && this.activity.activeTab === activeTab) return;
+    if (this.cursorVisible) this.sendCursor({ visible: false });
+    this.activity.activeItemId = activeItemId;
+    this.activity.activeTab = activeTab;
+    for (const cursor of Object.values(this.state.remoteCursors)) {
+      if (!this.isSameContext(cursor)) this.removeCursor(cursor.deviceId);
+    }
     if (this.state.transport === 'ws') this.sendActivity();
     if (this.session && this.state.transport === 'http') this.scheduleHttpPoll(this.session, 0);
   }
 
-  async inspectRoom(params: ConnectRoomParams): Promise<RoomInspectResult> {
-    const { serverUrl, roomId, token } = params;
-    const summary = await CloudSyncClient.getSummaryFor(serverUrl, roomId, token);
+  async inspectSpace(params: Pick<ConnectSpaceParams, 'serverUrl' | 'password' | 'nickname'>): Promise<SpaceInspectResult> {
+    const summary = await CloudSyncClient.getSummaryFor({ ...params, deviceId: this.deviceId, tabId: this.tabId });
     const keys = new Set(summary.records.map(record => record.key));
     return {
       summary,
@@ -293,68 +304,39 @@ export class CloudSyncManager {
     };
   }
 
-  async inspectInvite({ serverUrl, roomId, inviteToken }: InspectInviteParams): Promise<InvitePreviewResult> {
-    const preview = await CloudSyncClient.previewInvite(serverUrl, roomId, inviteToken);
-    return { ...preview, localStats: this.storage.getLocalDataStats() };
-  }
 
-  async joinWithInviteAndConnect(params: JoinWithInviteParams, strategy: InitialSyncStrategy): Promise<void> {
-    const generation = this.generation;
-    const { serverUrl, roomId, inviteToken, memberName, autoSync } = params;
-    const { token } = await CloudSyncClient.joinWithInvite(serverUrl, roomId, inviteToken, memberName);
-    this.ensureGeneration(generation);
-    await this.connectWithStrategy({ serverUrl, roomId, token, autoSync }, strategy);
-  }
-
-  createRoomAndConnect(params: CreateAndConnectParams): Promise<{ inviteCode: string; ownerCode: string }> {
+  connectWithStrategy(params: ConnectSpaceParams, strategy: InitialSyncStrategy): Promise<void> {
     const generation = this.generation;
     return this.enqueue(async () => {
-      this.ensureGeneration(generation);
-      const serverUrl = normalizeServerUrl(params.serverUrl);
-      const result = await CloudSyncClient.createRoom(serverUrl, params);
-      this.ensureGeneration(generation);
-      const client = new CloudSyncClient({ serverUrl, roomId: result.roomId, token: result.token });
-      const room = { roomId: result.roomId, roomName: result.roomName, createdAt: result.member.createdAt };
-      const summary: RoomSummary = { room, me: result.member, members: [result.member], records: [], presence: [] };
-      const session = this.createSession(client, room, result.member, result.token, params.autoSync ?? true);
-      this.storage.flushNow();
-      const keys = this.storage.listSyncableKeys().filter(key => this.storage.hasSyncableData(key));
-      if (params.pushLocal === false) {
-        for (const key of keys) {
-          session.base[key] = { version: 0, snapshot: JSON.stringify(this.storage.getSyncableRecord(key)) };
-        }
-      }
-      this.commitConnection(session, summary);
-      if (params.pushLocal !== false) {
-        try {
-          for (const key of keys) await this.pushRecord(session, key, () => this.ensureSession(session));
-        } catch (error) {
-          this.reportError(session, error);
-        }
-      }
-      this.ensureSession(session);
-      return { inviteCode: result.inviteCode, ownerCode: result.ownerCode };
-    });
-  }
-
-  connectWithStrategy(params: ConnectRoomParams, strategy: InitialSyncStrategy): Promise<void> {
-    const generation = this.generation;
-    return this.enqueue(async () => {
-      const check = () => this.ensureGeneration(generation);
+      const client = new CloudSyncClient({ ...params, deviceId: this.deviceId, tabId: this.tabId });
+      const previous = this.session?.config.serverUrl === client.serverUrl ? this.session : null;
+      const resetAt = previous?.resetAt;
+      const check = () => {
+        this.ensureGeneration(generation);
+        if (previous && previous.resetAt !== resetAt) throw new Error('云端数据库已重置，请重试。');
+      };
       check();
-      const client = new CloudSyncClient(params);
       const summary = await client.getSummary();
       const incoming = await client.getRecords();
       check();
-      const session = this.createSession(client, summary.room, summary.me, params.token, params.autoSync ?? true);
+      const config: SyncConfig = {
+        enabled: true,
+        serverUrl: client.serverUrl,
+        password: params.password,
+        nickname: params.nickname?.trim() ?? '',
+        deviceId: this.deviceId,
+        autoSync: params.autoSync ?? true,
+        showCursors: params.showCursors ?? true
+      };
+      const session: Session = { config, client, base: {}, authFailed: false, resetAt: null };
       const remote = new Map(incoming.map(record => [record.key, record]));
       const payloads = new Map(incoming.map(record => [
         record.key, this.storage.normalizeCloudRecord(record.key, record.payload)
       ]));
       if (strategy !== 'push') this.storage.backupBeforeCloudSync();
       else this.storage.flushNow();
-      // A failed switch must never upload partially applied data to the previous room.
-      if (this.session?.config.enabled && !sameRoom(this.session.config, session.config)) {
+      // A failed switch must never upload partially applied data to the previous server.
+      if (this.session?.config.enabled && this.session.config.serverUrl !== config.serverUrl) {
         this.updateConfig(this.session, { enabled: false });
         this.stopTransport();
         this.clearPushTimer();
@@ -409,11 +391,12 @@ export class CloudSyncManager {
           const forcePush = this.manualSyncRequested;
           this.manualSyncRequested = false;
           const session = this.session;
-          if (!session?.config.enabled || session.revoked) return;
+          if (!session?.config.enabled || session.authFailed) return;
+          const resetAt = session.resetAt;
           try {
-            await this.syncSession(session, forcePush);
+            await this.syncSession(session, forcePush, resetAt);
           } catch (error) {
-            if (session !== this.session || !session.config.enabled) continue;
+            if (session !== this.session || !session.config.enabled || resetAt !== session.resetAt) continue;
             this.reportError(session, error);
             throw error;
           } finally {
@@ -427,12 +410,12 @@ export class CloudSyncManager {
     return this.syncJob;
   }
 
-  private async syncSession(session: Session, forcePush: boolean): Promise<void> {
+  private async syncSession(session: Session, forcePush: boolean, resetAt: number | null): Promise<void> {
     this.state.status = 'syncing';
     session.base = this.readBase(session.config);
     this.storage.flushNow();
     const summary = await session.client.getSummary();
-    this.ensureSession(session);
+    this.ensureSession(session, resetAt);
     this.applySummary(session, summary);
     const metadata = new Map(summary.records.map(record => [record.key, record]));
     const changed = summary.records.filter(record => {
@@ -442,7 +425,7 @@ export class CloudSyncManager {
     const removed = Object.keys(session.base).filter(key => session.base[key].version > 0 && !metadata.has(key));
     this.state.syncingKeys = [...changed, ...removed];
     const incoming = new Map((await session.client.getRecords(changed)).map(record => [record.key, record]));
-    this.ensureSession(session);
+    this.ensureSession(session, resetAt);
     // Another tab may have applied a newer snapshot while these requests were in flight.
     if (!same(session.base, this.readBase(session.config))) {
       this.syncRequested = true;
@@ -462,10 +445,10 @@ export class CloudSyncManager {
         if (!forcePush && (!this.started || !session.config.autoSync)) break;
         if (!this.isDirty(session, key)) continue;
         this.state.syncingKeys = [key];
-        await this.pushRecord(session, key, () => this.ensureSession(session));
+        await this.pushRecord(session, key, () => this.ensureSession(session, resetAt));
       }
     }
-    this.ensureSession(session);
+    this.ensureSession(session, resetAt);
     this.state.error = null;
     this.state.lastSyncAt = Date.now();
     this.state.status = this.started || this.state.transport !== 'none' ? 'connected' : 'disconnected';
@@ -541,28 +524,28 @@ export class CloudSyncManager {
     throw new CloudSyncError(409, `云端记录 ${key} 多次更新，请稍后重试。`);
   }
 
-  private applySummary(session: Session, summary: RoomSummary): void {
-    this.state.me = summary.me;
-    this.state.members = summary.members;
+  private applyIdentity(session: Session, me: DeviceIdentity): void {
+    this.state.me = { ...me, name: displayName(session.config.nickname, me.ipMasked) };
+  }
+
+  private applySummary(session: Session, summary: SpaceSummary): void {
+    this.applyIdentity(session, summary.me);
     this.state.presence = summary.presence;
     this.state.remoteRecords = summary.records;
-    if (session.config.roomName !== summary.room.roomName) {
-      this.updateConfig(session, { roomName: summary.room.roomName });
-    }
   }
 
   private updateMetadata(key: string, record?: RecordMeta): void {
     const records = this.state.remoteRecords.filter(entry => entry.key !== key);
     if (record) {
-      const { version, updatedBy, updatedByName, updatedAt, size } = record;
-      records.push({ key, version, updatedBy, updatedByName, updatedAt, size });
+      const { version, updatedByDevice, updatedByName, updatedByIp, updatedAt, size } = record;
+      records.push({ key, version, updatedByDevice, updatedByName, updatedByIp, updatedAt, size });
     }
     this.state.remoteRecords = records.sort((a, b) => a.key.localeCompare(b.key));
   }
 
   private schedulePush(): void {
     const { session } = this;
-    if (!this.started || !session?.config.enabled || session.revoked || !session.config.autoSync) return;
+    if (!this.started || !session?.config.enabled || session.authFailed || !session.config.autoSync) return;
     this.clearPushTimer();
     this.pushTimer = setTimeout(() => {
       this.pushTimer = undefined;
@@ -581,12 +564,15 @@ export class CloudSyncManager {
 
   private startTransport(): void {
     const { session } = this;
-    if (!session?.config.enabled || session.revoked) return;
+    if (!session?.config.enabled || session.authFailed) return;
     this.socketDrops = 0;
     this.openSocket(session);
   }
 
   private stopTransport(): void {
+    if (this.cursorVisible) this.sendCursor({ visible: false });
+    this.cursorVisible = false;
+    this.clearCursors();
     this.transportGeneration++;
     clearTimeout(this.transportTimer);
     this.transportTimer = undefined;
@@ -602,7 +588,7 @@ export class CloudSyncManager {
     const generation = ++this.transportGeneration;
     const current = () => generation === this.transportGeneration && session === this.session;
     if (this.state.status !== 'syncing') this.state.status = 'connecting';
-    const socket = session.client.openWebSocket(this.clientId, {
+    const socket = session.client.openWebSocket({
       onOpen: connection => {
         if (!current()) return;
         this.socket = connection;
@@ -618,11 +604,9 @@ export class CloudSyncManager {
       onMessage: event => {
         if (current()) this.onSocketMessage(session, event);
       },
-      onClose: code => {
+      onClose: () => {
         if (!current()) return;
-        if (code === 4003) {
-          this.reportError(session, new CloudSyncError(401, invalidTokenMessage));
-        } else if (++this.socketDrops >= 2) {
+        if (++this.socketDrops >= 2) {
           this.startHttp(session);
         } else {
           this.stopTransport();
@@ -640,6 +624,7 @@ export class CloudSyncManager {
   private onSocketMessage(session: Session, event: WsServerEvent): void {
     switch (event.type) {
       case 'welcome':
+        this.applyIdentity(session, event.me);
         this.state.remoteRecords = event.records;
         this.state.presence = event.presence;
         this.backgroundSync();
@@ -649,12 +634,20 @@ export class CloudSyncManager {
         break;
       case 'record_updated':
       case 'record_deleted':
-        if (event.updatedBy !== session.config.memberId) {
+        if (event.updatedByDevice !== this.deviceId) {
           this.state.lastRemoteUpdate = {
-            key: event.key, updatedByName: event.updatedByName, updatedAt: event.updatedAt
+            key: event.key, updatedByName: event.updatedByName, updatedByIp: event.updatedByIp, updatedAt: event.updatedAt
           };
         }
         this.backgroundSync();
+        break;
+      case 'db_reset': {
+        const { byName, byIp, at } = event;
+        this.applyDatabaseReset(session, { byName, byIp, at });
+        break;
+      }
+      case 'cursor':
+        this.receiveCursor(event);
         break;
       case 'pong':
         this.socketDrops = 0;
@@ -662,17 +655,87 @@ export class CloudSyncManager {
     }
   }
 
-  private sendSocket(message: WsClientMessage): void {
-    if (this.socket?.readyState !== WebSocket.OPEN) return;
+  private sendSocket(message: WsClientMessage): boolean {
+    const socket = this.socket;
+    if (!socket || socket.readyState !== WebSocket.OPEN) return false;
     try {
-      this.socket.send(JSON.stringify(message));
+      socket.send(JSON.stringify(message));
+      return true;
     } catch {
-      this.socket.close();
+      socket.close();
+      return false;
     }
   }
 
   private sendActivity(): void {
-    this.sendSocket({ type: 'presence', activeItemId: this.activeItemId, activeTab: this.activeTab });
+    this.sendSocket({ type: 'presence', ...this.activity, name: this.session?.config.nickname });
+  }
+
+  private isSameContext({ activeItemId, activeTab }: Activity): boolean {
+    return activeTab === this.activity.activeTab
+      && (activeTab !== 'edit' || activeItemId === this.activity.activeItemId);
+  }
+
+  hasOtherPeerOnSameContext(): boolean {
+    return this.state.presence.some(peer => peer.deviceId !== this.deviceId && this.isSameContext(peer));
+  }
+
+  getVisibleRemoteCursors(): RemoteCursorState[] {
+    return Object.values(this.state.remoteCursors).filter(cursor => this.isSameContext(cursor));
+  }
+
+  sendCursor(payload: OutgoingCursor): void {
+    if (this.session?.config.showCursors === false || (payload.visible && !this.hasOtherPeerOnSameContext())) return;
+    if (this.sendSocket({ type: 'cursor', ...payload, ...this.activity, ts: Date.now() })) {
+      this.cursorVisible = payload.visible;
+    }
+  }
+
+  private receiveCursor(event: PeerCursorEvent): void {
+    if (event.deviceId === this.deviceId || this.session?.config.showCursors === false) return;
+    if (!event.visible) {
+      this.removeCursor(event.deviceId);
+      return;
+    }
+    const previous = this.state.remoteCursors[event.deviceId];
+    this.state.remoteCursors[event.deviceId] = {
+      ...event,
+      receivedAt: Date.now(),
+      clickSeq: (previous?.clickSeq ?? 0) + (event.interaction === 'click' ? 1 : 0)
+    };
+    this.scheduleCursorExpiry();
+  }
+
+  private scheduleCursorExpiry(): void {
+    if (this.cursorTimer !== undefined || !Object.keys(this.state.remoteCursors).length) return;
+    this.cursorTimer = setTimeout(() => {
+      this.cursorTimer = undefined;
+      const cutoff = Date.now() - cursorLifetime;
+      for (const cursor of Object.values(this.state.remoteCursors)) {
+        if (cursor.receivedAt < cutoff) this.removeCursor(cursor.deviceId);
+      }
+      this.scheduleCursorExpiry();
+    }, cursorExpiryInterval);
+  }
+
+  private removeCursor(deviceId: string): void {
+    delete this.state.remoteCursors[deviceId];
+    if (!Object.keys(this.state.remoteCursors).length) {
+      clearTimeout(this.cursorTimer);
+      this.cursorTimer = undefined;
+    }
+  }
+
+  private clearCursors(): void {
+    clearTimeout(this.cursorTimer);
+    this.cursorTimer = undefined;
+    this.state.remoteCursors = Object.create(null);
+  }
+
+  private disableCursors(): void {
+    this.sendCursor({ visible: false });
+    this.cursorVisible = false;
+    this.clearCursors();
   }
 
   private startHttp(session: Session): void {
@@ -696,17 +759,20 @@ export class CloudSyncManager {
   private async pollHttp(session: Session, generation: number): Promise<void> {
     if (generation !== this.transportGeneration || document.hidden) return;
     this.httpPolling = true;
+    const resetAt = session.resetAt;
     try {
-      const { presence, records } = await session.client.sendHttpPresence(this.clientId, this.activeItemId, this.activeTab);
-      if (generation !== this.transportGeneration || document.hidden) return;
+      const { activeItemId, activeTab } = this.activity;
+      const { me, presence, records } = await session.client.sendHttpPresence(activeItemId, activeTab, session.config.nickname);
+      if (generation !== this.transportGeneration || resetAt !== session.resetAt || document.hidden) return;
+      this.applyIdentity(session, me);
       this.state.presence = presence;
       const previous = new Map(this.state.remoteRecords.map(record => [record.key, record]));
-      const updated = records.find(record => record.updatedBy !== session.config.memberId && (
+      const updated = records.find(record => record.updatedByDevice !== this.deviceId && (
         record.version !== previous.get(record.key)?.version || record.updatedAt !== previous.get(record.key)?.updatedAt
       ));
       if (updated) {
-        const { key, updatedByName, updatedAt } = updated;
-        this.state.lastRemoteUpdate = { key, updatedByName, updatedAt };
+        const { key, updatedByName, updatedByIp, updatedAt } = updated;
+        this.state.lastRemoteUpdate = { key, updatedByName, updatedByIp, updatedAt };
       }
       await this.requestSync();
     } catch (error) {
@@ -723,7 +789,7 @@ export class CloudSyncManager {
 
   private onVisibilityChange = (): void => {
     const { session } = this;
-    if (!session?.config.enabled || session.revoked) return;
+    if (!session?.config.enabled || session.authFailed) return;
     if (this.state.transport === 'http') {
       this.scheduleHttpPoll(session, 0);
     } else if (!document.hidden) {
@@ -733,11 +799,10 @@ export class CloudSyncManager {
   };
 
   getOtherOnlinePeers(): PresencePeer[] {
-    const memberId = this.state.config?.memberId;
-    return this.state.presence.filter(peer => peer.memberId !== memberId);
+    return this.state.presence.filter(peer => peer.deviceId !== this.deviceId);
   }
 
-  getPeersOnItem(itemId: string): PresencePeer[] {
+  getPeersOnItem(itemId: string | null): PresencePeer[] {
     return this.getOtherOnlinePeers().filter(peer => peer.activeItemId === itemId);
   }
 
@@ -753,45 +818,6 @@ export class CloudSyncManager {
     }
   }
 
-  inviteMember(name: string) {
-    return this.useClient(async session => {
-      const result = await session.client.inviteMember(name);
-      this.ensureSession(session);
-      this.state.members = [...this.state.members.filter(member => member.memberId !== result.member.memberId), result.member];
-      return result;
-    });
-  }
-
-  listInvites(): Promise<RoomInviteInfo[]> {
-    return this.useClient(session => session.client.listInvites());
-  }
-
-  createRoomInvite(rotate?: boolean): Promise<CreateRoomInviteResult> {
-    return this.useClient(session => session.client.createRoomInvite(rotate));
-  }
-
-  revokeInvite(inviteId: string): Promise<void> {
-    return this.useClient(session => session.client.revokeInvite(inviteId));
-  }
-
-  revokeMember(memberId: string): Promise<void> {
-    return this.useClient(async session => {
-      await session.client.revokeMember(memberId);
-      this.ensureSession(session);
-      this.state.members = this.state.members.map(member => member.memberId === memberId ? { ...member, revoked: true } : member);
-      this.state.presence = this.state.presence.filter(peer => peer.memberId !== memberId);
-    });
-  }
-
-  renameRoom(name: string): Promise<RoomSummary['room']> {
-    return this.useClient(session => this.enqueue(async () => {
-      this.ensureSession(session);
-      const room = await session.client.renameRoom(name);
-      this.ensureSession(session);
-      this.updateConfig(session, { roomName: room.roomName });
-      return room;
-    }));
-  }
 
   listRevisions(key: string) {
     return this.useClient(session => session.client.listRevisions(key));
@@ -804,10 +830,11 @@ export class CloudSyncManager {
   restoreRevision(key: string, revId: number): Promise<RemoteRecord> {
     return this.useClient(session => this.enqueue(async () => {
       this.ensureSession(session);
+      const resetAt = session.resetAt;
       this.storage.flushNow();
       const before = JSON.stringify(this.storage.getSyncableRecord(key));
       const record = await session.client.restoreRevision(key, revId);
-      this.ensureSession(session);
+      this.ensureSession(session, resetAt);
       this.storage.flushNow();
       const local = this.storage.getSyncableRecord(key);
       const remote = this.storage.normalizeCloudRecord(key, record.payload);
@@ -830,6 +857,21 @@ export class CloudSyncManager {
     this.state.config = config;
   }
 
+  private updateNickname(session: Session): void {
+    session.client.setNickname(session.config.nickname);
+    if (this.state.me) this.applyIdentity(session, this.state.me);
+    if (this.state.transport === 'ws') this.sendActivity();
+    if (this.state.transport === 'http') this.scheduleHttpPoll(session, 0);
+  }
+
+  setNickname(nickname: string): void {
+    const { session } = this;
+    const trimmed = nickname.trim();
+    if (!session || session.config.nickname === trimmed) return;
+    this.updateConfig(session, { nickname: trimmed });
+    this.updateNickname(session);
+  }
+
   setAutoSync(enabled: boolean): void {
     const { session } = this;
     if (!session || session.config.autoSync === enabled) return;
@@ -838,17 +880,49 @@ export class CloudSyncManager {
     else this.clearPushTimer();
   }
 
+  setShowCursors(enabled: boolean): void {
+    const { session } = this;
+    if (!session || session.config.showCursors === enabled) return;
+    if (!enabled) this.disableCursors();
+    this.updateConfig(session, { showCursors: enabled });
+  }
+
+  private applyDatabaseReset(session: Session, reset: DatabaseReset, local = false): void {
+    if (session.resetAt !== null && reset.at < session.resetAt) return;
+    if (reset.at === session.resetAt) {
+      // The socket broadcast can arrive before the initiating HTTP response.
+      if (local && !Object.keys(this.readBase(session.config)).length) GM_deleteValue(cloudBaseKey);
+      return;
+    }
+    session.resetAt = reset.at;
+    session.base = {};
+    if (local) GM_deleteValue(cloudBaseKey);
+    else this.writeBase(session.config, session.base);
+    this.clearPushTimer();
+    this.syncRequested = this.manualSyncRequested;
+    this.state.syncingKeys = [];
+    this.state.remoteRecords = [];
+    this.state.lastRemoteUpdate = null;
+    this.state.lastDbReset = reset;
+    if (this.state.status === 'syncing') {
+      this.state.status = this.state.transport === 'none' ? 'disconnected' : 'connected';
+    }
+  }
+
+  resetDatabase(confirmPassword: string): Promise<void> {
+    return this.useClient(session => this.enqueue(async () => {
+      this.ensureSession(session);
+      const { resetAt } = await session.client.resetDatabase(confirmPassword);
+      this.ensureSession(session);
+      const byIp = this.state.me?.ipMasked ?? '未知 IP';
+      this.applyDatabaseReset(session, { byName: displayName(session.config.nickname, byIp), byIp, at: resetAt }, true);
+    }));
+  }
+
   disconnect(): void {
     this.generation++;
     GM_deleteValue(configKey);
     GM_deleteValue(cloudBaseKey);
     this.setSession(null);
-  }
-
-  getCurrentOwnerInviteCode(): string | null {
-    const config = this.session?.config;
-    if (!config?.enabled || config.role !== 'owner' || this.session?.revoked) return null;
-    const { serverUrl, roomId, roomName, token, memberName } = config;
-    return encodeInviteCode({ v: 1, kind: 'member', serverUrl, roomId, roomName, token, memberName });
   }
 }

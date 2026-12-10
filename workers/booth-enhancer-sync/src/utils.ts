@@ -1,64 +1,72 @@
-const invitePrefix = 'be-sync://v1/';
-const memberColors = [
+import type { DeviceIdentity, Env } from './types';
+
+const deviceIdPattern = /^[A-Za-z0-9_-]{4,64}$/;
+const deviceColors = [
   '#2563eb', '#c2410c', '#15803d', '#7e22ce', '#be185d',
   '#0f766e', '#a16207', '#4338ca', '#b91c1c', '#0369a1',
 ];
 
-export interface RoomInvitePayload {
-  v: 1;
-  kind: 'invite';
-  serverUrl: string;
-  roomId: string;
-  roomName: string;
-  inviteToken: string;
+export function getServerPassword(env: Env): string | null {
+  return (env.SYNC_PASSWORD || env.ADMIN_SECRET || '').trim() || null;
 }
 
-export interface MemberBackupPayload {
-  v: 1;
-  kind?: 'member';
-  serverUrl: string;
-  roomId: string;
-  roomName: string;
-  token: string;
-  memberName: string;
-}
-
-export type InvitePayload = RoomInvitePayload | MemberBackupPayload;
-
-function base64Url(bytes: Uint8Array): string {
-  let binary = '';
-  for (const byte of bytes) binary += String.fromCharCode(byte);
-  return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-}
-
-export async function sha256Hex(input: string): Promise<string> {
-  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(input));
-  return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, '0')).join('');
-}
-
-export function randomToken(byteLength = 32): string {
-  return base64Url(crypto.getRandomValues(new Uint8Array(byteLength)));
-}
-
-export function randomRoomId(): string {
-  const alphabet = 'abcdefghijklmnopqrstuvwxyz0123456789';
-  const bytes = new Uint8Array(16);
-  let id = '';
-  while (id.length < 16) {
-    for (const byte of crypto.getRandomValues(bytes)) {
-      if (byte < 252) id += alphabet[byte % alphabet.length];
-      if (id.length === 16) return id;
-    }
+export async function verifyPassword(candidate: unknown, password: string): Promise<boolean> {
+  if (typeof candidate !== 'string') return false;
+  const encoder = new TextEncoder();
+  const [actual, expected] = await Promise.all([
+    crypto.subtle.digest('SHA-256', encoder.encode(candidate)),
+    crypto.subtle.digest('SHA-256', encoder.encode(password)),
+  ]);
+  const actualBytes = new Uint8Array(actual);
+  const expectedBytes = new Uint8Array(expected);
+  let difference = 0;
+  for (let i = 0; i < expectedBytes.length; i++) {
+    difference |= actualBytes[i] ^ expectedBytes[i];
   }
-  return id;
+  return difference === 0;
 }
 
-export function randomMemberId(): string {
-  return randomToken(12);
+export function maskIp(rawIp: string): string {
+  const ip = rawIp.trim();
+  if (ip === '127.0.0.1' || ip === '::1') return '本地';
+  if (ip.includes(':')) return `${ip.split(':').filter(Boolean).slice(0, 2).join(':')}::*`;
+  const octets = ip.split('.');
+  if (octets.length === 4 && octets.every((octet) => /^\d{1,3}$/.test(octet) && Number(octet) <= 255)) {
+    return `${octets[0]}.${octets[1]}.*.*`;
+  }
+  return '未知 IP';
 }
 
-export function pickMemberColor(index: number): string {
-  return memberColors[index % memberColors.length];
+export function colorForDevice(deviceId: string): string {
+  let hash = 0;
+  for (const char of deviceId) hash = (Math.imul(31, hash) + char.charCodeAt(0)) >>> 0;
+  return deviceColors[hash % deviceColors.length];
+}
+
+function decodeHeader(value: string): string {
+  try {
+    return decodeURIComponent(value);
+  } catch {
+    return value;
+  }
+}
+
+export function displayName(value: string, ipMasked: string): string {
+  return Array.from(value.trim()).slice(0, 40).join('') || ipMasked;
+}
+
+export function getDeviceIdentity(request: Request, query?: URLSearchParams): { me: DeviceIdentity; tabId: string | null } {
+  const { headers } = request;
+  const requestedId = headers.get('X-Device-Id') ?? query?.get('deviceId');
+  const deviceId = requestedId && deviceIdPattern.test(requestedId) ? requestedId : crypto.randomUUID();
+  const ipMasked = decodeHeader(headers.get('X-Client-Ip-Masked') || '未知 IP');
+  const nameHeader = headers.get('X-Device-Name');
+  const nickname = nameHeader === null ? query?.get('name') ?? '' : decodeHeader(nameHeader);
+  const tabId = headers.get('X-Tab-Id') ?? query?.get('tabId');
+  return {
+    me: { deviceId, name: displayName(nickname, ipMasked), ipMasked, color: colorForDevice(deviceId) },
+    tabId: tabId && tabId.length <= 128 ? tabId : null,
+  };
 }
 
 export function isValidRecordKey(key: string): boolean {
@@ -66,49 +74,11 @@ export function isValidRecordKey(key: string): boolean {
     || /^item:[A-Za-z0-9_-]{1,64}$/.test(key);
 }
 
-export function isValidRoomId(id: string): boolean {
-  return /^[A-Za-z0-9_-]{8,64}$/.test(id);
-}
-
-export function encodeInviteCode(data: InvitePayload): string {
-  return invitePrefix + base64Url(new TextEncoder().encode(JSON.stringify(data)));
-}
-
-export function decodeInviteCode(code: string): InvitePayload | null {
-  if (!code.startsWith(invitePrefix)) return null;
-  const encoded = code.slice(invitePrefix.length);
-  if (!/^[A-Za-z0-9_-]+$/.test(encoded)) return null;
-
-  try {
-    const binary = atob(encoded.replace(/-/g, '+').replace(/_/g, '/'));
-    const bytes = Uint8Array.from(binary, (char) => char.charCodeAt(0));
-    const data: Record<string, unknown> | null = JSON.parse(
-      new TextDecoder('utf-8', { fatal: true, ignoreBOM: false }).decode(bytes),
-    );
-    if (!data || data.v !== 1 || typeof data.serverUrl !== 'string'
-      || typeof data.roomId !== 'string' || !isValidRoomId(data.roomId)
-      || typeof data.roomName !== 'string' || !data.roomName.trim()) return null;
-    const url = new URL(data.serverUrl);
-    if (url.protocol !== 'https:' && url.protocol !== 'http:') return null;
-    const { serverUrl, roomId, roomName } = data;
-    if (data.kind === 'invite') {
-      if (typeof data.inviteToken !== 'string' || !data.inviteToken.trim()) return null;
-      return { v: 1, kind: 'invite', serverUrl, roomId, roomName, inviteToken: data.inviteToken };
-    }
-    if ((data.kind !== undefined && data.kind !== 'member')
-      || typeof data.token !== 'string' || !data.token
-      || typeof data.memberName !== 'string' || !data.memberName.trim()) return null;
-    return { v: 1, kind: 'member', serverUrl, roomId, roomName, token: data.token, memberName: data.memberName };
-  } catch {
-    return null;
-  }
-}
-
 export function corsHeaders(): Record<string, string> {
   return {
     'Access-Control-Allow-Origin': '*',
-    'Access-Control-Allow-Headers': 'Authorization, Content-Type, X-Admin-Secret',
-    'Access-Control-Allow-Methods': 'GET, POST, PUT, PATCH, DELETE, OPTIONS',
+    'Access-Control-Allow-Headers': 'Authorization, Content-Type, X-Device-Id, X-Device-Name, X-Tab-Id',
+    'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS',
   };
 }
 
@@ -131,10 +101,4 @@ export async function readJsonObject(request: Request): Promise<Record<string, u
     return null;
   }
   return null;
-}
-
-export function parseName(value: unknown): string | null {
-  if (typeof value !== 'string') return null;
-  const name = value.trim();
-  return name.length > 0 && name.length <= 100 && !/[\u0000-\u001f\u007f]/.test(name) ? name : null;
 }

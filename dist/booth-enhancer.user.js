@@ -2,7 +2,7 @@
 // @name               Booth ItemPage Enhancer
 // @name:zh-CN         Booth 商品页面增强
 // @namespace          yueby.booth
-// @version            0.5.1
+// @version            0.6.0
 // @author             Yueby
 // @description        A userscript for enhancing Booth item page experience
 // @description:zh-CN  增强 Booth 商品页面的功能体验，包括变体序号、标签管理、自动翻译等功能
@@ -27,12 +27,12 @@
 // @grant              GM_xmlhttpRequest
 // ==/UserScript==
 
-(e=>{if(typeof GM_addStyle=="function"){GM_addStyle(e);return}const a=document.createElement("style");a.textContent=e,document.head.append(a)})(` .menu-fade-enter-active[data-v-4d60a255]{transition:opacity .15s ease-out,transform .15s ease-out}.menu-fade-leave-active[data-v-4d60a255]{transition:opacity .1s ease-in,transform .1s ease-in}.menu-fade-enter-from[data-v-4d60a255]{opacity:0;transform:scale(.95) translateY(-4px)}.menu-fade-leave-to[data-v-4d60a255]{opacity:0;transform:scale(.95)}.context-menu[data-v-4d60a255]{position:fixed;background:#fff;border:1px solid #e5e7eb;border-radius:6px;box-shadow:0 4px 12px #00000026;z-index:10000;min-width:140px;overflow:hidden;padding:4px 0;transform-origin:top left}.context-menu.no-transition[data-v-4d60a255]{transition:none!important}.menu-item[data-v-4d60a255]{padding:8px 16px;cursor:pointer;transition:all .15s ease;font-size:12px;color:#374151;display:flex;align-items:center;gap:8px}.menu-item[data-v-4d60a255]:hover{background:#f3f4f6}.menu-item-danger[data-v-4d60a255]{color:#ef4444}.menu-item-danger[data-v-4d60a255]:hover{background:#fef2f2}.menu-item-disabled[data-v-4d60a255]{opacity:.5;cursor:not-allowed;pointer-events:none}.menu-icon[data-v-4d60a255]{display:flex;align-items:center;justify-content:center;color:#6b7280;flex-shrink:0}.menu-item-danger .menu-icon[data-v-4d60a255]{color:#ef4444}.menu-icon[data-v-4d60a255] svg{width:14px;height:14px}.menu-label[data-v-4d60a255]{flex:1}.menu-separator[data-v-4d60a255]{height:1px;background:#e5e7eb;margin:4px 0}.file-selector[data-v-43c71f00]{width:100%}.file-grid[data-v-43c71f00]{display:grid;gap:8px;overflow-y:auto;padding:8px;border:1px solid var(--be-color-border);border-radius:var(--be-radius-sm)}.file-item[data-v-43c71f00]{padding:6px 8px;transition:all .15s ease;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.file-item[data-v-43c71f00]:hover{transform:translateY(-1px)}.file-item.is-selected[data-v-43c71f00]{background-color:#3b82f61a;border-color:#3b82f64d}.icon-btn[data-v-eaa777fd]{width:30px;height:30px;display:inline-flex;align-items:center;justify-content:center;border:1px solid transparent;background:transparent;color:var(--be-color-text-secondary);border-radius:var(--be-radius);cursor:pointer;transition:background var(--be-transition-normal),color var(--be-transition-normal),border-color var(--be-transition-normal),transform var(--be-transition-fast);padding:0}.icon-btn[data-v-eaa777fd] svg{width:16px;height:16px;stroke-width:2}.icon-btn[data-v-eaa777fd]:hover{background:var(--be-color-bg-tertiary);color:var(--be-color-text);border-color:var(--be-color-border);transform:translateY(-1px)}.icon-btn[data-v-eaa777fd]:active{transform:translateY(0)}.icon-btn[data-v-eaa777fd]:focus{outline:none}.icon-btn[data-v-eaa777fd]:focus-visible{box-shadow:0 0 0 3px #3b82f633}.icon-btn.variant-danger[data-v-eaa777fd]:hover{background:#fef2f2;color:var(--be-color-danger);border-color:#fee2e2}.modal-overlay[data-v-06471afb]{position:fixed;top:0;right:0;bottom:0;left:0;background:#0f172a73;display:flex;align-items:center;justify-content:center;z-index:10000;padding:16px;backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}.modal-overlay.modal-in-sidebar[data-v-06471afb]{position:absolute;z-index:2000;padding:12px}.modal-overlay.size-sm .modal-container[data-v-06471afb]{max-width:320px;max-height:70%}.modal-overlay.size-md .modal-container[data-v-06471afb]{max-width:100%;max-height:75%}.modal-overlay.size-lg .modal-container[data-v-06471afb]{max-width:100%;max-height:85%}.modal-overlay.size-full .modal-container[data-v-06471afb]{max-width:100%;max-height:calc(100% - 24px);width:100%}.modal-overlay:not(.modal-in-sidebar).size-sm .modal-container[data-v-06471afb]{max-width:420px}.modal-overlay:not(.modal-in-sidebar).size-md .modal-container[data-v-06471afb]{max-width:560px}.modal-overlay:not(.modal-in-sidebar).size-lg .modal-container[data-v-06471afb]{max-width:720px}.modal-overlay:not(.modal-in-sidebar).size-full .modal-container[data-v-06471afb]{max-width:calc(100vw - 48px);max-height:calc(100vh - 48px)}.modal-container[data-v-06471afb]{background:#fff;border-radius:var(--be-radius-lg);box-shadow:0 20px 40px #0f172a2e,0 4px 10px #0f172a14;width:100%;display:flex;flex-direction:column;overflow:hidden;border:1px solid var(--be-color-border-light)}.modal-header[data-v-06471afb]{padding:12px 16px;border-bottom:1px solid var(--be-color-border);display:flex;align-items:center;justify-content:space-between;flex-shrink:0;background:linear-gradient(180deg,var(--be-color-bg) 0%,var(--be-color-bg-secondary) 100%);gap:8px}.modal-title[data-v-06471afb]{margin:0;font-size:15px;font-weight:600;color:var(--be-color-text);letter-spacing:-.01em;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.modal-header-actions[data-v-06471afb]{display:inline-flex;align-items:center;gap:4px;flex-shrink:0}.modal-header .booth-btn[data-v-06471afb] svg{width:16px;height:16px;stroke-width:2}.modal-close-btn[data-v-06471afb]{width:28px;height:28px;padding:0;display:inline-flex;align-items:center;justify-content:center;background:transparent;border:1px solid transparent;color:var(--be-color-text-secondary);border-radius:var(--be-radius);cursor:pointer;transition:background var(--be-transition-normal),color var(--be-transition-normal),border-color var(--be-transition-normal)}.modal-close-btn[data-v-06471afb] svg{width:16px;height:16px;stroke-width:2}.modal-close-btn[data-v-06471afb]:hover{background:var(--be-color-bg-tertiary);color:var(--be-color-text);border-color:var(--be-color-border)}.modal-close-btn[data-v-06471afb]:focus{outline:none}.modal-close-btn[data-v-06471afb]:focus-visible{box-shadow:0 0 0 3px #3b82f633}.modal-body[data-v-06471afb]{padding:16px;overflow-y:auto;flex:1;min-height:0;color:var(--be-color-text)}.modal-body[data-v-06471afb]::-webkit-scrollbar{width:6px}.modal-body[data-v-06471afb]::-webkit-scrollbar-track{background:transparent}.modal-body[data-v-06471afb]::-webkit-scrollbar-thumb{background:var(--be-color-border);border-radius:3px}.modal-body[data-v-06471afb]::-webkit-scrollbar-thumb:hover{background:var(--be-color-border-hover)}.modal-footer[data-v-06471afb]{padding:10px 16px;border-top:1px solid var(--be-color-border);display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-shrink:0;background:var(--be-color-bg-secondary)}.modal-body[data-v-06471afb] .section-header-container{padding-left:0!important;padding-right:0!important}.modal-footer .booth-btn[data-v-06471afb]{min-width:72px}.modal-footer .booth-btn.booth-btn-icon[data-v-06471afb]{min-width:32px}.modal-enter-active[data-v-06471afb],.modal-leave-active[data-v-06471afb]{transition:opacity .2s ease}.modal-enter-active .modal-container[data-v-06471afb],.modal-leave-active .modal-container[data-v-06471afb]{transition:transform .22s cubic-bezier(.16,1,.3,1),opacity .22s ease}.modal-enter-from[data-v-06471afb],.modal-leave-to[data-v-06471afb]{opacity:0}.modal-enter-from .modal-container[data-v-06471afb],.modal-leave-to .modal-container[data-v-06471afb]{transform:scale(.96) translateY(10px);opacity:0}.preview-box[data-v-93d09832]{padding:var(--be-space-sm);background:var(--be-color-bg-secondary);border:1px solid var(--be-color-border);border-radius:var(--be-radius-sm)}.preview-box pre[data-v-93d09832]{font-family:inherit;font-size:inherit;line-height:inherit}.section-header-container[data-v-2fa32263]{padding:12px 14px;border-bottom:1px solid var(--be-color-border);display:flex;flex-direction:column;gap:8px}.section-header-container.no-header[data-v-2fa32263]{padding-top:12px}.section-header-container.no-border[data-v-2fa32263]{border-bottom:none}.section-header-container.is-collapsed[data-v-2fa32263]{gap:0}.section-header[data-v-2fa32263]{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:28px}.section-header.is-clickable[data-v-2fa32263]{cursor:pointer;-webkit-user-select:none;user-select:none}.section-header.is-clickable:hover .section-header-title[data-v-2fa32263]{color:var(--be-color-primary)}.section-header-title[data-v-2fa32263]{display:flex;align-items:center;gap:4px;flex:1;min-width:0;letter-spacing:-.01em;transition:color .15s ease}.collapse-icon[data-v-2fa32263]{display:inline-flex;align-items:center;justify-content:center;color:var(--be-color-text-muted);transition:transform .2s ease}.collapse-icon.is-collapsed[data-v-2fa32263]{transform:rotate(-90deg)}.actions[data-v-2fa32263]{display:flex;gap:4px;flex-wrap:nowrap;align-items:center;flex-shrink:0}.tab-bar[data-v-a4df4728]{display:flex;align-items:stretch;justify-content:space-between;gap:var(--be-space-sm);padding:var(--be-space-xs) var(--be-space-md);background:linear-gradient(180deg,var(--be-color-bg) 0%,var(--be-color-bg-secondary) 100%);border-bottom:1px solid var(--be-color-border);flex-shrink:0}.tab-list[data-v-a4df4728]{display:flex;gap:var(--be-space-xs);align-items:stretch;min-width:0;flex:1}.tab-btn[data-v-a4df4728]{position:relative;padding:var(--be-space-sm) var(--be-space-md);border:none;background:transparent;cursor:pointer;font-size:var(--be-font-size-base);color:var(--be-color-text-secondary);border-radius:var(--be-radius-sm) var(--be-radius-sm) 0 0;transition:color var(--be-transition-normal),background var(--be-transition-normal);display:inline-flex;align-items:center;gap:var(--be-space-xs);font-weight:500;line-height:1.2;font-family:inherit;white-space:nowrap}.tab-btn[data-v-a4df4728]:after{content:"";position:absolute;left:50%;right:50%;bottom:-1px;height:2px;background:var(--be-color-primary);border-radius:2px 2px 0 0;transition:left var(--be-transition-normal),right var(--be-transition-normal),opacity var(--be-transition-normal);opacity:0}.tab-btn[data-v-a4df4728]:hover:not(.active){color:var(--be-color-text);background:var(--be-color-bg-hover)}.tab-btn[data-v-a4df4728]:hover:not(.active):after{left:30%;right:30%;opacity:.3}.tab-btn.active[data-v-a4df4728]{color:var(--be-color-primary);font-weight:600}.tab-btn.active[data-v-a4df4728]:after{left:var(--be-space-sm);right:var(--be-space-sm);opacity:1}.tab-btn[data-v-a4df4728]:focus{outline:none}.tab-btn[data-v-a4df4728]:focus-visible{box-shadow:0 0 0 3px #3b82f633;border-radius:var(--be-radius-sm)}.tab-icon[data-v-a4df4728]{display:inline-flex;align-items:center;justify-content:center;color:currentColor}.tab-icon[data-v-a4df4728] svg{width:14px;height:14px}.tab-label[data-v-a4df4728]{white-space:nowrap}.tab-actions[data-v-a4df4728]{display:inline-flex;align-items:center;gap:var(--be-space-xs);flex-shrink:0;padding-left:var(--be-space-sm);border-left:1px solid var(--be-color-border-light)}@media (max-width: 480px){.tab-bar[data-v-a4df4728]{padding:var(--be-space-xs) var(--be-space-sm)}.tab-btn[data-v-a4df4728]{padding:var(--be-space-sm)}.tab-actions[data-v-a4df4728]{padding-left:var(--be-space-xs)}}.template-selector[data-v-3d389fdb]{display:flex;flex-direction:column;gap:4px}.template-selector-label[data-v-3d389fdb]{font-size:var(--be-font-size-sm);font-weight:500;color:var(--be-color-text-primary)}.template-selector-select[data-v-3d389fdb]{width:100%}.tree-item[data-v-fbb1ef76]{-webkit-user-select:none;user-select:none}.tree-node-wrapper[data-v-fbb1ef76]{position:relative;transition:all .15s ease}.tree-node-wrapper[draggable=true][data-v-fbb1ef76]{cursor:move}.tree-node-wrapper[data-v-fbb1ef76]:active{cursor:grabbing}.tree-node-wrapper.drag-over-inside[data-v-fbb1ef76]{background:#eff6ff;border-radius:4px}.tree-node-wrapper.drag-over-inside[data-v-fbb1ef76]:before{content:"";position:absolute;left:0;right:0;top:0;bottom:0;border:2px solid #3b82f6;border-radius:4px;pointer-events:none;animation:pulse-fbb1ef76 1s ease-in-out infinite}@keyframes pulse-fbb1ef76{0%,to{opacity:1}50%{opacity:.5}}.drop-indicator[data-v-fbb1ef76]{position:relative;height:2px;margin:2px 0;pointer-events:none}.drop-indicator[data-v-fbb1ef76]:before{content:"";position:absolute;left:0;right:0;height:2px;background:#3b82f6;box-shadow:0 0 4px #3b82f680}.drop-indicator[data-v-fbb1ef76]:after{content:"";position:absolute;left:0;top:50%;transform:translateY(-50%);width:6px;height:6px;border-radius:50%;background:#3b82f6;box-shadow:0 0 4px #3b82f680}.node-item[data-v-fbb1ef76]{position:relative;border-bottom:1px solid rgba(0,0,0,.06);transition:background .15s ease;cursor:pointer}.node-item.is-editing[data-v-fbb1ef76]{cursor:default}.node-item[data-v-fbb1ef76]:not(.is-editing):after{content:"";position:absolute;top:0;left:0;right:0;bottom:0;background-color:transparent;pointer-events:none;transition:background-color .1s ease;z-index:1}.node-item[data-v-fbb1ef76]:not(.is-editing):hover:after{background-color:#0000000a}.node-item.selected[data-v-fbb1ef76]{background:#bfdbfe}.tree-node-content[data-v-fbb1ef76]{display:flex;align-items:center;padding:4px 8px;min-height:28px;cursor:inherit;transition:background .15s ease}.node-item.has-custom-content .tree-node-content[data-v-fbb1ef76]{padding-bottom:2px}.node-item.is-editing .tree-node-content[data-v-fbb1ef76]{cursor:default}.toggle-area[data-v-fbb1ef76]{display:flex;align-items:center;cursor:pointer;position:relative;z-index:2;transition:opacity .15s ease;margin-right:8px}.toggle-area[data-v-fbb1ef76]:hover{opacity:.7}.toggle-area .expand-icon[data-v-fbb1ef76]{margin-right:4px}.toggle-area .icon[data-v-fbb1ef76]{margin-right:0}.expand-icon[data-v-fbb1ef76]{display:flex;align-items:center;justify-content:center;width:16px;height:16px;margin-right:4px;color:#6b7280;flex-shrink:0;transition:transform .2s ease,opacity .15s ease;position:relative;z-index:2}.expand-icon.placeholder[data-v-fbb1ef76]{visibility:hidden;cursor:default}.node-item.is-editing .expand-icon[data-v-fbb1ef76]:not(.placeholder){cursor:pointer}.node-item.is-editing .expand-icon[data-v-fbb1ef76]:not(.placeholder):hover{opacity:.7}.expand-icon[data-v-fbb1ef76] svg{width:12px;height:12px}.icon[data-v-fbb1ef76]{display:flex;align-items:center;justify-content:center;width:16px;height:16px;margin-right:8px;flex-shrink:0;position:relative;z-index:2}.icon[data-v-fbb1ef76] svg{display:block;width:16px;height:16px;stroke-width:2}.node-custom-content[data-v-fbb1ef76]{padding-top:2px;padding-bottom:4px;padding-right:8px}.node-custom-content[data-v-fbb1ef76]:empty{display:none;padding:0}.node-item.is-editing .node-custom-content[data-v-fbb1ef76]{opacity:.6;pointer-events:none}.node-name-input[data-v-fbb1ef76]{flex:1;padding:2px 6px;border-radius:3px;font-size:13px;font-family:inherit;line-height:1.4}.name[data-v-fbb1ef76]{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;color:#374151;line-height:1.4}.count[data-v-fbb1ef76]{font-size:11px;color:#9ca3af;margin-left:6px;font-weight:400}.node-header-extra[data-v-fbb1ef76]{margin-left:auto;display:flex;align-items:center;gap:8px}.tree-wrapper[data-v-d653bc39]{display:flex;flex-direction:column;height:100%;overflow:hidden}.tree-search[data-v-d653bc39]{display:flex;align-items:center;gap:8px;padding:8px 12px;background:#f8fafc;border-bottom:1px solid #e5e7eb;flex-shrink:0}.tree-toolbar[data-v-d653bc39]{padding:8px 12px;background:#f8fafc;border-bottom:1px solid #e5e7eb;display:flex;align-items:center;gap:8px;flex-shrink:0}.search-input[data-v-d653bc39]{flex:1;border:none;outline:none;background:transparent;font-size:12px;color:#374151}.tree-search-toolbar[data-v-d653bc39]{display:flex;align-items:center;gap:6px;margin-left:auto}.search-input[data-v-d653bc39]::placeholder{color:#9ca3af}.search-results[data-v-d653bc39]{flex:1;overflow-y:auto;min-height:0}.search-empty[data-v-d653bc39]{padding:40px 20px;text-align:center;color:#9ca3af;font-size:13px}.tree-toolbar[data-v-d653bc39]{padding:8px;border-bottom:1px solid #e0e0e0;display:flex;align-items:center;background:#fff;min-height:40px}.node-tree[data-v-d653bc39]{-webkit-user-select:none;user-select:none;flex:1;overflow-y:auto;min-height:0;position:relative}.tree-content[data-v-d653bc39]{position:relative;z-index:1}.empty-state[data-v-d653bc39]{padding:40px 20px;text-align:center;color:#94a3b8;font-size:13px;border:1px dashed #cbd5e1;border-radius:4px;margin:8px;transition:all .15s ease}.draggable-card-list[data-v-1f5818aa]{display:flex;flex-direction:column;gap:6px}.drag-transition-move[data-v-1f5818aa]{transition:transform .3s ease}.drag-transition-enter-active[data-v-1f5818aa],.drag-transition-leave-active[data-v-1f5818aa]{transition:all .3s ease}.drag-transition-leave-active[data-v-1f5818aa]{position:absolute}.drag-transition-enter-from[data-v-1f5818aa],.drag-transition-leave-to[data-v-1f5818aa]{opacity:0;transform:translateY(-10px)}.draggable-card-list .draggable-card-list[data-v-1f5818aa]{gap:4px}.draggable-card[data-v-1f5818aa]{padding:6px 8px;background:var(--be-color-bg);border:1px solid var(--be-color-border);border-radius:var(--be-radius);cursor:default;transition:background var(--be-transition-normal),border-color var(--be-transition-normal),box-shadow var(--be-transition-normal),transform var(--be-transition-normal)}.draggable-card[data-v-1f5818aa]:hover{border-color:var(--be-color-border-hover);box-shadow:var(--be-shadow-sm)}.draggable-card.is-dragging[data-v-1f5818aa]{opacity:.55;box-shadow:0 8px 20px #0f172a1f,0 0 0 1px var(--be-color-primary);border-color:var(--be-color-primary)}.draggable-card.is-drag-over[data-v-1f5818aa]{opacity:.85}.card-actions[data-v-1f5818aa]{display:flex;align-items:center;gap:var(--be-space-xs);padding:2px 0 6px;border-bottom:1px solid var(--be-color-border-light);margin-bottom:6px;min-height:28px;flex-wrap:nowrap;overflow:hidden}.drag-handle[data-v-1f5818aa]{cursor:grab;color:var(--be-color-gray-400);flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;width:20px;height:24px;border-radius:var(--be-radius-sm);transition:color var(--be-transition-normal),background var(--be-transition-normal);touch-action:none;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}.draggable-card:hover .drag-handle[data-v-1f5818aa]{color:var(--be-color-gray-600);background:var(--be-color-bg-tertiary)}.drag-handle[data-v-1f5818aa]:active{cursor:grabbing;color:var(--be-color-primary);background:#3b82f61f}.drag-handle.is-locked[data-v-1f5818aa]{cursor:not-allowed!important;pointer-events:none;color:var(--be-color-gray-300)}.drag-handle.is-locked[data-v-1f5818aa] svg{opacity:.7}@media (max-width: 768px){.drag-handle[data-v-1f5818aa]{width:28px;height:32px}}.card-number[data-v-1f5818aa]{font-size:var(--be-font-size-xs);font-weight:600;color:var(--be-color-text-muted);flex-shrink:0;padding:2px 6px;border-radius:var(--be-radius-sm);background:var(--be-color-bg-tertiary);line-height:1.2;min-width:24px;text-align:center}.actions-content[data-v-1f5818aa]{flex:1;min-width:0;display:flex;align-items:center;gap:var(--be-space-xs);overflow:hidden}.card-content[data-v-1f5818aa]{display:flex;flex-direction:column;gap:var(--be-space-sm)}.cs-root[data-v-ee00d58b],.cs-section-stack[data-v-ee00d58b]{display:flex;flex-direction:column;gap:12px;min-width:0}.cs-segmented[data-v-ee00d58b]{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:3px;background:var(--be-color-bg-tertiary);border-radius:var(--be-radius-md);border:1px solid var(--be-color-border)}.cs-seg-btn[data-v-ee00d58b]{padding:7px 10px;border:none;border-radius:var(--be-radius);background:transparent;color:var(--be-color-text-secondary);font-size:12px;font-weight:500;cursor:pointer;transition:all var(--be-transition-normal);white-space:nowrap}.cs-seg-btn[data-v-ee00d58b]:hover:not(.active){color:var(--be-color-text)}.cs-seg-btn.active[data-v-ee00d58b]{background:var(--be-color-bg);color:var(--be-color-primary);font-weight:600;box-shadow:0 1px 2px #0f172a14}.cs-label-row[data-v-ee00d58b]{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px}.cs-label-row label[data-v-ee00d58b]{margin-bottom:0}.cs-link-btn[data-v-ee00d58b]{border:none;background:transparent;color:var(--be-color-text-secondary);font-size:11px;padding:0;cursor:pointer;transition:color var(--be-transition-normal)}.cs-link-btn[data-v-ee00d58b]:hover{color:var(--be-color-primary)}.cs-mono-input[data-v-ee00d58b]{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;font-size:11px!important;word-break:break-all}.cs-mono-text[data-v-ee00d58b]{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;font-size:11px}.cs-input-row[data-v-ee00d58b]{display:flex;align-items:stretch;gap:6px;min-width:0}.cs-input-grow[data-v-ee00d58b]{flex:1;min-width:0}.cs-shrink-0[data-v-ee00d58b]{flex-shrink:0}.cs-flex-1[data-v-ee00d58b]{flex:1;min-width:0}.cs-two-col-fields[data-v-ee00d58b]{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}.cs-two-col-fields .form-group[data-v-ee00d58b]{margin-bottom:0;min-width:0}.cs-secret-highlight[data-v-ee00d58b]{padding:10px;border-radius:var(--be-radius-md);background:#fffbeb;border:1px solid #fde68a}.cs-health-row[data-v-ee00d58b]{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:6px}.cs-field-error[data-v-ee00d58b]{margin-top:5px;font-size:11px;color:var(--be-color-danger);line-height:1.45}.cs-full-btn[data-v-ee00d58b]{width:100%;gap:6px}.cs-btn-icon[data-v-ee00d58b]{display:inline-flex;align-items:center;justify-content:center}.cs-inline-icon[data-v-ee00d58b]{display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}.cs-parsed-card[data-v-ee00d58b]{padding:10px 12px;border-radius:var(--be-radius-md);background:#f0fdf4;border:1px solid #bbf7d0;display:flex;flex-direction:column;gap:8px}.cs-parsed-head[data-v-ee00d58b]{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;font-weight:600;color:#15803d}.cs-parsed-head-left[data-v-ee00d58b]{display:inline-flex;align-items:center;gap:6px;min-width:0}.cs-parsed-icon[data-v-ee00d58b]{display:inline-flex;color:#16a34a}.cs-parsed-grid[data-v-ee00d58b]{display:flex;flex-direction:column;gap:4px}.cs-parsed-row[data-v-ee00d58b]{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px}.cs-parsed-label[data-v-ee00d58b]{color:#166534;opacity:.8;flex-shrink:0}.cs-parsed-val[data-v-ee00d58b]{color:#14532d;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}.cs-parsed-card-member[data-v-ee00d58b]{background:#f0f9ff;border-color:#bae6fd}.cs-parsed-card-member .cs-parsed-head[data-v-ee00d58b]{color:#0369a1}.cs-parsed-card-member .cs-parsed-icon[data-v-ee00d58b]{color:#0284c7}.cs-parsed-card-member .cs-parsed-label[data-v-ee00d58b]{color:#075985}.cs-parsed-card-member .cs-parsed-val[data-v-ee00d58b]{color:#0c4a6e}.cs-nickname-card[data-v-ee00d58b]{padding:10px 12px;border-radius:var(--be-radius-md);background:#f8fafc;border:1.5px solid #86efac;transition:border-color var(--be-transition-normal),box-shadow var(--be-transition-normal)}.cs-nickname-card[data-v-ee00d58b]:focus-within{border-color:#16a34a;box-shadow:0 0 0 3px #16a34a1f}.cs-mb-0[data-v-ee00d58b]{margin-bottom:0}.cs-inline-warn[data-v-ee00d58b]{display:flex;align-items:flex-start;gap:6px;padding:8px 10px;border-radius:var(--be-radius);background:#fffbeb;border:1px solid #fde68a;color:#92400e;font-size:11px;line-height:1.5}.cs-inline-warn code[data-v-ee00d58b]{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;background:#92400e14;padding:1px 4px;border-radius:3px}.cs-collapse-block[data-v-ee00d58b]{border:1px solid var(--be-color-border);border-radius:var(--be-radius-md);background:var(--be-color-bg-secondary);overflow:hidden}.cs-collapse-trigger[data-v-ee00d58b]{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;border:none;background:transparent;color:var(--be-color-text-secondary);font-size:12px;cursor:pointer;transition:color var(--be-transition-normal),background var(--be-transition-normal)}.cs-collapse-trigger[data-v-ee00d58b]:hover{color:var(--be-color-text);background:var(--be-color-bg-tertiary)}.cs-chevron[data-v-ee00d58b]{display:inline-flex;transition:transform .2s ease}.cs-chevron.open[data-v-ee00d58b]{transform:rotate(180deg)}.cs-collapse-body[data-v-ee00d58b]{padding:10px 12px 12px;border-top:1px solid var(--be-color-border);background:var(--be-color-bg)}.cs-checkbox-card[data-v-ee00d58b]{display:flex;align-items:flex-start;gap:10px;padding:10px 12px;border-radius:var(--be-radius-md);border:1px solid var(--be-color-border);background:var(--be-color-bg-secondary);cursor:pointer;transition:border-color var(--be-transition-normal),background var(--be-transition-normal)}.cs-checkbox-card.checked[data-v-ee00d58b]{border-color:#bfdbfe;background:#eff6ff}.cs-checkbox-card input[type=checkbox][data-v-ee00d58b]{margin:2px 0 0;width:15px;height:15px;accent-color:var(--be-color-primary);flex-shrink:0;cursor:pointer}.cs-checkbox-content[data-v-ee00d58b]{min-width:0;display:flex;flex-direction:column;gap:2px}.cs-checkbox-title[data-v-ee00d58b]{font-size:12px;font-weight:500;color:var(--be-color-text)}.cs-checkbox-sub[data-v-ee00d58b]{font-size:11px;color:var(--be-color-text-secondary);line-height:1.45}.cs-deploy-guide[data-v-ee00d58b]{border:1px solid var(--be-color-border);border-radius:var(--be-radius-md);background:var(--be-color-bg-secondary);font-size:11px;color:var(--be-color-text-secondary)}.cs-deploy-summary[data-v-ee00d58b]{display:flex;align-items:center;gap:6px;padding:9px 12px;cursor:pointer;font-weight:500;color:var(--be-color-text);list-style:none;-webkit-user-select:none;user-select:none}.cs-deploy-summary[data-v-ee00d58b]::-webkit-details-marker{display:none}.cs-deploy-steps[data-v-ee00d58b]{margin:0;padding:0 12px 12px 28px;display:flex;flex-direction:column;gap:6px;line-height:1.55}.cs-deploy-steps code[data-v-ee00d58b]{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;font-size:10.5px;background:var(--be-color-bg);border:1px solid var(--be-color-border);padding:1px 4px;border-radius:3px;color:var(--be-color-text)}.cs-success-hero[data-v-ee00d58b]{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding:8px 4px 4px}.cs-success-badge[data-v-ee00d58b]{width:40px;height:40px;border-radius:50%;background:#dcfce7;color:#16a34a;display:inline-flex;align-items:center;justify-content:center}.cs-success-title[data-v-ee00d58b]{font-size:15px;font-weight:600;color:var(--be-color-text)}.cs-success-desc[data-v-ee00d58b]{margin:0;font-size:12px;color:var(--be-color-text-secondary);line-height:1.55}.cs-invite-box[data-v-ee00d58b]{padding:10px 12px;border-radius:var(--be-radius-md);display:flex;flex-direction:column;gap:8px}.cs-invite-box-emerald[data-v-ee00d58b]{background:#f0fdf4;border:1px solid #86efac}.cs-invite-box-head[data-v-ee00d58b]{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:12px;font-weight:600;color:#166534}.cs-invite-box-title-group[data-v-ee00d58b]{display:inline-flex;align-items:center;gap:5px;min-width:0}.cs-invite-box-title[data-v-ee00d58b]{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cs-code-preview[data-v-ee00d58b]{padding:8px 10px;background:#fff;border:1px solid #bbf7d0;border-radius:var(--be-radius);font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;font-size:10.5px;color:#14532d;word-break:break-all;line-height:1.45;max-height:76px;overflow-y:auto;-webkit-user-select:all;user-select:all}.cs-code-preview-neutral[data-v-ee00d58b]{border-color:var(--be-color-border);color:var(--be-color-text)}.cs-owner-backup-details[data-v-ee00d58b]{border:1px solid var(--be-color-border);border-radius:var(--be-radius-md);background:var(--be-color-bg-secondary);overflow:hidden}.cs-owner-backup-summary[data-v-ee00d58b]{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 12px;cursor:pointer;font-size:12px;font-weight:500;color:var(--be-color-text-secondary);list-style:none;-webkit-user-select:none;user-select:none;transition:color var(--be-transition-normal),background var(--be-transition-normal)}.cs-owner-backup-summary[data-v-ee00d58b]::-webkit-details-marker{display:none}.cs-owner-backup-summary[data-v-ee00d58b]:hover{color:var(--be-color-text);background:var(--be-color-bg-tertiary)}.cs-owner-backup-title[data-v-ee00d58b]{display:inline-flex;align-items:center;gap:6px;min-width:0}.cs-owner-backup-right[data-v-ee00d58b]{display:inline-flex;align-items:center;gap:6px;flex-shrink:0}.cs-details-chevron[data-v-ee00d58b]{display:inline-flex;transition:transform .2s ease}.cs-owner-backup-details[open] .cs-details-chevron[data-v-ee00d58b]{transform:rotate(180deg)}.cs-owner-backup-body[data-v-ee00d58b]{padding:10px 12px 12px;border-top:1px solid var(--be-color-border);background:var(--be-color-bg);display:flex;flex-direction:column;gap:8px}.cs-tip-text[data-v-ee00d58b]{margin:0;font-size:11px;color:#166534;opacity:.85;line-height:1.45}.cs-action-pair[data-v-ee00d58b]{display:flex;flex-wrap:wrap;gap:8px}.cs-mt-sm[data-v-ee00d58b]{margin-top:8px}.cs-stage-intro[data-v-ee00d58b]{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:12px;color:var(--be-color-text);line-height:1.5}.cs-identity-chip[data-v-ee00d58b]{display:inline-flex;align-items:center;gap:5px;padding:2px 8px;border-radius:var(--be-radius-full);background:var(--be-color-bg-tertiary);font-size:11px;color:var(--be-color-text-secondary)}.cs-identity-chip-invite[data-v-ee00d58b]{background:#dcfce7;color:#166534;font-weight:500}.cs-dot[data-v-ee00d58b]{width:7px;height:7px;border-radius:50%;flex-shrink:0}.cs-compare-grid[data-v-ee00d58b]{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}.cs-compare-card[data-v-ee00d58b]{padding:10px 12px;border-radius:var(--be-radius-md);border:1px solid var(--be-color-border);background:var(--be-color-bg-secondary);display:flex;flex-direction:column;gap:5px;min-width:0}.cs-compare-card-cloud[data-v-ee00d58b]{background:#f8fbff;border-color:#dbeafe}.cs-compare-title[data-v-ee00d58b]{font-size:11px;font-weight:600;color:var(--be-color-text-secondary);margin-bottom:2px}.cs-stat-line[data-v-ee00d58b]{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:11.5px;color:var(--be-color-text-secondary)}.cs-stat-line strong[data-v-ee00d58b]{color:var(--be-color-text);font-weight:600;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cs-compare-empty[data-v-ee00d58b]{font-size:12px;color:var(--be-color-text-muted);padding:10px 0}.cs-strategy-list[data-v-ee00d58b]{display:flex;flex-direction:column;gap:8px}.cs-strategy-card[data-v-ee00d58b]{width:100%;display:flex;align-items:flex-start;gap:10px;padding:10px 12px;border-radius:var(--be-radius-md);border:1.5px solid var(--be-color-border);background:var(--be-color-bg);text-align:left;cursor:pointer;transition:border-color var(--be-transition-normal),background var(--be-transition-normal),box-shadow var(--be-transition-normal)}.cs-strategy-card[data-v-ee00d58b]:hover{border-color:var(--be-color-border-hover);background:var(--be-color-bg-hover)}.cs-strategy-card.selected[data-v-ee00d58b]{border-color:var(--be-color-primary);background:#eff6ff;box-shadow:0 0 0 2px #3b82f61f}.cs-radio-mark[data-v-ee00d58b]{width:18px;height:18px;border-radius:50%;border:1.5px solid var(--be-color-gray-300);background:#fff;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;color:#fff;transition:all var(--be-transition-normal)}.cs-radio-mark.checked[data-v-ee00d58b]{border-color:var(--be-color-primary);background:var(--be-color-primary)}.cs-strategy-body[data-v-ee00d58b]{display:flex;flex-direction:column;gap:3px;min-width:0}.cs-strategy-head[data-v-ee00d58b]{display:flex;align-items:center;gap:6px}.cs-strategy-name[data-v-ee00d58b]{font-size:12.5px;font-weight:600;color:var(--be-color-text)}.cs-strategy-desc[data-v-ee00d58b]{font-size:11px;color:var(--be-color-text-secondary);line-height:1.45}.cs-header-strip[data-v-ee00d58b]{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:var(--be-radius-md);background:var(--be-color-bg-secondary);border:1px solid var(--be-color-border)}.cs-header-main[data-v-ee00d58b]{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}.cs-room-title-row[data-v-ee00d58b]{display:flex;align-items:center;gap:4px;min-width:0}.cs-room-name[data-v-ee00d58b]{font-size:14px;font-weight:600;color:var(--be-color-text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cs-rename-row[data-v-ee00d58b]{display:flex;align-items:center;gap:4px}.cs-icon-mini[data-v-ee00d58b]{width:22px;height:22px;padding:0;border:none;border-radius:var(--be-radius-sm);background:transparent;color:var(--be-color-text-secondary);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;transition:background var(--be-transition-normal),color var(--be-transition-normal)}.cs-icon-mini[data-v-ee00d58b]:hover{background:var(--be-color-bg-tertiary);color:var(--be-color-text)}.cs-status-meta-row[data-v-ee00d58b]{display:flex;flex-wrap:wrap;align-items:center;gap:6px}.cs-status-pill[data-v-ee00d58b]{display:inline-flex;align-items:center;gap:5px;padding:2px 8px;border-radius:var(--be-radius-full);font-size:11px;font-weight:500}.cs-status-dot[data-v-ee00d58b]{width:6px;height:6px;border-radius:50%;background:currentColor}.cs-status-pill.tone-success[data-v-ee00d58b]{background:#dcfce7;color:#15803d}.cs-status-pill.tone-info[data-v-ee00d58b]{background:#dbeafe;color:#1d4ed8}.cs-status-pill.tone-primary[data-v-ee00d58b]{background:#dbeafe;color:#2563eb}.cs-status-pill.tone-danger[data-v-ee00d58b]{background:#fee2e2;color:#b91c1c}.cs-status-pill.tone-muted[data-v-ee00d58b]{background:var(--be-color-bg-tertiary);color:var(--be-color-text-secondary)}.cs-status-pill.pulse .cs-status-dot[data-v-ee00d58b]{animation:cs-pulse-ee00d58b 1.2s ease-in-out infinite}.cs-last-sync[data-v-ee00d58b]{font-size:11px;color:var(--be-color-text-secondary)}.cs-sync-now-btn[data-v-ee00d58b]{gap:4px}.cs-dash-tabs[data-v-ee00d58b]{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;border-bottom:1px solid var(--be-color-border)}.cs-dash-tab[data-v-ee00d58b]{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:8px 6px;border:none;background:transparent;color:var(--be-color-text-secondary);font-size:12px;font-weight:500;cursor:pointer;transition:color var(--be-transition-normal),background var(--be-transition-normal);border-radius:var(--be-radius-sm) var(--be-radius-sm) 0 0}.cs-dash-tab[data-v-ee00d58b]:hover:not(.active){color:var(--be-color-text);background:var(--be-color-bg-secondary)}.cs-dash-tab.active[data-v-ee00d58b]{color:var(--be-color-primary);font-weight:600}.cs-dash-tab.active[data-v-ee00d58b]:after{content:"";position:absolute;left:10px;right:10px;bottom:-1px;height:2px;background:var(--be-color-primary);border-radius:2px 2px 0 0}.cs-tab-svg[data-v-ee00d58b]{display:inline-flex}.cs-tab-count[data-v-ee00d58b]{padding:0 5px;min-width:16px;height:16px;border-radius:var(--be-radius-full);background:var(--be-color-bg-tertiary);color:var(--be-color-text-secondary);font-size:10px;font-weight:600;display:inline-flex;align-items:center;justify-content:center}.cs-dash-tab.active .cs-tab-count[data-v-ee00d58b]{background:#dbeafe;color:var(--be-color-primary)}.cs-card[data-v-ee00d58b]{padding:10px 12px;border-radius:var(--be-radius-md);border:1px solid var(--be-color-border);background:var(--be-color-bg);display:flex;flex-direction:column;gap:8px}.cs-card-head[data-v-ee00d58b]{display:flex;align-items:center;justify-content:space-between;gap:8px}.cs-card-title[data-v-ee00d58b]{font-size:12px;font-weight:600;color:var(--be-color-text)}.cs-card-meta[data-v-ee00d58b]{font-size:11px;color:var(--be-color-text-muted)}.cs-list[data-v-ee00d58b]{display:flex;flex-direction:column;gap:6px}.cs-peer-row[data-v-ee00d58b]{display:flex;align-items:flex-start;gap:9px;padding:6px 8px;border-radius:var(--be-radius);background:var(--be-color-bg-secondary)}.cs-avatar-dot[data-v-ee00d58b]{width:10px;height:10px;border-radius:50%;flex-shrink:0;margin-top:4px;box-shadow:0 0 0 2px #fff,0 0 0 3px #0f172a14}.cs-peer-info[data-v-ee00d58b]{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}.cs-peer-name-row[data-v-ee00d58b]{display:flex;flex-wrap:wrap;align-items:center;gap:5px}.cs-peer-name[data-v-ee00d58b]{font-size:12px;font-weight:600;color:var(--be-color-text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:150px}.cs-transport-tag[data-v-ee00d58b]{margin-left:auto;font-size:10px;color:var(--be-color-text-muted)}.cs-peer-activity-row[data-v-ee00d58b]{display:flex;align-items:center}.cs-activity-pill[data-v-ee00d58b]{display:inline-flex;align-items:center;padding:1px 7px;border-radius:var(--be-radius-full);background:var(--be-color-bg);border:1px solid var(--be-color-border);font-size:11px;color:var(--be-color-text-secondary);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cs-activity-pill.warn[data-v-ee00d58b]{background:#fffbeb;border-color:#fde68a;color:#b45309;font-weight:500}.cs-slice-list[data-v-ee00d58b]{display:flex;flex-direction:column;gap:4px}.cs-slice-row[data-v-ee00d58b]{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 8px;border:1px solid transparent;border-radius:var(--be-radius);background:var(--be-color-bg-secondary);text-align:left;cursor:pointer;transition:background var(--be-transition-normal),border-color var(--be-transition-normal)}.cs-slice-row[data-v-ee00d58b]:hover{background:#f1f5f9;border-color:var(--be-color-border)}.cs-slice-left[data-v-ee00d58b]{display:flex;flex-direction:column;gap:2px;min-width:0}.cs-slice-name[data-v-ee00d58b]{font-size:12px;font-weight:500;color:var(--be-color-text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cs-slice-sub[data-v-ee00d58b]{font-size:11px;color:var(--be-color-text-secondary);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cs-slice-right[data-v-ee00d58b]{display:inline-flex;align-items:center;gap:4px;flex-shrink:0}.cs-ver-badge[data-v-ee00d58b]{padding:1px 6px;border-radius:var(--be-radius-sm);background:#eff6ff;color:#1d4ed8;font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;font-size:10.5px;font-weight:600}.cs-ver-badge.empty[data-v-ee00d58b]{background:var(--be-color-bg-tertiary);color:var(--be-color-text-muted);font-family:inherit;font-weight:500}.cs-row-arrow[data-v-ee00d58b]{display:inline-flex;color:var(--be-color-text-muted)}.cs-setting-row[data-v-ee00d58b]{display:flex;align-items:center;justify-content:space-between;gap:10px}.cs-setting-info[data-v-ee00d58b]{min-width:0}.cs-setting-title[data-v-ee00d58b]{font-size:12px;font-weight:600;color:var(--be-color-text)}.cs-setting-desc[data-v-ee00d58b]{font-size:11px;color:var(--be-color-text-secondary);margin-top:1px}.cs-quick-actions-wrap[data-v-ee00d58b]{display:flex;flex-direction:column;gap:8px;padding-top:8px;border-top:1px solid var(--be-color-border-light)}.cs-quick-actions-row[data-v-ee00d58b]{display:flex;flex-wrap:wrap;gap:8px}.cs-quick-actions-wrap .booth-btn[data-v-ee00d58b]{gap:5px}.cs-device-code-hint[data-v-ee00d58b]{font-size:11px;color:var(--be-color-text-muted);line-height:1.45}.cs-card-desc[data-v-ee00d58b]{margin:0;font-size:11.5px;color:var(--be-color-text-secondary);line-height:1.5}.cs-invite-action-stack[data-v-ee00d58b]{display:flex;flex-direction:column;gap:6px}.cs-invites-meta-wrap[data-v-ee00d58b]{padding-top:8px;border-top:1px solid var(--be-color-border-light);display:flex;flex-direction:column;gap:4px}.cs-invites-meta-bar[data-v-ee00d58b]{display:flex;align-items:center;justify-content:space-between;gap:8px}.cs-invites-meta-text[data-v-ee00d58b]{font-size:11px;color:var(--be-color-text-secondary)}.cs-invites-meta-muted[data-v-ee00d58b]{font-size:11px;color:var(--be-color-text-muted)}.cs-link-danger-btn[data-v-ee00d58b]{border:none;background:transparent;color:#dc2626;font-size:11px;font-weight:500;padding:0;cursor:pointer;flex-shrink:0;transition:color var(--be-transition-normal)}.cs-link-danger-btn[data-v-ee00d58b]:hover{color:#991b1b;text-decoration:underline}.cs-danger-outline-btn[data-v-ee00d58b]{background:#fff;color:#dc2626;border:1px solid #fecaca}.cs-danger-outline-btn[data-v-ee00d58b]:hover:not(:disabled){background:#fef2f2;border-color:#fca5a5;color:#b91c1c}.cs-inline-confirm[data-v-ee00d58b]{padding:9px 10px;border-radius:var(--be-radius);background:#fef2f2;border:1px solid #fecaca;display:flex;flex-direction:column;gap:8px}.cs-inline-confirm-compact[data-v-ee00d58b]{margin-top:6px;padding:8px 10px;background:var(--be-color-bg-secondary);border-color:var(--be-color-border)}.cs-confirm-text[data-v-ee00d58b]{margin:0;font-size:11.5px;color:var(--be-color-text);line-height:1.45}.cs-confirm-btns[data-v-ee00d58b]{display:flex;justify-content:flex-end;gap:6px}.cs-member-item[data-v-ee00d58b]{padding:8px 10px;border-radius:var(--be-radius);background:var(--be-color-bg-secondary);border:1px solid var(--be-color-border-light)}.cs-member-item.revoked[data-v-ee00d58b]{opacity:.65}.cs-member-top[data-v-ee00d58b]{display:flex;align-items:flex-start;gap:9px}.cs-member-info[data-v-ee00d58b]{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}.cs-member-sub[data-v-ee00d58b]{font-size:11px;color:var(--be-color-text-secondary)}.cs-online-indicator[data-v-ee00d58b]{color:#16a34a;font-weight:500}.cs-revoke-trigger[data-v-ee00d58b]{color:#dc2626}.cs-revoke-trigger[data-v-ee00d58b]:hover:not(:disabled){background:#fef2f2;border-color:#fecaca;color:#b91c1c}.cs-info-strip[data-v-ee00d58b]{display:flex;align-items:center;gap:6px;padding:8px 10px;border-radius:var(--be-radius);background:var(--be-color-bg-secondary);border:1px solid var(--be-color-border);font-size:11.5px;color:var(--be-color-text-secondary)}.cs-history-toolbar[data-v-ee00d58b]{display:flex;align-items:center;gap:6px}.cs-rev-list[data-v-ee00d58b]{display:flex;flex-direction:column;gap:8px}.cs-rev-card[data-v-ee00d58b]{padding:9px 10px;border-radius:var(--be-radius-md);border:1px solid var(--be-color-border);background:var(--be-color-bg)}.cs-rev-top[data-v-ee00d58b]{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 8px}.cs-rev-meta[data-v-ee00d58b]{display:flex;flex-wrap:wrap;align-items:center;gap:5px;min-width:0;font-size:11.5px}.cs-rev-author[data-v-ee00d58b]{font-weight:500;color:var(--be-color-text);max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cs-rev-dot[data-v-ee00d58b]{color:var(--be-color-text-muted)}.cs-rev-time[data-v-ee00d58b]{color:var(--be-color-text-secondary)}.cs-rev-size[data-v-ee00d58b]{font-size:10.5px;color:var(--be-color-text-muted)}.cs-rev-actions[data-v-ee00d58b]{display:inline-flex;align-items:center;gap:4px;flex-shrink:0}.cs-btn-active[data-v-ee00d58b]{background:#eff6ff;color:var(--be-color-primary);border-color:#bfdbfe}.cs-rev-summary[data-v-ee00d58b]{margin-top:8px;padding:8px 10px;border-radius:var(--be-radius);background:var(--be-color-bg-secondary);border:1px solid var(--be-color-border-light);display:flex;flex-direction:column;gap:6px}.cs-rev-summary-loading[data-v-ee00d58b]{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--be-color-text-secondary)}.cs-summary-headline[data-v-ee00d58b]{font-size:12px;font-weight:600;color:var(--be-color-text)}.cs-summary-metrics[data-v-ee00d58b]{display:flex;flex-wrap:wrap;gap:5px}.cs-summary-chip[data-v-ee00d58b]{display:inline-flex;align-items:center;gap:4px;padding:2px 7px;border-radius:var(--be-radius-sm);background:var(--be-color-bg);border:1px solid var(--be-color-border);font-size:11px}.cs-summary-chip-label[data-v-ee00d58b]{color:var(--be-color-text-secondary)}.cs-summary-samples[data-v-ee00d58b]{font-size:11px;color:var(--be-color-text-secondary);line-height:1.45;word-break:break-word}.cs-pill[data-v-ee00d58b]{display:inline-flex;align-items:center;gap:3px;padding:1px 6px;border-radius:var(--be-radius-full);font-size:10px;font-weight:600;white-space:nowrap}.cs-pill-primary[data-v-ee00d58b]{background:#dbeafe;color:#1d4ed8}.cs-pill-success[data-v-ee00d58b]{background:#dcfce7;color:#15803d}.cs-pill-amber[data-v-ee00d58b]{background:#fef3c7;color:#b45309}.cs-pill-danger[data-v-ee00d58b]{background:#fee2e2;color:#b91c1c}.cs-pill-muted[data-v-ee00d58b]{background:var(--be-color-bg-tertiary);color:var(--be-color-text-secondary)}.cs-alert[data-v-ee00d58b]{display:flex;align-items:flex-start;gap:8px;padding:9px 10px;border-radius:var(--be-radius-md);font-size:11.5px;line-height:1.5}.cs-alert-danger[data-v-ee00d58b]{background:#fef2f2;border:1px solid #fecaca;color:#991b1b}.cs-alert-actionable[data-v-ee00d58b]{align-items:center;justify-content:space-between}.cs-alert-body[data-v-ee00d58b]{display:flex;align-items:flex-start;gap:6px;min-width:0}.cs-alert-icon[data-v-ee00d58b]{display:inline-flex;flex-shrink:0;margin-top:1px;color:#dc2626}.cs-empty-inline[data-v-ee00d58b]{font-size:11.5px;color:var(--be-color-text-muted);text-align:center;padding:8px 4px}.cs-empty-card[data-v-ee00d58b]{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:20px 12px;border-radius:var(--be-radius-md);border:1px dashed var(--be-color-border);background:var(--be-color-bg-secondary);text-align:center;font-size:12px;color:var(--be-color-text-secondary)}.cs-empty-title[data-v-ee00d58b]{font-weight:500;color:var(--be-color-text)}.cs-empty-sub[data-v-ee00d58b]{font-size:11px;color:var(--be-color-text-muted)}.cs-spinner[data-v-ee00d58b]{width:13px;height:13px;border:2px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:50%;animation:cs-spin-ee00d58b .65s linear infinite;display:inline-block;flex-shrink:0}.cs-spinner-dark[data-v-ee00d58b]{border-color:#3b82f640;border-top-color:var(--be-color-primary)}.spinning[data-v-ee00d58b]{animation:cs-spin-ee00d58b .8s linear infinite}@keyframes cs-spin-ee00d58b{to{transform:rotate(360deg)}}@keyframes cs-pulse-ee00d58b{0%,to{opacity:1;transform:scale(1)}50%{opacity:.45;transform:scale(.85)}}:root{--be-color-primary: #3b82f6;--be-color-primary-hover: #2563eb;--be-color-primary-active: #1d4ed8;--be-color-success: #10b981;--be-color-success-hover: #059669;--be-color-danger: #ef4444;--be-color-danger-hover: #dc2626;--be-color-warning: #f59e0b;--be-color-info: #3b82f6;--be-color-gray-50: #f8fafc;--be-color-gray-100: #f3f4f6;--be-color-gray-200: #e5e7eb;--be-color-gray-300: #d1d5db;--be-color-gray-400: #9ca3af;--be-color-gray-500: #6b7280;--be-color-gray-600: #4b5563;--be-color-gray-700: #374151;--be-color-gray-800: #1f2937;--be-color-gray-900: #111827;--be-color-text: #374151;--be-color-text-secondary: #6b7280;--be-color-text-muted: #9ca3af;--be-color-text-inverse: #ffffff;--be-color-bg: #ffffff;--be-color-bg-secondary: #f8fafc;--be-color-bg-tertiary: #f3f4f6;--be-color-bg-hover: #f9fafb;--be-color-bg-active: #f3f4f6;--be-color-border: #e5e7eb;--be-color-border-hover: #d1d5db;--be-color-border-light: #f3f4f6;--be-shadow-sm: 0 1px 2px rgba(0, 0, 0, .05);--be-shadow-md: 0 4px 6px rgba(0, 0, 0, .1);--be-shadow-lg: 0 10px 15px rgba(0, 0, 0, .1);--be-shadow-xl: 0 20px 25px rgba(0, 0, 0, .15);--be-space-xs: 4px;--be-space-sm: 8px;--be-space-md: 16px;--be-space-lg: 24px;--be-space-xl: 32px;--be-radius-sm: 4px;--be-radius: 6px;--be-radius-md: 8px;--be-radius-lg: 12px;--be-radius-xl: 16px;--be-radius-full: 9999px;--be-font-size-xs: 10px;--be-font-size-sm: 11px;--be-font-size-base: 12px;--be-font-size-md: 13px;--be-font-size-lg: 14px;--be-font-size-xl: 16px;--be-font-size-2xl: 18px;--be-transition-fast: .1s ease;--be-transition-normal: .15s ease;--be-transition-slow: .3s ease;--be-z-dropdown: 1000;--be-z-modal: 1500;--be-z-toast: 2000;--be-z-tooltip: 2500}.booth-enhancer-sidebar *{box-sizing:border-box}.booth-enhancer-sidebar input,.booth-enhancer-sidebar textarea,.booth-enhancer-sidebar select,.booth-enhancer-sidebar button{font-family:inherit}.booth-btn{display:inline-flex;align-items:center;justify-content:center;border:none;border-radius:6px;font-weight:500;cursor:pointer;transition:all .15s ease;text-decoration:none;white-space:nowrap;-webkit-user-select:none;user-select:none;position:relative;overflow:hidden;font-family:inherit;background:#f3f4f6;color:#374151;border:1px solid #d1d5db}.booth-btn:hover:not(:disabled){background:#e5e7eb;border-color:#9ca3af;transform:translateY(-1px)}.booth-btn:active:not(:disabled){background:#d1d5db;transform:translateY(1px)}.booth-btn:disabled{background:#f3f4f6;color:#9ca3af;cursor:not-allowed;box-shadow:none;opacity:.6}.booth-btn:disabled:hover{background:#f3f4f6;color:#9ca3af;box-shadow:none;transform:none}.booth-btn-sm{padding:4px 8px;font-size:11px;min-height:24px}.booth-btn-md{padding:6px 12px;font-size:12px;min-height:32px}.booth-btn-lg{padding:8px 16px;font-size:14px;min-height:40px}.booth-btn-primary{background:#3b82f6;color:#fff;box-shadow:0 1px 3px #3b82f64d;border:1px solid transparent}.booth-btn-primary:hover:not(:disabled){background:#2563eb;box-shadow:0 2px 4px #3b82f666}.booth-btn-primary:active:not(:disabled){background:#1d4ed8;transform:translateY(1px)}.booth-btn-secondary{background:#f3f4f6;color:#374151;border:1px solid #d1d5db}.booth-btn-secondary:hover:not(:disabled){background:#e5e7eb;border-color:#9ca3af}.booth-btn-secondary:active:not(:disabled){background:#d1d5db;transform:translateY(1px)}.booth-btn-success{background:#10b981;color:#fff;box-shadow:0 1px 3px #10b9814d;border:1px solid transparent}.booth-btn-success:hover:not(:disabled){background:#059669;box-shadow:0 2px 4px #10b98166}.booth-btn-success:active:not(:disabled){background:#047857;transform:translateY(1px)}.booth-btn-danger{background:#ef4444;color:#fff;box-shadow:0 1px 3px #ef44444d;border:1px solid transparent}.booth-btn-danger:hover:not(:disabled){background:#dc2626;box-shadow:0 2px 4px #ef444466}.booth-btn-danger:active:not(:disabled){background:#b91c1c;transform:translateY(1px)}.booth-btn-ghost{background:transparent;color:#64748b;border:1px solid transparent}.booth-btn-ghost:hover:not(:disabled){background:#f1f5f9;color:#475569;border-color:#e2e8f0}.booth-btn-ghost:active:not(:disabled){background:#e2e8f0;transform:translateY(1px)}.booth-btn-icon{padding:6px;min-width:32px;min-height:32px}.booth-btn-icon.booth-btn-sm{padding:4px;min-width:24px;min-height:24px}.booth-btn-icon.booth-btn-lg{padding:8px;min-width:40px;min-height:40px}.booth-btn:focus{outline:none;box-shadow:0 0 0 3px #3b82f633}.booth-btn:focus:not(:focus-visible){box-shadow:none}.booth-btn-primary:focus{box-shadow:0 1px 3px #3b82f64d,0 0 0 3px #3b82f633}.booth-btn-success:focus{box-shadow:0 1px 3px #10b9814d,0 0 0 3px #10b98133}.booth-btn-danger:focus{box-shadow:0 1px 3px #ef44444d,0 0 0 3px #ef444433}.booth-btn-group{display:inline-flex;border-radius:6px;overflow:hidden;box-shadow:0 1px 2px #0000000d}.booth-btn-group .booth-btn{border-radius:0;border-right:1px solid rgba(255,255,255,.2)}.booth-btn-group .booth-btn:first-child{border-top-left-radius:6px;border-bottom-left-radius:6px}.booth-btn-group .booth-btn:last-child{border-top-right-radius:6px;border-bottom-right-radius:6px;border-right:none}.booth-btn-loading{position:relative;color:transparent}.booth-btn-loading:after{content:"";position:absolute;top:50%;left:50%;width:16px;height:16px;margin:-8px 0 0 -8px;border:2px solid transparent;border-top-color:currentColor;border-radius:50%;animation:booth-btn-spin .6s linear infinite}@keyframes booth-btn-spin{to{transform:rotate(360deg)}}.booth-toggle{display:flex;align-items:center;gap:12px;cursor:pointer;position:relative}.booth-toggle input[type=checkbox]{position:absolute;opacity:0;width:0;height:0}.booth-toggle .toggle-slider{position:relative;width:36px;height:20px;background:#d1d5db;border-radius:10px;transition:all .15s ease}.booth-toggle .toggle-slider:before{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;background:#fff;border-radius:50%;transition:transform .3s;box-shadow:0 2px 4px #0003}.booth-toggle input[type=checkbox]:checked+.toggle-slider{background:#3b82f6}.booth-toggle input[type=checkbox]:checked+.toggle-slider:before{transform:translate(16px)}.booth-toggle .toggle-label{font-size:14px;color:#374151;font-weight:400}.booth-toggle:hover .toggle-slider{background:#9ca3af;transform:translateY(-1px)}.booth-toggle:hover .toggle-label{color:#1f2937}.booth-toggle input[type=checkbox]:active+.toggle-slider{transform:translateY(1px)}.booth-toggle input[type=checkbox]:active+.toggle-slider:before{transform:translate(2px)}.booth-toggle input[type=checkbox]:checked:active+.toggle-slider:before{transform:translate(16px)}.booth-toggle input[type=checkbox]:focus+.toggle-slider{box-shadow:0 0 0 3px #3b82f633}.booth-toggle input[type=checkbox]:focus:not(:focus-visible)+.toggle-slider{box-shadow:0 2px 4px #0003}.booth-toggle input[type=checkbox]:checked:focus+.toggle-slider{box-shadow:0 0 0 3px #3b82f64d}.booth-toggle-sm .toggle-slider{width:36px;height:20px}.booth-toggle-sm .toggle-slider:before{width:16px;height:16px}.booth-toggle-sm input[type=checkbox]:checked+.toggle-slider:before{transform:translate(16px)}.booth-toggle-lg .toggle-slider{width:52px;height:28px}.booth-toggle-lg .toggle-slider:before{width:24px;height:24px}.booth-toggle-lg input[type=checkbox]:checked+.toggle-slider:before{transform:translate(24px)}.booth-enhancer-sidebar input:not([type=checkbox]):not([type=radio]),.booth-enhancer-sidebar textarea,.booth-enhancer-sidebar select{width:100%;padding:6px 12px;margin:0;border:1px solid #d1d5db;border-radius:6px;font-size:12px;color:#374151;background:#fff;box-shadow:0 1px 2px #0000000d;outline:none;transition:all .15s ease;box-sizing:border-box;display:block;line-height:1.5;-webkit-appearance:none;-moz-appearance:none;appearance:none}.booth-enhancer-sidebar select{padding-right:32px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 8px center;background-size:16px 16px}.booth-enhancer-sidebar input:not([type=checkbox]):not([type=radio]):hover,.booth-enhancer-sidebar textarea:hover,.booth-enhancer-sidebar select:hover{border-color:#9ca3af}.booth-enhancer-sidebar input:not([type=checkbox]):not([type=radio]):focus,.booth-enhancer-sidebar textarea:focus,.booth-enhancer-sidebar select:focus{border-color:#3b82f6;box-shadow:0 0 0 3px #3b82f633}.booth-enhancer-sidebar input::placeholder,.booth-enhancer-sidebar textarea::placeholder{color:#9ca3af}.booth-enhancer-sidebar textarea{min-height:1.25em;resize:vertical}.modal-content{display:flex;flex-direction:column;gap:var(--be-space-sm)}.modal-content p{margin:0;line-height:1.6;color:#6b7280}.form-group{margin-bottom:var(--be-space-sm)}.form-group:last-child{margin-bottom:0}.form-group label{display:block;margin-bottom:4px;font-size:12px;font-weight:500;color:#374151}.form-group .required{color:#ef4444;margin-left:4px}.label-hint{font-size:var(--be-font-size-xs);color:var(--be-color-text-muted);font-weight:400;font-style:italic}.form-hint{margin:2px 0 0;font-size:var(--be-font-size-xs);color:var(--be-color-text-secondary)}.empty-hint{padding:var(--be-space-md);text-align:center;color:var(--be-color-text-secondary);font-size:var(--be-font-size-md);background:var(--be-color-bg-secondary);border-radius:var(--be-radius)}.hint-text{font-size:var(--be-font-size-base);color:var(--be-color-text-secondary)}.tab-nav{display:flex;gap:var(--be-space-xs);border-bottom:1px solid var(--be-color-border);margin-bottom:var(--be-space-sm)}.tab-btn{padding:var(--be-space-xs) var(--be-space-sm);font-size:var(--be-font-size-base);font-weight:500;color:var(--be-color-text-secondary);background:transparent;border:none;border-bottom:2px solid transparent;cursor:pointer;transition:var(--be-transition-normal)}.tab-btn:hover{color:var(--be-color-text);background:var(--be-color-bg-secondary)}.tab-btn.active{color:var(--be-color-primary);border-bottom-color:var(--be-color-primary)}.tab-content{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:var(--be-space-sm)}.form-group input,.form-group textarea,.form-group select{width:100%;padding:6px 12px;border:1px solid #d1d5db;border-radius:6px;font-size:12px;color:#374151;background:#fff;box-shadow:0 1px 2px #0000000d;outline:none;box-sizing:border-box;line-height:1.5;transition:all .15s ease;-webkit-appearance:none;-moz-appearance:none;appearance:none}.form-group select{padding-right:32px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 8px center;background-size:16px 16px}.form-group input:hover,.form-group textarea:hover,.form-group select:hover{border-color:#9ca3af}.form-group input:focus,.form-group textarea:focus,.form-group select:focus{border-color:#3b82f6;box-shadow:0 0 0 3px #3b82f633}.form-group textarea{min-height:1.25em;resize:vertical}.booth-enhancer-sidebar ::-webkit-scrollbar{width:6px;height:6px}.booth-enhancer-sidebar ::-webkit-scrollbar-track{background:#f5f5f5;border-radius:3px}.booth-enhancer-sidebar ::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:3px}.booth-enhancer-sidebar ::-webkit-scrollbar-thumb:hover{background:#94a3b8}.be-m-0{margin:0!important}.be-mt-0{margin-top:0!important}.be-mr-0{margin-right:0!important}.be-mb-0{margin-bottom:0!important}.be-ml-0{margin-left:0!important}.be-m-xs{margin:var(--be-space-xs)!important}.be-m-sm{margin:var(--be-space-sm)!important}.be-m-md{margin:var(--be-space-md)!important}.be-m-lg{margin:var(--be-space-lg)!important}.be-p-0{padding:0!important}.be-pt-0{padding-top:0!important}.be-pr-0{padding-right:0!important}.be-pb-0{padding-bottom:0!important}.be-pl-0{padding-left:0!important}.be-p-xs{padding:var(--be-space-xs)!important}.be-p-sm{padding:var(--be-space-sm)!important}.be-p-md{padding:var(--be-space-md)!important}.be-p-lg{padding:var(--be-space-lg)!important}.be-px-xs{padding-left:var(--be-space-xs)!important;padding-right:var(--be-space-xs)!important}.be-px-sm{padding-left:var(--be-space-sm)!important;padding-right:var(--be-space-sm)!important}.be-px-md{padding-left:var(--be-space-md)!important;padding-right:var(--be-space-md)!important}.be-px-lg{padding-left:var(--be-space-lg)!important;padding-right:var(--be-space-lg)!important}.be-pt-xs{padding-top:var(--be-space-xs)!important}.be-pt-sm{padding-top:var(--be-space-sm)!important}.be-pt-md{padding-top:var(--be-space-md)!important}.be-pt-lg{padding-top:var(--be-space-lg)!important}.be-pb-xs{padding-bottom:var(--be-space-xs)!important}.be-pb-sm{padding-bottom:var(--be-space-sm)!important}.be-pb-md{padding-bottom:var(--be-space-md)!important}.be-pb-lg{padding-bottom:var(--be-space-lg)!important}.be-mb-xs{margin-bottom:var(--be-space-xs)!important}.be-mb-sm{margin-bottom:var(--be-space-sm)!important}.be-mb-md{margin-bottom:var(--be-space-md)!important}.be-mb-lg{margin-bottom:var(--be-space-lg)!important}.be-flex{display:flex!important}.be-flex-column{flex-direction:column!important}.be-flex-row{flex-direction:row!important}.be-justify-start{justify-content:flex-start!important}.be-justify-center{justify-content:center!important}.be-justify-end{justify-content:flex-end!important}.be-justify-between{justify-content:space-between!important}.be-align-start{align-items:flex-start!important}.be-align-center{align-items:center!important}.be-align-end{align-items:flex-end!important}.be-flex-1{flex:1!important}.be-flex-grow{flex-grow:1!important}.be-flex-shrink-0{flex-shrink:0!important}.be-min-w-0{min-width:0!important}.be-gap-xs{gap:var(--be-space-xs)!important}.be-gap-sm{gap:var(--be-space-sm)!important}.be-gap-md{gap:var(--be-space-md)!important}.be-gap-lg{gap:var(--be-space-lg)!important}.be-text-left{text-align:left!important}.be-text-center{text-align:center!important}.be-text-right{text-align:right!important}.be-text-xs{font-size:var(--be-font-size-xs)!important}.be-text-sm{font-size:var(--be-font-size-sm)!important}.be-text-md{font-size:var(--be-font-size-md)!important}.be-text-lg{font-size:var(--be-font-size-lg)!important}.be-font-normal{font-weight:400!important}.be-font-medium{font-weight:500!important}.be-font-bold{font-weight:600!important}.be-text-primary{color:var(--be-color-text)!important}.be-text-secondary{color:var(--be-color-text-secondary)!important}.be-text-muted{color:var(--be-color-text-muted)!important}.be-text-danger{color:var(--be-color-danger)!important}.be-text-success{color:var(--be-color-success)!important}.be-hidden{display:none!important}.be-visible{visibility:visible!important}.be-invisible{visibility:hidden!important}.be-block{display:block!important}.be-inline{display:inline!important}.be-inline-block{display:inline-block!important}.be-w-full{width:100%!important}.be-w-auto{width:auto!important}.be-h-full{height:100%!important}.be-grid{display:grid!important}.be-grid-cols-2{grid-template-columns:repeat(2,1fr)!important}.be-grid-cols-3{grid-template-columns:repeat(3,1fr)!important}.be-grid-cols-4{grid-template-columns:repeat(4,1fr)!important}.be-border{border:1px solid var(--be-color-border)!important}.be-border-0{border:none!important}.be-border-t{border-top:1px solid var(--be-color-border)!important}.be-border-r{border-right:1px solid var(--be-color-border)!important}.be-border-b{border-bottom:1px solid var(--be-color-border)!important}.be-border-l{border-left:1px solid var(--be-color-border)!important}.be-rounded-sm{border-radius:var(--be-radius-sm)!important}.be-rounded-md{border-radius:var(--be-radius-md)!important}.be-rounded-lg{border-radius:var(--be-radius-lg)!important}.be-rounded-full{border-radius:9999px!important}.be-bg{background:var(--be-color-bg)!important}.be-bg-secondary{background:var(--be-color-bg-secondary)!important}.be-bg-tertiary{background:var(--be-color-bg-tertiary)!important}.be-shadow-sm{box-shadow:var(--be-shadow-sm)!important}.be-shadow-md{box-shadow:var(--be-shadow-md)!important}.be-shadow-lg{box-shadow:var(--be-shadow-lg)!important}.be-shadow-none{box-shadow:none!important}.be-cursor-pointer{cursor:pointer!important}.be-cursor-default{cursor:default!important}.be-cursor-not-allowed{cursor:not-allowed!important}.be-overflow-hidden{overflow:hidden!important}.be-overflow-auto{overflow:auto!important}.be-overflow-scroll{overflow:scroll!important}.be-whitespace-nowrap{white-space:nowrap!important}.be-text-ellipsis{text-overflow:ellipsis!important;overflow:hidden!important}.be-relative{position:relative!important}.be-absolute{position:absolute!important}.be-fixed{position:fixed!important}.be-sticky{position:sticky!important}.be-transition{transition:all var(--be-transition-normal)!important}.be-transition-fast{transition:all var(--be-transition-fast)!important}.be-transition-slow{transition:all var(--be-transition-slow)!important}@media (max-width: 768px){.booth-btn-md{padding:5px 10px;font-size:11px;min-height:28px}.booth-btn-lg{padding:7px 14px;font-size:13px;min-height:36px}.booth-toggle .toggle-label{font-size:12px}.form-group label{font-size:11px}.booth-enhancer-sidebar input:not([type=checkbox]):not([type=radio]),.booth-enhancer-sidebar textarea,.booth-enhancer-sidebar select{font-size:11px}}@media (max-width: 480px){:root{--be-space-md: 12px;--be-space-lg: 16px}.booth-btn-sm{padding:3px 6px;font-size:10px;min-height:20px}.booth-btn-md{padding:4px 8px;font-size:10px;min-height:24px}.booth-btn-lg{padding:6px 12px;font-size:12px;min-height:32px}.booth-toggle .toggle-slider{width:36px;height:20px}.booth-toggle .toggle-slider:before{width:16px;height:16px}.booth-toggle input[type=checkbox]:checked+.toggle-slider:before{transform:translate(16px)}.booth-toggle .toggle-label{font-size:11px}}.booth-enhancer-sidebar[data-v-39e23631]{position:relative;width:100%;height:100%;display:flex;flex-direction:column;background:#fffffffa;border:1px solid var(--be-color-border);border-radius:var(--be-radius-lg) 0 0 var(--be-radius-lg);box-shadow:-6px 0 24px #0f172a14;font-size:var(--be-font-size-base);color:var(--be-color-text);overflow:hidden}.sidebar-content[data-v-39e23631]{flex:1;overflow:hidden;display:flex;flex-direction:column;background:#fff;min-height:0;position:relative}.tab-slide-enter-active[data-v-39e23631]{transition:opacity .2s ease-out,transform .2s ease-out}.tab-slide-leave-active[data-v-39e23631]{transition:opacity .15s ease-in,transform .15s ease-in}.tab-slide-enter-from[data-v-39e23631]{opacity:0;transform:translate(15px)}.tab-slide-leave-to[data-v-39e23631]{opacity:0;transform:translate(-10px)}.tab-slide-enter-to[data-v-39e23631],.tab-slide-leave-from[data-v-39e23631]{opacity:1;transform:translate(0)}.sidebar-content[data-v-39e23631]>*{width:100%;height:100%}.cloud-sync-btn[data-v-39e23631]{position:relative;width:30px;height:30px;padding:0;display:inline-flex;align-items:center;justify-content:center;border:1px solid transparent;background:transparent;color:var(--be-color-text-secondary);border-radius:var(--be-radius);cursor:pointer;transition:background var(--be-transition-normal),color var(--be-transition-normal),border-color var(--be-transition-normal),transform var(--be-transition-fast)}.cloud-sync-btn[data-v-39e23631]:hover{background:var(--be-color-bg-tertiary);color:var(--be-color-text);border-color:var(--be-color-border);transform:translateY(-1px)}.cloud-sync-btn[data-v-39e23631]:active{transform:translateY(0)}.cloud-sync-btn[data-v-39e23631]:focus{outline:none}.cloud-sync-btn[data-v-39e23631]:focus-visible{box-shadow:0 0 0 3px #3b82f633}.cloud-sync-btn.status-connected[data-v-39e23631]{color:#059669}.cloud-sync-btn.status-syncing[data-v-39e23631]{color:var(--be-color-primary)}.cloud-sync-btn.status-error[data-v-39e23631]{color:var(--be-color-danger)}.cloud-sync-icon[data-v-39e23631]{display:inline-flex;align-items:center;justify-content:center}.cloud-sync-icon[data-v-39e23631] svg{width:16px;height:16px;stroke-width:2}.cloud-sync-dot[data-v-39e23631]{position:absolute;right:3px;bottom:3px;width:7px;height:7px;border-radius:50%;border:1.5px solid #ffffff;background:var(--be-color-gray-400);pointer-events:none}.cloud-sync-btn.status-connected .cloud-sync-dot[data-v-39e23631]{background:var(--be-color-success)}.cloud-sync-btn.status-syncing .cloud-sync-dot[data-v-39e23631]{background:var(--be-color-primary);animation:cloud-dot-pulse-39e23631 1.2s ease-in-out infinite}.cloud-sync-btn.status-error .cloud-sync-dot[data-v-39e23631]{background:var(--be-color-danger)}.cloud-sync-badge[data-v-39e23631]{position:absolute;top:1px;right:1px;min-width:14px;height:14px;padding:0 3px;border-radius:var(--be-radius-full);background:var(--be-color-primary);color:#fff;border:1.5px solid #ffffff;font-size:9px;font-weight:700;line-height:1;display:inline-flex;align-items:center;justify-content:center;pointer-events:none}@keyframes cloud-dot-pulse-39e23631{0%,to{opacity:1;transform:scale(1)}50%{opacity:.45;transform:scale(.8)}}.collab-banner[data-v-39e23631]{display:flex;align-items:center;gap:8px;padding:7px 12px;background:#fffbeb;border-bottom:1px solid #fde68a;color:#92400e;font-size:11.5px;line-height:1.4;flex-shrink:0}.collab-banner-dots[data-v-39e23631]{display:inline-flex;align-items:center;flex-shrink:0}.collab-peer-dot[data-v-39e23631]{width:8px;height:8px;border-radius:50%;border:1.5px solid #fffbeb;box-shadow:0 0 0 1px #92400e29}.collab-peer-dot+.collab-peer-dot[data-v-39e23631]{margin-left:-3px}.collab-banner-text[data-v-39e23631]{flex:1;min-width:0;font-weight:500;line-height:1.35;word-break:break-word}.collab-banner-detail[data-v-39e23631]{border:none;background:#f59e0b29;color:#92400e;font-size:11px;font-weight:600;padding:2px 7px;border-radius:var(--be-radius-sm);cursor:pointer;flex-shrink:0;transition:background var(--be-transition-normal),color var(--be-transition-normal)}.collab-banner-detail[data-v-39e23631]:hover{background:#f59e0b47;color:#78350f}.collab-banner-close[data-v-39e23631]{width:20px;height:20px;padding:0;border:none;border-radius:var(--be-radius-sm);background:transparent;color:#b45309;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;transition:background var(--be-transition-normal),color var(--be-transition-normal)}.collab-banner-close[data-v-39e23631]:hover{background:#f59e0b33;color:#78350f}.collab-banner-enter-active[data-v-39e23631],.collab-banner-leave-active[data-v-39e23631]{transition:opacity .2s ease,transform .2s ease}.collab-banner-enter-from[data-v-39e23631],.collab-banner-leave-to[data-v-39e23631]{opacity:0;transform:translateY(-6px)}.probe-tags-body[data-v-30043135]{display:flex;flex-direction:column;gap:8px}.btn-icon[data-v-30043135]{display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}.btn-icon.is-spinning[data-v-30043135]{animation:probe-spin-30043135 .9s linear infinite}.probe-controls[data-v-30043135]{display:flex;flex-direction:column;gap:6px;padding:8px;background:var(--be-color-bg-secondary);border:1px solid var(--be-color-border-light);border-radius:var(--be-radius)}.probe-query-row[data-v-30043135]{display:flex;align-items:center;gap:6px}.probe-tags-body input.probe-query-input[type=text][data-v-30043135]{flex:1;min-width:0;height:30px;padding:4px 10px;font-size:12px}.probe-submit-btn[data-v-30043135]{height:30px;padding:0 10px;gap:4px;font-size:12px;flex-shrink:0}.probe-submit-btn[data-v-30043135]:hover:not(:disabled),.probe-submit-btn[data-v-30043135]:active:not(:disabled){transform:none}.probe-options-row[data-v-30043135]{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}.probe-options-left[data-v-30043135]{display:inline-flex;align-items:center;gap:10px;flex-wrap:wrap}.quick-queries-row[data-v-30043135]{display:flex;align-items:center;gap:6px;min-width:0}.quick-queries-pills[data-v-30043135]{display:flex;align-items:center;gap:4px;flex:1;min-width:0;overflow-x:auto;scrollbar-width:none;padding:1px 0}.quick-queries-pills[data-v-30043135]::-webkit-scrollbar{display:none}.quick-query-pill[data-v-30043135]{display:inline-flex;align-items:center;gap:4px;height:22px;max-width:140px;padding:0 7px;border-radius:var(--be-radius-full);border:1px solid var(--be-color-border);background:var(--be-color-bg);color:var(--be-color-text-secondary);font-size:11px;font-weight:500;line-height:1;white-space:nowrap;flex-shrink:0;cursor:pointer;transition:background .12s ease,border-color .12s ease,color .12s ease}.quick-query-pill[data-v-30043135]:hover:not(:disabled){background:var(--be-color-gray-100);border-color:var(--be-color-border-hover);color:var(--be-color-text)}.quick-query-pill.is-unmatched[data-v-30043135]{border-color:#fde68a;background:#fffbeb;color:#92400e}.quick-query-pill.is-unmatched[data-v-30043135]:hover:not(:disabled){background:#fef3c7;border-color:#fcd34d;color:#78350f}.quick-query-pill.is-active[data-v-30043135]{background:#eff6ff;border-color:#93c5fd;color:#1d4ed8;font-weight:600}.quick-query-pill.is-active.is-unmatched[data-v-30043135]{background:#eff6ff;border-color:#60a5fa;color:#1d4ed8}.quick-query-pill[data-v-30043135]:disabled{opacity:.55;cursor:not-allowed}.quick-query-dot[data-v-30043135]{width:5px;height:5px;border-radius:50%;background:#f59e0b;flex-shrink:0}.quick-query-label[data-v-30043135]{overflow:hidden;text-overflow:ellipsis}.crowded-filter-toggle[data-v-30043135],.save-preset-row[data-v-30043135]{position:relative;display:inline-flex;align-items:center;gap:5px;font-size:11px;color:var(--be-color-text-secondary);cursor:pointer;-webkit-user-select:none;user-select:none;line-height:1.3}.crowded-filter-toggle[data-v-30043135]:hover:not(.is-disabled),.save-preset-row[data-v-30043135]:hover:not(.is-disabled){color:var(--be-color-text)}.crowded-filter-toggle.is-disabled[data-v-30043135],.save-preset-row.is-disabled[data-v-30043135]{opacity:.55;cursor:not-allowed}.inline-check-input[data-v-30043135]{position:absolute;opacity:0;width:1px;height:1px;margin:0;pointer-events:none}.inline-check-box[data-v-30043135]{display:inline-flex;align-items:center;justify-content:center;width:13px;height:13px;border-radius:3px;border:1.5px solid var(--be-color-gray-300);background:var(--be-color-bg);color:#fff;flex-shrink:0;transition:background .12s ease,border-color .12s ease}.inline-check-input:checked+.inline-check-box[data-v-30043135]{background:var(--be-color-primary);border-color:var(--be-color-primary)}.inline-check-input:focus-visible+.inline-check-box[data-v-30043135]{border-color:var(--be-color-primary);box-shadow:0 0 0 2px #3b82f640}.inline-check-mark[data-v-30043135]{display:inline-flex;align-items:center;justify-content:center}.official-quick-btn[data-v-30043135]{margin-top:4px;height:26px;padding:0 10px;font-size:11px}.sample-control[data-v-30043135]{display:inline-flex;align-items:center;gap:6px}.option-label[data-v-30043135]{font-size:11px;color:var(--be-color-text-secondary);white-space:nowrap}.sample-segmented[data-v-30043135]{display:inline-flex;align-items:center;border:1px solid var(--be-color-gray-300);border-radius:var(--be-radius);background:var(--be-color-bg);overflow:hidden}.sample-segmented .segment-btn[data-v-30043135]{min-width:30px;min-height:22px;height:22px;padding:0 7px;border:none;border-right:1px solid var(--be-color-border);border-radius:0;background:transparent;color:var(--be-color-gray-600);font-size:11px;font-weight:500;font-variant-numeric:tabular-nums;line-height:1}.sample-segmented .segment-btn[data-v-30043135]:last-child{border-right:none}.sample-segmented .segment-btn[data-v-30043135]:hover:not(:disabled){background:var(--be-color-gray-100);color:var(--be-color-gray-800);transform:none}.sample-segmented .segment-btn[data-v-30043135]:active:not(:disabled){transform:none}.sample-segmented .segment-btn.is-active[data-v-30043135]{background:#eff6ff;color:#2563eb;font-weight:600}.sample-segmented .segment-btn.is-active[data-v-30043135]:hover:not(:disabled){background:#dbeafe;color:#1d4ed8}.force-probe-btn[data-v-30043135]{height:24px;padding:0 8px;gap:4px;font-size:11px;flex-shrink:0}.force-probe-btn[data-v-30043135]:hover:not(:disabled),.force-probe-btn[data-v-30043135]:active:not(:disabled){transform:none}.probe-status-card[data-v-30043135]{display:flex;flex-direction:column;gap:8px;padding:12px 10px;background:var(--be-color-bg-secondary);border:1px solid var(--be-color-border);border-radius:var(--be-radius)}.status-card-top[data-v-30043135]{display:flex;align-items:center;justify-content:space-between;gap:8px}.status-card-left[data-v-30043135]{display:flex;align-items:center;gap:6px;min-width:0;flex:1}.progress-pill[data-v-30043135]{display:inline-flex;align-items:center;height:18px;padding:0 6px;border-radius:var(--be-radius-full);background:#eff6ff;border:1px solid #bfdbfe;color:#2563eb;font-size:10px;font-weight:600;font-variant-numeric:tabular-nums;line-height:1;flex-shrink:0}.status-msg[data-v-30043135]{font-size:11.5px;color:var(--be-color-text-secondary);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}.cancel-btn[data-v-30043135]{height:24px;padding:0 8px;font-size:11px;flex-shrink:0}.cancel-btn[data-v-30043135]:hover:not(:disabled),.cancel-btn[data-v-30043135]:active:not(:disabled){transform:none}.progress-track[data-v-30043135]{position:relative;width:100%;height:3px;border-radius:var(--be-radius-full);background:#dbeafe;overflow:hidden}.progress-fill[data-v-30043135]{display:block;height:100%;background:#3b82f6;border-radius:var(--be-radius-full);transition:width .2s ease}.progress-fill.is-indeterminate[data-v-30043135]{width:35%;animation:probe-indeterminate-30043135 1.2s ease-in-out infinite}.probe-error-card[data-v-30043135]{display:flex;align-items:center;gap:8px;padding:10px 12px;background:#fef2f2;border:1px solid #fecaca;border-radius:var(--be-radius);color:#991b1b}.error-icon[data-v-30043135]{display:inline-flex;align-items:center;justify-content:center;color:#dc2626;flex-shrink:0}.error-body[data-v-30043135]{flex:1;min-width:0}.error-title[data-v-30043135]{font-size:12px;font-weight:600;line-height:1.35}.error-desc[data-v-30043135]{font-size:11px;color:#b91c1c;line-height:1.4;margin-top:2px;word-break:break-word}.retry-btn[data-v-30043135]{height:26px;padding:0 10px;font-size:11px;flex-shrink:0}.retry-btn[data-v-30043135]:hover:not(:disabled),.retry-btn[data-v-30043135]:active:not(:disabled){transform:none}.probe-placeholder[data-v-30043135]{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:6px;padding:28px 16px;background:var(--be-color-bg-secondary);border:1px dashed var(--be-color-border-hover);border-radius:var(--be-radius)}.placeholder-icon[data-v-30043135]{display:inline-flex;align-items:center;justify-content:center;width:42px;height:42px;border-radius:50%;background:#3b82f614;color:var(--be-color-primary);margin-bottom:2px}.placeholder-icon.is-muted[data-v-30043135]{background:var(--be-color-gray-100);color:var(--be-color-text-muted)}.placeholder-title[data-v-30043135]{font-size:13px;font-weight:600;color:var(--be-color-text)}.placeholder-desc[data-v-30043135]{margin:0;max-width:310px;font-size:11.5px;line-height:1.5;color:var(--be-color-text-secondary)}.result-meta-block[data-v-30043135]{display:flex;flex-direction:column;gap:4px}.result-meta-row[data-v-30043135]{display:flex;align-items:center;justify-content:space-between;gap:8px}.result-meta-left[data-v-30043135]{display:flex;align-items:center;flex-wrap:wrap;gap:5px;min-width:0;flex:1;font-size:11px;color:var(--be-color-text-secondary);font-variant-numeric:tabular-nums}.meta-msg[data-v-30043135]{min-width:0;line-height:1.4}.meta-msg strong[data-v-30043135]{font-weight:600;color:var(--be-color-text)}.cache-pill[data-v-30043135]{display:inline-flex;align-items:center;height:17px;padding:0 6px;border-radius:var(--be-radius-full);background:var(--be-color-gray-100);border:1px solid var(--be-color-border);color:var(--be-color-text-secondary);font-size:10px;line-height:1;white-space:nowrap}.fallback-pill[data-v-30043135]{display:inline-flex;align-items:center;height:17px;padding:0 6px;border-radius:var(--be-radius-full);background:#fffbeb;border:1px solid #fde68a;color:#b45309;font-size:10px;line-height:1;white-space:nowrap}.heat-query-btn[data-v-30043135]{height:24px;padding:0 8px;gap:4px;font-size:11px;flex-shrink:0}.heat-query-btn[data-v-30043135]:hover:not(:disabled),.heat-query-btn[data-v-30043135]:active:not(:disabled){transform:none}.heat-query-btn.is-refreshing[data-v-30043135]{background:#eff6ff;border-color:#bfdbfe;color:#2563eb}.tier-toolbar[data-v-30043135]{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}.tier-tabs[data-v-30043135]{display:inline-flex;align-items:center;gap:2px;padding:2px;background:var(--be-color-gray-100);border:1px solid var(--be-color-border-light);border-radius:var(--be-radius)}.tier-tab[data-v-30043135]{display:inline-flex;align-items:center;gap:3px;height:22px;padding:0 7px;border:1px solid transparent;border-radius:var(--be-radius-sm);background:transparent;color:var(--be-color-text-secondary);font-size:11px;font-weight:500;line-height:1;cursor:pointer;white-space:nowrap;transition:background .12s ease,color .12s ease,border-color .12s ease}.tier-tab[data-v-30043135]:hover{color:var(--be-color-text)}.tier-tab.is-active[data-v-30043135]{background:var(--be-color-bg);border-color:var(--be-color-border);color:#2563eb;font-weight:600;box-shadow:var(--be-shadow-sm)}.tier-tab[data-v-30043135]:focus{outline:none}.tier-tab[data-v-30043135]:focus-visible{box-shadow:0 0 0 2px #3b82f640}.tier-tab-count[data-v-30043135]{font-size:10px;color:var(--be-color-text-muted);font-variant-numeric:tabular-nums}.tier-tab.is-active .tier-tab-count[data-v-30043135]{color:#60a5fa}.quick-actions[data-v-30043135]{display:inline-flex;align-items:center;gap:3px;margin-left:auto}.quick-core-btn[data-v-30043135]{height:24px;padding:0 8px;font-size:11px;background:#eff6ff;border-color:#bfdbfe;color:#2563eb}.quick-core-btn[data-v-30043135]:hover:not(:disabled){background:#dbeafe;border-color:#93c5fd;color:#1d4ed8;transform:none}.quick-core-btn[data-v-30043135]:active:not(:disabled){background:#bfdbfe;transform:none}.bulk-btn[data-v-30043135]{height:24px;padding:0 7px;font-size:11px}.bulk-btn[data-v-30043135]:hover:not(:disabled),.bulk-btn[data-v-30043135]:active:not(:disabled){transform:none}.probe-tags-list[data-v-30043135]{display:flex;flex-direction:column;gap:3px;max-height:clamp(160px,36vh,300px);overflow-y:auto;padding:3px;border:1px solid var(--be-color-border-light);border-radius:var(--be-radius);background:var(--be-color-bg-secondary)}.tier-group-header[data-v-30043135]{display:flex;align-items:center;justify-content:space-between;gap:6px;width:100%;padding:4px 6px;margin-top:2px;border:none;border-radius:var(--be-radius-sm);background:transparent;font-family:inherit;font-size:11px;color:var(--be-color-text-secondary);text-align:left}.tier-group-header[data-v-30043135]:first-child{margin-top:0}.tier-group-header.is-collapsible[data-v-30043135]{cursor:pointer;background:var(--be-color-gray-100);border:1px solid var(--be-color-border-light);transition:background .12s ease,border-color .12s ease}.tier-group-header.is-collapsible[data-v-30043135]:hover{background:var(--be-color-gray-200);border-color:var(--be-color-border)}.tier-group-header.is-collapsible[data-v-30043135]:focus{outline:none}.tier-group-header.is-collapsible[data-v-30043135]:focus-visible{box-shadow:0 0 0 2px #3b82f640}.tier-group-left[data-v-30043135]{display:inline-flex;align-items:center;gap:5px;min-width:0}.tier-chevron[data-v-30043135]{display:inline-flex;align-items:center;justify-content:center;color:var(--be-color-text-secondary)}.tier-dot[data-v-30043135]{width:6px;height:6px;border-radius:50%;flex-shrink:0}.tier-dot[data-tier=core][data-v-30043135]{background:#2563eb}.tier-dot[data-tier=common][data-v-30043135]{background:#60a5fa}.tier-dot[data-tier=longtail][data-v-30043135]{background:#94a3b8}.tier-group-title[data-v-30043135]{font-weight:600;color:var(--be-color-text)}.tier-group-range[data-v-30043135]{font-size:10px;color:var(--be-color-text-muted);font-variant-numeric:tabular-nums}.tier-group-count[data-v-30043135]{display:inline-flex;align-items:center;height:15px;padding:0 5px;border-radius:var(--be-radius-full);background:var(--be-color-bg);border:1px solid var(--be-color-border);color:var(--be-color-text-secondary);font-size:10px;font-variant-numeric:tabular-nums;line-height:1}.tier-selected-pill[data-v-30043135]{display:inline-flex;align-items:center;height:15px;padding:0 5px;border-radius:var(--be-radius-full);background:#eff6ff;border:1px solid #bfdbfe;color:#2563eb;font-size:9.5px;font-weight:600;font-variant-numeric:tabular-nums;line-height:1}.tier-toggle-hint[data-v-30043135]{font-size:10px;color:var(--be-color-text-muted);flex-shrink:0}.tier-empty-hint[data-v-30043135]{padding:14px 8px;text-align:center;font-size:11.5px;color:var(--be-color-text-muted)}.probe-tag-row[data-v-30043135]{position:relative;display:flex;align-items:center;gap:8px;min-height:32px;padding:4px 8px;background:var(--be-color-bg);border:1px solid var(--be-color-border-light);border-radius:var(--be-radius-sm);cursor:pointer;-webkit-user-select:none;user-select:none;transition:background .12s ease,border-color .12s ease}.probe-tag-row[data-v-30043135]:hover:not(.is-existing){background:var(--be-color-bg-hover);border-color:var(--be-color-border)}.probe-tag-row.is-selected[data-v-30043135]{background:#eff6ff;border-color:#bfdbfe}.probe-tag-row.is-selected[data-v-30043135]:hover{background:#dbeafe;border-color:#93c5fd}.probe-tag-row.is-existing[data-v-30043135]{background:var(--be-color-bg-secondary);border-color:var(--be-color-border-light);cursor:default;opacity:.65}.probe-tag-row.is-suspected-other[data-v-30043135]{background:#fafafa;border-color:var(--be-color-border-light);opacity:.72}.probe-tag-row.is-suspected-other[data-v-30043135]:hover{opacity:.95;background:#fffbeb;border-color:#fde68a}.probe-tag-row.is-suspected-other.is-selected[data-v-30043135]{opacity:1;background:#fffbeb;border-color:#fcd34d}.probe-tag-row.is-suspected-other.is-selected[data-v-30043135]:hover{background:#fef3c7;border-color:#f59e0b}.probe-tag-row.is-suspected-other.is-selected .row-checkbox[data-v-30043135]{background:#d97706;border-color:#d97706}.probe-tag-row.is-suspected-other.is-selected .row-tag-text[data-v-30043135]{color:#92400e}.row-checkbox-input[data-v-30043135]{position:absolute;opacity:0;width:1px;height:1px;margin:0;pointer-events:none}.row-checkbox[data-v-30043135]{display:inline-flex;align-items:center;justify-content:center;width:15px;height:15px;border-radius:4px;border:1.5px solid var(--be-color-gray-300);background:var(--be-color-bg);color:#fff;flex-shrink:0;transition:background .12s ease,border-color .12s ease,box-shadow .12s ease}.probe-tag-row:hover:not(.is-existing) .row-checkbox[data-v-30043135]{border-color:var(--be-color-gray-400)}.probe-tag-row.is-selected .row-checkbox[data-v-30043135]{background:var(--be-color-primary);border-color:var(--be-color-primary)}.probe-tag-row.is-existing .row-checkbox[data-v-30043135]{background:var(--be-color-gray-100);border-color:var(--be-color-gray-300)}.row-checkbox-input:focus-visible+.row-checkbox[data-v-30043135]{border-color:var(--be-color-primary);box-shadow:0 0 0 3px #3b82f633}.row-checkbox-check[data-v-30043135]{display:inline-flex;align-items:center;justify-content:center}.row-main[data-v-30043135]{display:flex;align-items:center;gap:5px;flex:1;min-width:0}.row-tag-text[data-v-30043135]{font-size:12px;color:var(--be-color-text);line-height:1.35;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}.probe-tag-row.is-selected .row-tag-text[data-v-30043135]{color:#1e3a8a;font-weight:500}.tag-pill[data-v-30043135]{display:inline-flex;align-items:center;flex-shrink:0;height:16px;padding:0 5px;border-radius:var(--be-radius-full);font-size:9.5px;font-weight:500;line-height:1;white-space:nowrap}.tag-pill--query[data-v-30043135]{background:#eff6ff;border:1px solid #bfdbfe;color:#2563eb}.tag-pill--official[data-v-30043135]{background:#ecfdf5;border:1px solid #a7f3d0;color:#047857}.tag-pill--other-model[data-v-30043135]{max-width:148px;overflow:hidden;text-overflow:ellipsis;background:#fffbeb;border:1px solid #fde68a;color:#b45309}.tag-pill--existing[data-v-30043135]{background:#f1f5f9;border:1px solid #cbd5e1;color:#64748b}.row-freq[data-v-30043135]{display:flex;flex-direction:column;align-items:flex-end;gap:2px;width:44px;flex-shrink:0}.row-freq-text[data-v-30043135]{font-size:10px;font-weight:600;color:var(--be-color-text-secondary);font-variant-numeric:tabular-nums;line-height:1.1}.row-freq-track[data-v-30043135]{width:100%;height:3px;border-radius:var(--be-radius-full);background:var(--be-color-gray-200);overflow:hidden}.row-freq-fill[data-v-30043135]{display:block;height:100%;border-radius:var(--be-radius-full)}.row-freq-fill[data-tier=core][data-v-30043135]{background:#2563eb}.row-freq-fill[data-tier=common][data-v-30043135]{background:#60a5fa}.row-freq-fill[data-tier=longtail][data-v-30043135]{background:#94a3b8}.tag-heat[data-v-30043135]{display:inline-flex;align-items:center;justify-content:center;gap:3px;flex-shrink:0;min-width:52px;height:16px;padding:0 5px;border-radius:5px;font-size:10px;font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:-.01em;line-height:1;background:#dbeafe;color:#1d4ed8;animation:tag-heat-in-30043135 .18s ease-out}.tag-heat[data-level=hot][data-v-30043135]{background:#2563eb;color:#fff}.tag-heat[data-level=warm][data-v-30043135]{background:#dbeafe;color:#1d4ed8}.tag-heat[data-level=cold][data-v-30043135]{background:#e2e8f0;color:#475569;font-weight:500}.tag-heat[data-level=none][data-v-30043135]{background:#f3f4f6;border:1px dashed #cbd5e1;color:#6b7280;font-weight:500}.tag-heat[data-level=unknown][data-v-30043135]{background:transparent;border:1px dashed #d1d5db;color:#9ca3af;font-weight:500}.tag-heat[data-stale][data-v-30043135]{opacity:.65}.tag-heat[data-stale][data-v-30043135]:before{content:"";width:4px;height:4px;border-radius:50%;background:currentColor;opacity:.7;flex-shrink:0}.probe-modal-footer[data-v-30043135]{width:100%;display:flex;flex-direction:column;gap:8px}.tag-capacity[data-v-30043135]{display:flex;flex-direction:column;gap:5px;padding:6px 8px;background:var(--be-color-bg);border:1px solid var(--be-color-border);border-radius:var(--be-radius-sm);transition:background .15s ease,border-color .15s ease}.tag-capacity.is-overflow[data-v-30043135]{background:#fffbeb;border-color:#fde68a}.tag-capacity-row[data-v-30043135]{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}.tag-capacity-metrics[data-v-30043135]{display:flex;align-items:center;flex-wrap:wrap;gap:4px;font-size:11px;line-height:1.4;color:var(--be-color-text-secondary);font-variant-numeric:tabular-nums}.capacity-metric[data-v-30043135]{display:inline-flex;align-items:center;gap:3px;white-space:nowrap}.capacity-metric strong[data-v-30043135]{font-weight:600;color:var(--be-color-text)}.capacity-sep[data-v-30043135]{color:var(--be-color-gray-300)}.tag-capacity.is-overflow .capacity-sep[data-v-30043135]{color:#d97706;opacity:.45}.capacity-dot[data-v-30043135]{width:6px;height:6px;border-radius:50%;flex-shrink:0}.capacity-dot--existing[data-v-30043135]{background:#94a3b8}.capacity-dot--add[data-v-30043135]{background:#3b82f6}.tag-capacity.is-overflow .capacity-dot--add[data-v-30043135]{background:#f59e0b}.capacity-overflow-pill[data-v-30043135]{display:inline-flex;align-items:center;height:16px;padding:0 6px;border-radius:var(--be-radius-full);background:#fef3c7;border:1px solid #fcd34d;color:#b45309;font-size:10px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;flex-shrink:0}.tag-capacity-bar[data-v-30043135]{display:flex;width:100%;height:4px;border-radius:var(--be-radius-full);background:#e5e7eb;overflow:hidden}.tag-capacity.is-overflow .tag-capacity-bar[data-v-30043135]{background:#fde68a}.tag-capacity-segment[data-v-30043135]{height:100%;transition:width .2s ease}.tag-capacity-segment--existing[data-v-30043135]{background:#94a3b8}.tag-capacity-segment--existing+.tag-capacity-segment--add[data-v-30043135]{box-shadow:inset 1px 0 #fff}.tag-capacity-segment--add[data-v-30043135]{background:#3b82f6}.tag-capacity.is-overflow .tag-capacity-segment--add[data-v-30043135]{background:#f59e0b}.tag-capacity-warning[data-v-30043135]{display:flex;align-items:flex-start;gap:5px;padding-top:2px;font-size:10.5px;line-height:1.45;color:#92400e}.warning-icon[data-v-30043135]{display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:2px;color:#d97706}.save-preset-row[data-v-30043135]{display:flex;width:100%;padding:5px 8px;background:var(--be-color-bg);border:1px solid var(--be-color-border-light);border-radius:var(--be-radius-sm);font-size:11px;color:var(--be-color-text);min-width:0}.save-preset-text[data-v-30043135]{font-weight:500;flex-shrink:0}.save-preset-name[data-v-30043135]{color:var(--be-color-text-secondary);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}.footer-action-row[data-v-30043135]{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.footer-hint[data-v-30043135]{display:inline-flex;align-items:flex-start;gap:4px;flex:1 1 130px;min-width:0;font-size:10.5px;line-height:1.35;color:var(--be-color-text-secondary)}.footer-hint.is-warning[data-v-30043135]{color:#b45309}.footer-hint.is-warning .footer-hint-icon[data-v-30043135]{color:#d97706}.footer-hint-icon[data-v-30043135]{display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;color:var(--be-color-text-muted)}.footer-actions[data-v-30043135]{display:inline-flex;align-items:center;gap:8px;margin-left:auto;flex-shrink:0}@keyframes probe-spin-30043135{to{transform:rotate(360deg)}}@keyframes probe-indeterminate-30043135{0%{transform:translate(-100%)}to{transform:translate(300%)}}@keyframes tag-heat-in-30043135{0%{opacity:0}to{opacity:1}}@media (prefers-reduced-motion: reduce){.btn-icon.is-spinning[data-v-30043135],.progress-fill.is-indeterminate[data-v-30043135],.tag-heat[data-v-30043135]{animation:none}.probe-tag-row[data-v-30043135],.row-checkbox[data-v-30043135],.tier-tab[data-v-30043135],.tier-group-header.is-collapsible[data-v-30043135],.tag-capacity[data-v-30043135],.tag-capacity-segment[data-v-30043135],.progress-fill[data-v-30043135]{transition:none}}.tag-preset-tab[data-v-be342240]{height:100%;display:flex;flex-direction:column;background:#fff}.tag-health-banner[data-v-be342240]{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 10px;background:#fffbeb;border-bottom:1px solid #fde68a;flex-shrink:0}.tag-health-left[data-v-be342240]{display:flex;align-items:center;gap:5px;min-width:0;flex:1}.tag-health-icon[data-v-be342240]{display:inline-flex;align-items:center;justify-content:center;color:#d97706;flex-shrink:0}.tag-health-text[data-v-be342240]{font-size:11px;line-height:1.4;color:#92400e;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tag-health-text strong[data-v-be342240]{font-weight:600;font-variant-numeric:tabular-nums}.tag-health-clean-btn[data-v-be342240]{display:inline-flex;align-items:center;gap:3px;height:22px;padding:0 7px;border-radius:var(--be-radius-sm);border:1px solid #fcd34d;background:#fff;color:#b45309;font-size:10.5px;font-weight:600;white-space:nowrap;flex-shrink:0;cursor:pointer;transition:background .15s ease,border-color .15s ease,color .15s ease}.tag-health-clean-btn[data-v-be342240]:hover{background:#fef3c7;border-color:#f59e0b;color:#92400e}.toolbar[data-v-be342240]{flex-shrink:0;background:#fff;border-bottom:1px solid #e0e0e0}.tree-container[data-v-be342240]{flex:1;overflow-y:auto;padding:4px;min-height:0;scrollbar-width:thin;scrollbar-color:#cbd5e1 #f5f5f5}.tree-container[data-v-be342240]::-webkit-scrollbar{width:6px}.tree-container[data-v-be342240]::-webkit-scrollbar-track{background:#f5f5f5;border-radius:3px}.tree-container[data-v-be342240]::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:3px}.tree-container[data-v-be342240]::-webkit-scrollbar-thumb:hover{background:#94a3b8}.folder-content[data-v-be342240]{display:flex;align-items:center;width:100%;padding:6px 8px}.folder-content .icon[data-v-be342240]{color:#fbbf24;display:flex;align-items:center;justify-content:center;margin-right:8px;flex-shrink:0}.folder-content .name[data-v-be342240]{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;color:#334155}.folder-content .count[data-v-be342240]{font-size:12px;color:#94a3b8;margin-left:4px}.tag-custom-content[data-v-be342240]{width:100%}.tag-badges-wrapper[data-v-be342240]{display:flex;flex-wrap:wrap;gap:4px}.tag-badge[data-v-be342240]{display:inline-flex;align-items:center;gap:4px;max-width:100%;padding:2px 4px 2px 6px;background:#eff6ff;border:1px solid #bfdbfe;border-radius:8px;font-size:10px;color:#2563eb;line-height:14px;white-space:nowrap;transition:background .15s ease,border-color .15s ease,color .15s ease}.tag-badge.has-heat[data-v-be342240]{padding:2px 3px 2px 6px}.tag-badge[data-v-be342240]:hover{background:#dbeafe;border-color:#93c5fd}.tag-text[data-v-be342240]{min-width:0;overflow:hidden;text-overflow:ellipsis}.tag-heat[data-v-be342240]{display:inline-flex;align-items:center;gap:3px;flex-shrink:0;height:14px;padding:0 4px;border-radius:5px;font-size:9.5px;font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:-.01em;line-height:1;background:#dbeafe;color:#1d4ed8}.tag-badge[data-level=hot][data-v-be342240]{background:#eff6ff;border-color:#93c5fd;color:#1d4ed8}.tag-badge[data-level=hot][data-v-be342240]:hover{background:#dbeafe;border-color:#60a5fa}.tag-badge[data-level=hot] .tag-heat[data-v-be342240]{background:#2563eb;color:#fff}.tag-badge[data-level=warm][data-v-be342240]{background:#eff6ff;border-color:#bfdbfe;color:#2563eb}.tag-badge[data-level=warm]:hover .tag-heat[data-v-be342240]{background:#bfdbfe}.tag-badge[data-level=cold][data-v-be342240]{background:#f8fafc;border-color:#cbd5e1;color:#3b82f6}.tag-badge[data-level=cold][data-v-be342240]:hover{background:#f1f5f9;border-color:#94a3b8}.tag-badge[data-level=cold] .tag-heat[data-v-be342240]{background:#e2e8f0;color:#475569;font-weight:500}.tag-badge[data-level=none][data-v-be342240]{background:#f9fafb;border-style:dashed;border-color:#cbd5e1;color:#6b7280}.tag-badge[data-level=none][data-v-be342240]:hover{background:#f3f4f6;border-color:#9ca3af}.tag-badge[data-level=none] .tag-heat[data-v-be342240]{background:#f3f4f6;color:#6b7280;font-weight:500}.tag-heat[data-stale][data-v-be342240]{opacity:.65}.tag-heat[data-stale][data-v-be342240]:before{content:"";width:4px;height:4px;border-radius:50%;background:currentColor;opacity:.7;flex-shrink:0}.tag-delete-btn[data-v-be342240]{flex-shrink:0;width:14px;height:14px;padding:0;display:flex;align-items:center;justify-content:center;background:transparent;border:none;border-radius:50%;color:currentColor;cursor:pointer;transition:all .15s ease;opacity:.55}.tag-badge:hover .tag-delete-btn[data-v-be342240]{opacity:.8}.tag-delete-btn[data-v-be342240]:hover{opacity:1!important;background:#3b82f6;color:#fff}.tag-badge[data-level=none] .tag-delete-btn[data-v-be342240]:hover,.tag-badge[data-level=cold] .tag-delete-btn[data-v-be342240]:hover{background:#64748b;color:#fff}.modal-message[data-v-be342240]{color:#6b7280;font-size:13px;line-height:1.6;margin:0;white-space:pre-line}.modal-message-with-margin[data-v-be342240]{color:#6b7280;font-size:13px;line-height:1.6;margin:0 0 12px}.modal-textarea-code[data-v-be342240]{font-family:Consolas,Monaco,monospace;line-height:1.5}.modal-textarea-code-small[data-v-be342240]{font-family:Consolas,Monaco,monospace;line-height:1.5;font-size:11px}.form-hint-small[data-v-be342240]{display:block;margin-top:6px;color:#6b7280;font-size:11px}.btn-icon[data-v-be342240]{display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}.tag-node-probe-btn[data-v-be342240]{position:relative;z-index:2;min-height:20px;height:20px;padding:0 6px;gap:3px;font-size:10px;color:#64748b;opacity:.78}.tag-node-probe-btn[data-v-be342240]:hover:not(:disabled){opacity:1;background:#eff6ff;border-color:#bfdbfe;color:#2563eb;transform:none}.tag-node-probe-btn[data-v-be342240]:active:not(:disabled){transform:none}.tag-empty-row[data-v-be342240]{display:flex;align-items:center;gap:6px;font-size:10.5px;color:#9ca3af}.tag-empty-probe-link[data-v-be342240]{position:relative;z-index:2;display:inline-flex;align-items:center;gap:3px;padding:1px 6px;border:1px solid #bfdbfe;border-radius:6px;background:#eff6ff;color:#2563eb;font-size:10px;font-weight:500;line-height:1.35;cursor:pointer;transition:background .15s ease,border-color .15s ease,color .15s ease}.tag-empty-probe-link[data-v-be342240]:hover{background:#dbeafe;border-color:#93c5fd;color:#1d4ed8}.form-label-row[data-v-be342240]{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px}.form-label-row label[data-v-be342240]{margin-bottom:0}.modal-probe-btn[data-v-be342240]{min-height:22px;height:22px;padding:0 7px;gap:4px;font-size:11px;color:#2563eb;background:#eff6ff;border-color:#bfdbfe}.modal-probe-btn[data-v-be342240]:hover:not(:disabled){background:#dbeafe;border-color:#93c5fd;color:#1d4ed8;transform:none}.modal-probe-btn[data-v-be342240]:active:not(:disabled){transform:none}.item-data-tab[data-v-d2c5748b]{height:100%;display:flex;flex-direction:column;background:#fff}.btn-icon[data-v-d2c5748b]{display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}.btn-icon.is-spinning[data-v-d2c5748b]{animation:item-spin-d2c5748b .9s linear infinite}.item-node-probe-btn[data-v-d2c5748b]{position:relative;z-index:2;min-height:20px;height:20px;padding:0 6px;gap:3px;font-size:10px;color:#64748b;opacity:.78}.item-node-probe-btn[data-v-d2c5748b]:hover:not(:disabled){opacity:1;background:#eff6ff;border-color:#bfdbfe;color:#2563eb;transform:none}.item-node-probe-btn[data-v-d2c5748b]:active:not(:disabled){transform:none}.item-custom-block[data-v-d2c5748b]{display:flex;flex-direction:column;gap:4px;width:100%}.item-custom-content[data-v-d2c5748b]{display:flex;align-items:center;gap:6px;font-size:11px;color:#94a3b8;line-height:1.4}.item-field[data-v-d2c5748b]{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.item-separator[data-v-d2c5748b]{flex-shrink:0}.item-tag-status-row[data-v-d2c5748b]{display:flex;align-items:center;flex-wrap:wrap;gap:4px}.item-tag-pill[data-v-d2c5748b]{display:inline-flex;align-items:center;gap:3px;padding:1px 6px;border-radius:6px;font-size:10px;line-height:1.35;white-space:nowrap}.item-tag-pill--explicit[data-v-d2c5748b]{background:#eff6ff;border:1px solid #bfdbfe;color:#1d4ed8;font-weight:500}.item-tag-pill--auto[data-v-d2c5748b]{background:#f8fafc;border:1px dashed #cbd5e1;color:#475569}.item-empty-probe-link[data-v-d2c5748b]{position:relative;z-index:2;display:inline-flex;align-items:center;gap:3px;padding:1px 6px;border:1px solid #bfdbfe;border-radius:6px;background:#eff6ff;color:#2563eb;font-size:10px;font-weight:500;line-height:1.35;cursor:pointer;transition:background .15s ease,border-color .15s ease,color .15s ease}.item-empty-probe-link[data-v-d2c5748b]:hover{background:#dbeafe;border-color:#93c5fd;color:#1d4ed8}.item-edit-form[data-v-d2c5748b]{display:flex;flex-direction:column;gap:2px}.url-fetch-row[data-v-d2c5748b]{display:flex;align-items:center;gap:6px}.url-fetch-row input[data-v-d2c5748b]{flex:1;min-width:0}.url-fetch-btn[data-v-d2c5748b]{height:30px;padding:0 9px;gap:4px;font-size:11px;flex-shrink:0;white-space:nowrap}.url-fetch-btn[data-v-d2c5748b]:hover:not(:disabled),.url-fetch-btn[data-v-d2c5748b]:active:not(:disabled){transform:none}.fetch-meta-error[data-v-d2c5748b]{margin-top:5px;padding:5px 8px;border-radius:var(--be-radius-sm);background:#fef2f2;border:1px solid #fecaca;color:#b91c1c;font-size:11px;line-height:1.4}.fetched-tags-card[data-v-d2c5748b]{display:flex;flex-direction:column;gap:6px;margin-top:6px;padding:7px 8px;border-radius:var(--be-radius-sm);background:#f8fafc;border:1px solid #dbeafe}.fetched-tags-header[data-v-d2c5748b]{display:flex;align-items:center;justify-content:space-between}.fetched-tags-title[data-v-d2c5748b]{font-size:11px;font-weight:600;color:#1e40af}.fetched-tags-preview[data-v-d2c5748b]{display:flex;flex-wrap:wrap;gap:4px}.fetched-tag-chip[data-v-d2c5748b]{padding:1px 6px;border-radius:6px;background:#eff6ff;border:1px solid #bfdbfe;color:#2563eb;font-size:10px;line-height:1.35}.fetched-tag-more[data-v-d2c5748b]{padding:1px 5px;border-radius:6px;background:#e2e8f0;color:#475569;font-size:10px;line-height:1.35}.sync-tags-checkbox[data-v-d2c5748b]{position:relative;display:inline-flex;align-items:center;gap:5px;font-size:11px;color:#334155;cursor:pointer;-webkit-user-select:none;user-select:none}.inline-check-input[data-v-d2c5748b]{position:absolute;opacity:0;width:1px;height:1px;margin:0;pointer-events:none}.inline-check-box[data-v-d2c5748b],.picker-check-box[data-v-d2c5748b]{display:inline-flex;align-items:center;justify-content:center;width:13px;height:13px;border-radius:3px;border:1.5px solid #cbd5e1;background:#fff;color:#fff;flex-shrink:0;transition:background .12s ease,border-color .12s ease}.inline-check-input:checked+.inline-check-box[data-v-d2c5748b],.tag-picker-option.is-selected .picker-check-box[data-v-d2c5748b]{background:#3b82f6;border-color:#3b82f6}.inline-check-mark[data-v-d2c5748b]{display:inline-flex;align-items:center;justify-content:center}.form-label-row[data-v-d2c5748b]{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:5px}.form-label-row label[data-v-d2c5748b]{margin-bottom:0}.picker-toggle-btn[data-v-d2c5748b]{min-height:22px;height:22px;padding:0 7px;gap:3px;font-size:11px;color:#2563eb}.linked-presets-list[data-v-d2c5748b]{display:flex;flex-wrap:wrap;gap:5px}.linked-preset-pill[data-v-d2c5748b]{display:inline-flex;align-items:center;gap:4px;max-width:100%;padding:2px 4px 2px 7px;border-radius:8px;background:#eff6ff;border:1px solid #bfdbfe;color:#1d4ed8;font-size:11px;line-height:1.3}.linked-preset-name[data-v-d2c5748b]{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:160px}.linked-preset-count[data-v-d2c5748b]{padding:0 4px;border-radius:4px;background:#dbeafe;color:#1d4ed8;font-size:9.5px;font-weight:600;font-variant-numeric:tabular-nums}.linked-preset-remove[data-v-d2c5748b]{display:inline-flex;align-items:center;justify-content:center;width:14px;height:14px;padding:0;border:none;border-radius:50%;background:transparent;color:#3b82f6;cursor:pointer}.linked-preset-remove[data-v-d2c5748b]:hover{background:#3b82f6;color:#fff}.linked-presets-empty[data-v-d2c5748b]{font-size:11px;color:#94a3b8;line-height:1.45}.tag-picker-panel[data-v-d2c5748b]{display:flex;flex-direction:column;gap:6px;margin-top:6px;padding:6px;border-radius:var(--be-radius-sm);background:#f8fafc;border:1px solid #e2e8f0}.tag-picker-search[data-v-d2c5748b]{height:26px!important;padding:2px 8px!important;font-size:11px!important}.tag-picker-list[data-v-d2c5748b]{display:flex;flex-direction:column;gap:2px;max-height:132px;overflow-y:auto}.tag-picker-option[data-v-d2c5748b]{display:flex;align-items:center;gap:6px;width:100%;padding:4px 6px;border:1px solid transparent;border-radius:var(--be-radius-sm);background:transparent;color:#334155;font-size:11px;text-align:left;cursor:pointer;transition:background .12s ease,border-color .12s ease}.tag-picker-option[data-v-d2c5748b]:hover{background:#fff;border-color:#e2e8f0}.tag-picker-option.is-selected[data-v-d2c5748b]{background:#eff6ff;border-color:#bfdbfe;color:#1e3a8a}.picker-option-name[data-v-d2c5748b]{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.picker-option-count[data-v-d2c5748b]{flex-shrink:0;font-size:10px;color:#94a3b8;font-variant-numeric:tabular-nums}.tag-picker-empty[data-v-d2c5748b]{padding:10px 6px;text-align:center;font-size:11px;color:#94a3b8}.modal-message[data-v-d2c5748b]{color:#6b7280;font-size:13px;line-height:1.6;margin:0}.modal-message-with-margin[data-v-d2c5748b]{color:#6b7280;font-size:13px;line-height:1.6;margin:0 0 12px}.modal-textarea-code[data-v-d2c5748b]{font-family:Consolas,Monaco,monospace;line-height:1.5}@keyframes item-spin-d2c5748b{to{transform:rotate(360deg)}}@media (prefers-reduced-motion: reduce){.btn-icon.is-spinning[data-v-d2c5748b]{animation:none}}.period-active-badge[data-v-2b10b38e]{display:inline-flex;align-items:center;padding:2px 6px;border-radius:8px;background:#10b9811f;color:var(--be-color-success);font-size:10px;font-weight:600;white-space:nowrap;flex-shrink:0}.item-select-list[data-v-9c42d516]{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;max-height:400px;overflow-y:auto;padding:2px}.item-select-card[data-v-9c42d516]{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;padding:8px 10px;min-height:0;text-align:left;background:transparent;border:1px solid var(--be-color-border);border-radius:var(--be-radius);cursor:pointer;font-family:inherit;transition:background var(--be-transition-normal),border-color var(--be-transition-normal);width:100%}.item-select-card[data-v-9c42d516]:hover{background:var(--be-color-bg-hover);border-color:var(--be-color-border-hover)}.item-select-card[data-v-9c42d516]:focus{outline:none}.item-select-card[data-v-9c42d516]:focus-visible{border-color:var(--be-color-primary);box-shadow:0 0 0 3px #3b82f633}.item-select-card.is-selected[data-v-9c42d516]{background:#3b82f614;border-color:#3b82f666}.item-select-card.is-selected[data-v-9c42d516]:hover{background:#3b82f61f}.item-select-card__name[data-v-9c42d516]{font-size:var(--be-font-size-md);font-weight:500;color:var(--be-color-text);line-height:1.4;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;width:100%}.item-select-card__author[data-v-9c42d516]{font-size:var(--be-font-size-xs);color:var(--be-color-text-secondary);line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;width:100%}.empty-hint[data-v-9c42d516]{padding:40px 20px;text-align:center;color:#9ca3af;font-size:13px}.template-grid[data-v-70ec8f42]{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;max-height:300px;overflow-y:auto;padding:8px;border:1px solid var(--be-color-border);border-radius:var(--be-radius-sm)}.template-item[data-v-70ec8f42]{padding:8px;transition:all .15s ease}.template-item[data-v-70ec8f42]:hover{transform:translateY(-1px)}.empty-hint[data-v-40a62b51]{padding:var(--be-space-md);text-align:center;color:var(--be-color-text-secondary);font-size:var(--be-font-size-md);background:var(--be-color-bg-secondary);border-radius:var(--be-radius)}.clean-tags-body[data-v-ef7ab996]{display:flex;flex-direction:column;gap:8px}.quick-toolbar[data-v-ef7ab996]{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;padding:6px 8px;background:var(--be-color-bg-secondary);border:1px solid var(--be-color-border-light);border-radius:var(--be-radius)}.quick-free-group[data-v-ef7ab996]{display:flex;align-items:center;gap:5px;flex-wrap:wrap}.quick-label[data-v-ef7ab996]{font-size:11px;color:var(--be-color-text-secondary);white-space:nowrap}.quick-stepper[data-v-ef7ab996]{display:inline-flex;align-items:center;border:1px solid var(--be-color-gray-300);border-radius:var(--be-radius);background:var(--be-color-bg);overflow:hidden}.quick-stepper .stepper-btn[data-v-ef7ab996]{min-width:22px;width:22px;min-height:24px;height:24px;padding:0;border:none;border-radius:0;background:transparent;color:var(--be-color-gray-700);font-size:12px;font-weight:600;line-height:1}.quick-stepper .stepper-btn[data-v-ef7ab996]:hover:not(:disabled){background:var(--be-color-gray-100);transform:none}.quick-stepper .stepper-btn[data-v-ef7ab996]:active:not(:disabled){background:var(--be-color-gray-200);transform:none}.quick-stepper .stepper-btn[data-v-ef7ab996]:disabled{background:transparent;opacity:.4}.clean-tags-body .quick-stepper input.stepper-input[type=number][data-v-ef7ab996]{width:38px;height:24px;padding:0 3px;border:none;border-left:1px solid var(--be-color-border);border-right:1px solid var(--be-color-border);border-radius:0;box-shadow:none;background:var(--be-color-bg);color:var(--be-color-text);font-size:11px;font-weight:600;font-variant-numeric:tabular-nums;text-align:center;line-height:24px;-moz-appearance:textfield}.clean-tags-body .quick-stepper input.stepper-input[type=number][data-v-ef7ab996]::-webkit-inner-spin-button,.clean-tags-body .quick-stepper input.stepper-input[type=number][data-v-ef7ab996]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}.clean-tags-body .quick-stepper input.stepper-input[type=number][data-v-ef7ab996]:focus{border-color:var(--be-color-primary);box-shadow:none}.clean-tags-body .quick-stepper input.stepper-input[type=number][data-v-ef7ab996]:disabled{background:var(--be-color-bg-secondary);color:var(--be-color-text-muted)}.quick-apply-btn[data-v-ef7ab996]{height:26px;padding:0 8px;font-size:11px;background:#eff6ff;border-color:#bfdbfe;color:#2563eb}.quick-apply-btn[data-v-ef7ab996]:hover:not(:disabled){background:#dbeafe;border-color:#93c5fd;color:#1d4ed8;transform:none}.quick-apply-btn[data-v-ef7ab996]:active:not(:disabled){background:#bfdbfe;transform:none}.quick-bulk-actions[data-v-ef7ab996]{display:inline-flex;align-items:center;gap:2px;margin-left:auto}.bulk-btn[data-v-ef7ab996]{height:24px;padding:0 7px;font-size:11px}.bulk-btn[data-v-ef7ab996]:hover:not(:disabled),.bulk-btn[data-v-ef7ab996]:active:not(:disabled){transform:none}.heat-status-block[data-v-ef7ab996]{display:flex;flex-direction:column;gap:4px}.heat-status-row[data-v-ef7ab996]{display:flex;align-items:center;justify-content:space-between;gap:8px}.heat-status-text[data-v-ef7ab996]{display:flex;align-items:center;gap:6px;min-width:0;flex:1;font-size:11px;color:var(--be-color-text-secondary);font-variant-numeric:tabular-nums}.heat-status-msg[data-v-ef7ab996]{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.heat-status-msg strong[data-v-ef7ab996]{font-weight:600;color:var(--be-color-text)}.heat-status-msg.is-muted[data-v-ef7ab996]{color:var(--be-color-text-muted);white-space:normal;line-height:1.35}.refresh-progress-pill[data-v-ef7ab996]{display:inline-flex;align-items:center;height:18px;padding:0 6px;border-radius:var(--be-radius-full);background:#eff6ff;border:1px solid #bfdbfe;color:#2563eb;font-size:10px;font-weight:600;font-variant-numeric:tabular-nums;line-height:1;flex-shrink:0}.heat-refresh-btn[data-v-ef7ab996]{height:24px;padding:0 8px;gap:4px;font-size:11px;flex-shrink:0}.heat-refresh-btn[data-v-ef7ab996]:hover:not(:disabled),.heat-refresh-btn[data-v-ef7ab996]:active:not(:disabled){transform:none}.heat-refresh-btn.is-refreshing[data-v-ef7ab996]:disabled{background:#eff6ff;border-color:#bfdbfe;color:#2563eb;opacity:.9}.btn-icon[data-v-ef7ab996]{display:inline-flex;align-items:center;justify-content:center}.btn-icon.is-spinning[data-v-ef7ab996]{animation:tag-heat-spin-ef7ab996 .9s linear infinite}.refresh-progress-track[data-v-ef7ab996]{width:100%;height:2px;border-radius:var(--be-radius-full);background:#dbeafe;overflow:hidden}.refresh-progress-fill[data-v-ef7ab996]{display:block;height:100%;background:#3b82f6;transition:width .2s ease}.clean-tags-list[data-v-ef7ab996]{display:flex;flex-direction:column;gap:3px;max-height:clamp(160px,38vh,300px);overflow-y:auto;padding:2px;border:1px solid var(--be-color-border-light);border-radius:var(--be-radius);background:var(--be-color-bg-secondary)}.clean-tag-row[data-v-ef7ab996]{position:relative;display:flex;align-items:center;gap:8px;min-height:30px;padding:4px 8px;background:var(--be-color-bg);border:1px solid var(--be-color-border-light);border-radius:var(--be-radius-sm);cursor:pointer;-webkit-user-select:none;user-select:none;transition:background .12s ease,border-color .12s ease}.clean-tag-row[data-v-ef7ab996]:hover{background:var(--be-color-bg-hover);border-color:var(--be-color-border)}.clean-tag-row.is-selected[data-v-ef7ab996]{background:#fef2f2;border-color:#fecaca}.clean-tag-row.is-selected[data-v-ef7ab996]:hover{background:#fee2e2;border-color:#fca5a5}.clean-tag-row.is-disabled[data-v-ef7ab996]{cursor:not-allowed;opacity:.7}.row-checkbox-input[data-v-ef7ab996]{position:absolute;opacity:0;width:1px;height:1px;margin:0;pointer-events:none}.row-checkbox[data-v-ef7ab996]{display:inline-flex;align-items:center;justify-content:center;width:15px;height:15px;border-radius:4px;border:1.5px solid var(--be-color-gray-300);background:var(--be-color-bg);color:#fff;flex-shrink:0;transition:background .12s ease,border-color .12s ease,box-shadow .12s ease}.clean-tag-row:hover .row-checkbox[data-v-ef7ab996]{border-color:var(--be-color-gray-400)}.clean-tag-row.is-selected .row-checkbox[data-v-ef7ab996]{background:var(--be-color-danger);border-color:var(--be-color-danger)}.row-checkbox-input:focus-visible+.row-checkbox[data-v-ef7ab996]{border-color:var(--be-color-primary);box-shadow:0 0 0 3px #3b82f633}.row-checkbox-check[data-v-ef7ab996]{display:inline-flex;align-items:center;justify-content:center}.row-main[data-v-ef7ab996]{display:flex;align-items:center;gap:6px;flex:1;min-width:0}.row-tag-text[data-v-ef7ab996]{font-size:12px;color:var(--be-color-text);line-height:1.35;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}.clean-tag-row.is-selected .row-tag-text[data-v-ef7ab996]{color:#991b1b}.tag-protected-pill[data-v-ef7ab996]{display:inline-flex;align-items:center;flex-shrink:0;height:16px;padding:0 5px;border-radius:var(--be-radius-full);background:#eff6ff;border:1px solid #bfdbfe;color:#2563eb;font-size:9.5px;font-weight:500;line-height:1;white-space:nowrap}.tag-heat[data-v-ef7ab996]{display:inline-flex;align-items:center;gap:3px;flex-shrink:0;height:16px;padding:0 5px;border-radius:5px;font-size:10px;font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:-.01em;line-height:1;background:#dbeafe;color:#1d4ed8;animation:tag-heat-in-ef7ab996 .18s ease-out}.tag-heat[data-level=hot][data-v-ef7ab996]{background:#2563eb;color:#fff}.tag-heat[data-level=warm][data-v-ef7ab996]{background:#dbeafe;color:#1d4ed8}.tag-heat[data-level=cold][data-v-ef7ab996]{background:#e2e8f0;color:#475569;font-weight:500}.tag-heat[data-level=none][data-v-ef7ab996]{background:#f3f4f6;border:1px dashed #cbd5e1;color:#6b7280;font-weight:500}.tag-heat[data-level=unknown][data-v-ef7ab996]{background:transparent;border:1px dashed #d1d5db;color:#9ca3af;font-weight:500}.tag-heat[data-stale][data-v-ef7ab996]{opacity:.65}.tag-heat[data-stale][data-v-ef7ab996]:before{content:"";width:4px;height:4px;border-radius:50%;background:currentColor;opacity:.7;flex-shrink:0}.tag-capacity[data-v-ef7ab996]{display:flex;flex-direction:column;gap:5px;padding:6px 8px;background:var(--be-color-bg);border:1px solid var(--be-color-border);border-radius:var(--be-radius-sm);transition:background .15s ease,border-color .15s ease}.tag-capacity.is-overflow[data-v-ef7ab996]{background:#fffbeb;border-color:#fde68a}.tag-capacity-row[data-v-ef7ab996]{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}.tag-capacity-metrics[data-v-ef7ab996]{display:flex;align-items:center;flex-wrap:wrap;gap:4px;font-size:11px;line-height:1.4;color:var(--be-color-text-secondary);font-variant-numeric:tabular-nums}.capacity-metric[data-v-ef7ab996]{display:inline-flex;align-items:center;gap:3px;white-space:nowrap}.capacity-metric strong[data-v-ef7ab996]{font-weight:600;color:var(--be-color-text)}.capacity-sep[data-v-ef7ab996]{color:var(--be-color-gray-300)}.tag-capacity.is-overflow .capacity-sep[data-v-ef7ab996]{color:#d97706;opacity:.45}.capacity-dot[data-v-ef7ab996]{width:6px;height:6px;border-radius:50%;flex-shrink:0}.capacity-dot--existing[data-v-ef7ab996]{background:#94a3b8}.tag-capacity.is-overflow .capacity-dot--existing[data-v-ef7ab996]{background:#f59e0b}.capacity-dot--removing[data-v-ef7ab996]{background:#ef4444}.capacity-warning-pill[data-v-ef7ab996]{display:inline-flex;align-items:center;height:16px;padding:0 6px;border-radius:var(--be-radius-full);background:#fef3c7;border:1px solid #fcd34d;color:#b45309;font-size:10px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;flex-shrink:0}.tag-capacity-bar[data-v-ef7ab996]{display:flex;width:100%;height:4px;border-radius:var(--be-radius-full);background:#e5e7eb;overflow:hidden}.tag-capacity.is-overflow .tag-capacity-bar[data-v-ef7ab996]{background:#fde68a}.tag-capacity-segment[data-v-ef7ab996]{height:100%;transition:width .2s ease}.tag-capacity-segment--existing[data-v-ef7ab996]{background:#94a3b8}.tag-capacity.is-overflow .tag-capacity-segment--existing[data-v-ef7ab996]{background:#f59e0b}.tag-capacity-segment--existing+.tag-capacity-segment--removing[data-v-ef7ab996]{box-shadow:inset 1px 0 #fff}.tag-capacity-segment--removing[data-v-ef7ab996]{background:#fca5a5}.clean-modal-footer[data-v-ef7ab996]{width:100%;display:flex;flex-direction:column;gap:8px}.footer-action-row[data-v-ef7ab996]{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.footer-hint[data-v-ef7ab996]{display:inline-flex;align-items:flex-start;gap:4px;flex:1 1 140px;min-width:0;font-size:10.5px;line-height:1.35;color:var(--be-color-text-secondary)}.footer-hint-icon[data-v-ef7ab996]{display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;color:var(--be-color-text-muted)}.footer-actions[data-v-ef7ab996]{display:inline-flex;align-items:center;gap:8px;margin-left:auto;flex-shrink:0}@keyframes tag-heat-spin-ef7ab996{to{transform:rotate(360deg)}}@keyframes tag-heat-in-ef7ab996{0%{opacity:0}to{opacity:1}}@media (prefers-reduced-motion: reduce){.btn-icon.is-spinning[data-v-ef7ab996],.tag-heat[data-v-ef7ab996]{animation:none}.clean-tag-row[data-v-ef7ab996],.row-checkbox[data-v-ef7ab996],.tag-capacity[data-v-ef7ab996],.tag-capacity-segment[data-v-ef7ab996],.refresh-progress-fill[data-v-ef7ab996]{transition:none}}.tag-modal-toolbar[data-v-d65fddb8]{display:flex;align-items:center;gap:6px}.heat-sort-btn[data-v-d65fddb8]{height:32px;padding:0 10px;gap:5px;font-size:11px;font-weight:500;background:var(--be-color-bg);color:var(--be-color-gray-600);border:1px solid var(--be-color-gray-300)}.heat-sort-btn[data-v-d65fddb8]:hover:not(:disabled){background:var(--be-color-bg-secondary);border-color:var(--be-color-gray-400);color:var(--be-color-gray-800);transform:none}.heat-sort-btn[data-v-d65fddb8]:active:not(:disabled){background:var(--be-color-gray-100);transform:none}.heat-sort-btn.is-active[data-v-d65fddb8]{background:#eff6ff;color:#2563eb;border-color:#93c5fd;font-weight:600}.heat-sort-btn.is-active[data-v-d65fddb8]:hover:not(:disabled){background:#dbeafe;border-color:#60a5fa;color:#1d4ed8}.sort-icon[data-v-d65fddb8]{display:inline-flex;flex-direction:column;justify-content:center;gap:2px;width:11px;height:11px;flex-shrink:0}.sort-icon>span[data-v-d65fddb8]{display:block;height:1.5px;border-radius:1px;background:currentColor}.sort-icon>span[data-v-d65fddb8]:nth-child(1){width:11px}.sort-icon>span[data-v-d65fddb8]:nth-child(2){width:7.5px}.sort-icon>span[data-v-d65fddb8]:nth-child(3){width:4px}.tag-modal-meta[data-v-d65fddb8]{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11px;color:var(--be-color-text-secondary);font-variant-numeric:tabular-nums}.tag-modal-meta strong[data-v-d65fddb8]{color:var(--be-color-text);font-weight:600}.tag-modal-count[data-v-d65fddb8]{flex-shrink:0;color:var(--be-color-text-muted)}.tag-select-list[data-v-d65fddb8]{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;max-height:400px;overflow-y:auto;padding:2px}.tag-select-card[data-v-d65fddb8]{display:flex;flex-direction:column;align-items:flex-start;gap:5px;width:100%;min-width:0;padding:8px 9px;text-align:left;background:var(--be-color-bg);border:1px solid var(--be-color-border);border-radius:var(--be-radius);cursor:pointer;font-family:inherit;transition:background var(--be-transition-normal),border-color var(--be-transition-normal)}.tag-select-card[data-v-d65fddb8]:hover{background:var(--be-color-bg-hover);border-color:var(--be-color-border-hover)}.tag-select-card[data-v-d65fddb8]:focus{outline:none}.tag-select-card[data-v-d65fddb8]:focus-visible{border-color:var(--be-color-primary);box-shadow:0 0 0 3px #3b82f633}.tag-select-card.is-selected[data-v-d65fddb8]{background:#3b82f614;border-color:#3b82f673}.tag-select-card.is-selected[data-v-d65fddb8]:hover{background:#3b82f61f}.tag-select-card__header[data-v-d65fddb8]{display:flex;align-items:center;justify-content:space-between;gap:6px;width:100%;min-width:0}.tag-select-card__name[data-v-d65fddb8]{font-size:12px;font-weight:600;color:var(--be-color-text);line-height:1.35;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}.tag-select-card__check[data-v-d65fddb8]{display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;color:#2563eb}.tag-select-card__tags[data-v-d65fddb8]{display:flex;flex-wrap:wrap;gap:3px 4px;width:100%}.empty-hint[data-v-d65fddb8]{padding:40px 20px;text-align:center;color:#9ca3af;font-size:13px}.tag-badge-preview[data-v-d65fddb8]{display:inline-flex;align-items:center;gap:4px;max-width:100%;padding:2px 6px;background:#eff6ff;border:1px solid #bfdbfe;border-radius:8px;font-size:10px;color:#2563eb;line-height:14px;white-space:nowrap;transition:background .15s ease,border-color .15s ease,color .15s ease}.tag-badge-preview.has-heat[data-v-d65fddb8]{padding:2px 3px 2px 6px}.tag-text[data-v-d65fddb8]{min-width:0;overflow:hidden;text-overflow:ellipsis}.tag-heat[data-v-d65fddb8]{display:inline-flex;align-items:center;gap:3px;flex-shrink:0;height:14px;padding:0 4px;border-radius:5px;font-size:9.5px;font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:-.01em;line-height:1;background:#dbeafe;color:#1d4ed8;animation:tag-heat-in-d65fddb8 .18s ease-out}.tag-badge-preview[data-level=hot][data-v-d65fddb8]{background:#eff6ff;border-color:#93c5fd;color:#1d4ed8}.tag-badge-preview[data-level=hot] .tag-heat[data-v-d65fddb8]{background:#2563eb;color:#fff}.tag-badge-preview[data-level=warm][data-v-d65fddb8]{background:#eff6ff;border-color:#bfdbfe;color:#2563eb}.tag-badge-preview[data-level=cold][data-v-d65fddb8]{background:#f8fafc;border-color:#cbd5e1;color:#3b82f6}.tag-badge-preview[data-level=cold] .tag-heat[data-v-d65fddb8]{background:#e2e8f0;color:#475569;font-weight:500}.tag-badge-preview[data-level=none][data-v-d65fddb8]{background:#f9fafb;border-style:dashed;border-color:#cbd5e1;color:#6b7280}.tag-badge-preview[data-level=none] .tag-heat[data-v-d65fddb8]{background:#f3f4f6;color:#6b7280;font-weight:500}.tag-heat[data-stale][data-v-d65fddb8]{opacity:.65}.tag-heat[data-stale][data-v-d65fddb8]:before{content:"";width:4px;height:4px;border-radius:50%;background:currentColor;opacity:.7;flex-shrink:0}@keyframes tag-heat-in-d65fddb8{0%{opacity:0}to{opacity:1}}@media (prefers-reduced-motion: reduce){.tag-heat[data-v-d65fddb8]{animation:none}.tag-select-card[data-v-d65fddb8],.tag-badge-preview[data-v-d65fddb8]{transition:none}}.btn-icon[data-v-891738da]{display:inline-flex;align-items:center;justify-content:center}.refresh-progress[data-v-891738da]{display:inline-flex;align-items:center;height:20px;padding:0 6px;border-radius:var(--be-radius-full);background:#eff6ff;border:1px solid #bfdbfe;color:#2563eb;font-size:10px;font-weight:600;font-variant-numeric:tabular-nums;line-height:1;white-space:nowrap}.more-actions-btn[data-v-891738da]{position:relative}.more-attention-dot[data-v-891738da]{position:absolute;top:4px;right:4px;width:5px;height:5px;border-radius:50%;background:#f59e0b;box-shadow:0 0 0 1.5px #fff}.unmatched-models-strip[data-v-891738da]{display:flex;flex-direction:column;gap:5px;margin-top:6px;padding:6px 8px;background:#fffbeb;border:1px solid #fde68a;border-radius:var(--be-radius-sm)}.unmatched-models-label[data-v-891738da]{display:flex;align-items:center;gap:5px;font-size:10.5px;color:#92400e;line-height:1.4}.unmatched-models-label strong[data-v-891738da]{font-weight:600;font-variant-numeric:tabular-nums}.unmatched-dot[data-v-891738da]{width:6px;height:6px;border-radius:50%;background:#f59e0b;flex-shrink:0}.unmatched-models-pills[data-v-891738da]{display:flex;flex-wrap:wrap;align-items:center;gap:4px}.unmatched-model-pill[data-v-891738da]{display:inline-flex;align-items:center;gap:3px;max-width:150px;padding:2px 7px;border-radius:var(--be-radius-full);border:1px solid #fcd34d;background:#fff;color:#b45309;font-size:10px;font-weight:500;line-height:1.3;cursor:pointer;transition:background .15s ease,border-color .15s ease,color .15s ease}.unmatched-model-pill[data-v-891738da]:hover:not(:disabled){background:#fef3c7;border-color:#f59e0b;color:#92400e}.unmatched-model-pill[data-v-891738da]:disabled{opacity:.55;cursor:not-allowed}.unmatched-model-pill--more[data-v-891738da]{padding:2px 6px;font-weight:600;font-variant-numeric:tabular-nums}.unmatched-model-name[data-v-891738da]{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tags-empty-state[data-v-891738da]{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;font-size:11.5px;line-height:1.5}.empty-probe-link[data-v-891738da]{display:inline-flex;align-items:center;gap:3px;padding:1px 6px;border-radius:var(--be-radius-sm);border:1px solid #bfdbfe;background:#eff6ff;color:#2563eb;font-size:10.5px;font-weight:500;line-height:1.35;white-space:nowrap;cursor:pointer;transition:background .15s ease,border-color .15s ease,color .15s ease}.empty-probe-link[data-v-891738da]:hover:not(:disabled){background:#dbeafe;border-color:#93c5fd;color:#1d4ed8}.empty-probe-link[data-v-891738da]:disabled{opacity:.55;cursor:not-allowed}.empty-probe-link[data-v-891738da]:focus{outline:none}.empty-probe-link[data-v-891738da]:focus-visible{box-shadow:0 0 0 2px #3b82f64d}.tag-badges-wrapper[data-v-891738da]{display:flex;flex-wrap:wrap;gap:4px}.tag-badge[data-v-891738da]{display:inline-flex;align-items:center;gap:4px;max-width:100%;padding:2px 6px;background:#eff6ff;border:1px solid #bfdbfe;border-radius:8px;font-size:10px;color:#2563eb;line-height:14px;white-space:nowrap;transition:background .15s ease,border-color .15s ease,color .15s ease}.tag-badge.has-heat[data-v-891738da]{padding:2px 3px 2px 6px}.tag-badge[data-v-891738da]:hover{background:#dbeafe;border-color:#93c5fd}.tag-text[data-v-891738da]{min-width:0;overflow:hidden;text-overflow:ellipsis}.tag-heat[data-v-891738da]{display:inline-flex;align-items:center;gap:3px;flex-shrink:0;height:14px;padding:0 4px;border-radius:5px;font-size:9.5px;font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:-.01em;line-height:1;background:#dbeafe;color:#1d4ed8;animation:tag-heat-in-891738da .18s ease-out}.tag-badge[data-level=hot][data-v-891738da]{background:#eff6ff;border-color:#93c5fd;color:#1d4ed8}.tag-badge[data-level=hot][data-v-891738da]:hover{background:#dbeafe;border-color:#60a5fa}.tag-badge[data-level=hot] .tag-heat[data-v-891738da]{background:#2563eb;color:#fff}.tag-badge[data-level=warm][data-v-891738da]{background:#eff6ff;border-color:#bfdbfe;color:#2563eb}.tag-badge[data-level=warm]:hover .tag-heat[data-v-891738da]{background:#bfdbfe}.tag-badge[data-level=cold][data-v-891738da]{background:#f8fafc;border-color:#cbd5e1;color:#3b82f6}.tag-badge[data-level=cold][data-v-891738da]:hover{background:#f1f5f9;border-color:#94a3b8}.tag-badge[data-level=cold] .tag-heat[data-v-891738da]{background:#e2e8f0;color:#475569;font-weight:500}.tag-badge[data-level=none][data-v-891738da]{background:#f9fafb;border-style:dashed;border-color:#cbd5e1;color:#6b7280}.tag-badge[data-level=none][data-v-891738da]:hover{background:#f3f4f6;border-color:#9ca3af}.tag-badge[data-level=none] .tag-heat[data-v-891738da]{background:#f3f4f6;color:#6b7280;font-weight:500}.tag-heat[data-stale][data-v-891738da]{opacity:.65}.tag-heat[data-stale][data-v-891738da]:before{content:"";width:4px;height:4px;border-radius:50%;background:currentColor;opacity:.7;flex-shrink:0}.tag-capacity[data-v-891738da]{display:flex;flex-direction:column;gap:5px;margin-top:6px;padding:6px 8px;background:var(--be-color-bg-secondary);border:1px solid var(--be-color-border-light);border-radius:var(--be-radius-sm);transition:background .15s ease,border-color .15s ease}.tag-capacity.is-overflow[data-v-891738da],.tag-capacity.is-near-limit[data-v-891738da]{background:#fffbeb;border-color:#fde68a}.tag-capacity-row[data-v-891738da]{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}.tag-capacity-metrics[data-v-891738da]{display:flex;align-items:center;flex-wrap:wrap;gap:4px;font-size:11px;line-height:1.4;color:var(--be-color-text-secondary);font-variant-numeric:tabular-nums}.capacity-metric[data-v-891738da]{display:inline-flex;align-items:center;gap:3px;white-space:nowrap}.capacity-metric strong[data-v-891738da]{font-weight:600;color:var(--be-color-text)}.capacity-sep[data-v-891738da]{color:var(--be-color-gray-300)}.tag-capacity.is-overflow .capacity-sep[data-v-891738da]{color:#d97706;opacity:.45}.capacity-dot[data-v-891738da]{width:6px;height:6px;border-radius:50%;flex-shrink:0}.capacity-dot--existing[data-v-891738da]{background:#94a3b8}.capacity-dot--add[data-v-891738da]{background:#3b82f6}.tag-capacity.is-overflow .capacity-dot--add[data-v-891738da]{background:#f59e0b}.capacity-overflow-pill[data-v-891738da]{display:inline-flex;align-items:center;height:16px;padding:0 6px;border-radius:var(--be-radius-full);background:#fef3c7;border:1px solid #fcd34d;color:#b45309;font-size:10px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;flex-shrink:0}.tag-capacity-bar[data-v-891738da]{display:flex;width:100%;height:4px;border-radius:var(--be-radius-full);background:#e5e7eb;overflow:hidden}.tag-capacity.is-overflow .tag-capacity-bar[data-v-891738da]{background:#fde68a}.tag-capacity-segment[data-v-891738da]{height:100%;transition:width .2s ease}.tag-capacity-segment--existing[data-v-891738da]{background:#94a3b8}.tag-capacity-segment--existing+.tag-capacity-segment--add[data-v-891738da]{box-shadow:inset 1px 0 #fff}.tag-capacity-segment--add[data-v-891738da]{background:#3b82f6}.tag-capacity.is-overflow .tag-capacity-segment--add[data-v-891738da]{background:#f59e0b}.tag-capacity-warning[data-v-891738da]{display:flex;align-items:flex-start;gap:5px;padding-top:2px;font-size:10.5px;line-height:1.5;color:#92400e}.warning-icon[data-v-891738da]{display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:2px;color:#d97706}.warning-body[data-v-891738da]{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;flex:1;min-width:0}.capacity-clean-link[data-v-891738da]{display:inline-flex;align-items:center;gap:3px;padding:1px 6px;border-radius:var(--be-radius-sm);border:1px solid #fcd34d;background:#fff;color:#b45309;font-size:10px;font-weight:600;line-height:1.35;white-space:nowrap;cursor:pointer;transition:background .15s ease,border-color .15s ease,color .15s ease}.capacity-clean-link[data-v-891738da]:hover{background:#fef3c7;border-color:#f59e0b;color:#92400e}.capacity-clean-link[data-v-891738da]:focus{outline:none}.capacity-clean-link[data-v-891738da]:focus-visible{box-shadow:0 0 0 2px #f59e0b59}@keyframes tag-heat-spin-891738da{to{transform:rotate(360deg)}}@keyframes tag-heat-in-891738da{0%{opacity:0}to{opacity:1}}@media (prefers-reduced-motion: reduce){.btn-icon.is-spinning[data-v-891738da],.tag-heat[data-v-891738da]{animation:none}.tag-badge[data-v-891738da],.tag-capacity[data-v-891738da],.tag-capacity-segment[data-v-891738da],.capacity-clean-link[data-v-891738da],.empty-probe-link[data-v-891738da]{transition:none}}.empty-hint[data-v-dc0a1c56]{padding:var(--be-space-md);text-align:center;color:var(--be-color-text-secondary);font-size:var(--be-font-size-md);background:var(--be-color-bg-secondary);border-radius:var(--be-radius)}.item-cards-grid[data-v-dc0a1c56]{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:4px}.item-cards-grid.single-item[data-v-dc0a1c56]{grid-template-columns:1fr}.item-card[data-v-dc0a1c56]{display:flex;flex-direction:column;background:var(--be-color-bg);border:1px solid var(--be-color-border);border-radius:var(--be-radius-md);overflow:hidden}.item-card-header[data-v-dc0a1c56]{display:flex;align-items:center;justify-content:space-between;padding:6px 8px;background:var(--be-color-bg-secondary);border-bottom:1px solid var(--be-color-border);gap:4px}.item-card-title[data-v-dc0a1c56]{flex:1;font-size:11px;font-weight:600;color:var(--be-color-text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.item-card-title.is-missing[data-v-dc0a1c56]{color:var(--be-color-danger, #ef4444);font-style:italic;font-weight:500}.item-card-delete-btn[data-v-dc0a1c56]{flex-shrink:0;width:16px;height:16px;padding:0;display:flex;align-items:center;justify-content:center;background:transparent;border:none;border-radius:50%;color:var(--be-color-text-secondary);cursor:pointer;opacity:.6}.item-card-delete-btn[data-v-dc0a1c56]:hover{opacity:1;background:var(--be-color-bg-hover)}.item-card-delete-btn[data-v-dc0a1c56]:focus{outline:none;box-shadow:0 0 0 3px #6b728033}.item-card-delete-btn[data-v-dc0a1c56]:focus:not(:focus-visible){box-shadow:none}.item-card-content[data-v-dc0a1c56]{padding:6px 8px}.item-list-container[data-v-dc0a1c56]{display:flex;flex-wrap:wrap;gap:4px;align-items:center}.item-tag[data-v-dc0a1c56]{display:inline-flex;align-items:center;gap:var(--be-space-xs);padding:4px 8px;background:var(--be-color-bg-secondary);border:1px solid var(--be-color-border);border-radius:var(--be-radius-sm);font-size:var(--be-font-size-xs);color:var(--be-color-text);font-weight:500;transition:var(--be-transition-normal)}.item-tag-text[data-v-dc0a1c56]{max-width:100px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.item-tag-remove[data-v-dc0a1c56]{flex-shrink:0;width:16px;height:16px;padding:0;display:flex;align-items:center;justify-content:center;background:transparent;border:none;border-radius:50%;color:var(--be-color-text-secondary);cursor:pointer;transition:var(--be-transition-normal)}.item-tag-remove[data-v-dc0a1c56]:hover{background:var(--be-color-danger);color:#fff}.item-tag-remove[data-v-dc0a1c56]:focus{outline:none;box-shadow:0 0 0 2px #3b82f64d}.item-tag-remove[data-v-dc0a1c56]:focus:not(:focus-visible){box-shadow:none}.item-add-btn[data-v-dc0a1c56]{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;padding:0;background:var(--be-color-bg);border:1px dashed var(--be-color-border);border-radius:var(--be-radius-sm);color:var(--be-color-text-secondary);cursor:pointer;transition:var(--be-transition-normal)}.item-add-btn[data-v-dc0a1c56]:hover{border-style:solid;border-color:var(--be-color-primary);color:var(--be-color-primary);background:var(--be-color-bg-secondary)}.item-add-btn[data-v-dc0a1c56]:focus{outline:none;box-shadow:0 0 0 3px #3b82f633}.item-add-btn[data-v-dc0a1c56]:focus:not(:focus-visible){box-shadow:none}.item-add-text[data-v-dc0a1c56]{white-space:nowrap}.common-file-tag[data-v-dc0a1c56]{display:inline-flex;align-items:center;gap:4px;padding:2px 4px 2px 6px;background:var(--be-color-bg);border:1px solid var(--be-color-border);border-radius:4px;font-size:var(--be-font-size-xs);line-height:1.2;transition:var(--be-transition-normal)}.common-file-tag.is-missing[data-v-dc0a1c56]{background:#ef444414;border-color:#ef444459;color:var(--be-color-danger, #ef4444);font-style:italic}.common-file-tag-text[data-v-dc0a1c56]{max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.common-file-remove[data-v-dc0a1c56]{flex-shrink:0;width:14px;height:14px;padding:0;display:flex;align-items:center;justify-content:center;background:transparent;border:none;border-radius:50%;color:inherit;cursor:pointer;opacity:.6;transition:var(--be-transition-normal)}.common-file-remove[data-v-dc0a1c56]:hover{opacity:1;background:#ef444426}.common-file-remove[data-v-dc0a1c56]:focus{outline:none;box-shadow:0 0 0 2px #3b82f64d}.common-file-remove[data-v-dc0a1c56]:focus:not(:focus-visible){box-shadow:none}.booth-enhancer-lock-icon{position:absolute;right:8px;top:50%;transform:translateY(-50%);color:#999;cursor:help;z-index:10}.booth-enhancer-lock-icon svg{display:block}.empty-state[data-v-ad3172a3]{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;padding:var(--be-space-xl);text-align:center;gap:var(--be-space-md)}.empty-icon-wrap[data-v-ad3172a3]{display:inline-flex;align-items:center;justify-content:center;width:72px;height:72px;border-radius:50%;margin-bottom:var(--be-space-xs)}.empty-icon-wrap--primary[data-v-ad3172a3]{background:#3b82f614;color:var(--be-color-primary);box-shadow:0 0 0 6px #3b82f60a}.empty-icon-wrap--warning[data-v-ad3172a3]{background:#f59e0b1a;color:var(--be-color-warning);box-shadow:0 0 0 6px #f59e0b0d}.empty-title[data-v-ad3172a3]{font-size:var(--be-font-size-xl);font-weight:600;color:var(--be-color-text);letter-spacing:-.01em}.empty-subtitle[data-v-ad3172a3]{margin:0;font-size:var(--be-font-size-md);line-height:1.55;color:var(--be-color-text-secondary);max-width:360px}.empty-cta[data-v-ad3172a3]{margin-top:var(--be-space-xs);gap:6px}.edit-tab[data-v-ad3172a3]{display:flex;flex-direction:column;height:100%;position:relative}.edit-tab-toolbar[data-v-ad3172a3]{display:flex;align-items:center;gap:8px;padding:8px 12px;background:#f8fafc;border-bottom:1px solid #e5e7eb;flex-shrink:0}.edit-tab-toolbar .booth-btn[data-v-ad3172a3]{gap:4px}.toolbar-badge[data-v-ad3172a3]{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:var(--be-color-primary);color:#fff;font-size:11px;font-weight:600;line-height:1}.toolbar-badge--sale[data-v-ad3172a3]{background:var(--be-color-success)}.edit-tab-scrollable[data-v-ad3172a3]{flex:1;overflow-y:auto;display:flex;flex-direction:column}.item-select-list[data-v-ad3172a3]{max-height:400px;overflow-y:auto}.item-select-btn[data-v-ad3172a3]{width:100%;justify-content:flex-start;padding:var(--be-space-sm)}.item-select-btn[data-v-ad3172a3]:hover{background:var(--be-color-bg-hover)}.modal-message[data-v-ad3172a3]{color:var(--be-color-text-secondary);font-size:13px;line-height:1.6;margin:0;white-space:pre-line} `);
+(e=>{if(typeof GM_addStyle=="function"){GM_addStyle(e);return}const a=document.createElement("style");a.textContent=e,document.head.append(a)})(` .menu-fade-enter-active[data-v-4d60a255]{transition:opacity .15s ease-out,transform .15s ease-out}.menu-fade-leave-active[data-v-4d60a255]{transition:opacity .1s ease-in,transform .1s ease-in}.menu-fade-enter-from[data-v-4d60a255]{opacity:0;transform:scale(.95) translateY(-4px)}.menu-fade-leave-to[data-v-4d60a255]{opacity:0;transform:scale(.95)}.context-menu[data-v-4d60a255]{position:fixed;background:#fff;border:1px solid #e5e7eb;border-radius:6px;box-shadow:0 4px 12px #00000026;z-index:10000;min-width:140px;overflow:hidden;padding:4px 0;transform-origin:top left}.context-menu.no-transition[data-v-4d60a255]{transition:none!important}.menu-item[data-v-4d60a255]{padding:8px 16px;cursor:pointer;transition:all .15s ease;font-size:12px;color:#374151;display:flex;align-items:center;gap:8px}.menu-item[data-v-4d60a255]:hover{background:#f3f4f6}.menu-item-danger[data-v-4d60a255]{color:#ef4444}.menu-item-danger[data-v-4d60a255]:hover{background:#fef2f2}.menu-item-disabled[data-v-4d60a255]{opacity:.5;cursor:not-allowed;pointer-events:none}.menu-icon[data-v-4d60a255]{display:flex;align-items:center;justify-content:center;color:#6b7280;flex-shrink:0}.menu-item-danger .menu-icon[data-v-4d60a255]{color:#ef4444}.menu-icon[data-v-4d60a255] svg{width:14px;height:14px}.menu-label[data-v-4d60a255]{flex:1}.menu-separator[data-v-4d60a255]{height:1px;background:#e5e7eb;margin:4px 0}.file-selector[data-v-43c71f00]{width:100%}.file-grid[data-v-43c71f00]{display:grid;gap:8px;overflow-y:auto;padding:8px;border:1px solid var(--be-color-border);border-radius:var(--be-radius-sm)}.file-item[data-v-43c71f00]{padding:6px 8px;transition:all .15s ease;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.file-item[data-v-43c71f00]:hover{transform:translateY(-1px)}.file-item.is-selected[data-v-43c71f00]{background-color:#3b82f61a;border-color:#3b82f64d}.icon-btn[data-v-eaa777fd]{width:30px;height:30px;display:inline-flex;align-items:center;justify-content:center;border:1px solid transparent;background:transparent;color:var(--be-color-text-secondary);border-radius:var(--be-radius);cursor:pointer;transition:background var(--be-transition-normal),color var(--be-transition-normal),border-color var(--be-transition-normal),transform var(--be-transition-fast);padding:0}.icon-btn[data-v-eaa777fd] svg{width:16px;height:16px;stroke-width:2}.icon-btn[data-v-eaa777fd]:hover{background:var(--be-color-bg-tertiary);color:var(--be-color-text);border-color:var(--be-color-border);transform:translateY(-1px)}.icon-btn[data-v-eaa777fd]:active{transform:translateY(0)}.icon-btn[data-v-eaa777fd]:focus{outline:none}.icon-btn[data-v-eaa777fd]:focus-visible{box-shadow:0 0 0 3px #3b82f633}.icon-btn.variant-danger[data-v-eaa777fd]:hover{background:#fef2f2;color:var(--be-color-danger);border-color:#fee2e2}.modal-overlay[data-v-06471afb]{position:fixed;top:0;right:0;bottom:0;left:0;background:#0f172a73;display:flex;align-items:center;justify-content:center;z-index:10000;padding:16px;backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}.modal-overlay.modal-in-sidebar[data-v-06471afb]{position:absolute;z-index:2000;padding:12px}.modal-overlay.size-sm .modal-container[data-v-06471afb]{max-width:320px;max-height:70%}.modal-overlay.size-md .modal-container[data-v-06471afb]{max-width:100%;max-height:75%}.modal-overlay.size-lg .modal-container[data-v-06471afb]{max-width:100%;max-height:85%}.modal-overlay.size-full .modal-container[data-v-06471afb]{max-width:100%;max-height:calc(100% - 24px);width:100%}.modal-overlay:not(.modal-in-sidebar).size-sm .modal-container[data-v-06471afb]{max-width:420px}.modal-overlay:not(.modal-in-sidebar).size-md .modal-container[data-v-06471afb]{max-width:560px}.modal-overlay:not(.modal-in-sidebar).size-lg .modal-container[data-v-06471afb]{max-width:720px}.modal-overlay:not(.modal-in-sidebar).size-full .modal-container[data-v-06471afb]{max-width:calc(100vw - 48px);max-height:calc(100vh - 48px)}.modal-container[data-v-06471afb]{background:#fff;border-radius:var(--be-radius-lg);box-shadow:0 20px 40px #0f172a2e,0 4px 10px #0f172a14;width:100%;display:flex;flex-direction:column;overflow:hidden;border:1px solid var(--be-color-border-light)}.modal-header[data-v-06471afb]{padding:12px 16px;border-bottom:1px solid var(--be-color-border);display:flex;align-items:center;justify-content:space-between;flex-shrink:0;background:linear-gradient(180deg,var(--be-color-bg) 0%,var(--be-color-bg-secondary) 100%);gap:8px}.modal-title[data-v-06471afb]{margin:0;font-size:15px;font-weight:600;color:var(--be-color-text);letter-spacing:-.01em;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.modal-header-actions[data-v-06471afb]{display:inline-flex;align-items:center;gap:4px;flex-shrink:0}.modal-header .booth-btn[data-v-06471afb] svg{width:16px;height:16px;stroke-width:2}.modal-close-btn[data-v-06471afb]{width:28px;height:28px;padding:0;display:inline-flex;align-items:center;justify-content:center;background:transparent;border:1px solid transparent;color:var(--be-color-text-secondary);border-radius:var(--be-radius);cursor:pointer;transition:background var(--be-transition-normal),color var(--be-transition-normal),border-color var(--be-transition-normal)}.modal-close-btn[data-v-06471afb] svg{width:16px;height:16px;stroke-width:2}.modal-close-btn[data-v-06471afb]:hover{background:var(--be-color-bg-tertiary);color:var(--be-color-text);border-color:var(--be-color-border)}.modal-close-btn[data-v-06471afb]:focus{outline:none}.modal-close-btn[data-v-06471afb]:focus-visible{box-shadow:0 0 0 3px #3b82f633}.modal-body[data-v-06471afb]{padding:16px;overflow-y:auto;flex:1;min-height:0;color:var(--be-color-text)}.modal-body[data-v-06471afb]::-webkit-scrollbar{width:6px}.modal-body[data-v-06471afb]::-webkit-scrollbar-track{background:transparent}.modal-body[data-v-06471afb]::-webkit-scrollbar-thumb{background:var(--be-color-border);border-radius:3px}.modal-body[data-v-06471afb]::-webkit-scrollbar-thumb:hover{background:var(--be-color-border-hover)}.modal-footer[data-v-06471afb]{padding:10px 16px;border-top:1px solid var(--be-color-border);display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-shrink:0;background:var(--be-color-bg-secondary)}.modal-body[data-v-06471afb] .section-header-container{padding-left:0!important;padding-right:0!important}.modal-footer .booth-btn[data-v-06471afb]{min-width:72px}.modal-footer .booth-btn.booth-btn-icon[data-v-06471afb]{min-width:32px}.modal-enter-active[data-v-06471afb],.modal-leave-active[data-v-06471afb]{transition:opacity .2s ease}.modal-enter-active .modal-container[data-v-06471afb],.modal-leave-active .modal-container[data-v-06471afb]{transition:transform .22s cubic-bezier(.16,1,.3,1),opacity .22s ease}.modal-enter-from[data-v-06471afb],.modal-leave-to[data-v-06471afb]{opacity:0}.modal-enter-from .modal-container[data-v-06471afb],.modal-leave-to .modal-container[data-v-06471afb]{transform:scale(.96) translateY(10px);opacity:0}.preview-box[data-v-93d09832]{padding:var(--be-space-sm);background:var(--be-color-bg-secondary);border:1px solid var(--be-color-border);border-radius:var(--be-radius-sm)}.preview-box pre[data-v-93d09832]{font-family:inherit;font-size:inherit;line-height:inherit}.section-header-container[data-v-4dcfe36d]{padding:12px 14px;border-bottom:1px solid var(--be-color-border);display:flex;flex-direction:column;gap:8px}.section-header-container.no-header[data-v-4dcfe36d]{padding-top:12px}.section-header-container.no-border[data-v-4dcfe36d]{border-bottom:none}.section-header-container.is-collapsed[data-v-4dcfe36d]{gap:0}.section-header[data-v-4dcfe36d]{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:28px}.section-header.is-clickable[data-v-4dcfe36d]{cursor:pointer;-webkit-user-select:none;user-select:none}.section-header.is-clickable:hover .section-header-title[data-v-4dcfe36d]{color:var(--be-color-primary)}.section-header-title[data-v-4dcfe36d]{display:flex;align-items:center;gap:4px;flex:1;min-width:0;letter-spacing:-.01em;transition:color .15s ease}.collapse-icon[data-v-4dcfe36d]{display:inline-flex;align-items:center;justify-content:center;color:var(--be-color-text-muted);transition:transform .2s ease}.collapse-icon.is-collapsed[data-v-4dcfe36d]{transform:rotate(-90deg)}.actions[data-v-4dcfe36d]{display:flex;gap:4px;flex-wrap:nowrap;align-items:center;flex-shrink:0}.tab-bar[data-v-a4df4728]{display:flex;align-items:stretch;justify-content:space-between;gap:var(--be-space-sm);padding:var(--be-space-xs) var(--be-space-md);background:linear-gradient(180deg,var(--be-color-bg) 0%,var(--be-color-bg-secondary) 100%);border-bottom:1px solid var(--be-color-border);flex-shrink:0}.tab-list[data-v-a4df4728]{display:flex;gap:var(--be-space-xs);align-items:stretch;min-width:0;flex:1}.tab-btn[data-v-a4df4728]{position:relative;padding:var(--be-space-sm) var(--be-space-md);border:none;background:transparent;cursor:pointer;font-size:var(--be-font-size-base);color:var(--be-color-text-secondary);border-radius:var(--be-radius-sm) var(--be-radius-sm) 0 0;transition:color var(--be-transition-normal),background var(--be-transition-normal);display:inline-flex;align-items:center;gap:var(--be-space-xs);font-weight:500;line-height:1.2;font-family:inherit;white-space:nowrap}.tab-btn[data-v-a4df4728]:after{content:"";position:absolute;left:50%;right:50%;bottom:-1px;height:2px;background:var(--be-color-primary);border-radius:2px 2px 0 0;transition:left var(--be-transition-normal),right var(--be-transition-normal),opacity var(--be-transition-normal);opacity:0}.tab-btn[data-v-a4df4728]:hover:not(.active){color:var(--be-color-text);background:var(--be-color-bg-hover)}.tab-btn[data-v-a4df4728]:hover:not(.active):after{left:30%;right:30%;opacity:.3}.tab-btn.active[data-v-a4df4728]{color:var(--be-color-primary);font-weight:600}.tab-btn.active[data-v-a4df4728]:after{left:var(--be-space-sm);right:var(--be-space-sm);opacity:1}.tab-btn[data-v-a4df4728]:focus{outline:none}.tab-btn[data-v-a4df4728]:focus-visible{box-shadow:0 0 0 3px #3b82f633;border-radius:var(--be-radius-sm)}.tab-icon[data-v-a4df4728]{display:inline-flex;align-items:center;justify-content:center;color:currentColor}.tab-icon[data-v-a4df4728] svg{width:14px;height:14px}.tab-label[data-v-a4df4728]{white-space:nowrap}.tab-actions[data-v-a4df4728]{display:inline-flex;align-items:center;gap:var(--be-space-xs);flex-shrink:0;padding-left:var(--be-space-sm);border-left:1px solid var(--be-color-border-light)}@media (max-width: 480px){.tab-bar[data-v-a4df4728]{padding:var(--be-space-xs) var(--be-space-sm)}.tab-btn[data-v-a4df4728]{padding:var(--be-space-sm)}.tab-actions[data-v-a4df4728]{padding-left:var(--be-space-xs)}}.template-selector[data-v-3d389fdb]{display:flex;flex-direction:column;gap:4px}.template-selector-label[data-v-3d389fdb]{font-size:var(--be-font-size-sm);font-weight:500;color:var(--be-color-text-primary)}.template-selector-select[data-v-3d389fdb]{width:100%}.tree-item[data-v-d5a9ab8e]{-webkit-user-select:none;user-select:none}.tree-node-wrapper[data-v-d5a9ab8e]{position:relative;transition:all .15s ease}.tree-node-wrapper[draggable=true][data-v-d5a9ab8e]{cursor:move}.tree-node-wrapper[data-v-d5a9ab8e]:active{cursor:grabbing}.tree-node-wrapper.drag-over-inside[data-v-d5a9ab8e]{background:#eff6ff;border-radius:4px}.tree-node-wrapper.drag-over-inside[data-v-d5a9ab8e]:before{content:"";position:absolute;left:0;right:0;top:0;bottom:0;border:2px solid #3b82f6;border-radius:4px;pointer-events:none;animation:pulse-d5a9ab8e 1s ease-in-out infinite}@keyframes pulse-d5a9ab8e{0%,to{opacity:1}50%{opacity:.5}}.drop-indicator[data-v-d5a9ab8e]{position:relative;height:2px;margin:2px 0;pointer-events:none}.drop-indicator[data-v-d5a9ab8e]:before{content:"";position:absolute;left:0;right:0;height:2px;background:#3b82f6;box-shadow:0 0 4px #3b82f680}.drop-indicator[data-v-d5a9ab8e]:after{content:"";position:absolute;left:0;top:50%;transform:translateY(-50%);width:6px;height:6px;border-radius:50%;background:#3b82f6;box-shadow:0 0 4px #3b82f680}.node-item[data-v-d5a9ab8e]{position:relative;border-bottom:1px solid rgba(0,0,0,.06);transition:background .15s ease;cursor:pointer}.node-item.is-editing[data-v-d5a9ab8e]{cursor:default}.node-item[data-v-d5a9ab8e]:not(.is-editing):after{content:"";position:absolute;top:0;left:0;right:0;bottom:0;background-color:transparent;pointer-events:none;transition:background-color .1s ease;z-index:1}.node-item[data-v-d5a9ab8e]:not(.is-editing):hover:after{background-color:#0000000a}.node-item.selected[data-v-d5a9ab8e]{background:#bfdbfe}.tree-node-content[data-v-d5a9ab8e]{display:flex;align-items:center;padding:4px 8px;min-height:28px;cursor:inherit;transition:background .15s ease}.node-item.has-custom-content .tree-node-content[data-v-d5a9ab8e]{padding-bottom:2px}.node-item.is-editing .tree-node-content[data-v-d5a9ab8e]{cursor:default}.toggle-area[data-v-d5a9ab8e]{display:flex;align-items:center;cursor:pointer;position:relative;z-index:2;transition:opacity .15s ease;margin-right:8px}.toggle-area[data-v-d5a9ab8e]:hover{opacity:.7}.toggle-area .expand-icon[data-v-d5a9ab8e]{margin-right:4px}.toggle-area .icon[data-v-d5a9ab8e]{margin-right:0}.expand-icon[data-v-d5a9ab8e]{display:flex;align-items:center;justify-content:center;width:16px;height:16px;margin-right:4px;color:#6b7280;flex-shrink:0;transition:transform .2s ease,opacity .15s ease;position:relative;z-index:2}.expand-icon.placeholder[data-v-d5a9ab8e]{visibility:hidden;cursor:default}.node-item.is-editing .expand-icon[data-v-d5a9ab8e]:not(.placeholder){cursor:pointer}.node-item.is-editing .expand-icon[data-v-d5a9ab8e]:not(.placeholder):hover{opacity:.7}.expand-icon[data-v-d5a9ab8e] svg{width:12px;height:12px}.icon[data-v-d5a9ab8e]{display:flex;align-items:center;justify-content:center;width:16px;height:16px;margin-right:8px;flex-shrink:0;position:relative;z-index:2}.icon[data-v-d5a9ab8e] svg{display:block;width:16px;height:16px;stroke-width:2}.node-custom-content[data-v-d5a9ab8e]{padding-top:2px;padding-bottom:4px;padding-right:8px}.node-custom-content[data-v-d5a9ab8e]:empty{display:none;padding:0}.node-item.is-editing .node-custom-content[data-v-d5a9ab8e]{opacity:.6;pointer-events:none}.node-name-input[data-v-d5a9ab8e]{flex:1;padding:2px 6px;border-radius:3px;font-size:13px;font-family:inherit;line-height:1.4}.name[data-v-d5a9ab8e]{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;color:#374151;line-height:1.4}.count[data-v-d5a9ab8e]{font-size:11px;color:#9ca3af;margin-left:6px;font-weight:400}.node-header-extra[data-v-d5a9ab8e]{margin-left:auto;display:flex;align-items:center;gap:8px}.tree-wrapper[data-v-d653bc39]{display:flex;flex-direction:column;height:100%;overflow:hidden}.tree-search[data-v-d653bc39]{display:flex;align-items:center;gap:8px;padding:8px 12px;background:#f8fafc;border-bottom:1px solid #e5e7eb;flex-shrink:0}.tree-toolbar[data-v-d653bc39]{padding:8px 12px;background:#f8fafc;border-bottom:1px solid #e5e7eb;display:flex;align-items:center;gap:8px;flex-shrink:0}.search-input[data-v-d653bc39]{flex:1;border:none;outline:none;background:transparent;font-size:12px;color:#374151}.tree-search-toolbar[data-v-d653bc39]{display:flex;align-items:center;gap:6px;margin-left:auto}.search-input[data-v-d653bc39]::placeholder{color:#9ca3af}.search-results[data-v-d653bc39]{flex:1;overflow-y:auto;min-height:0}.search-empty[data-v-d653bc39]{padding:40px 20px;text-align:center;color:#9ca3af;font-size:13px}.tree-toolbar[data-v-d653bc39]{padding:8px;border-bottom:1px solid #e0e0e0;display:flex;align-items:center;background:#fff;min-height:40px}.node-tree[data-v-d653bc39]{-webkit-user-select:none;user-select:none;flex:1;overflow-y:auto;min-height:0;position:relative}.tree-content[data-v-d653bc39]{position:relative;z-index:1}.empty-state[data-v-d653bc39]{padding:40px 20px;text-align:center;color:#94a3b8;font-size:13px;border:1px dashed #cbd5e1;border-radius:4px;margin:8px;transition:all .15s ease}.draggable-card-list[data-v-1f5818aa]{display:flex;flex-direction:column;gap:6px}.drag-transition-move[data-v-1f5818aa]{transition:transform .3s ease}.drag-transition-enter-active[data-v-1f5818aa],.drag-transition-leave-active[data-v-1f5818aa]{transition:all .3s ease}.drag-transition-leave-active[data-v-1f5818aa]{position:absolute}.drag-transition-enter-from[data-v-1f5818aa],.drag-transition-leave-to[data-v-1f5818aa]{opacity:0;transform:translateY(-10px)}.draggable-card-list .draggable-card-list[data-v-1f5818aa]{gap:4px}.draggable-card[data-v-1f5818aa]{padding:6px 8px;background:var(--be-color-bg);border:1px solid var(--be-color-border);border-radius:var(--be-radius);cursor:default;transition:background var(--be-transition-normal),border-color var(--be-transition-normal),box-shadow var(--be-transition-normal),transform var(--be-transition-normal)}.draggable-card[data-v-1f5818aa]:hover{border-color:var(--be-color-border-hover);box-shadow:var(--be-shadow-sm)}.draggable-card.is-dragging[data-v-1f5818aa]{opacity:.55;box-shadow:0 8px 20px #0f172a1f,0 0 0 1px var(--be-color-primary);border-color:var(--be-color-primary)}.draggable-card.is-drag-over[data-v-1f5818aa]{opacity:.85}.card-actions[data-v-1f5818aa]{display:flex;align-items:center;gap:var(--be-space-xs);padding:2px 0 6px;border-bottom:1px solid var(--be-color-border-light);margin-bottom:6px;min-height:28px;flex-wrap:nowrap;overflow:hidden}.drag-handle[data-v-1f5818aa]{cursor:grab;color:var(--be-color-gray-400);flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;width:20px;height:24px;border-radius:var(--be-radius-sm);transition:color var(--be-transition-normal),background var(--be-transition-normal);touch-action:none;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}.draggable-card:hover .drag-handle[data-v-1f5818aa]{color:var(--be-color-gray-600);background:var(--be-color-bg-tertiary)}.drag-handle[data-v-1f5818aa]:active{cursor:grabbing;color:var(--be-color-primary);background:#3b82f61f}.drag-handle.is-locked[data-v-1f5818aa]{cursor:not-allowed!important;pointer-events:none;color:var(--be-color-gray-300)}.drag-handle.is-locked[data-v-1f5818aa] svg{opacity:.7}@media (max-width: 768px){.drag-handle[data-v-1f5818aa]{width:28px;height:32px}}.card-number[data-v-1f5818aa]{font-size:var(--be-font-size-xs);font-weight:600;color:var(--be-color-text-muted);flex-shrink:0;padding:2px 6px;border-radius:var(--be-radius-sm);background:var(--be-color-bg-tertiary);line-height:1.2;min-width:24px;text-align:center}.actions-content[data-v-1f5818aa]{flex:1;min-width:0;display:flex;align-items:center;gap:var(--be-space-xs);overflow:hidden}.card-content[data-v-1f5818aa]{display:flex;flex-direction:column;gap:var(--be-space-sm)}.cs-root[data-v-d267b214],.cs-section-stack[data-v-d267b214]{display:flex;flex-direction:column;gap:12px;min-width:0}.cs-hero-note[data-v-d267b214]{display:flex;align-items:flex-start;gap:8px;padding:10px 12px;border-radius:var(--be-radius-md);background:linear-gradient(135deg,#eff6ff,#f8fafc);border:1px solid #dbeafe;color:#1e40af;font-size:12px;line-height:1.5}.cs-hero-icon[data-v-d267b214]{display:inline-flex;align-items:center;justify-content:center;color:var(--be-color-primary);margin-top:1px;flex-shrink:0}.cs-mono-text[data-v-d267b214]{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;font-size:11px}.cs-input-row[data-v-d267b214]{display:flex;align-items:stretch;gap:6px;min-width:0}.cs-input-grow[data-v-d267b214]{flex:1;min-width:0}.cs-shrink-0[data-v-d267b214]{flex-shrink:0}.cs-mb-0[data-v-d267b214]{margin-bottom:0!important}.cs-full-btn[data-v-d267b214]{width:100%;gap:6px}.cs-password-wrap[data-v-d267b214]{position:relative;display:flex;align-items:center}.cs-password-input[data-v-d267b214]{padding-right:34px!important}.cs-eye-btn[data-v-d267b214]{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:26px;height:26px;padding:0;border:none;border-radius:var(--be-radius-sm);background:transparent;color:var(--be-color-text-secondary);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;transition:background var(--be-transition-fast),color var(--be-transition-fast)}.cs-eye-btn[data-v-d267b214]:hover{background:var(--be-color-bg-tertiary);color:var(--be-color-text)}.cs-health-row[data-v-d267b214]{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.cs-field-error[data-v-d267b214]{margin-top:5px;font-size:11.5px;color:var(--be-color-danger);line-height:1.4}.cs-pill[data-v-d267b214]{display:inline-flex;align-items:center;gap:3px;padding:2px 7px;border-radius:var(--be-radius-full);font-size:10.5px;font-weight:600;line-height:1.3;white-space:nowrap}.cs-pill-primary[data-v-d267b214]{background:#eff6ff;color:#2563eb;border:1px solid #bfdbfe}.cs-pill-success[data-v-d267b214]{background:#ecfdf5;color:#059669;border:1px solid #a7f3d0}.cs-pill-amber[data-v-d267b214]{background:#fffbeb;color:#b45309;border:1px solid #fde68a}.cs-ip-chip[data-v-d267b214]{display:inline-flex;align-items:center;padding:1px 6px;border-radius:var(--be-radius-sm);background:var(--be-color-bg-tertiary);border:1px solid var(--be-color-border);color:var(--be-color-text-secondary);font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;font-size:10.5px;line-height:1.35;white-space:nowrap}.cs-inline-icon[data-v-d267b214]{display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}.cs-btn-icon[data-v-d267b214]{display:inline-flex;align-items:center;justify-content:center;margin-right:4px;flex-shrink:0}.cs-btn-icon[data-v-d267b214]:last-child{margin-right:0}.cs-btn-icon.spinning[data-v-d267b214]{animation:cs-spin-d267b214 .9s linear infinite}.cs-alert[data-v-d267b214]{display:flex;align-items:flex-start;gap:8px;padding:9px 11px;border-radius:var(--be-radius-md);font-size:12px;line-height:1.45}.cs-alert-danger[data-v-d267b214]{background:#fef2f2;border:1px solid #fecaca;color:#b91c1c}.cs-alert-actionable[data-v-d267b214]{align-items:center;justify-content:space-between;gap:10px}.cs-alert-body[data-v-d267b214]{display:flex;align-items:flex-start;gap:7px;min-width:0;word-break:break-word}.cs-alert-icon[data-v-d267b214]{display:inline-flex;align-items:center;flex-shrink:0;margin-top:1px}.cs-deploy-guide[data-v-d267b214]{border:1px solid var(--be-color-border);border-radius:var(--be-radius-md);background:var(--be-color-bg-secondary);overflow:hidden}.cs-deploy-summary[data-v-d267b214]{display:flex;align-items:center;gap:6px;padding:9px 12px;font-size:12px;font-weight:500;color:var(--be-color-text-secondary);cursor:pointer;-webkit-user-select:none;user-select:none;list-style:none;transition:color var(--be-transition-fast),background var(--be-transition-fast)}.cs-deploy-summary[data-v-d267b214]::-webkit-details-marker{display:none}.cs-deploy-summary[data-v-d267b214]:hover{color:var(--be-color-text);background:var(--be-color-bg-tertiary)}.cs-deploy-steps[data-v-d267b214]{margin:0;padding:2px 14px 12px 28px;display:flex;flex-direction:column;gap:6px;font-size:11.5px;line-height:1.55;color:var(--be-color-text-secondary)}.cs-deploy-steps code[data-v-d267b214]{padding:1px 5px;border-radius:4px;background:#eef2f6;color:#1e293b;font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;font-size:10.5px;word-break:break-all}.cs-stage-intro[data-v-d267b214]{display:flex;flex-wrap:wrap;align-items:center;gap:6px}.cs-identity-chip[data-v-d267b214]{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:var(--be-radius-full);background:var(--be-color-bg-secondary);border:1px solid var(--be-color-border);color:var(--be-color-text);font-size:12px;font-weight:500}.cs-dot[data-v-d267b214]{width:8px;height:8px;border-radius:50%;flex-shrink:0}.cs-compare-grid[data-v-d267b214]{display:grid;grid-template-columns:1fr 1fr;gap:8px}.cs-compare-card[data-v-d267b214]{padding:10px 12px;border-radius:var(--be-radius-md);border:1px solid var(--be-color-border);background:var(--be-color-bg-secondary);display:flex;flex-direction:column;gap:5px}.cs-compare-card-cloud[data-v-d267b214]{background:linear-gradient(180deg,#f8fbff,#f8fafc);border-color:#dbeafe}.cs-compare-title[data-v-d267b214]{font-size:11.5px;font-weight:600;color:var(--be-color-text);margin-bottom:2px}.cs-stat-line[data-v-d267b214]{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:11.5px;color:var(--be-color-text-secondary)}.cs-stat-line strong[data-v-d267b214]{color:var(--be-color-text);font-weight:600}.cs-stat-line-divider[data-v-d267b214]{margin-top:3px;padding-top:5px;border-top:1px dashed var(--be-color-border)}.cs-compare-empty[data-v-d267b214]{font-size:11.5px;color:var(--be-color-text-muted);padding:6px 0}.cs-strategy-list[data-v-d267b214]{display:flex;flex-direction:column;gap:7px}.cs-strategy-card[data-v-d267b214]{width:100%;text-align:left;display:flex;align-items:flex-start;gap:10px;padding:10px 12px;border-radius:var(--be-radius-md);border:1px solid var(--be-color-border);background:var(--be-color-bg);cursor:pointer;transition:border-color var(--be-transition-fast),background var(--be-transition-fast),box-shadow var(--be-transition-fast)}.cs-strategy-card[data-v-d267b214]:hover{border-color:#93c5fd;background:#f8fbff}.cs-strategy-card.selected[data-v-d267b214]{border-color:var(--be-color-primary);background:#eff6ff;box-shadow:0 0 0 2px #3b82f61f}.cs-radio-mark[data-v-d267b214]{width:18px;height:18px;margin-top:1px;border-radius:50%;border:1.5px solid var(--be-color-gray-300);background:#fff;color:#fff;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;transition:all var(--be-transition-fast)}.cs-radio-mark.checked[data-v-d267b214]{border-color:var(--be-color-primary);background:var(--be-color-primary)}.cs-strategy-body[data-v-d267b214]{display:flex;flex-direction:column;gap:3px;min-width:0}.cs-strategy-head[data-v-d267b214]{display:flex;align-items:center;gap:6px}.cs-strategy-name[data-v-d267b214]{font-size:12.5px;font-weight:600;color:var(--be-color-gray-800)}.cs-strategy-desc[data-v-d267b214]{font-size:11.5px;color:var(--be-color-text-secondary);line-height:1.45}.cs-header-strip[data-v-d267b214]{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:var(--be-radius-md);background:var(--be-color-bg-secondary);border:1px solid var(--be-color-border)}.cs-header-main[data-v-d267b214]{display:flex;flex-direction:column;gap:5px;min-width:0}.cs-server-row[data-v-d267b214]{display:flex;align-items:center;gap:6px;min-width:0}.cs-server-icon[data-v-d267b214]{display:inline-flex;color:var(--be-color-text-secondary);flex-shrink:0}.cs-server-host[data-v-d267b214]{color:var(--be-color-gray-800);font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cs-status-meta-row[data-v-d267b214]{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.cs-status-pill[data-v-d267b214]{display:inline-flex;align-items:center;gap:5px;padding:2px 8px;border-radius:var(--be-radius-full);font-size:11px;font-weight:600}.cs-status-pill.tone-success[data-v-d267b214]{background:#ecfdf5;color:#047857}.cs-status-pill.tone-info[data-v-d267b214]{background:#eff6ff;color:#1d4ed8}.cs-status-pill.tone-primary[data-v-d267b214]{background:#eff6ff;color:#2563eb}.cs-status-pill.tone-danger[data-v-d267b214]{background:#fef2f2;color:#b91c1c}.cs-status-pill.tone-muted[data-v-d267b214]{background:var(--be-color-bg-tertiary);color:var(--be-color-text-secondary)}.cs-status-dot[data-v-d267b214]{width:6px;height:6px;border-radius:50%;background:currentColor}.cs-status-pill.pulse .cs-status-dot[data-v-d267b214]{animation:cs-pulse-d267b214 1.2s ease-in-out infinite}.cs-last-sync[data-v-d267b214]{font-size:11px;color:var(--be-color-text-secondary)}.cs-sync-now-btn[data-v-d267b214]{gap:4px}.cs-dash-tabs[data-v-d267b214]{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:3px;background:var(--be-color-bg-tertiary);border-radius:var(--be-radius-md);border:1px solid var(--be-color-border)}.cs-dash-tab[data-v-d267b214]{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:7px 10px;border:none;border-radius:var(--be-radius);background:transparent;color:var(--be-color-text-secondary);font-size:12px;font-weight:500;cursor:pointer;transition:all var(--be-transition-normal)}.cs-dash-tab[data-v-d267b214]:hover:not(.active){color:var(--be-color-text)}.cs-dash-tab.active[data-v-d267b214]{background:var(--be-color-bg);color:var(--be-color-primary);font-weight:600;box-shadow:0 1px 2px #0f172a14}.cs-tab-svg[data-v-d267b214]{display:inline-flex;align-items:center}.cs-card[data-v-d267b214]{padding:11px 12px;border-radius:var(--be-radius-md);border:1px solid var(--be-color-border);background:var(--be-color-bg);display:flex;flex-direction:column;gap:9px}.cs-card-head[data-v-d267b214]{display:flex;align-items:center;justify-content:space-between;gap:8px}.cs-card-title[data-v-d267b214]{font-size:12px;font-weight:600;color:var(--be-color-gray-800)}.cs-card-meta[data-v-d267b214]{font-size:11px;color:var(--be-color-text-muted)}.cs-me-row[data-v-d267b214]{display:flex;align-items:center;gap:9px;min-width:0}.cs-me-info[data-v-d267b214]{flex:1;min-width:0;display:flex;align-items:center;flex-wrap:wrap;gap:6px}.cs-nickname-edit-row[data-v-d267b214]{display:flex;align-items:center;gap:6px}.cs-avatar-dot[data-v-d267b214]{width:10px;height:10px;border-radius:50%;flex-shrink:0;box-shadow:0 0 0 2px #0f172a0f}.cs-list[data-v-d267b214]{display:flex;flex-direction:column;gap:6px}.cs-peer-row[data-v-d267b214]{display:flex;align-items:flex-start;gap:9px;padding:7px 9px;border-radius:var(--be-radius);background:var(--be-color-bg-secondary);border:1px solid var(--be-color-border-light)}.cs-peer-row .cs-avatar-dot[data-v-d267b214]{margin-top:5px}.cs-peer-info[data-v-d267b214]{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}.cs-peer-name-row[data-v-d267b214]{display:flex;align-items:center;flex-wrap:wrap;gap:5px}.cs-peer-name[data-v-d267b214]{font-size:12.5px;font-weight:600;color:var(--be-color-gray-800);word-break:break-word}.cs-transport-tag[data-v-d267b214]{margin-left:auto;font-size:10px;font-weight:500;color:var(--be-color-text-muted);padding:1px 5px;border-radius:4px;background:#fff;border:1px solid var(--be-color-border)}.cs-peer-activity-row[data-v-d267b214]{display:flex;align-items:center}.cs-activity-pill[data-v-d267b214]{display:inline-flex;align-items:center;padding:1.5px 7px;border-radius:var(--be-radius-sm);background:#fff;border:1px solid var(--be-color-border);color:var(--be-color-text-secondary);font-size:11px}.cs-activity-pill.warn[data-v-d267b214]{background:#fffbeb;border-color:#fde68a;color:#b45309;font-weight:600}.cs-empty-inline[data-v-d267b214]{padding:8px 4px;text-align:center;font-size:11.5px;color:var(--be-color-text-muted)}.cs-slice-list[data-v-d267b214]{display:flex;flex-direction:column;gap:5px}.cs-slice-row[data-v-d267b214]{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 9px;border-radius:var(--be-radius);border:1px solid var(--be-color-border-light);background:var(--be-color-bg-secondary);text-align:left;cursor:pointer;transition:background var(--be-transition-fast),border-color var(--be-transition-fast)}.cs-slice-row[data-v-d267b214]:hover{background:#eff6ff;border-color:#bfdbfe}.cs-slice-left[data-v-d267b214]{display:flex;flex-direction:column;gap:2px;min-width:0}.cs-slice-name[data-v-d267b214]{font-size:12px;font-weight:600;color:var(--be-color-gray-800)}.cs-slice-sub[data-v-d267b214]{font-size:11px;color:var(--be-color-text-secondary);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cs-slice-right[data-v-d267b214]{display:inline-flex;align-items:center;gap:5px;flex-shrink:0}.cs-ver-badge[data-v-d267b214]{display:inline-flex;align-items:center;padding:1.5px 6px;border-radius:var(--be-radius-sm);background:#eff6ff;color:#2563eb;font-size:10.5px;font-weight:600;font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace}.cs-ver-badge.empty[data-v-d267b214]{background:var(--be-color-bg-tertiary);color:var(--be-color-text-muted)}.cs-row-arrow[data-v-d267b214]{display:inline-flex;color:var(--be-color-text-muted)}.cs-setting-list[data-v-d267b214]{display:flex;flex-direction:column;gap:10px}.cs-setting-row[data-v-d267b214]{display:flex;align-items:center;justify-content:space-between;gap:12px}.cs-setting-row+.cs-setting-row[data-v-d267b214]{padding-top:10px;border-top:1px solid var(--be-color-border-light)}.cs-setting-info[data-v-d267b214]{display:flex;flex-direction:column;gap:2px;min-width:0}.cs-setting-title[data-v-d267b214]{font-size:12px;font-weight:600;color:var(--be-color-gray-800)}.cs-setting-desc[data-v-d267b214]{font-size:11px;color:var(--be-color-text-secondary);line-height:1.4}.cs-card-footer-row[data-v-d267b214]{padding-top:9px;border-top:1px solid var(--be-color-border-light)}.cs-danger-outline-btn[data-v-d267b214]{background:#fff;color:#dc2626;border:1px solid #fecaca}.cs-danger-outline-btn[data-v-d267b214]:hover:not(:disabled){background:#fef2f2;border-color:#f87171;color:#b91c1c}.cs-inline-confirm[data-v-d267b214]{padding:9px 10px;border-radius:var(--be-radius);background:#fff7ed;border:1px solid #fed7aa;display:flex;flex-direction:column;gap:8px}.cs-inline-confirm-compact[data-v-d267b214]{margin-top:6px}.cs-confirm-text[data-v-d267b214]{margin:0;font-size:11.5px;color:#9a3412;line-height:1.45}.cs-confirm-btns[data-v-d267b214]{display:flex;align-items:center;justify-content:flex-end;gap:6px}.cs-danger-zone[data-v-d267b214]{padding:10px 12px;border-radius:var(--be-radius-md);border:1px solid #fecaca;background:snow;display:flex;flex-direction:column;gap:10px}.cs-danger-zone-head[data-v-d267b214]{display:flex;align-items:center;justify-content:space-between;gap:10px}.cs-danger-zone-info[data-v-d267b214]{display:flex;flex-direction:column;gap:2px;min-width:0}.cs-danger-zone-title[data-v-d267b214]{font-size:12px;font-weight:600;color:#b91c1c}.cs-danger-zone-sub[data-v-d267b214]{font-size:11px;color:#991b1b;opacity:.8}.cs-reset-panel[data-v-d267b214]{padding-top:9px;border-top:1px dashed #fca5a5;display:flex;flex-direction:column;gap:8px}.cs-reset-warn[data-v-d267b214]{margin:0;font-size:11.5px;color:#991b1b;line-height:1.5}.cs-history-toolbar[data-v-d267b214]{display:flex;align-items:center;gap:6px}.cs-empty-card[data-v-d267b214]{padding:22px 14px;border-radius:var(--be-radius-md);border:1px dashed var(--be-color-border);background:var(--be-color-bg-secondary);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;color:var(--be-color-text-secondary);font-size:12px}.cs-empty-title[data-v-d267b214]{font-weight:600;color:var(--be-color-text)}.cs-empty-sub[data-v-d267b214]{font-size:11px;color:var(--be-color-text-muted)}.cs-rev-list[data-v-d267b214]{display:flex;flex-direction:column;gap:7px}.cs-rev-card[data-v-d267b214]{padding:9px 11px;border-radius:var(--be-radius-md);border:1px solid var(--be-color-border);background:var(--be-color-bg);display:flex;flex-direction:column;gap:6px}.cs-rev-top[data-v-d267b214]{display:flex;align-items:center;justify-content:space-between;gap:8px}.cs-rev-meta[data-v-d267b214]{display:flex;align-items:center;flex-wrap:wrap;gap:5px;min-width:0;font-size:11.5px;color:var(--be-color-text-secondary)}.cs-rev-author[data-v-d267b214]{font-weight:600;color:var(--be-color-gray-800)}.cs-rev-dot[data-v-d267b214]{color:var(--be-color-text-muted)}.cs-rev-time[data-v-d267b214]{color:var(--be-color-text-secondary)}.cs-rev-size[data-v-d267b214]{font-size:10.5px;color:var(--be-color-text-muted);font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace}.cs-rev-actions[data-v-d267b214]{display:inline-flex;align-items:center;gap:4px;flex-shrink:0}.cs-btn-active[data-v-d267b214]{background:#eff6ff;color:var(--be-color-primary);border-color:#bfdbfe}.cs-rev-summary[data-v-d267b214]{margin-top:2px;padding:9px 10px;border-radius:var(--be-radius);background:var(--be-color-bg-secondary);border:1px solid var(--be-color-border-light);display:flex;flex-direction:column;gap:7px}.cs-rev-summary-loading[data-v-d267b214]{display:flex;align-items:center;gap:7px;font-size:11.5px;color:var(--be-color-text-secondary)}.cs-summary-headline[data-v-d267b214]{font-size:12px;font-weight:600;color:var(--be-color-gray-800)}.cs-summary-metrics[data-v-d267b214]{display:flex;flex-wrap:wrap;gap:5px}.cs-summary-chip[data-v-d267b214]{display:inline-flex;align-items:center;gap:4px;padding:2px 7px;border-radius:var(--be-radius-sm);background:#fff;border:1px solid var(--be-color-border);font-size:11px}.cs-summary-chip-label[data-v-d267b214]{color:var(--be-color-text-secondary)}.cs-summary-chip strong[data-v-d267b214]{color:var(--be-color-gray-800);font-weight:600}.cs-summary-samples[data-v-d267b214]{font-size:11px;color:var(--be-color-text-secondary);line-height:1.45;word-break:break-word}.cs-spinner[data-v-d267b214]{width:13px;height:13px;border-radius:50%;border:2px solid rgba(255,255,255,.35);border-top-color:#fff;animation:cs-spin-d267b214 .7s linear infinite;display:inline-block;flex-shrink:0}.cs-spinner-dark[data-v-d267b214]{border-color:#3b82f638;border-top-color:var(--be-color-primary)}@keyframes cs-spin-d267b214{to{transform:rotate(360deg)}}@keyframes cs-pulse-d267b214{0%,to{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(.75)}}.collab-cursor-overlay[data-v-d9289530]{position:absolute;top:0;right:0;bottom:0;left:0;pointer-events:none;overflow:hidden;z-index:1400;-webkit-user-select:none;user-select:none}.collab-highlight-box[data-v-d9289530]{position:absolute;box-sizing:border-box;border:2px solid var(--peer-color, #3b82f6);border-radius:6px;pointer-events:none;box-shadow:0 0 0 1px #ffffffb3;transition:left 95ms cubic-bezier(.2,0,0,1),top 95ms cubic-bezier(.2,0,0,1),width 95ms cubic-bezier(.2,0,0,1),height 95ms cubic-bezier(.2,0,0,1),background-color .14s ease,box-shadow .14s ease,opacity .16s ease}.collab-highlight-box.is-active[data-v-d9289530]{box-shadow:0 0 0 2.5px var(--peer-glow, rgba(59, 130, 246, .25)),0 3px 10px var(--peer-glow, rgba(59, 130, 246, .2))}.collab-highlight-badge[data-v-d9289530]{position:absolute;bottom:calc(100% + 2px);right:-2px;display:inline-flex;align-items:center;gap:4px;max-width:150px;padding:1.5px 6px;border-radius:999px;color:#fff;font-size:9.5px;font-weight:600;line-height:1.35;white-space:nowrap;box-shadow:0 2px 6px #0f172a38}.collab-highlight-badge.align-left[data-v-d9289530]{left:-2px;right:auto}.collab-highlight-badge.align-below[data-v-d9289530]{top:calc(100% + 2px);bottom:auto}.collab-badge-name[data-v-d9289530]{overflow:hidden;text-overflow:ellipsis;max-width:96px}.collab-badge-state[data-v-d9289530]{opacity:.92;font-weight:500}.collab-editing-dot[data-v-d9289530]{width:5px;height:5px;border-radius:50%;background:#fff;flex-shrink:0;animation:collab-editing-pulse-d9289530 1.2s ease-in-out infinite}@keyframes collab-editing-pulse-d9289530{0%,to{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(.75)}}.collab-pointer[data-v-d9289530]{position:absolute;top:0;left:0;width:0;height:0;pointer-events:none;will-change:transform;transition:transform 85ms linear,opacity .18s ease}.collab-cursor-svg[data-v-d9289530]{display:block;transform:translate(-1.5px,-1.5px);filter:drop-shadow(0 2px 4px rgba(15,23,42,.25))}.collab-name-pill[data-v-d9289530]{position:absolute;left:13px;top:13px;max-width:132px;padding:2px 7px;border-radius:999px;color:#fff;font-size:10.5px;font-weight:600;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 2px 6px #0f172a2e;transition:left .12s ease,right .12s ease,top .12s ease}.collab-name-pill.flip-left[data-v-d9289530]{left:auto;right:6px}.collab-name-pill.flip-up[data-v-d9289530]{top:-21px}.collab-click-ripple[data-v-d9289530]{position:absolute;left:0;top:0;width:24px;height:24px;margin-left:-12px;margin-top:-12px;border-radius:50%;border:2px solid;box-sizing:border-box;pointer-events:none;animation:collab-click-ripple-d9289530 .42s cubic-bezier(.16,1,.3,1) forwards}@keyframes collab-click-ripple-d9289530{0%{transform:scale(.25);opacity:.92}70%{opacity:.45}to{transform:scale(2.15);opacity:0}}:root{--be-color-primary: #3b82f6;--be-color-primary-hover: #2563eb;--be-color-primary-active: #1d4ed8;--be-color-success: #10b981;--be-color-success-hover: #059669;--be-color-danger: #ef4444;--be-color-danger-hover: #dc2626;--be-color-warning: #f59e0b;--be-color-info: #3b82f6;--be-color-gray-50: #f8fafc;--be-color-gray-100: #f3f4f6;--be-color-gray-200: #e5e7eb;--be-color-gray-300: #d1d5db;--be-color-gray-400: #9ca3af;--be-color-gray-500: #6b7280;--be-color-gray-600: #4b5563;--be-color-gray-700: #374151;--be-color-gray-800: #1f2937;--be-color-gray-900: #111827;--be-color-text: #374151;--be-color-text-secondary: #6b7280;--be-color-text-muted: #9ca3af;--be-color-text-inverse: #ffffff;--be-color-bg: #ffffff;--be-color-bg-secondary: #f8fafc;--be-color-bg-tertiary: #f3f4f6;--be-color-bg-hover: #f9fafb;--be-color-bg-active: #f3f4f6;--be-color-border: #e5e7eb;--be-color-border-hover: #d1d5db;--be-color-border-light: #f3f4f6;--be-shadow-sm: 0 1px 2px rgba(0, 0, 0, .05);--be-shadow-md: 0 4px 6px rgba(0, 0, 0, .1);--be-shadow-lg: 0 10px 15px rgba(0, 0, 0, .1);--be-shadow-xl: 0 20px 25px rgba(0, 0, 0, .15);--be-space-xs: 4px;--be-space-sm: 8px;--be-space-md: 16px;--be-space-lg: 24px;--be-space-xl: 32px;--be-radius-sm: 4px;--be-radius: 6px;--be-radius-md: 8px;--be-radius-lg: 12px;--be-radius-xl: 16px;--be-radius-full: 9999px;--be-font-size-xs: 10px;--be-font-size-sm: 11px;--be-font-size-base: 12px;--be-font-size-md: 13px;--be-font-size-lg: 14px;--be-font-size-xl: 16px;--be-font-size-2xl: 18px;--be-transition-fast: .1s ease;--be-transition-normal: .15s ease;--be-transition-slow: .3s ease;--be-z-dropdown: 1000;--be-z-modal: 1500;--be-z-toast: 2000;--be-z-tooltip: 2500}.booth-enhancer-sidebar *{box-sizing:border-box}.booth-enhancer-sidebar input,.booth-enhancer-sidebar textarea,.booth-enhancer-sidebar select,.booth-enhancer-sidebar button{font-family:inherit}.booth-btn{display:inline-flex;align-items:center;justify-content:center;border:none;border-radius:6px;font-weight:500;cursor:pointer;transition:all .15s ease;text-decoration:none;white-space:nowrap;-webkit-user-select:none;user-select:none;position:relative;overflow:hidden;font-family:inherit;background:#f3f4f6;color:#374151;border:1px solid #d1d5db}.booth-btn:hover:not(:disabled){background:#e5e7eb;border-color:#9ca3af;transform:translateY(-1px)}.booth-btn:active:not(:disabled){background:#d1d5db;transform:translateY(1px)}.booth-btn:disabled{background:#f3f4f6;color:#9ca3af;cursor:not-allowed;box-shadow:none;opacity:.6}.booth-btn:disabled:hover{background:#f3f4f6;color:#9ca3af;box-shadow:none;transform:none}.booth-btn-sm{padding:4px 8px;font-size:11px;min-height:24px}.booth-btn-md{padding:6px 12px;font-size:12px;min-height:32px}.booth-btn-lg{padding:8px 16px;font-size:14px;min-height:40px}.booth-btn-primary{background:#3b82f6;color:#fff;box-shadow:0 1px 3px #3b82f64d;border:1px solid transparent}.booth-btn-primary:hover:not(:disabled){background:#2563eb;box-shadow:0 2px 4px #3b82f666}.booth-btn-primary:active:not(:disabled){background:#1d4ed8;transform:translateY(1px)}.booth-btn-secondary{background:#f3f4f6;color:#374151;border:1px solid #d1d5db}.booth-btn-secondary:hover:not(:disabled){background:#e5e7eb;border-color:#9ca3af}.booth-btn-secondary:active:not(:disabled){background:#d1d5db;transform:translateY(1px)}.booth-btn-success{background:#10b981;color:#fff;box-shadow:0 1px 3px #10b9814d;border:1px solid transparent}.booth-btn-success:hover:not(:disabled){background:#059669;box-shadow:0 2px 4px #10b98166}.booth-btn-success:active:not(:disabled){background:#047857;transform:translateY(1px)}.booth-btn-danger{background:#ef4444;color:#fff;box-shadow:0 1px 3px #ef44444d;border:1px solid transparent}.booth-btn-danger:hover:not(:disabled){background:#dc2626;box-shadow:0 2px 4px #ef444466}.booth-btn-danger:active:not(:disabled){background:#b91c1c;transform:translateY(1px)}.booth-btn-ghost{background:transparent;color:#64748b;border:1px solid transparent}.booth-btn-ghost:hover:not(:disabled){background:#f1f5f9;color:#475569;border-color:#e2e8f0}.booth-btn-ghost:active:not(:disabled){background:#e2e8f0;transform:translateY(1px)}.booth-btn-icon{padding:6px;min-width:32px;min-height:32px}.booth-btn-icon.booth-btn-sm{padding:4px;min-width:24px;min-height:24px}.booth-btn-icon.booth-btn-lg{padding:8px;min-width:40px;min-height:40px}.booth-btn:focus{outline:none;box-shadow:0 0 0 3px #3b82f633}.booth-btn:focus:not(:focus-visible){box-shadow:none}.booth-btn-primary:focus{box-shadow:0 1px 3px #3b82f64d,0 0 0 3px #3b82f633}.booth-btn-success:focus{box-shadow:0 1px 3px #10b9814d,0 0 0 3px #10b98133}.booth-btn-danger:focus{box-shadow:0 1px 3px #ef44444d,0 0 0 3px #ef444433}.booth-btn-group{display:inline-flex;border-radius:6px;overflow:hidden;box-shadow:0 1px 2px #0000000d}.booth-btn-group .booth-btn{border-radius:0;border-right:1px solid rgba(255,255,255,.2)}.booth-btn-group .booth-btn:first-child{border-top-left-radius:6px;border-bottom-left-radius:6px}.booth-btn-group .booth-btn:last-child{border-top-right-radius:6px;border-bottom-right-radius:6px;border-right:none}.booth-btn-loading{position:relative;color:transparent}.booth-btn-loading:after{content:"";position:absolute;top:50%;left:50%;width:16px;height:16px;margin:-8px 0 0 -8px;border:2px solid transparent;border-top-color:currentColor;border-radius:50%;animation:booth-btn-spin .6s linear infinite}@keyframes booth-btn-spin{to{transform:rotate(360deg)}}.booth-toggle{display:flex;align-items:center;gap:12px;cursor:pointer;position:relative}.booth-toggle input[type=checkbox]{position:absolute;opacity:0;width:0;height:0}.booth-toggle .toggle-slider{position:relative;width:36px;height:20px;background:#d1d5db;border-radius:10px;transition:all .15s ease}.booth-toggle .toggle-slider:before{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;background:#fff;border-radius:50%;transition:transform .3s;box-shadow:0 2px 4px #0003}.booth-toggle input[type=checkbox]:checked+.toggle-slider{background:#3b82f6}.booth-toggle input[type=checkbox]:checked+.toggle-slider:before{transform:translate(16px)}.booth-toggle .toggle-label{font-size:14px;color:#374151;font-weight:400}.booth-toggle:hover .toggle-slider{background:#9ca3af;transform:translateY(-1px)}.booth-toggle:hover .toggle-label{color:#1f2937}.booth-toggle input[type=checkbox]:active+.toggle-slider{transform:translateY(1px)}.booth-toggle input[type=checkbox]:active+.toggle-slider:before{transform:translate(2px)}.booth-toggle input[type=checkbox]:checked:active+.toggle-slider:before{transform:translate(16px)}.booth-toggle input[type=checkbox]:focus+.toggle-slider{box-shadow:0 0 0 3px #3b82f633}.booth-toggle input[type=checkbox]:focus:not(:focus-visible)+.toggle-slider{box-shadow:0 2px 4px #0003}.booth-toggle input[type=checkbox]:checked:focus+.toggle-slider{box-shadow:0 0 0 3px #3b82f64d}.booth-toggle-sm .toggle-slider{width:36px;height:20px}.booth-toggle-sm .toggle-slider:before{width:16px;height:16px}.booth-toggle-sm input[type=checkbox]:checked+.toggle-slider:before{transform:translate(16px)}.booth-toggle-lg .toggle-slider{width:52px;height:28px}.booth-toggle-lg .toggle-slider:before{width:24px;height:24px}.booth-toggle-lg input[type=checkbox]:checked+.toggle-slider:before{transform:translate(24px)}.booth-enhancer-sidebar input:not([type=checkbox]):not([type=radio]),.booth-enhancer-sidebar textarea,.booth-enhancer-sidebar select{width:100%;padding:6px 12px;margin:0;border:1px solid #d1d5db;border-radius:6px;font-size:12px;color:#374151;background:#fff;box-shadow:0 1px 2px #0000000d;outline:none;transition:all .15s ease;box-sizing:border-box;display:block;line-height:1.5;-webkit-appearance:none;-moz-appearance:none;appearance:none}.booth-enhancer-sidebar select{padding-right:32px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 8px center;background-size:16px 16px}.booth-enhancer-sidebar input:not([type=checkbox]):not([type=radio]):hover,.booth-enhancer-sidebar textarea:hover,.booth-enhancer-sidebar select:hover{border-color:#9ca3af}.booth-enhancer-sidebar input:not([type=checkbox]):not([type=radio]):focus,.booth-enhancer-sidebar textarea:focus,.booth-enhancer-sidebar select:focus{border-color:#3b82f6;box-shadow:0 0 0 3px #3b82f633}.booth-enhancer-sidebar input::placeholder,.booth-enhancer-sidebar textarea::placeholder{color:#9ca3af}.booth-enhancer-sidebar textarea{min-height:1.25em;resize:vertical}.modal-content{display:flex;flex-direction:column;gap:var(--be-space-sm)}.modal-content p{margin:0;line-height:1.6;color:#6b7280}.form-group{margin-bottom:var(--be-space-sm)}.form-group:last-child{margin-bottom:0}.form-group label{display:block;margin-bottom:4px;font-size:12px;font-weight:500;color:#374151}.form-group .required{color:#ef4444;margin-left:4px}.label-hint{font-size:var(--be-font-size-xs);color:var(--be-color-text-muted);font-weight:400;font-style:italic}.form-hint{margin:2px 0 0;font-size:var(--be-font-size-xs);color:var(--be-color-text-secondary)}.empty-hint{padding:var(--be-space-md);text-align:center;color:var(--be-color-text-secondary);font-size:var(--be-font-size-md);background:var(--be-color-bg-secondary);border-radius:var(--be-radius)}.hint-text{font-size:var(--be-font-size-base);color:var(--be-color-text-secondary)}.tab-nav{display:flex;gap:var(--be-space-xs);border-bottom:1px solid var(--be-color-border);margin-bottom:var(--be-space-sm)}.tab-btn{padding:var(--be-space-xs) var(--be-space-sm);font-size:var(--be-font-size-base);font-weight:500;color:var(--be-color-text-secondary);background:transparent;border:none;border-bottom:2px solid transparent;cursor:pointer;transition:var(--be-transition-normal)}.tab-btn:hover{color:var(--be-color-text);background:var(--be-color-bg-secondary)}.tab-btn.active{color:var(--be-color-primary);border-bottom-color:var(--be-color-primary)}.tab-content{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:var(--be-space-sm)}.form-group input,.form-group textarea,.form-group select{width:100%;padding:6px 12px;border:1px solid #d1d5db;border-radius:6px;font-size:12px;color:#374151;background:#fff;box-shadow:0 1px 2px #0000000d;outline:none;box-sizing:border-box;line-height:1.5;transition:all .15s ease;-webkit-appearance:none;-moz-appearance:none;appearance:none}.form-group select{padding-right:32px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 8px center;background-size:16px 16px}.form-group input:hover,.form-group textarea:hover,.form-group select:hover{border-color:#9ca3af}.form-group input:focus,.form-group textarea:focus,.form-group select:focus{border-color:#3b82f6;box-shadow:0 0 0 3px #3b82f633}.form-group textarea{min-height:1.25em;resize:vertical}.booth-enhancer-sidebar ::-webkit-scrollbar{width:6px;height:6px}.booth-enhancer-sidebar ::-webkit-scrollbar-track{background:#f5f5f5;border-radius:3px}.booth-enhancer-sidebar ::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:3px}.booth-enhancer-sidebar ::-webkit-scrollbar-thumb:hover{background:#94a3b8}.be-m-0{margin:0!important}.be-mt-0{margin-top:0!important}.be-mr-0{margin-right:0!important}.be-mb-0{margin-bottom:0!important}.be-ml-0{margin-left:0!important}.be-m-xs{margin:var(--be-space-xs)!important}.be-m-sm{margin:var(--be-space-sm)!important}.be-m-md{margin:var(--be-space-md)!important}.be-m-lg{margin:var(--be-space-lg)!important}.be-p-0{padding:0!important}.be-pt-0{padding-top:0!important}.be-pr-0{padding-right:0!important}.be-pb-0{padding-bottom:0!important}.be-pl-0{padding-left:0!important}.be-p-xs{padding:var(--be-space-xs)!important}.be-p-sm{padding:var(--be-space-sm)!important}.be-p-md{padding:var(--be-space-md)!important}.be-p-lg{padding:var(--be-space-lg)!important}.be-px-xs{padding-left:var(--be-space-xs)!important;padding-right:var(--be-space-xs)!important}.be-px-sm{padding-left:var(--be-space-sm)!important;padding-right:var(--be-space-sm)!important}.be-px-md{padding-left:var(--be-space-md)!important;padding-right:var(--be-space-md)!important}.be-px-lg{padding-left:var(--be-space-lg)!important;padding-right:var(--be-space-lg)!important}.be-pt-xs{padding-top:var(--be-space-xs)!important}.be-pt-sm{padding-top:var(--be-space-sm)!important}.be-pt-md{padding-top:var(--be-space-md)!important}.be-pt-lg{padding-top:var(--be-space-lg)!important}.be-pb-xs{padding-bottom:var(--be-space-xs)!important}.be-pb-sm{padding-bottom:var(--be-space-sm)!important}.be-pb-md{padding-bottom:var(--be-space-md)!important}.be-pb-lg{padding-bottom:var(--be-space-lg)!important}.be-mb-xs{margin-bottom:var(--be-space-xs)!important}.be-mb-sm{margin-bottom:var(--be-space-sm)!important}.be-mb-md{margin-bottom:var(--be-space-md)!important}.be-mb-lg{margin-bottom:var(--be-space-lg)!important}.be-flex{display:flex!important}.be-flex-column{flex-direction:column!important}.be-flex-row{flex-direction:row!important}.be-justify-start{justify-content:flex-start!important}.be-justify-center{justify-content:center!important}.be-justify-end{justify-content:flex-end!important}.be-justify-between{justify-content:space-between!important}.be-align-start{align-items:flex-start!important}.be-align-center{align-items:center!important}.be-align-end{align-items:flex-end!important}.be-flex-1{flex:1!important}.be-flex-grow{flex-grow:1!important}.be-flex-shrink-0{flex-shrink:0!important}.be-min-w-0{min-width:0!important}.be-gap-xs{gap:var(--be-space-xs)!important}.be-gap-sm{gap:var(--be-space-sm)!important}.be-gap-md{gap:var(--be-space-md)!important}.be-gap-lg{gap:var(--be-space-lg)!important}.be-text-left{text-align:left!important}.be-text-center{text-align:center!important}.be-text-right{text-align:right!important}.be-text-xs{font-size:var(--be-font-size-xs)!important}.be-text-sm{font-size:var(--be-font-size-sm)!important}.be-text-md{font-size:var(--be-font-size-md)!important}.be-text-lg{font-size:var(--be-font-size-lg)!important}.be-font-normal{font-weight:400!important}.be-font-medium{font-weight:500!important}.be-font-bold{font-weight:600!important}.be-text-primary{color:var(--be-color-text)!important}.be-text-secondary{color:var(--be-color-text-secondary)!important}.be-text-muted{color:var(--be-color-text-muted)!important}.be-text-danger{color:var(--be-color-danger)!important}.be-text-success{color:var(--be-color-success)!important}.be-hidden{display:none!important}.be-visible{visibility:visible!important}.be-invisible{visibility:hidden!important}.be-block{display:block!important}.be-inline{display:inline!important}.be-inline-block{display:inline-block!important}.be-w-full{width:100%!important}.be-w-auto{width:auto!important}.be-h-full{height:100%!important}.be-grid{display:grid!important}.be-grid-cols-2{grid-template-columns:repeat(2,1fr)!important}.be-grid-cols-3{grid-template-columns:repeat(3,1fr)!important}.be-grid-cols-4{grid-template-columns:repeat(4,1fr)!important}.be-border{border:1px solid var(--be-color-border)!important}.be-border-0{border:none!important}.be-border-t{border-top:1px solid var(--be-color-border)!important}.be-border-r{border-right:1px solid var(--be-color-border)!important}.be-border-b{border-bottom:1px solid var(--be-color-border)!important}.be-border-l{border-left:1px solid var(--be-color-border)!important}.be-rounded-sm{border-radius:var(--be-radius-sm)!important}.be-rounded-md{border-radius:var(--be-radius-md)!important}.be-rounded-lg{border-radius:var(--be-radius-lg)!important}.be-rounded-full{border-radius:9999px!important}.be-bg{background:var(--be-color-bg)!important}.be-bg-secondary{background:var(--be-color-bg-secondary)!important}.be-bg-tertiary{background:var(--be-color-bg-tertiary)!important}.be-shadow-sm{box-shadow:var(--be-shadow-sm)!important}.be-shadow-md{box-shadow:var(--be-shadow-md)!important}.be-shadow-lg{box-shadow:var(--be-shadow-lg)!important}.be-shadow-none{box-shadow:none!important}.be-cursor-pointer{cursor:pointer!important}.be-cursor-default{cursor:default!important}.be-cursor-not-allowed{cursor:not-allowed!important}.be-overflow-hidden{overflow:hidden!important}.be-overflow-auto{overflow:auto!important}.be-overflow-scroll{overflow:scroll!important}.be-whitespace-nowrap{white-space:nowrap!important}.be-text-ellipsis{text-overflow:ellipsis!important;overflow:hidden!important}.be-relative{position:relative!important}.be-absolute{position:absolute!important}.be-fixed{position:fixed!important}.be-sticky{position:sticky!important}.be-transition{transition:all var(--be-transition-normal)!important}.be-transition-fast{transition:all var(--be-transition-fast)!important}.be-transition-slow{transition:all var(--be-transition-slow)!important}@media (max-width: 768px){.booth-btn-md{padding:5px 10px;font-size:11px;min-height:28px}.booth-btn-lg{padding:7px 14px;font-size:13px;min-height:36px}.booth-toggle .toggle-label{font-size:12px}.form-group label{font-size:11px}.booth-enhancer-sidebar input:not([type=checkbox]):not([type=radio]),.booth-enhancer-sidebar textarea,.booth-enhancer-sidebar select{font-size:11px}}@media (max-width: 480px){:root{--be-space-md: 12px;--be-space-lg: 16px}.booth-btn-sm{padding:3px 6px;font-size:10px;min-height:20px}.booth-btn-md{padding:4px 8px;font-size:10px;min-height:24px}.booth-btn-lg{padding:6px 12px;font-size:12px;min-height:32px}.booth-toggle .toggle-slider{width:36px;height:20px}.booth-toggle .toggle-slider:before{width:16px;height:16px}.booth-toggle input[type=checkbox]:checked+.toggle-slider:before{transform:translate(16px)}.booth-toggle .toggle-label{font-size:11px}}.booth-enhancer-sidebar[data-v-64ed1803]{position:relative;width:100%;height:100%;display:flex;flex-direction:column;background:#fffffffa;border:1px solid var(--be-color-border);border-radius:var(--be-radius-lg) 0 0 var(--be-radius-lg);box-shadow:-6px 0 24px #0f172a14;font-size:var(--be-font-size-base);color:var(--be-color-text);overflow:hidden}.sidebar-content[data-v-64ed1803]{flex:1;overflow:hidden;display:flex;flex-direction:column;background:#fff;min-height:0;position:relative}.tab-slide-enter-active[data-v-64ed1803]{transition:opacity .2s ease-out,transform .2s ease-out}.tab-slide-leave-active[data-v-64ed1803]{transition:opacity .15s ease-in,transform .15s ease-in}.tab-slide-enter-from[data-v-64ed1803]{opacity:0;transform:translate(15px)}.tab-slide-leave-to[data-v-64ed1803]{opacity:0;transform:translate(-10px)}.tab-slide-enter-to[data-v-64ed1803],.tab-slide-leave-from[data-v-64ed1803]{opacity:1;transform:translate(0)}.sidebar-content[data-v-64ed1803]>*{width:100%;height:100%}.cloud-sync-btn[data-v-64ed1803]{position:relative;width:30px;height:30px;padding:0;display:inline-flex;align-items:center;justify-content:center;border:1px solid transparent;background:transparent;color:var(--be-color-text-secondary);border-radius:var(--be-radius);cursor:pointer;transition:background var(--be-transition-normal),color var(--be-transition-normal),border-color var(--be-transition-normal),transform var(--be-transition-fast)}.cloud-sync-btn[data-v-64ed1803]:hover{background:var(--be-color-bg-tertiary);color:var(--be-color-text);border-color:var(--be-color-border);transform:translateY(-1px)}.cloud-sync-btn[data-v-64ed1803]:active{transform:translateY(0)}.cloud-sync-btn[data-v-64ed1803]:focus{outline:none}.cloud-sync-btn[data-v-64ed1803]:focus-visible{box-shadow:0 0 0 3px #3b82f633}.cloud-sync-btn.status-connected[data-v-64ed1803]{color:#059669}.cloud-sync-btn.status-syncing[data-v-64ed1803]{color:var(--be-color-primary)}.cloud-sync-btn.status-error[data-v-64ed1803]{color:var(--be-color-danger)}.cloud-sync-icon[data-v-64ed1803]{display:inline-flex;align-items:center;justify-content:center}.cloud-sync-icon[data-v-64ed1803] svg{width:16px;height:16px;stroke-width:2}.cloud-sync-dot[data-v-64ed1803]{position:absolute;right:3px;bottom:3px;width:7px;height:7px;border-radius:50%;border:1.5px solid #ffffff;background:var(--be-color-gray-400);pointer-events:none}.cloud-sync-btn.status-connected .cloud-sync-dot[data-v-64ed1803]{background:var(--be-color-success)}.cloud-sync-btn.status-syncing .cloud-sync-dot[data-v-64ed1803]{background:var(--be-color-primary);animation:cloud-dot-pulse-64ed1803 1.2s ease-in-out infinite}.cloud-sync-btn.status-error .cloud-sync-dot[data-v-64ed1803]{background:var(--be-color-danger)}.cloud-sync-badge[data-v-64ed1803]{position:absolute;top:1px;right:1px;min-width:14px;height:14px;padding:0 3px;border-radius:var(--be-radius-full);background:var(--be-color-primary);color:#fff;border:1.5px solid #ffffff;font-size:9px;font-weight:700;line-height:1;display:inline-flex;align-items:center;justify-content:center;pointer-events:none}@keyframes cloud-dot-pulse-64ed1803{0%,to{opacity:1;transform:scale(1)}50%{opacity:.45;transform:scale(.8)}}.collab-banner[data-v-64ed1803]{display:flex;align-items:center;gap:8px;padding:7px 12px;background:#fffbeb;border-bottom:1px solid #fde68a;color:#92400e;font-size:11.5px;line-height:1.4;flex-shrink:0}.collab-banner-dots[data-v-64ed1803]{display:inline-flex;align-items:center;flex-shrink:0}.collab-peer-dot[data-v-64ed1803]{width:8px;height:8px;border-radius:50%;border:1.5px solid #fffbeb;box-shadow:0 0 0 1px #92400e29}.collab-peer-dot+.collab-peer-dot[data-v-64ed1803]{margin-left:-3px}.collab-banner-text[data-v-64ed1803]{flex:1;min-width:0;font-weight:500;line-height:1.35;word-break:break-word}.collab-banner-detail[data-v-64ed1803]{border:none;background:#f59e0b29;color:#92400e;font-size:11px;font-weight:600;padding:2px 7px;border-radius:var(--be-radius-sm);cursor:pointer;flex-shrink:0;transition:background var(--be-transition-normal),color var(--be-transition-normal)}.collab-banner-detail[data-v-64ed1803]:hover{background:#f59e0b47;color:#78350f}.collab-banner-close[data-v-64ed1803]{width:20px;height:20px;padding:0;border:none;border-radius:var(--be-radius-sm);background:transparent;color:#b45309;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;transition:background var(--be-transition-normal),color var(--be-transition-normal)}.collab-banner-close[data-v-64ed1803]:hover{background:#f59e0b33;color:#78350f}.collab-banner-enter-active[data-v-64ed1803],.collab-banner-leave-active[data-v-64ed1803]{transition:opacity .2s ease,transform .2s ease}.collab-banner-enter-from[data-v-64ed1803],.collab-banner-leave-to[data-v-64ed1803]{opacity:0;transform:translateY(-6px)}.probe-tags-body[data-v-30043135]{display:flex;flex-direction:column;gap:8px}.btn-icon[data-v-30043135]{display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}.btn-icon.is-spinning[data-v-30043135]{animation:probe-spin-30043135 .9s linear infinite}.probe-controls[data-v-30043135]{display:flex;flex-direction:column;gap:6px;padding:8px;background:var(--be-color-bg-secondary);border:1px solid var(--be-color-border-light);border-radius:var(--be-radius)}.probe-query-row[data-v-30043135]{display:flex;align-items:center;gap:6px}.probe-tags-body input.probe-query-input[type=text][data-v-30043135]{flex:1;min-width:0;height:30px;padding:4px 10px;font-size:12px}.probe-submit-btn[data-v-30043135]{height:30px;padding:0 10px;gap:4px;font-size:12px;flex-shrink:0}.probe-submit-btn[data-v-30043135]:hover:not(:disabled),.probe-submit-btn[data-v-30043135]:active:not(:disabled){transform:none}.probe-options-row[data-v-30043135]{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}.probe-options-left[data-v-30043135]{display:inline-flex;align-items:center;gap:10px;flex-wrap:wrap}.quick-queries-row[data-v-30043135]{display:flex;align-items:center;gap:6px;min-width:0}.quick-queries-pills[data-v-30043135]{display:flex;align-items:center;gap:4px;flex:1;min-width:0;overflow-x:auto;scrollbar-width:none;padding:1px 0}.quick-queries-pills[data-v-30043135]::-webkit-scrollbar{display:none}.quick-query-pill[data-v-30043135]{display:inline-flex;align-items:center;gap:4px;height:22px;max-width:140px;padding:0 7px;border-radius:var(--be-radius-full);border:1px solid var(--be-color-border);background:var(--be-color-bg);color:var(--be-color-text-secondary);font-size:11px;font-weight:500;line-height:1;white-space:nowrap;flex-shrink:0;cursor:pointer;transition:background .12s ease,border-color .12s ease,color .12s ease}.quick-query-pill[data-v-30043135]:hover:not(:disabled){background:var(--be-color-gray-100);border-color:var(--be-color-border-hover);color:var(--be-color-text)}.quick-query-pill.is-unmatched[data-v-30043135]{border-color:#fde68a;background:#fffbeb;color:#92400e}.quick-query-pill.is-unmatched[data-v-30043135]:hover:not(:disabled){background:#fef3c7;border-color:#fcd34d;color:#78350f}.quick-query-pill.is-active[data-v-30043135]{background:#eff6ff;border-color:#93c5fd;color:#1d4ed8;font-weight:600}.quick-query-pill.is-active.is-unmatched[data-v-30043135]{background:#eff6ff;border-color:#60a5fa;color:#1d4ed8}.quick-query-pill[data-v-30043135]:disabled{opacity:.55;cursor:not-allowed}.quick-query-dot[data-v-30043135]{width:5px;height:5px;border-radius:50%;background:#f59e0b;flex-shrink:0}.quick-query-label[data-v-30043135]{overflow:hidden;text-overflow:ellipsis}.crowded-filter-toggle[data-v-30043135],.save-preset-row[data-v-30043135]{position:relative;display:inline-flex;align-items:center;gap:5px;font-size:11px;color:var(--be-color-text-secondary);cursor:pointer;-webkit-user-select:none;user-select:none;line-height:1.3}.crowded-filter-toggle[data-v-30043135]:hover:not(.is-disabled),.save-preset-row[data-v-30043135]:hover:not(.is-disabled){color:var(--be-color-text)}.crowded-filter-toggle.is-disabled[data-v-30043135],.save-preset-row.is-disabled[data-v-30043135]{opacity:.55;cursor:not-allowed}.inline-check-input[data-v-30043135]{position:absolute;opacity:0;width:1px;height:1px;margin:0;pointer-events:none}.inline-check-box[data-v-30043135]{display:inline-flex;align-items:center;justify-content:center;width:13px;height:13px;border-radius:3px;border:1.5px solid var(--be-color-gray-300);background:var(--be-color-bg);color:#fff;flex-shrink:0;transition:background .12s ease,border-color .12s ease}.inline-check-input:checked+.inline-check-box[data-v-30043135]{background:var(--be-color-primary);border-color:var(--be-color-primary)}.inline-check-input:focus-visible+.inline-check-box[data-v-30043135]{border-color:var(--be-color-primary);box-shadow:0 0 0 2px #3b82f640}.inline-check-mark[data-v-30043135]{display:inline-flex;align-items:center;justify-content:center}.official-quick-btn[data-v-30043135]{margin-top:4px;height:26px;padding:0 10px;font-size:11px}.sample-control[data-v-30043135]{display:inline-flex;align-items:center;gap:6px}.option-label[data-v-30043135]{font-size:11px;color:var(--be-color-text-secondary);white-space:nowrap}.sample-segmented[data-v-30043135]{display:inline-flex;align-items:center;border:1px solid var(--be-color-gray-300);border-radius:var(--be-radius);background:var(--be-color-bg);overflow:hidden}.sample-segmented .segment-btn[data-v-30043135]{min-width:30px;min-height:22px;height:22px;padding:0 7px;border:none;border-right:1px solid var(--be-color-border);border-radius:0;background:transparent;color:var(--be-color-gray-600);font-size:11px;font-weight:500;font-variant-numeric:tabular-nums;line-height:1}.sample-segmented .segment-btn[data-v-30043135]:last-child{border-right:none}.sample-segmented .segment-btn[data-v-30043135]:hover:not(:disabled){background:var(--be-color-gray-100);color:var(--be-color-gray-800);transform:none}.sample-segmented .segment-btn[data-v-30043135]:active:not(:disabled){transform:none}.sample-segmented .segment-btn.is-active[data-v-30043135]{background:#eff6ff;color:#2563eb;font-weight:600}.sample-segmented .segment-btn.is-active[data-v-30043135]:hover:not(:disabled){background:#dbeafe;color:#1d4ed8}.force-probe-btn[data-v-30043135]{height:24px;padding:0 8px;gap:4px;font-size:11px;flex-shrink:0}.force-probe-btn[data-v-30043135]:hover:not(:disabled),.force-probe-btn[data-v-30043135]:active:not(:disabled){transform:none}.probe-status-card[data-v-30043135]{display:flex;flex-direction:column;gap:8px;padding:12px 10px;background:var(--be-color-bg-secondary);border:1px solid var(--be-color-border);border-radius:var(--be-radius)}.status-card-top[data-v-30043135]{display:flex;align-items:center;justify-content:space-between;gap:8px}.status-card-left[data-v-30043135]{display:flex;align-items:center;gap:6px;min-width:0;flex:1}.progress-pill[data-v-30043135]{display:inline-flex;align-items:center;height:18px;padding:0 6px;border-radius:var(--be-radius-full);background:#eff6ff;border:1px solid #bfdbfe;color:#2563eb;font-size:10px;font-weight:600;font-variant-numeric:tabular-nums;line-height:1;flex-shrink:0}.status-msg[data-v-30043135]{font-size:11.5px;color:var(--be-color-text-secondary);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}.cancel-btn[data-v-30043135]{height:24px;padding:0 8px;font-size:11px;flex-shrink:0}.cancel-btn[data-v-30043135]:hover:not(:disabled),.cancel-btn[data-v-30043135]:active:not(:disabled){transform:none}.progress-track[data-v-30043135]{position:relative;width:100%;height:3px;border-radius:var(--be-radius-full);background:#dbeafe;overflow:hidden}.progress-fill[data-v-30043135]{display:block;height:100%;background:#3b82f6;border-radius:var(--be-radius-full);transition:width .2s ease}.progress-fill.is-indeterminate[data-v-30043135]{width:35%;animation:probe-indeterminate-30043135 1.2s ease-in-out infinite}.probe-error-card[data-v-30043135]{display:flex;align-items:center;gap:8px;padding:10px 12px;background:#fef2f2;border:1px solid #fecaca;border-radius:var(--be-radius);color:#991b1b}.error-icon[data-v-30043135]{display:inline-flex;align-items:center;justify-content:center;color:#dc2626;flex-shrink:0}.error-body[data-v-30043135]{flex:1;min-width:0}.error-title[data-v-30043135]{font-size:12px;font-weight:600;line-height:1.35}.error-desc[data-v-30043135]{font-size:11px;color:#b91c1c;line-height:1.4;margin-top:2px;word-break:break-word}.retry-btn[data-v-30043135]{height:26px;padding:0 10px;font-size:11px;flex-shrink:0}.retry-btn[data-v-30043135]:hover:not(:disabled),.retry-btn[data-v-30043135]:active:not(:disabled){transform:none}.probe-placeholder[data-v-30043135]{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:6px;padding:28px 16px;background:var(--be-color-bg-secondary);border:1px dashed var(--be-color-border-hover);border-radius:var(--be-radius)}.placeholder-icon[data-v-30043135]{display:inline-flex;align-items:center;justify-content:center;width:42px;height:42px;border-radius:50%;background:#3b82f614;color:var(--be-color-primary);margin-bottom:2px}.placeholder-icon.is-muted[data-v-30043135]{background:var(--be-color-gray-100);color:var(--be-color-text-muted)}.placeholder-title[data-v-30043135]{font-size:13px;font-weight:600;color:var(--be-color-text)}.placeholder-desc[data-v-30043135]{margin:0;max-width:310px;font-size:11.5px;line-height:1.5;color:var(--be-color-text-secondary)}.result-meta-block[data-v-30043135]{display:flex;flex-direction:column;gap:4px}.result-meta-row[data-v-30043135]{display:flex;align-items:center;justify-content:space-between;gap:8px}.result-meta-left[data-v-30043135]{display:flex;align-items:center;flex-wrap:wrap;gap:5px;min-width:0;flex:1;font-size:11px;color:var(--be-color-text-secondary);font-variant-numeric:tabular-nums}.meta-msg[data-v-30043135]{min-width:0;line-height:1.4}.meta-msg strong[data-v-30043135]{font-weight:600;color:var(--be-color-text)}.cache-pill[data-v-30043135]{display:inline-flex;align-items:center;height:17px;padding:0 6px;border-radius:var(--be-radius-full);background:var(--be-color-gray-100);border:1px solid var(--be-color-border);color:var(--be-color-text-secondary);font-size:10px;line-height:1;white-space:nowrap}.fallback-pill[data-v-30043135]{display:inline-flex;align-items:center;height:17px;padding:0 6px;border-radius:var(--be-radius-full);background:#fffbeb;border:1px solid #fde68a;color:#b45309;font-size:10px;line-height:1;white-space:nowrap}.heat-query-btn[data-v-30043135]{height:24px;padding:0 8px;gap:4px;font-size:11px;flex-shrink:0}.heat-query-btn[data-v-30043135]:hover:not(:disabled),.heat-query-btn[data-v-30043135]:active:not(:disabled){transform:none}.heat-query-btn.is-refreshing[data-v-30043135]{background:#eff6ff;border-color:#bfdbfe;color:#2563eb}.tier-toolbar[data-v-30043135]{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}.tier-tabs[data-v-30043135]{display:inline-flex;align-items:center;gap:2px;padding:2px;background:var(--be-color-gray-100);border:1px solid var(--be-color-border-light);border-radius:var(--be-radius)}.tier-tab[data-v-30043135]{display:inline-flex;align-items:center;gap:3px;height:22px;padding:0 7px;border:1px solid transparent;border-radius:var(--be-radius-sm);background:transparent;color:var(--be-color-text-secondary);font-size:11px;font-weight:500;line-height:1;cursor:pointer;white-space:nowrap;transition:background .12s ease,color .12s ease,border-color .12s ease}.tier-tab[data-v-30043135]:hover{color:var(--be-color-text)}.tier-tab.is-active[data-v-30043135]{background:var(--be-color-bg);border-color:var(--be-color-border);color:#2563eb;font-weight:600;box-shadow:var(--be-shadow-sm)}.tier-tab[data-v-30043135]:focus{outline:none}.tier-tab[data-v-30043135]:focus-visible{box-shadow:0 0 0 2px #3b82f640}.tier-tab-count[data-v-30043135]{font-size:10px;color:var(--be-color-text-muted);font-variant-numeric:tabular-nums}.tier-tab.is-active .tier-tab-count[data-v-30043135]{color:#60a5fa}.quick-actions[data-v-30043135]{display:inline-flex;align-items:center;gap:3px;margin-left:auto}.quick-core-btn[data-v-30043135]{height:24px;padding:0 8px;font-size:11px;background:#eff6ff;border-color:#bfdbfe;color:#2563eb}.quick-core-btn[data-v-30043135]:hover:not(:disabled){background:#dbeafe;border-color:#93c5fd;color:#1d4ed8;transform:none}.quick-core-btn[data-v-30043135]:active:not(:disabled){background:#bfdbfe;transform:none}.bulk-btn[data-v-30043135]{height:24px;padding:0 7px;font-size:11px}.bulk-btn[data-v-30043135]:hover:not(:disabled),.bulk-btn[data-v-30043135]:active:not(:disabled){transform:none}.probe-tags-list[data-v-30043135]{display:flex;flex-direction:column;gap:3px;max-height:clamp(160px,36vh,300px);overflow-y:auto;padding:3px;border:1px solid var(--be-color-border-light);border-radius:var(--be-radius);background:var(--be-color-bg-secondary)}.tier-group-header[data-v-30043135]{display:flex;align-items:center;justify-content:space-between;gap:6px;width:100%;padding:4px 6px;margin-top:2px;border:none;border-radius:var(--be-radius-sm);background:transparent;font-family:inherit;font-size:11px;color:var(--be-color-text-secondary);text-align:left}.tier-group-header[data-v-30043135]:first-child{margin-top:0}.tier-group-header.is-collapsible[data-v-30043135]{cursor:pointer;background:var(--be-color-gray-100);border:1px solid var(--be-color-border-light);transition:background .12s ease,border-color .12s ease}.tier-group-header.is-collapsible[data-v-30043135]:hover{background:var(--be-color-gray-200);border-color:var(--be-color-border)}.tier-group-header.is-collapsible[data-v-30043135]:focus{outline:none}.tier-group-header.is-collapsible[data-v-30043135]:focus-visible{box-shadow:0 0 0 2px #3b82f640}.tier-group-left[data-v-30043135]{display:inline-flex;align-items:center;gap:5px;min-width:0}.tier-chevron[data-v-30043135]{display:inline-flex;align-items:center;justify-content:center;color:var(--be-color-text-secondary)}.tier-dot[data-v-30043135]{width:6px;height:6px;border-radius:50%;flex-shrink:0}.tier-dot[data-tier=core][data-v-30043135]{background:#2563eb}.tier-dot[data-tier=common][data-v-30043135]{background:#60a5fa}.tier-dot[data-tier=longtail][data-v-30043135]{background:#94a3b8}.tier-group-title[data-v-30043135]{font-weight:600;color:var(--be-color-text)}.tier-group-range[data-v-30043135]{font-size:10px;color:var(--be-color-text-muted);font-variant-numeric:tabular-nums}.tier-group-count[data-v-30043135]{display:inline-flex;align-items:center;height:15px;padding:0 5px;border-radius:var(--be-radius-full);background:var(--be-color-bg);border:1px solid var(--be-color-border);color:var(--be-color-text-secondary);font-size:10px;font-variant-numeric:tabular-nums;line-height:1}.tier-selected-pill[data-v-30043135]{display:inline-flex;align-items:center;height:15px;padding:0 5px;border-radius:var(--be-radius-full);background:#eff6ff;border:1px solid #bfdbfe;color:#2563eb;font-size:9.5px;font-weight:600;font-variant-numeric:tabular-nums;line-height:1}.tier-toggle-hint[data-v-30043135]{font-size:10px;color:var(--be-color-text-muted);flex-shrink:0}.tier-empty-hint[data-v-30043135]{padding:14px 8px;text-align:center;font-size:11.5px;color:var(--be-color-text-muted)}.probe-tag-row[data-v-30043135]{position:relative;display:flex;align-items:center;gap:8px;min-height:32px;padding:4px 8px;background:var(--be-color-bg);border:1px solid var(--be-color-border-light);border-radius:var(--be-radius-sm);cursor:pointer;-webkit-user-select:none;user-select:none;transition:background .12s ease,border-color .12s ease}.probe-tag-row[data-v-30043135]:hover:not(.is-existing){background:var(--be-color-bg-hover);border-color:var(--be-color-border)}.probe-tag-row.is-selected[data-v-30043135]{background:#eff6ff;border-color:#bfdbfe}.probe-tag-row.is-selected[data-v-30043135]:hover{background:#dbeafe;border-color:#93c5fd}.probe-tag-row.is-existing[data-v-30043135]{background:var(--be-color-bg-secondary);border-color:var(--be-color-border-light);cursor:default;opacity:.65}.probe-tag-row.is-suspected-other[data-v-30043135]{background:#fafafa;border-color:var(--be-color-border-light);opacity:.72}.probe-tag-row.is-suspected-other[data-v-30043135]:hover{opacity:.95;background:#fffbeb;border-color:#fde68a}.probe-tag-row.is-suspected-other.is-selected[data-v-30043135]{opacity:1;background:#fffbeb;border-color:#fcd34d}.probe-tag-row.is-suspected-other.is-selected[data-v-30043135]:hover{background:#fef3c7;border-color:#f59e0b}.probe-tag-row.is-suspected-other.is-selected .row-checkbox[data-v-30043135]{background:#d97706;border-color:#d97706}.probe-tag-row.is-suspected-other.is-selected .row-tag-text[data-v-30043135]{color:#92400e}.row-checkbox-input[data-v-30043135]{position:absolute;opacity:0;width:1px;height:1px;margin:0;pointer-events:none}.row-checkbox[data-v-30043135]{display:inline-flex;align-items:center;justify-content:center;width:15px;height:15px;border-radius:4px;border:1.5px solid var(--be-color-gray-300);background:var(--be-color-bg);color:#fff;flex-shrink:0;transition:background .12s ease,border-color .12s ease,box-shadow .12s ease}.probe-tag-row:hover:not(.is-existing) .row-checkbox[data-v-30043135]{border-color:var(--be-color-gray-400)}.probe-tag-row.is-selected .row-checkbox[data-v-30043135]{background:var(--be-color-primary);border-color:var(--be-color-primary)}.probe-tag-row.is-existing .row-checkbox[data-v-30043135]{background:var(--be-color-gray-100);border-color:var(--be-color-gray-300)}.row-checkbox-input:focus-visible+.row-checkbox[data-v-30043135]{border-color:var(--be-color-primary);box-shadow:0 0 0 3px #3b82f633}.row-checkbox-check[data-v-30043135]{display:inline-flex;align-items:center;justify-content:center}.row-main[data-v-30043135]{display:flex;align-items:center;gap:5px;flex:1;min-width:0}.row-tag-text[data-v-30043135]{font-size:12px;color:var(--be-color-text);line-height:1.35;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}.probe-tag-row.is-selected .row-tag-text[data-v-30043135]{color:#1e3a8a;font-weight:500}.tag-pill[data-v-30043135]{display:inline-flex;align-items:center;flex-shrink:0;height:16px;padding:0 5px;border-radius:var(--be-radius-full);font-size:9.5px;font-weight:500;line-height:1;white-space:nowrap}.tag-pill--query[data-v-30043135]{background:#eff6ff;border:1px solid #bfdbfe;color:#2563eb}.tag-pill--official[data-v-30043135]{background:#ecfdf5;border:1px solid #a7f3d0;color:#047857}.tag-pill--other-model[data-v-30043135]{max-width:148px;overflow:hidden;text-overflow:ellipsis;background:#fffbeb;border:1px solid #fde68a;color:#b45309}.tag-pill--existing[data-v-30043135]{background:#f1f5f9;border:1px solid #cbd5e1;color:#64748b}.row-freq[data-v-30043135]{display:flex;flex-direction:column;align-items:flex-end;gap:2px;width:44px;flex-shrink:0}.row-freq-text[data-v-30043135]{font-size:10px;font-weight:600;color:var(--be-color-text-secondary);font-variant-numeric:tabular-nums;line-height:1.1}.row-freq-track[data-v-30043135]{width:100%;height:3px;border-radius:var(--be-radius-full);background:var(--be-color-gray-200);overflow:hidden}.row-freq-fill[data-v-30043135]{display:block;height:100%;border-radius:var(--be-radius-full)}.row-freq-fill[data-tier=core][data-v-30043135]{background:#2563eb}.row-freq-fill[data-tier=common][data-v-30043135]{background:#60a5fa}.row-freq-fill[data-tier=longtail][data-v-30043135]{background:#94a3b8}.tag-heat[data-v-30043135]{display:inline-flex;align-items:center;justify-content:center;gap:3px;flex-shrink:0;min-width:52px;height:16px;padding:0 5px;border-radius:5px;font-size:10px;font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:-.01em;line-height:1;background:#dbeafe;color:#1d4ed8;animation:tag-heat-in-30043135 .18s ease-out}.tag-heat[data-level=hot][data-v-30043135]{background:#2563eb;color:#fff}.tag-heat[data-level=warm][data-v-30043135]{background:#dbeafe;color:#1d4ed8}.tag-heat[data-level=cold][data-v-30043135]{background:#e2e8f0;color:#475569;font-weight:500}.tag-heat[data-level=none][data-v-30043135]{background:#f3f4f6;border:1px dashed #cbd5e1;color:#6b7280;font-weight:500}.tag-heat[data-level=unknown][data-v-30043135]{background:transparent;border:1px dashed #d1d5db;color:#9ca3af;font-weight:500}.tag-heat[data-stale][data-v-30043135]{opacity:.65}.tag-heat[data-stale][data-v-30043135]:before{content:"";width:4px;height:4px;border-radius:50%;background:currentColor;opacity:.7;flex-shrink:0}.probe-modal-footer[data-v-30043135]{width:100%;display:flex;flex-direction:column;gap:8px}.tag-capacity[data-v-30043135]{display:flex;flex-direction:column;gap:5px;padding:6px 8px;background:var(--be-color-bg);border:1px solid var(--be-color-border);border-radius:var(--be-radius-sm);transition:background .15s ease,border-color .15s ease}.tag-capacity.is-overflow[data-v-30043135]{background:#fffbeb;border-color:#fde68a}.tag-capacity-row[data-v-30043135]{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}.tag-capacity-metrics[data-v-30043135]{display:flex;align-items:center;flex-wrap:wrap;gap:4px;font-size:11px;line-height:1.4;color:var(--be-color-text-secondary);font-variant-numeric:tabular-nums}.capacity-metric[data-v-30043135]{display:inline-flex;align-items:center;gap:3px;white-space:nowrap}.capacity-metric strong[data-v-30043135]{font-weight:600;color:var(--be-color-text)}.capacity-sep[data-v-30043135]{color:var(--be-color-gray-300)}.tag-capacity.is-overflow .capacity-sep[data-v-30043135]{color:#d97706;opacity:.45}.capacity-dot[data-v-30043135]{width:6px;height:6px;border-radius:50%;flex-shrink:0}.capacity-dot--existing[data-v-30043135]{background:#94a3b8}.capacity-dot--add[data-v-30043135]{background:#3b82f6}.tag-capacity.is-overflow .capacity-dot--add[data-v-30043135]{background:#f59e0b}.capacity-overflow-pill[data-v-30043135]{display:inline-flex;align-items:center;height:16px;padding:0 6px;border-radius:var(--be-radius-full);background:#fef3c7;border:1px solid #fcd34d;color:#b45309;font-size:10px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;flex-shrink:0}.tag-capacity-bar[data-v-30043135]{display:flex;width:100%;height:4px;border-radius:var(--be-radius-full);background:#e5e7eb;overflow:hidden}.tag-capacity.is-overflow .tag-capacity-bar[data-v-30043135]{background:#fde68a}.tag-capacity-segment[data-v-30043135]{height:100%;transition:width .2s ease}.tag-capacity-segment--existing[data-v-30043135]{background:#94a3b8}.tag-capacity-segment--existing+.tag-capacity-segment--add[data-v-30043135]{box-shadow:inset 1px 0 #fff}.tag-capacity-segment--add[data-v-30043135]{background:#3b82f6}.tag-capacity.is-overflow .tag-capacity-segment--add[data-v-30043135]{background:#f59e0b}.tag-capacity-warning[data-v-30043135]{display:flex;align-items:flex-start;gap:5px;padding-top:2px;font-size:10.5px;line-height:1.45;color:#92400e}.warning-icon[data-v-30043135]{display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:2px;color:#d97706}.save-preset-row[data-v-30043135]{display:flex;width:100%;padding:5px 8px;background:var(--be-color-bg);border:1px solid var(--be-color-border-light);border-radius:var(--be-radius-sm);font-size:11px;color:var(--be-color-text);min-width:0}.save-preset-text[data-v-30043135]{font-weight:500;flex-shrink:0}.save-preset-name[data-v-30043135]{color:var(--be-color-text-secondary);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}.footer-action-row[data-v-30043135]{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.footer-hint[data-v-30043135]{display:inline-flex;align-items:flex-start;gap:4px;flex:1 1 130px;min-width:0;font-size:10.5px;line-height:1.35;color:var(--be-color-text-secondary)}.footer-hint.is-warning[data-v-30043135]{color:#b45309}.footer-hint.is-warning .footer-hint-icon[data-v-30043135]{color:#d97706}.footer-hint-icon[data-v-30043135]{display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;color:var(--be-color-text-muted)}.footer-actions[data-v-30043135]{display:inline-flex;align-items:center;gap:8px;margin-left:auto;flex-shrink:0}@keyframes probe-spin-30043135{to{transform:rotate(360deg)}}@keyframes probe-indeterminate-30043135{0%{transform:translate(-100%)}to{transform:translate(300%)}}@keyframes tag-heat-in-30043135{0%{opacity:0}to{opacity:1}}@media (prefers-reduced-motion: reduce){.btn-icon.is-spinning[data-v-30043135],.progress-fill.is-indeterminate[data-v-30043135],.tag-heat[data-v-30043135]{animation:none}.probe-tag-row[data-v-30043135],.row-checkbox[data-v-30043135],.tier-tab[data-v-30043135],.tier-group-header.is-collapsible[data-v-30043135],.tag-capacity[data-v-30043135],.tag-capacity-segment[data-v-30043135],.progress-fill[data-v-30043135]{transition:none}}.tag-preset-tab[data-v-be342240]{height:100%;display:flex;flex-direction:column;background:#fff}.tag-health-banner[data-v-be342240]{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 10px;background:#fffbeb;border-bottom:1px solid #fde68a;flex-shrink:0}.tag-health-left[data-v-be342240]{display:flex;align-items:center;gap:5px;min-width:0;flex:1}.tag-health-icon[data-v-be342240]{display:inline-flex;align-items:center;justify-content:center;color:#d97706;flex-shrink:0}.tag-health-text[data-v-be342240]{font-size:11px;line-height:1.4;color:#92400e;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tag-health-text strong[data-v-be342240]{font-weight:600;font-variant-numeric:tabular-nums}.tag-health-clean-btn[data-v-be342240]{display:inline-flex;align-items:center;gap:3px;height:22px;padding:0 7px;border-radius:var(--be-radius-sm);border:1px solid #fcd34d;background:#fff;color:#b45309;font-size:10.5px;font-weight:600;white-space:nowrap;flex-shrink:0;cursor:pointer;transition:background .15s ease,border-color .15s ease,color .15s ease}.tag-health-clean-btn[data-v-be342240]:hover{background:#fef3c7;border-color:#f59e0b;color:#92400e}.toolbar[data-v-be342240]{flex-shrink:0;background:#fff;border-bottom:1px solid #e0e0e0}.tree-container[data-v-be342240]{flex:1;overflow-y:auto;padding:4px;min-height:0;scrollbar-width:thin;scrollbar-color:#cbd5e1 #f5f5f5}.tree-container[data-v-be342240]::-webkit-scrollbar{width:6px}.tree-container[data-v-be342240]::-webkit-scrollbar-track{background:#f5f5f5;border-radius:3px}.tree-container[data-v-be342240]::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:3px}.tree-container[data-v-be342240]::-webkit-scrollbar-thumb:hover{background:#94a3b8}.folder-content[data-v-be342240]{display:flex;align-items:center;width:100%;padding:6px 8px}.folder-content .icon[data-v-be342240]{color:#fbbf24;display:flex;align-items:center;justify-content:center;margin-right:8px;flex-shrink:0}.folder-content .name[data-v-be342240]{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;color:#334155}.folder-content .count[data-v-be342240]{font-size:12px;color:#94a3b8;margin-left:4px}.tag-custom-content[data-v-be342240]{width:100%}.tag-badges-wrapper[data-v-be342240]{display:flex;flex-wrap:wrap;gap:4px}.tag-badge[data-v-be342240]{display:inline-flex;align-items:center;gap:4px;max-width:100%;padding:2px 4px 2px 6px;background:#eff6ff;border:1px solid #bfdbfe;border-radius:8px;font-size:10px;color:#2563eb;line-height:14px;white-space:nowrap;transition:background .15s ease,border-color .15s ease,color .15s ease}.tag-badge.has-heat[data-v-be342240]{padding:2px 3px 2px 6px}.tag-badge[data-v-be342240]:hover{background:#dbeafe;border-color:#93c5fd}.tag-text[data-v-be342240]{min-width:0;overflow:hidden;text-overflow:ellipsis}.tag-heat[data-v-be342240]{display:inline-flex;align-items:center;gap:3px;flex-shrink:0;height:14px;padding:0 4px;border-radius:5px;font-size:9.5px;font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:-.01em;line-height:1;background:#dbeafe;color:#1d4ed8}.tag-badge[data-level=hot][data-v-be342240]{background:#eff6ff;border-color:#93c5fd;color:#1d4ed8}.tag-badge[data-level=hot][data-v-be342240]:hover{background:#dbeafe;border-color:#60a5fa}.tag-badge[data-level=hot] .tag-heat[data-v-be342240]{background:#2563eb;color:#fff}.tag-badge[data-level=warm][data-v-be342240]{background:#eff6ff;border-color:#bfdbfe;color:#2563eb}.tag-badge[data-level=warm]:hover .tag-heat[data-v-be342240]{background:#bfdbfe}.tag-badge[data-level=cold][data-v-be342240]{background:#f8fafc;border-color:#cbd5e1;color:#3b82f6}.tag-badge[data-level=cold][data-v-be342240]:hover{background:#f1f5f9;border-color:#94a3b8}.tag-badge[data-level=cold] .tag-heat[data-v-be342240]{background:#e2e8f0;color:#475569;font-weight:500}.tag-badge[data-level=none][data-v-be342240]{background:#f9fafb;border-style:dashed;border-color:#cbd5e1;color:#6b7280}.tag-badge[data-level=none][data-v-be342240]:hover{background:#f3f4f6;border-color:#9ca3af}.tag-badge[data-level=none] .tag-heat[data-v-be342240]{background:#f3f4f6;color:#6b7280;font-weight:500}.tag-heat[data-stale][data-v-be342240]{opacity:.65}.tag-heat[data-stale][data-v-be342240]:before{content:"";width:4px;height:4px;border-radius:50%;background:currentColor;opacity:.7;flex-shrink:0}.tag-delete-btn[data-v-be342240]{flex-shrink:0;width:14px;height:14px;padding:0;display:flex;align-items:center;justify-content:center;background:transparent;border:none;border-radius:50%;color:currentColor;cursor:pointer;transition:all .15s ease;opacity:.55}.tag-badge:hover .tag-delete-btn[data-v-be342240]{opacity:.8}.tag-delete-btn[data-v-be342240]:hover{opacity:1!important;background:#3b82f6;color:#fff}.tag-badge[data-level=none] .tag-delete-btn[data-v-be342240]:hover,.tag-badge[data-level=cold] .tag-delete-btn[data-v-be342240]:hover{background:#64748b;color:#fff}.modal-message[data-v-be342240]{color:#6b7280;font-size:13px;line-height:1.6;margin:0;white-space:pre-line}.modal-message-with-margin[data-v-be342240]{color:#6b7280;font-size:13px;line-height:1.6;margin:0 0 12px}.modal-textarea-code[data-v-be342240]{font-family:Consolas,Monaco,monospace;line-height:1.5}.modal-textarea-code-small[data-v-be342240]{font-family:Consolas,Monaco,monospace;line-height:1.5;font-size:11px}.form-hint-small[data-v-be342240]{display:block;margin-top:6px;color:#6b7280;font-size:11px}.btn-icon[data-v-be342240]{display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}.tag-node-probe-btn[data-v-be342240]{position:relative;z-index:2;min-height:20px;height:20px;padding:0 6px;gap:3px;font-size:10px;color:#64748b;opacity:.78}.tag-node-probe-btn[data-v-be342240]:hover:not(:disabled){opacity:1;background:#eff6ff;border-color:#bfdbfe;color:#2563eb;transform:none}.tag-node-probe-btn[data-v-be342240]:active:not(:disabled){transform:none}.tag-empty-row[data-v-be342240]{display:flex;align-items:center;gap:6px;font-size:10.5px;color:#9ca3af}.tag-empty-probe-link[data-v-be342240]{position:relative;z-index:2;display:inline-flex;align-items:center;gap:3px;padding:1px 6px;border:1px solid #bfdbfe;border-radius:6px;background:#eff6ff;color:#2563eb;font-size:10px;font-weight:500;line-height:1.35;cursor:pointer;transition:background .15s ease,border-color .15s ease,color .15s ease}.tag-empty-probe-link[data-v-be342240]:hover{background:#dbeafe;border-color:#93c5fd;color:#1d4ed8}.form-label-row[data-v-be342240]{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px}.form-label-row label[data-v-be342240]{margin-bottom:0}.modal-probe-btn[data-v-be342240]{min-height:22px;height:22px;padding:0 7px;gap:4px;font-size:11px;color:#2563eb;background:#eff6ff;border-color:#bfdbfe}.modal-probe-btn[data-v-be342240]:hover:not(:disabled){background:#dbeafe;border-color:#93c5fd;color:#1d4ed8;transform:none}.modal-probe-btn[data-v-be342240]:active:not(:disabled){transform:none}.item-data-tab[data-v-d2c5748b]{height:100%;display:flex;flex-direction:column;background:#fff}.btn-icon[data-v-d2c5748b]{display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}.btn-icon.is-spinning[data-v-d2c5748b]{animation:item-spin-d2c5748b .9s linear infinite}.item-node-probe-btn[data-v-d2c5748b]{position:relative;z-index:2;min-height:20px;height:20px;padding:0 6px;gap:3px;font-size:10px;color:#64748b;opacity:.78}.item-node-probe-btn[data-v-d2c5748b]:hover:not(:disabled){opacity:1;background:#eff6ff;border-color:#bfdbfe;color:#2563eb;transform:none}.item-node-probe-btn[data-v-d2c5748b]:active:not(:disabled){transform:none}.item-custom-block[data-v-d2c5748b]{display:flex;flex-direction:column;gap:4px;width:100%}.item-custom-content[data-v-d2c5748b]{display:flex;align-items:center;gap:6px;font-size:11px;color:#94a3b8;line-height:1.4}.item-field[data-v-d2c5748b]{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.item-separator[data-v-d2c5748b]{flex-shrink:0}.item-tag-status-row[data-v-d2c5748b]{display:flex;align-items:center;flex-wrap:wrap;gap:4px}.item-tag-pill[data-v-d2c5748b]{display:inline-flex;align-items:center;gap:3px;padding:1px 6px;border-radius:6px;font-size:10px;line-height:1.35;white-space:nowrap}.item-tag-pill--explicit[data-v-d2c5748b]{background:#eff6ff;border:1px solid #bfdbfe;color:#1d4ed8;font-weight:500}.item-tag-pill--auto[data-v-d2c5748b]{background:#f8fafc;border:1px dashed #cbd5e1;color:#475569}.item-empty-probe-link[data-v-d2c5748b]{position:relative;z-index:2;display:inline-flex;align-items:center;gap:3px;padding:1px 6px;border:1px solid #bfdbfe;border-radius:6px;background:#eff6ff;color:#2563eb;font-size:10px;font-weight:500;line-height:1.35;cursor:pointer;transition:background .15s ease,border-color .15s ease,color .15s ease}.item-empty-probe-link[data-v-d2c5748b]:hover{background:#dbeafe;border-color:#93c5fd;color:#1d4ed8}.item-edit-form[data-v-d2c5748b]{display:flex;flex-direction:column;gap:2px}.url-fetch-row[data-v-d2c5748b]{display:flex;align-items:center;gap:6px}.url-fetch-row input[data-v-d2c5748b]{flex:1;min-width:0}.url-fetch-btn[data-v-d2c5748b]{height:30px;padding:0 9px;gap:4px;font-size:11px;flex-shrink:0;white-space:nowrap}.url-fetch-btn[data-v-d2c5748b]:hover:not(:disabled),.url-fetch-btn[data-v-d2c5748b]:active:not(:disabled){transform:none}.fetch-meta-error[data-v-d2c5748b]{margin-top:5px;padding:5px 8px;border-radius:var(--be-radius-sm);background:#fef2f2;border:1px solid #fecaca;color:#b91c1c;font-size:11px;line-height:1.4}.fetched-tags-card[data-v-d2c5748b]{display:flex;flex-direction:column;gap:6px;margin-top:6px;padding:7px 8px;border-radius:var(--be-radius-sm);background:#f8fafc;border:1px solid #dbeafe}.fetched-tags-header[data-v-d2c5748b]{display:flex;align-items:center;justify-content:space-between}.fetched-tags-title[data-v-d2c5748b]{font-size:11px;font-weight:600;color:#1e40af}.fetched-tags-preview[data-v-d2c5748b]{display:flex;flex-wrap:wrap;gap:4px}.fetched-tag-chip[data-v-d2c5748b]{padding:1px 6px;border-radius:6px;background:#eff6ff;border:1px solid #bfdbfe;color:#2563eb;font-size:10px;line-height:1.35}.fetched-tag-more[data-v-d2c5748b]{padding:1px 5px;border-radius:6px;background:#e2e8f0;color:#475569;font-size:10px;line-height:1.35}.sync-tags-checkbox[data-v-d2c5748b]{position:relative;display:inline-flex;align-items:center;gap:5px;font-size:11px;color:#334155;cursor:pointer;-webkit-user-select:none;user-select:none}.inline-check-input[data-v-d2c5748b]{position:absolute;opacity:0;width:1px;height:1px;margin:0;pointer-events:none}.inline-check-box[data-v-d2c5748b],.picker-check-box[data-v-d2c5748b]{display:inline-flex;align-items:center;justify-content:center;width:13px;height:13px;border-radius:3px;border:1.5px solid #cbd5e1;background:#fff;color:#fff;flex-shrink:0;transition:background .12s ease,border-color .12s ease}.inline-check-input:checked+.inline-check-box[data-v-d2c5748b],.tag-picker-option.is-selected .picker-check-box[data-v-d2c5748b]{background:#3b82f6;border-color:#3b82f6}.inline-check-mark[data-v-d2c5748b]{display:inline-flex;align-items:center;justify-content:center}.form-label-row[data-v-d2c5748b]{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:5px}.form-label-row label[data-v-d2c5748b]{margin-bottom:0}.picker-toggle-btn[data-v-d2c5748b]{min-height:22px;height:22px;padding:0 7px;gap:3px;font-size:11px;color:#2563eb}.linked-presets-list[data-v-d2c5748b]{display:flex;flex-wrap:wrap;gap:5px}.linked-preset-pill[data-v-d2c5748b]{display:inline-flex;align-items:center;gap:4px;max-width:100%;padding:2px 4px 2px 7px;border-radius:8px;background:#eff6ff;border:1px solid #bfdbfe;color:#1d4ed8;font-size:11px;line-height:1.3}.linked-preset-name[data-v-d2c5748b]{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:160px}.linked-preset-count[data-v-d2c5748b]{padding:0 4px;border-radius:4px;background:#dbeafe;color:#1d4ed8;font-size:9.5px;font-weight:600;font-variant-numeric:tabular-nums}.linked-preset-remove[data-v-d2c5748b]{display:inline-flex;align-items:center;justify-content:center;width:14px;height:14px;padding:0;border:none;border-radius:50%;background:transparent;color:#3b82f6;cursor:pointer}.linked-preset-remove[data-v-d2c5748b]:hover{background:#3b82f6;color:#fff}.linked-presets-empty[data-v-d2c5748b]{font-size:11px;color:#94a3b8;line-height:1.45}.tag-picker-panel[data-v-d2c5748b]{display:flex;flex-direction:column;gap:6px;margin-top:6px;padding:6px;border-radius:var(--be-radius-sm);background:#f8fafc;border:1px solid #e2e8f0}.tag-picker-search[data-v-d2c5748b]{height:26px!important;padding:2px 8px!important;font-size:11px!important}.tag-picker-list[data-v-d2c5748b]{display:flex;flex-direction:column;gap:2px;max-height:132px;overflow-y:auto}.tag-picker-option[data-v-d2c5748b]{display:flex;align-items:center;gap:6px;width:100%;padding:4px 6px;border:1px solid transparent;border-radius:var(--be-radius-sm);background:transparent;color:#334155;font-size:11px;text-align:left;cursor:pointer;transition:background .12s ease,border-color .12s ease}.tag-picker-option[data-v-d2c5748b]:hover{background:#fff;border-color:#e2e8f0}.tag-picker-option.is-selected[data-v-d2c5748b]{background:#eff6ff;border-color:#bfdbfe;color:#1e3a8a}.picker-option-name[data-v-d2c5748b]{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.picker-option-count[data-v-d2c5748b]{flex-shrink:0;font-size:10px;color:#94a3b8;font-variant-numeric:tabular-nums}.tag-picker-empty[data-v-d2c5748b]{padding:10px 6px;text-align:center;font-size:11px;color:#94a3b8}.modal-message[data-v-d2c5748b]{color:#6b7280;font-size:13px;line-height:1.6;margin:0}.modal-message-with-margin[data-v-d2c5748b]{color:#6b7280;font-size:13px;line-height:1.6;margin:0 0 12px}.modal-textarea-code[data-v-d2c5748b]{font-family:Consolas,Monaco,monospace;line-height:1.5}@keyframes item-spin-d2c5748b{to{transform:rotate(360deg)}}@media (prefers-reduced-motion: reduce){.btn-icon.is-spinning[data-v-d2c5748b]{animation:none}}.period-active-badge[data-v-2b10b38e]{display:inline-flex;align-items:center;padding:2px 6px;border-radius:8px;background:#10b9811f;color:var(--be-color-success);font-size:10px;font-weight:600;white-space:nowrap;flex-shrink:0}.item-select-list[data-v-9c42d516]{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;max-height:400px;overflow-y:auto;padding:2px}.item-select-card[data-v-9c42d516]{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;padding:8px 10px;min-height:0;text-align:left;background:transparent;border:1px solid var(--be-color-border);border-radius:var(--be-radius);cursor:pointer;font-family:inherit;transition:background var(--be-transition-normal),border-color var(--be-transition-normal);width:100%}.item-select-card[data-v-9c42d516]:hover{background:var(--be-color-bg-hover);border-color:var(--be-color-border-hover)}.item-select-card[data-v-9c42d516]:focus{outline:none}.item-select-card[data-v-9c42d516]:focus-visible{border-color:var(--be-color-primary);box-shadow:0 0 0 3px #3b82f633}.item-select-card.is-selected[data-v-9c42d516]{background:#3b82f614;border-color:#3b82f666}.item-select-card.is-selected[data-v-9c42d516]:hover{background:#3b82f61f}.item-select-card__name[data-v-9c42d516]{font-size:var(--be-font-size-md);font-weight:500;color:var(--be-color-text);line-height:1.4;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;width:100%}.item-select-card__author[data-v-9c42d516]{font-size:var(--be-font-size-xs);color:var(--be-color-text-secondary);line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;width:100%}.empty-hint[data-v-9c42d516]{padding:40px 20px;text-align:center;color:#9ca3af;font-size:13px}.template-grid[data-v-70ec8f42]{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;max-height:300px;overflow-y:auto;padding:8px;border:1px solid var(--be-color-border);border-radius:var(--be-radius-sm)}.template-item[data-v-70ec8f42]{padding:8px;transition:all .15s ease}.template-item[data-v-70ec8f42]:hover{transform:translateY(-1px)}.empty-hint[data-v-40a62b51]{padding:var(--be-space-md);text-align:center;color:var(--be-color-text-secondary);font-size:var(--be-font-size-md);background:var(--be-color-bg-secondary);border-radius:var(--be-radius)}.clean-tags-body[data-v-ef7ab996]{display:flex;flex-direction:column;gap:8px}.quick-toolbar[data-v-ef7ab996]{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;padding:6px 8px;background:var(--be-color-bg-secondary);border:1px solid var(--be-color-border-light);border-radius:var(--be-radius)}.quick-free-group[data-v-ef7ab996]{display:flex;align-items:center;gap:5px;flex-wrap:wrap}.quick-label[data-v-ef7ab996]{font-size:11px;color:var(--be-color-text-secondary);white-space:nowrap}.quick-stepper[data-v-ef7ab996]{display:inline-flex;align-items:center;border:1px solid var(--be-color-gray-300);border-radius:var(--be-radius);background:var(--be-color-bg);overflow:hidden}.quick-stepper .stepper-btn[data-v-ef7ab996]{min-width:22px;width:22px;min-height:24px;height:24px;padding:0;border:none;border-radius:0;background:transparent;color:var(--be-color-gray-700);font-size:12px;font-weight:600;line-height:1}.quick-stepper .stepper-btn[data-v-ef7ab996]:hover:not(:disabled){background:var(--be-color-gray-100);transform:none}.quick-stepper .stepper-btn[data-v-ef7ab996]:active:not(:disabled){background:var(--be-color-gray-200);transform:none}.quick-stepper .stepper-btn[data-v-ef7ab996]:disabled{background:transparent;opacity:.4}.clean-tags-body .quick-stepper input.stepper-input[type=number][data-v-ef7ab996]{width:38px;height:24px;padding:0 3px;border:none;border-left:1px solid var(--be-color-border);border-right:1px solid var(--be-color-border);border-radius:0;box-shadow:none;background:var(--be-color-bg);color:var(--be-color-text);font-size:11px;font-weight:600;font-variant-numeric:tabular-nums;text-align:center;line-height:24px;-moz-appearance:textfield}.clean-tags-body .quick-stepper input.stepper-input[type=number][data-v-ef7ab996]::-webkit-inner-spin-button,.clean-tags-body .quick-stepper input.stepper-input[type=number][data-v-ef7ab996]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}.clean-tags-body .quick-stepper input.stepper-input[type=number][data-v-ef7ab996]:focus{border-color:var(--be-color-primary);box-shadow:none}.clean-tags-body .quick-stepper input.stepper-input[type=number][data-v-ef7ab996]:disabled{background:var(--be-color-bg-secondary);color:var(--be-color-text-muted)}.quick-apply-btn[data-v-ef7ab996]{height:26px;padding:0 8px;font-size:11px;background:#eff6ff;border-color:#bfdbfe;color:#2563eb}.quick-apply-btn[data-v-ef7ab996]:hover:not(:disabled){background:#dbeafe;border-color:#93c5fd;color:#1d4ed8;transform:none}.quick-apply-btn[data-v-ef7ab996]:active:not(:disabled){background:#bfdbfe;transform:none}.quick-bulk-actions[data-v-ef7ab996]{display:inline-flex;align-items:center;gap:2px;margin-left:auto}.bulk-btn[data-v-ef7ab996]{height:24px;padding:0 7px;font-size:11px}.bulk-btn[data-v-ef7ab996]:hover:not(:disabled),.bulk-btn[data-v-ef7ab996]:active:not(:disabled){transform:none}.heat-status-block[data-v-ef7ab996]{display:flex;flex-direction:column;gap:4px}.heat-status-row[data-v-ef7ab996]{display:flex;align-items:center;justify-content:space-between;gap:8px}.heat-status-text[data-v-ef7ab996]{display:flex;align-items:center;gap:6px;min-width:0;flex:1;font-size:11px;color:var(--be-color-text-secondary);font-variant-numeric:tabular-nums}.heat-status-msg[data-v-ef7ab996]{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.heat-status-msg strong[data-v-ef7ab996]{font-weight:600;color:var(--be-color-text)}.heat-status-msg.is-muted[data-v-ef7ab996]{color:var(--be-color-text-muted);white-space:normal;line-height:1.35}.refresh-progress-pill[data-v-ef7ab996]{display:inline-flex;align-items:center;height:18px;padding:0 6px;border-radius:var(--be-radius-full);background:#eff6ff;border:1px solid #bfdbfe;color:#2563eb;font-size:10px;font-weight:600;font-variant-numeric:tabular-nums;line-height:1;flex-shrink:0}.heat-refresh-btn[data-v-ef7ab996]{height:24px;padding:0 8px;gap:4px;font-size:11px;flex-shrink:0}.heat-refresh-btn[data-v-ef7ab996]:hover:not(:disabled),.heat-refresh-btn[data-v-ef7ab996]:active:not(:disabled){transform:none}.heat-refresh-btn.is-refreshing[data-v-ef7ab996]:disabled{background:#eff6ff;border-color:#bfdbfe;color:#2563eb;opacity:.9}.btn-icon[data-v-ef7ab996]{display:inline-flex;align-items:center;justify-content:center}.btn-icon.is-spinning[data-v-ef7ab996]{animation:tag-heat-spin-ef7ab996 .9s linear infinite}.refresh-progress-track[data-v-ef7ab996]{width:100%;height:2px;border-radius:var(--be-radius-full);background:#dbeafe;overflow:hidden}.refresh-progress-fill[data-v-ef7ab996]{display:block;height:100%;background:#3b82f6;transition:width .2s ease}.clean-tags-list[data-v-ef7ab996]{display:flex;flex-direction:column;gap:3px;max-height:clamp(160px,38vh,300px);overflow-y:auto;padding:2px;border:1px solid var(--be-color-border-light);border-radius:var(--be-radius);background:var(--be-color-bg-secondary)}.clean-tag-row[data-v-ef7ab996]{position:relative;display:flex;align-items:center;gap:8px;min-height:30px;padding:4px 8px;background:var(--be-color-bg);border:1px solid var(--be-color-border-light);border-radius:var(--be-radius-sm);cursor:pointer;-webkit-user-select:none;user-select:none;transition:background .12s ease,border-color .12s ease}.clean-tag-row[data-v-ef7ab996]:hover{background:var(--be-color-bg-hover);border-color:var(--be-color-border)}.clean-tag-row.is-selected[data-v-ef7ab996]{background:#fef2f2;border-color:#fecaca}.clean-tag-row.is-selected[data-v-ef7ab996]:hover{background:#fee2e2;border-color:#fca5a5}.clean-tag-row.is-disabled[data-v-ef7ab996]{cursor:not-allowed;opacity:.7}.row-checkbox-input[data-v-ef7ab996]{position:absolute;opacity:0;width:1px;height:1px;margin:0;pointer-events:none}.row-checkbox[data-v-ef7ab996]{display:inline-flex;align-items:center;justify-content:center;width:15px;height:15px;border-radius:4px;border:1.5px solid var(--be-color-gray-300);background:var(--be-color-bg);color:#fff;flex-shrink:0;transition:background .12s ease,border-color .12s ease,box-shadow .12s ease}.clean-tag-row:hover .row-checkbox[data-v-ef7ab996]{border-color:var(--be-color-gray-400)}.clean-tag-row.is-selected .row-checkbox[data-v-ef7ab996]{background:var(--be-color-danger);border-color:var(--be-color-danger)}.row-checkbox-input:focus-visible+.row-checkbox[data-v-ef7ab996]{border-color:var(--be-color-primary);box-shadow:0 0 0 3px #3b82f633}.row-checkbox-check[data-v-ef7ab996]{display:inline-flex;align-items:center;justify-content:center}.row-main[data-v-ef7ab996]{display:flex;align-items:center;gap:6px;flex:1;min-width:0}.row-tag-text[data-v-ef7ab996]{font-size:12px;color:var(--be-color-text);line-height:1.35;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}.clean-tag-row.is-selected .row-tag-text[data-v-ef7ab996]{color:#991b1b}.tag-protected-pill[data-v-ef7ab996]{display:inline-flex;align-items:center;flex-shrink:0;height:16px;padding:0 5px;border-radius:var(--be-radius-full);background:#eff6ff;border:1px solid #bfdbfe;color:#2563eb;font-size:9.5px;font-weight:500;line-height:1;white-space:nowrap}.tag-heat[data-v-ef7ab996]{display:inline-flex;align-items:center;gap:3px;flex-shrink:0;height:16px;padding:0 5px;border-radius:5px;font-size:10px;font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:-.01em;line-height:1;background:#dbeafe;color:#1d4ed8;animation:tag-heat-in-ef7ab996 .18s ease-out}.tag-heat[data-level=hot][data-v-ef7ab996]{background:#2563eb;color:#fff}.tag-heat[data-level=warm][data-v-ef7ab996]{background:#dbeafe;color:#1d4ed8}.tag-heat[data-level=cold][data-v-ef7ab996]{background:#e2e8f0;color:#475569;font-weight:500}.tag-heat[data-level=none][data-v-ef7ab996]{background:#f3f4f6;border:1px dashed #cbd5e1;color:#6b7280;font-weight:500}.tag-heat[data-level=unknown][data-v-ef7ab996]{background:transparent;border:1px dashed #d1d5db;color:#9ca3af;font-weight:500}.tag-heat[data-stale][data-v-ef7ab996]{opacity:.65}.tag-heat[data-stale][data-v-ef7ab996]:before{content:"";width:4px;height:4px;border-radius:50%;background:currentColor;opacity:.7;flex-shrink:0}.tag-capacity[data-v-ef7ab996]{display:flex;flex-direction:column;gap:5px;padding:6px 8px;background:var(--be-color-bg);border:1px solid var(--be-color-border);border-radius:var(--be-radius-sm);transition:background .15s ease,border-color .15s ease}.tag-capacity.is-overflow[data-v-ef7ab996]{background:#fffbeb;border-color:#fde68a}.tag-capacity-row[data-v-ef7ab996]{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}.tag-capacity-metrics[data-v-ef7ab996]{display:flex;align-items:center;flex-wrap:wrap;gap:4px;font-size:11px;line-height:1.4;color:var(--be-color-text-secondary);font-variant-numeric:tabular-nums}.capacity-metric[data-v-ef7ab996]{display:inline-flex;align-items:center;gap:3px;white-space:nowrap}.capacity-metric strong[data-v-ef7ab996]{font-weight:600;color:var(--be-color-text)}.capacity-sep[data-v-ef7ab996]{color:var(--be-color-gray-300)}.tag-capacity.is-overflow .capacity-sep[data-v-ef7ab996]{color:#d97706;opacity:.45}.capacity-dot[data-v-ef7ab996]{width:6px;height:6px;border-radius:50%;flex-shrink:0}.capacity-dot--existing[data-v-ef7ab996]{background:#94a3b8}.tag-capacity.is-overflow .capacity-dot--existing[data-v-ef7ab996]{background:#f59e0b}.capacity-dot--removing[data-v-ef7ab996]{background:#ef4444}.capacity-warning-pill[data-v-ef7ab996]{display:inline-flex;align-items:center;height:16px;padding:0 6px;border-radius:var(--be-radius-full);background:#fef3c7;border:1px solid #fcd34d;color:#b45309;font-size:10px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;flex-shrink:0}.tag-capacity-bar[data-v-ef7ab996]{display:flex;width:100%;height:4px;border-radius:var(--be-radius-full);background:#e5e7eb;overflow:hidden}.tag-capacity.is-overflow .tag-capacity-bar[data-v-ef7ab996]{background:#fde68a}.tag-capacity-segment[data-v-ef7ab996]{height:100%;transition:width .2s ease}.tag-capacity-segment--existing[data-v-ef7ab996]{background:#94a3b8}.tag-capacity.is-overflow .tag-capacity-segment--existing[data-v-ef7ab996]{background:#f59e0b}.tag-capacity-segment--existing+.tag-capacity-segment--removing[data-v-ef7ab996]{box-shadow:inset 1px 0 #fff}.tag-capacity-segment--removing[data-v-ef7ab996]{background:#fca5a5}.clean-modal-footer[data-v-ef7ab996]{width:100%;display:flex;flex-direction:column;gap:8px}.footer-action-row[data-v-ef7ab996]{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.footer-hint[data-v-ef7ab996]{display:inline-flex;align-items:flex-start;gap:4px;flex:1 1 140px;min-width:0;font-size:10.5px;line-height:1.35;color:var(--be-color-text-secondary)}.footer-hint-icon[data-v-ef7ab996]{display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;color:var(--be-color-text-muted)}.footer-actions[data-v-ef7ab996]{display:inline-flex;align-items:center;gap:8px;margin-left:auto;flex-shrink:0}@keyframes tag-heat-spin-ef7ab996{to{transform:rotate(360deg)}}@keyframes tag-heat-in-ef7ab996{0%{opacity:0}to{opacity:1}}@media (prefers-reduced-motion: reduce){.btn-icon.is-spinning[data-v-ef7ab996],.tag-heat[data-v-ef7ab996]{animation:none}.clean-tag-row[data-v-ef7ab996],.row-checkbox[data-v-ef7ab996],.tag-capacity[data-v-ef7ab996],.tag-capacity-segment[data-v-ef7ab996],.refresh-progress-fill[data-v-ef7ab996]{transition:none}}.tag-modal-toolbar[data-v-d65fddb8]{display:flex;align-items:center;gap:6px}.heat-sort-btn[data-v-d65fddb8]{height:32px;padding:0 10px;gap:5px;font-size:11px;font-weight:500;background:var(--be-color-bg);color:var(--be-color-gray-600);border:1px solid var(--be-color-gray-300)}.heat-sort-btn[data-v-d65fddb8]:hover:not(:disabled){background:var(--be-color-bg-secondary);border-color:var(--be-color-gray-400);color:var(--be-color-gray-800);transform:none}.heat-sort-btn[data-v-d65fddb8]:active:not(:disabled){background:var(--be-color-gray-100);transform:none}.heat-sort-btn.is-active[data-v-d65fddb8]{background:#eff6ff;color:#2563eb;border-color:#93c5fd;font-weight:600}.heat-sort-btn.is-active[data-v-d65fddb8]:hover:not(:disabled){background:#dbeafe;border-color:#60a5fa;color:#1d4ed8}.sort-icon[data-v-d65fddb8]{display:inline-flex;flex-direction:column;justify-content:center;gap:2px;width:11px;height:11px;flex-shrink:0}.sort-icon>span[data-v-d65fddb8]{display:block;height:1.5px;border-radius:1px;background:currentColor}.sort-icon>span[data-v-d65fddb8]:nth-child(1){width:11px}.sort-icon>span[data-v-d65fddb8]:nth-child(2){width:7.5px}.sort-icon>span[data-v-d65fddb8]:nth-child(3){width:4px}.tag-modal-meta[data-v-d65fddb8]{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11px;color:var(--be-color-text-secondary);font-variant-numeric:tabular-nums}.tag-modal-meta strong[data-v-d65fddb8]{color:var(--be-color-text);font-weight:600}.tag-modal-count[data-v-d65fddb8]{flex-shrink:0;color:var(--be-color-text-muted)}.tag-select-list[data-v-d65fddb8]{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;max-height:400px;overflow-y:auto;padding:2px}.tag-select-card[data-v-d65fddb8]{display:flex;flex-direction:column;align-items:flex-start;gap:5px;width:100%;min-width:0;padding:8px 9px;text-align:left;background:var(--be-color-bg);border:1px solid var(--be-color-border);border-radius:var(--be-radius);cursor:pointer;font-family:inherit;transition:background var(--be-transition-normal),border-color var(--be-transition-normal)}.tag-select-card[data-v-d65fddb8]:hover{background:var(--be-color-bg-hover);border-color:var(--be-color-border-hover)}.tag-select-card[data-v-d65fddb8]:focus{outline:none}.tag-select-card[data-v-d65fddb8]:focus-visible{border-color:var(--be-color-primary);box-shadow:0 0 0 3px #3b82f633}.tag-select-card.is-selected[data-v-d65fddb8]{background:#3b82f614;border-color:#3b82f673}.tag-select-card.is-selected[data-v-d65fddb8]:hover{background:#3b82f61f}.tag-select-card__header[data-v-d65fddb8]{display:flex;align-items:center;justify-content:space-between;gap:6px;width:100%;min-width:0}.tag-select-card__name[data-v-d65fddb8]{font-size:12px;font-weight:600;color:var(--be-color-text);line-height:1.35;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}.tag-select-card__check[data-v-d65fddb8]{display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;color:#2563eb}.tag-select-card__tags[data-v-d65fddb8]{display:flex;flex-wrap:wrap;gap:3px 4px;width:100%}.empty-hint[data-v-d65fddb8]{padding:40px 20px;text-align:center;color:#9ca3af;font-size:13px}.tag-badge-preview[data-v-d65fddb8]{display:inline-flex;align-items:center;gap:4px;max-width:100%;padding:2px 6px;background:#eff6ff;border:1px solid #bfdbfe;border-radius:8px;font-size:10px;color:#2563eb;line-height:14px;white-space:nowrap;transition:background .15s ease,border-color .15s ease,color .15s ease}.tag-badge-preview.has-heat[data-v-d65fddb8]{padding:2px 3px 2px 6px}.tag-text[data-v-d65fddb8]{min-width:0;overflow:hidden;text-overflow:ellipsis}.tag-heat[data-v-d65fddb8]{display:inline-flex;align-items:center;gap:3px;flex-shrink:0;height:14px;padding:0 4px;border-radius:5px;font-size:9.5px;font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:-.01em;line-height:1;background:#dbeafe;color:#1d4ed8;animation:tag-heat-in-d65fddb8 .18s ease-out}.tag-badge-preview[data-level=hot][data-v-d65fddb8]{background:#eff6ff;border-color:#93c5fd;color:#1d4ed8}.tag-badge-preview[data-level=hot] .tag-heat[data-v-d65fddb8]{background:#2563eb;color:#fff}.tag-badge-preview[data-level=warm][data-v-d65fddb8]{background:#eff6ff;border-color:#bfdbfe;color:#2563eb}.tag-badge-preview[data-level=cold][data-v-d65fddb8]{background:#f8fafc;border-color:#cbd5e1;color:#3b82f6}.tag-badge-preview[data-level=cold] .tag-heat[data-v-d65fddb8]{background:#e2e8f0;color:#475569;font-weight:500}.tag-badge-preview[data-level=none][data-v-d65fddb8]{background:#f9fafb;border-style:dashed;border-color:#cbd5e1;color:#6b7280}.tag-badge-preview[data-level=none] .tag-heat[data-v-d65fddb8]{background:#f3f4f6;color:#6b7280;font-weight:500}.tag-heat[data-stale][data-v-d65fddb8]{opacity:.65}.tag-heat[data-stale][data-v-d65fddb8]:before{content:"";width:4px;height:4px;border-radius:50%;background:currentColor;opacity:.7;flex-shrink:0}@keyframes tag-heat-in-d65fddb8{0%{opacity:0}to{opacity:1}}@media (prefers-reduced-motion: reduce){.tag-heat[data-v-d65fddb8]{animation:none}.tag-select-card[data-v-d65fddb8],.tag-badge-preview[data-v-d65fddb8]{transition:none}}.btn-icon[data-v-891738da]{display:inline-flex;align-items:center;justify-content:center}.refresh-progress[data-v-891738da]{display:inline-flex;align-items:center;height:20px;padding:0 6px;border-radius:var(--be-radius-full);background:#eff6ff;border:1px solid #bfdbfe;color:#2563eb;font-size:10px;font-weight:600;font-variant-numeric:tabular-nums;line-height:1;white-space:nowrap}.more-actions-btn[data-v-891738da]{position:relative}.more-attention-dot[data-v-891738da]{position:absolute;top:4px;right:4px;width:5px;height:5px;border-radius:50%;background:#f59e0b;box-shadow:0 0 0 1.5px #fff}.unmatched-models-strip[data-v-891738da]{display:flex;flex-direction:column;gap:5px;margin-top:6px;padding:6px 8px;background:#fffbeb;border:1px solid #fde68a;border-radius:var(--be-radius-sm)}.unmatched-models-label[data-v-891738da]{display:flex;align-items:center;gap:5px;font-size:10.5px;color:#92400e;line-height:1.4}.unmatched-models-label strong[data-v-891738da]{font-weight:600;font-variant-numeric:tabular-nums}.unmatched-dot[data-v-891738da]{width:6px;height:6px;border-radius:50%;background:#f59e0b;flex-shrink:0}.unmatched-models-pills[data-v-891738da]{display:flex;flex-wrap:wrap;align-items:center;gap:4px}.unmatched-model-pill[data-v-891738da]{display:inline-flex;align-items:center;gap:3px;max-width:150px;padding:2px 7px;border-radius:var(--be-radius-full);border:1px solid #fcd34d;background:#fff;color:#b45309;font-size:10px;font-weight:500;line-height:1.3;cursor:pointer;transition:background .15s ease,border-color .15s ease,color .15s ease}.unmatched-model-pill[data-v-891738da]:hover:not(:disabled){background:#fef3c7;border-color:#f59e0b;color:#92400e}.unmatched-model-pill[data-v-891738da]:disabled{opacity:.55;cursor:not-allowed}.unmatched-model-pill--more[data-v-891738da]{padding:2px 6px;font-weight:600;font-variant-numeric:tabular-nums}.unmatched-model-name[data-v-891738da]{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tags-empty-state[data-v-891738da]{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;font-size:11.5px;line-height:1.5}.empty-probe-link[data-v-891738da]{display:inline-flex;align-items:center;gap:3px;padding:1px 6px;border-radius:var(--be-radius-sm);border:1px solid #bfdbfe;background:#eff6ff;color:#2563eb;font-size:10.5px;font-weight:500;line-height:1.35;white-space:nowrap;cursor:pointer;transition:background .15s ease,border-color .15s ease,color .15s ease}.empty-probe-link[data-v-891738da]:hover:not(:disabled){background:#dbeafe;border-color:#93c5fd;color:#1d4ed8}.empty-probe-link[data-v-891738da]:disabled{opacity:.55;cursor:not-allowed}.empty-probe-link[data-v-891738da]:focus{outline:none}.empty-probe-link[data-v-891738da]:focus-visible{box-shadow:0 0 0 2px #3b82f64d}.tag-badges-wrapper[data-v-891738da]{display:flex;flex-wrap:wrap;gap:4px}.tag-badge[data-v-891738da]{display:inline-flex;align-items:center;gap:4px;max-width:100%;padding:2px 6px;background:#eff6ff;border:1px solid #bfdbfe;border-radius:8px;font-size:10px;color:#2563eb;line-height:14px;white-space:nowrap;transition:background .15s ease,border-color .15s ease,color .15s ease}.tag-badge.has-heat[data-v-891738da]{padding:2px 3px 2px 6px}.tag-badge[data-v-891738da]:hover{background:#dbeafe;border-color:#93c5fd}.tag-text[data-v-891738da]{min-width:0;overflow:hidden;text-overflow:ellipsis}.tag-heat[data-v-891738da]{display:inline-flex;align-items:center;gap:3px;flex-shrink:0;height:14px;padding:0 4px;border-radius:5px;font-size:9.5px;font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:-.01em;line-height:1;background:#dbeafe;color:#1d4ed8;animation:tag-heat-in-891738da .18s ease-out}.tag-badge[data-level=hot][data-v-891738da]{background:#eff6ff;border-color:#93c5fd;color:#1d4ed8}.tag-badge[data-level=hot][data-v-891738da]:hover{background:#dbeafe;border-color:#60a5fa}.tag-badge[data-level=hot] .tag-heat[data-v-891738da]{background:#2563eb;color:#fff}.tag-badge[data-level=warm][data-v-891738da]{background:#eff6ff;border-color:#bfdbfe;color:#2563eb}.tag-badge[data-level=warm]:hover .tag-heat[data-v-891738da]{background:#bfdbfe}.tag-badge[data-level=cold][data-v-891738da]{background:#f8fafc;border-color:#cbd5e1;color:#3b82f6}.tag-badge[data-level=cold][data-v-891738da]:hover{background:#f1f5f9;border-color:#94a3b8}.tag-badge[data-level=cold] .tag-heat[data-v-891738da]{background:#e2e8f0;color:#475569;font-weight:500}.tag-badge[data-level=none][data-v-891738da]{background:#f9fafb;border-style:dashed;border-color:#cbd5e1;color:#6b7280}.tag-badge[data-level=none][data-v-891738da]:hover{background:#f3f4f6;border-color:#9ca3af}.tag-badge[data-level=none] .tag-heat[data-v-891738da]{background:#f3f4f6;color:#6b7280;font-weight:500}.tag-heat[data-stale][data-v-891738da]{opacity:.65}.tag-heat[data-stale][data-v-891738da]:before{content:"";width:4px;height:4px;border-radius:50%;background:currentColor;opacity:.7;flex-shrink:0}.tag-capacity[data-v-891738da]{display:flex;flex-direction:column;gap:5px;margin-top:6px;padding:6px 8px;background:var(--be-color-bg-secondary);border:1px solid var(--be-color-border-light);border-radius:var(--be-radius-sm);transition:background .15s ease,border-color .15s ease}.tag-capacity.is-overflow[data-v-891738da],.tag-capacity.is-near-limit[data-v-891738da]{background:#fffbeb;border-color:#fde68a}.tag-capacity-row[data-v-891738da]{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}.tag-capacity-metrics[data-v-891738da]{display:flex;align-items:center;flex-wrap:wrap;gap:4px;font-size:11px;line-height:1.4;color:var(--be-color-text-secondary);font-variant-numeric:tabular-nums}.capacity-metric[data-v-891738da]{display:inline-flex;align-items:center;gap:3px;white-space:nowrap}.capacity-metric strong[data-v-891738da]{font-weight:600;color:var(--be-color-text)}.capacity-sep[data-v-891738da]{color:var(--be-color-gray-300)}.tag-capacity.is-overflow .capacity-sep[data-v-891738da]{color:#d97706;opacity:.45}.capacity-dot[data-v-891738da]{width:6px;height:6px;border-radius:50%;flex-shrink:0}.capacity-dot--existing[data-v-891738da]{background:#94a3b8}.capacity-dot--add[data-v-891738da]{background:#3b82f6}.tag-capacity.is-overflow .capacity-dot--add[data-v-891738da]{background:#f59e0b}.capacity-overflow-pill[data-v-891738da]{display:inline-flex;align-items:center;height:16px;padding:0 6px;border-radius:var(--be-radius-full);background:#fef3c7;border:1px solid #fcd34d;color:#b45309;font-size:10px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;flex-shrink:0}.tag-capacity-bar[data-v-891738da]{display:flex;width:100%;height:4px;border-radius:var(--be-radius-full);background:#e5e7eb;overflow:hidden}.tag-capacity.is-overflow .tag-capacity-bar[data-v-891738da]{background:#fde68a}.tag-capacity-segment[data-v-891738da]{height:100%;transition:width .2s ease}.tag-capacity-segment--existing[data-v-891738da]{background:#94a3b8}.tag-capacity-segment--existing+.tag-capacity-segment--add[data-v-891738da]{box-shadow:inset 1px 0 #fff}.tag-capacity-segment--add[data-v-891738da]{background:#3b82f6}.tag-capacity.is-overflow .tag-capacity-segment--add[data-v-891738da]{background:#f59e0b}.tag-capacity-warning[data-v-891738da]{display:flex;align-items:flex-start;gap:5px;padding-top:2px;font-size:10.5px;line-height:1.5;color:#92400e}.warning-icon[data-v-891738da]{display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:2px;color:#d97706}.warning-body[data-v-891738da]{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;flex:1;min-width:0}.capacity-clean-link[data-v-891738da]{display:inline-flex;align-items:center;gap:3px;padding:1px 6px;border-radius:var(--be-radius-sm);border:1px solid #fcd34d;background:#fff;color:#b45309;font-size:10px;font-weight:600;line-height:1.35;white-space:nowrap;cursor:pointer;transition:background .15s ease,border-color .15s ease,color .15s ease}.capacity-clean-link[data-v-891738da]:hover{background:#fef3c7;border-color:#f59e0b;color:#92400e}.capacity-clean-link[data-v-891738da]:focus{outline:none}.capacity-clean-link[data-v-891738da]:focus-visible{box-shadow:0 0 0 2px #f59e0b59}@keyframes tag-heat-spin-891738da{to{transform:rotate(360deg)}}@keyframes tag-heat-in-891738da{0%{opacity:0}to{opacity:1}}@media (prefers-reduced-motion: reduce){.btn-icon.is-spinning[data-v-891738da],.tag-heat[data-v-891738da]{animation:none}.tag-badge[data-v-891738da],.tag-capacity[data-v-891738da],.tag-capacity-segment[data-v-891738da],.capacity-clean-link[data-v-891738da],.empty-probe-link[data-v-891738da]{transition:none}}.empty-hint[data-v-dc0a1c56]{padding:var(--be-space-md);text-align:center;color:var(--be-color-text-secondary);font-size:var(--be-font-size-md);background:var(--be-color-bg-secondary);border-radius:var(--be-radius)}.item-cards-grid[data-v-dc0a1c56]{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:4px}.item-cards-grid.single-item[data-v-dc0a1c56]{grid-template-columns:1fr}.item-card[data-v-dc0a1c56]{display:flex;flex-direction:column;background:var(--be-color-bg);border:1px solid var(--be-color-border);border-radius:var(--be-radius-md);overflow:hidden}.item-card-header[data-v-dc0a1c56]{display:flex;align-items:center;justify-content:space-between;padding:6px 8px;background:var(--be-color-bg-secondary);border-bottom:1px solid var(--be-color-border);gap:4px}.item-card-title[data-v-dc0a1c56]{flex:1;font-size:11px;font-weight:600;color:var(--be-color-text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.item-card-title.is-missing[data-v-dc0a1c56]{color:var(--be-color-danger, #ef4444);font-style:italic;font-weight:500}.item-card-delete-btn[data-v-dc0a1c56]{flex-shrink:0;width:16px;height:16px;padding:0;display:flex;align-items:center;justify-content:center;background:transparent;border:none;border-radius:50%;color:var(--be-color-text-secondary);cursor:pointer;opacity:.6}.item-card-delete-btn[data-v-dc0a1c56]:hover{opacity:1;background:var(--be-color-bg-hover)}.item-card-delete-btn[data-v-dc0a1c56]:focus{outline:none;box-shadow:0 0 0 3px #6b728033}.item-card-delete-btn[data-v-dc0a1c56]:focus:not(:focus-visible){box-shadow:none}.item-card-content[data-v-dc0a1c56]{padding:6px 8px}.item-list-container[data-v-dc0a1c56]{display:flex;flex-wrap:wrap;gap:4px;align-items:center}.item-tag[data-v-dc0a1c56]{display:inline-flex;align-items:center;gap:var(--be-space-xs);padding:4px 8px;background:var(--be-color-bg-secondary);border:1px solid var(--be-color-border);border-radius:var(--be-radius-sm);font-size:var(--be-font-size-xs);color:var(--be-color-text);font-weight:500;transition:var(--be-transition-normal)}.item-tag-text[data-v-dc0a1c56]{max-width:100px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.item-tag-remove[data-v-dc0a1c56]{flex-shrink:0;width:16px;height:16px;padding:0;display:flex;align-items:center;justify-content:center;background:transparent;border:none;border-radius:50%;color:var(--be-color-text-secondary);cursor:pointer;transition:var(--be-transition-normal)}.item-tag-remove[data-v-dc0a1c56]:hover{background:var(--be-color-danger);color:#fff}.item-tag-remove[data-v-dc0a1c56]:focus{outline:none;box-shadow:0 0 0 2px #3b82f64d}.item-tag-remove[data-v-dc0a1c56]:focus:not(:focus-visible){box-shadow:none}.item-add-btn[data-v-dc0a1c56]{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;padding:0;background:var(--be-color-bg);border:1px dashed var(--be-color-border);border-radius:var(--be-radius-sm);color:var(--be-color-text-secondary);cursor:pointer;transition:var(--be-transition-normal)}.item-add-btn[data-v-dc0a1c56]:hover{border-style:solid;border-color:var(--be-color-primary);color:var(--be-color-primary);background:var(--be-color-bg-secondary)}.item-add-btn[data-v-dc0a1c56]:focus{outline:none;box-shadow:0 0 0 3px #3b82f633}.item-add-btn[data-v-dc0a1c56]:focus:not(:focus-visible){box-shadow:none}.item-add-text[data-v-dc0a1c56]{white-space:nowrap}.common-file-tag[data-v-dc0a1c56]{display:inline-flex;align-items:center;gap:4px;padding:2px 4px 2px 6px;background:var(--be-color-bg);border:1px solid var(--be-color-border);border-radius:4px;font-size:var(--be-font-size-xs);line-height:1.2;transition:var(--be-transition-normal)}.common-file-tag.is-missing[data-v-dc0a1c56]{background:#ef444414;border-color:#ef444459;color:var(--be-color-danger, #ef4444);font-style:italic}.common-file-tag-text[data-v-dc0a1c56]{max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.common-file-remove[data-v-dc0a1c56]{flex-shrink:0;width:14px;height:14px;padding:0;display:flex;align-items:center;justify-content:center;background:transparent;border:none;border-radius:50%;color:inherit;cursor:pointer;opacity:.6;transition:var(--be-transition-normal)}.common-file-remove[data-v-dc0a1c56]:hover{opacity:1;background:#ef444426}.common-file-remove[data-v-dc0a1c56]:focus{outline:none;box-shadow:0 0 0 2px #3b82f64d}.common-file-remove[data-v-dc0a1c56]:focus:not(:focus-visible){box-shadow:none}.booth-enhancer-lock-icon{position:absolute;right:8px;top:50%;transform:translateY(-50%);color:#999;cursor:help;z-index:10}.booth-enhancer-lock-icon svg{display:block}.empty-state[data-v-ad3172a3]{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;padding:var(--be-space-xl);text-align:center;gap:var(--be-space-md)}.empty-icon-wrap[data-v-ad3172a3]{display:inline-flex;align-items:center;justify-content:center;width:72px;height:72px;border-radius:50%;margin-bottom:var(--be-space-xs)}.empty-icon-wrap--primary[data-v-ad3172a3]{background:#3b82f614;color:var(--be-color-primary);box-shadow:0 0 0 6px #3b82f60a}.empty-icon-wrap--warning[data-v-ad3172a3]{background:#f59e0b1a;color:var(--be-color-warning);box-shadow:0 0 0 6px #f59e0b0d}.empty-title[data-v-ad3172a3]{font-size:var(--be-font-size-xl);font-weight:600;color:var(--be-color-text);letter-spacing:-.01em}.empty-subtitle[data-v-ad3172a3]{margin:0;font-size:var(--be-font-size-md);line-height:1.55;color:var(--be-color-text-secondary);max-width:360px}.empty-cta[data-v-ad3172a3]{margin-top:var(--be-space-xs);gap:6px}.edit-tab[data-v-ad3172a3]{display:flex;flex-direction:column;height:100%;position:relative}.edit-tab-toolbar[data-v-ad3172a3]{display:flex;align-items:center;gap:8px;padding:8px 12px;background:#f8fafc;border-bottom:1px solid #e5e7eb;flex-shrink:0}.edit-tab-toolbar .booth-btn[data-v-ad3172a3]{gap:4px}.toolbar-badge[data-v-ad3172a3]{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:var(--be-color-primary);color:#fff;font-size:11px;font-weight:600;line-height:1}.toolbar-badge--sale[data-v-ad3172a3]{background:var(--be-color-success)}.edit-tab-scrollable[data-v-ad3172a3]{flex:1;overflow-y:auto;display:flex;flex-direction:column}.item-select-list[data-v-ad3172a3]{max-height:400px;overflow-y:auto}.item-select-btn[data-v-ad3172a3]{width:100%;justify-content:flex-start;padding:var(--be-space-sm)}.item-select-btn[data-v-ad3172a3]:hover{background:var(--be-color-bg-hover)}.modal-message[data-v-ad3172a3]{color:var(--be-color-text-secondary);font-size:13px;line-height:1.6;margin:0;white-space:pre-line} `);
 
 System.addImportMap({ imports: {"vue":"user:vue"} });
 System.set("user:vue", (()=>{const _=Vue;('default' in _)||(_.default=_);return _})());
 
-System.register("./__entry.js", ['./__monkey.entry-Dv-ECtls.js'], (function (exports, module) {
+System.register("./__entry.js", ['./__monkey.entry-fRkqEsRw.js'], (function (exports, module) {
 	'use strict';
 	return {
 		setters: [null],
@@ -44,9 +44,9 @@ System.register("./__entry.js", ['./__monkey.entry-Dv-ECtls.js'], (function (exp
 	};
 }));
 
-System.register("./__monkey.entry-Dv-ECtls.js", ['vue'], (function (exports, module) {
+System.register("./__monkey.entry-fRkqEsRw.js", ['vue'], (function (exports, module) {
   'use strict';
-  var ref, createApp, watch, defineComponent, reactive, defineAsyncComponent, computed, onMounted, onUnmounted, createElementBlock, openBlock, createVNode, createElementVNode, unref, withCtx, normalizeClass, createCommentVNode, toDisplayString, Transition, Fragment, renderList, normalizeStyle, createTextVNode, createBlock, resolveDynamicComponent, readonly, toRefs, renderSlot, Teleport, nextTick, createSlots, withDirectives, vModelText, withKeys, vModelCheckbox, vModelSelect;
+  var ref, createApp, watch, defineComponent, reactive, defineAsyncComponent, computed, onMounted, onUnmounted, createElementBlock, openBlock, createVNode, createElementVNode, unref, withCtx, normalizeClass, createCommentVNode, toDisplayString, Transition, Fragment, renderList, normalizeStyle, createTextVNode, createBlock, resolveDynamicComponent, readonly, toRefs, renderSlot, Teleport, createSlots, withDirectives, withKeys, vModelText, vModelDynamic, vModelSelect, nextTick;
   return {
     setters: [module => {
       ref = module.ref;
@@ -78,13 +78,13 @@ System.register("./__monkey.entry-Dv-ECtls.js", ['vue'], (function (exports, mod
       toRefs = module.toRefs;
       renderSlot = module.renderSlot;
       Teleport = module.Teleport;
-      nextTick = module.nextTick;
       createSlots = module.createSlots;
       withDirectives = module.withDirectives;
-      vModelText = module.vModelText;
       withKeys = module.withKeys;
-      vModelCheckbox = module.vModelCheckbox;
+      vModelText = module.vModelText;
+      vModelDynamic = module.vModelDynamic;
       vModelSelect = module.vModelSelect;
+      nextTick = module.nextTick;
     }],
     execute: (function () {
 
@@ -2051,35 +2051,6 @@ System.register("./__monkey.entry-Dv-ECtls.js", ['vue'], (function (exports, mod
       function isItemRecordKey(key) {
         return /^item:[A-Za-z0-9_-]{1,64}$/.test(key);
       }
-      const invitePrefix = "be-sync://v1/";
-      function encodeInviteCode(data) {
-        let binary = "";
-        for (const byte of new TextEncoder().encode(JSON.stringify(data))) binary += String.fromCharCode(byte);
-        return invitePrefix + btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
-      }
-      function decodeInviteCode(code) {
-        code = code.trim();
-        if (!code.startsWith(invitePrefix)) return null;
-        const encoded = code.slice(invitePrefix.length);
-        if (!/^[A-Za-z0-9_-]+$/.test(encoded)) return null;
-        try {
-          const binary = atob(encoded.replace(/-/g, "+").replace(/_/g, "/"));
-          const bytes = Uint8Array.from(binary, (char) => char.charCodeAt(0));
-          const data = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes));
-          if (!data || data.v !== 1 || typeof data.serverUrl !== "string" || typeof data.roomId !== "string" || !/^[A-Za-z0-9_-]{8,64}$/.test(data.roomId) || typeof data.roomName !== "string" || !data.roomName.trim()) return null;
-          const { serverUrl, roomId, roomName } = data;
-          if (!/^https?:\/\//i.test(serverUrl)) return null;
-          normalizeServerUrl(serverUrl);
-          if (data.kind === "invite") {
-            if (typeof data.inviteToken !== "string" || !data.inviteToken.trim()) return null;
-            return { v: 1, kind: "invite", serverUrl, roomId, roomName, inviteToken: data.inviteToken };
-          }
-          if (data.kind !== void 0 && data.kind !== "member" || typeof data.token !== "string" || !data.token.trim() || typeof data.memberName !== "string" || !data.memberName.trim()) return null;
-          return { v: 1, kind: "member", serverUrl, roomId, roomName, token: data.token, memberName: data.memberName };
-        } catch {
-          return null;
-        }
-      }
       function normalizeServerUrl(url) {
         const input = url.trim();
         try {
@@ -2095,9 +2066,126 @@ System.register("./__monkey.entry-Dv-ECtls.js", ['vue'], (function (exports, mod
           throw new Error("请输入有效的 HTTP 或 HTTPS 服务器地址");
         }
       }
+      const overlaySelector = "[data-collab-overlay]";
+      const modalSelector = ".modal-container";
+      const sectionSelector = "[data-section-id], .section-header-container";
+      const landmarkSelector = `${sectionSelector}, [data-node-id]`;
+      const controlSelector = [
+        "button",
+        "input",
+        "textarea",
+        "select",
+        "a",
+        '[role="button"]',
+        '[role="tab"]',
+        ".booth-toggle",
+        ".section-header",
+        ".draggable-card",
+        ".node-item",
+        ".tag-badge",
+        ".item-select-card",
+        ".tag-select-card"
+      ].join(", ");
+      const maxKeyLength = 180;
+      const maxPathDepth = 14;
+      const pathStepPattern = /^([a-z][a-z\d-]*):(0|[1-9]\d*)$/;
+      const indexPattern = /^(0|[1-9]\d*)$/;
+      function isVisible(element) {
+        var _a, _b;
+        if (!(element instanceof HTMLElement)) return false;
+        const { width, height } = element.getBoundingClientRect();
+        if (width < 4 || height < 4) return false;
+        const style = (_a = element.ownerDocument.defaultView) == null ? void 0 : _a.getComputedStyle(element);
+        return (style == null ? void 0 : style.visibility) !== "hidden" && (style == null ? void 0 : style.visibility) !== "collapse" && (((_b = element.checkVisibility) == null ? void 0 : _b.call(element, { opacityProperty: true, visibilityProperty: true })) ?? true);
+      }
+      function getActiveScrollContainer(root) {
+        const modalBodies = Array.from(root.querySelectorAll(".modal-container .modal-body")).reverse();
+        const modalBody = modalBodies.find((body) => !body.closest(".modal-leave-active") && isVisible(body));
+        if (modalBody instanceof HTMLElement) return modalBody;
+        for (const selector of [".edit-tab-scrollable", ".node-tree", ".sidebar-content"]) {
+          const container = Array.from(root.querySelectorAll(selector)).find(isVisible);
+          if (container) return container;
+        }
+        return root;
+      }
+      function findHighlightableControl(target, root) {
+        if (!(target instanceof Element) || !root.contains(target) || target.closest(overlaySelector)) return null;
+        const control = target.closest(controlSelector);
+        return control && control !== root && root.contains(control) && isVisible(control) ? control : null;
+      }
+      function getSections(root) {
+        return Array.from(root.querySelectorAll(".edit-tab-scrollable .section-header-container")).filter((section) => !section.closest(modalSelector));
+      }
+      function computeTargetKey(el, root) {
+        if (!root.contains(el) || el === root || el.closest(`${overlaySelector}, ${modalSelector}`)) return null;
+        try {
+          let anchor = root;
+          let prefix = "p:";
+          const landmark = el.closest(landmarkSelector);
+          if (landmark && landmark !== root && root.contains(landmark)) {
+            const nodeId = landmark.getAttribute("data-node-id");
+            const sectionId = landmark.getAttribute("data-section-id");
+            const sectionIndex = nodeId || sectionId ? -1 : getSections(root).indexOf(landmark);
+            if (nodeId) prefix = `n:${encodeURIComponent(nodeId)}|`;
+            else if (sectionId) prefix = `s:${encodeURIComponent(sectionId)}|`;
+            else if (sectionIndex >= 0) prefix = `i:${sectionIndex}|`;
+            if (prefix !== "p:") anchor = landmark;
+          }
+          const path = [];
+          for (let current = el; current !== anchor; ) {
+            const parent = current.parentElement;
+            if (!parent || path.length >= maxPathDepth) return null;
+            const tag = current.localName;
+            const siblings = Array.from(parent.children).filter((child) => child.localName === tag);
+            path.push(`${tag}:${siblings.indexOf(current)}`);
+            current = parent;
+          }
+          const key = prefix + path.reverse().join(">");
+          return resolveTargetKey(key, root) === el ? key : null;
+        } catch {
+          return null;
+        }
+      }
+      function resolveTargetKey(key, root) {
+        if (typeof key !== "string" || key.length > maxKeyLength) return null;
+        let current = root;
+        let path = key.slice(2);
+        if (!key.startsWith("p:")) {
+          const match = /^([nsi]):([^|]+)\|(.*)$/.exec(key);
+          if (!match) return null;
+          const [, kind, value, childPath] = match;
+          path = childPath;
+          if (kind === "i") {
+            if (!indexPattern.test(value)) return null;
+            current = getSections(root)[Number(value)];
+          } else {
+            let id;
+            try {
+              id = decodeURIComponent(value);
+            } catch {
+              return null;
+            }
+            const attribute = kind === "n" ? "data-node-id" : "data-section-id";
+            const landmarks = root.querySelectorAll(kind === "n" ? "[data-node-id]" : "[data-section-id]");
+            const matches = Array.from(landmarks).filter((landmark) => landmark.getAttribute(attribute) === id);
+            if (matches.length !== 1) return null;
+            current = matches[0];
+          }
+        }
+        if (!current) return null;
+        const steps = path ? path.split(">") : [];
+        if (steps.length > maxPathDepth) return null;
+        for (const step of steps) {
+          const match = pathStepPattern.exec(step);
+          if (!match) return null;
+          const [, tag, index] = match;
+          current = Array.from(current.children).filter((child) => child.localName === tag)[Number(index)];
+          if (!current) return null;
+        }
+        return current !== root && !current.closest(`${overlaySelector}, ${modalSelector}`) && isVisible(current) ? current : null;
+      }
       const requestTimeout = 15e3;
       const socketOpenTimeout = 6e3;
-      const invalidTokenMessage = "成员令牌无效或已被撤销，请使用新的邀请码重新连接。";
       class CloudSyncError extends Error {
         constructor(status, message) {
           super(message);
@@ -2105,21 +2193,18 @@ System.register("./__monkey.entry-Dv-ECtls.js", ['vue'], (function (exports, mod
           this.name = "CloudSyncError";
         }
       }
-      function httpError(status, response, hasMemberToken) {
+      function httpError(status, response) {
         const error = response;
         const detail = typeof (error == null ? void 0 : error.error) === "string" ? error.error : void 0;
         const messages = {
-          401: hasMemberToken ? invalidTokenMessage : detail || invalidTokenMessage,
-          403: detail || "没有执行此操作的权限，请检查房主权限或管理员密钥。",
-          404: detail || "找不到同步房间或记录，请检查服务器地址和房间 ID。",
+          401: "访问密码错误",
+          403: detail && detail !== "访问密码错误" ? detail : "确认密码错误",
+          404: "记录不存在",
           409: "云端记录已更新，请重新同步后再试。",
-          413: "云端记录不能超过 2 MB，请缩小记录后重试。"
+          413: "单条数据超过 2 MB 上限",
+          503: detail || "服务端尚未配置访问密码，请检查服务器设置。"
         };
         return new CloudSyncError(status, messages[status] ?? detail ?? `同步请求失败（HTTP ${status}）。`);
-      }
-      function roomApiPath(roomId) {
-        if (!/^[A-Za-z0-9_-]{8,64}$/.test(roomId)) throw new Error("房间 ID 无效。");
-        return `/api/rooms/${roomId}`;
       }
       function networkError(url, timedOut = false) {
         const host = new URL(url).hostname;
@@ -2129,8 +2214,7 @@ System.register("./__monkey.entry-Dv-ECtls.js", ['vue'], (function (exports, mod
       }
       function request(url, method, options = {}) {
         return new Promise((resolve, reject) => {
-          const headers = { Accept: "application/json" };
-          if (options.token) headers.Authorization = `Bearer ${options.token}`;
+          const headers = { Accept: "application/json", ...options.headers };
           if (options.body !== void 0) headers["Content-Type"] = "application/json";
           const data = options.body === void 0 ? void 0 : JSON.stringify(options.body);
           try {
@@ -2161,7 +2245,7 @@ System.register("./__monkey.entry-Dv-ECtls.js", ['vue'], (function (exports, mod
                 } else if (status >= 200 && status < 300) {
                   resolve(response);
                 } else {
-                  reject(httpError(status, response, options.token !== void 0));
+                  reject(httpError(status, response));
                 }
               },
               ontimeout: () => reject(networkError(url, true)),
@@ -2174,17 +2258,17 @@ System.register("./__monkey.entry-Dv-ECtls.js", ['vue'], (function (exports, mod
         });
       }
       class CloudSyncClient {
-        constructor({ serverUrl, roomId, token }) {
+        constructor({ serverUrl, password, deviceId, nickname = "", tabId = crypto.randomUUID() }) {
           __publicField(this, "serverUrl");
-          __publicField(this, "roomId");
-          __publicField(this, "roomUrl");
-          __publicField(this, "token");
-          __publicField(this, "roomName", "");
-          const path = roomApiPath(roomId);
+          __publicField(this, "password");
+          __publicField(this, "deviceId");
+          __publicField(this, "tabId");
+          __publicField(this, "nickname");
           this.serverUrl = normalizeServerUrl(serverUrl);
-          this.roomId = roomId;
-          this.roomUrl = `${this.serverUrl}${path}`;
-          this.token = token;
+          this.password = password;
+          this.deviceId = deviceId;
+          this.tabId = tabId;
+          this.nickname = nickname.trim();
         }
         static async checkHealth(serverUrl) {
           const health = await request(`${normalizeServerUrl(serverUrl)}/api/health`, "GET");
@@ -2193,35 +2277,26 @@ System.register("./__monkey.entry-Dv-ECtls.js", ['vue'], (function (exports, mod
           }
           return health;
         }
-        static createRoom(serverUrl, params) {
-          const { roomName, ownerName, adminSecret } = params;
-          return request(`${normalizeServerUrl(serverUrl)}/api/rooms`, "POST", {
-            body: { roomName, ownerName, adminSecret }
-          });
+        static getSummaryFor(params) {
+          return new CloudSyncClient(params).getSummary();
         }
-        static getSummaryFor(serverUrl, roomId, token) {
-          return new CloudSyncClient({ serverUrl, roomId, token }).getSummary();
-        }
-        static previewInvite(serverUrl, roomId, inviteToken) {
-          return request(`${normalizeServerUrl(serverUrl)}${roomApiPath(roomId)}/invite-preview`, "POST", {
-            body: { inviteToken }
-          });
-        }
-        static joinWithInvite(serverUrl, roomId, inviteToken, memberName) {
-          return request(`${normalizeServerUrl(serverUrl)}${roomApiPath(roomId)}/join`, "POST", {
-            body: { inviteToken, memberName }
-          });
+        setNickname(nickname) {
+          this.nickname = nickname.trim();
         }
         request(path, method = "GET", body, acceptConflict = false) {
-          return request(`${this.roomUrl}${path}`, method, { token: this.token, body, acceptConflict });
+          const headers = {
+            Authorization: `Bearer ${this.password}`,
+            "X-Device-Id": this.deviceId,
+            "X-Tab-Id": this.tabId
+          };
+          if (this.nickname) headers["X-Device-Name"] = encodeURIComponent(this.nickname);
+          return request(`${this.serverUrl}/api${path}`, method, { headers, body, acceptConflict });
         }
         recordPath(key) {
           return `/records/${encodeURIComponent(key)}`;
         }
-        async getSummary() {
-          const summary = await this.request("/summary");
-          this.roomName = summary.room.roomName;
-          return summary;
+        getSummary() {
+          return this.request("/summary");
         }
         async getRecords(keys) {
           if ((keys == null ? void 0 : keys.length) === 0) return [];
@@ -2268,65 +2343,24 @@ System.register("./__monkey.entry-Dv-ECtls.js", ['vue'], (function (exports, mod
           );
           return record;
         }
-        async listMembers() {
-          const { members } = await this.request("/members");
-          return members;
+        sendHttpPresence(activeItemId, activeTab, name) {
+          return this.request("/presence", "POST", { activeItemId, activeTab, name });
         }
-        async listInvites() {
-          const { invites } = await this.request("/invites");
-          return invites;
+        resetDatabase(password) {
+          return this.request("/reset", "POST", { password });
         }
-        async createRoomInvite(rotate) {
-          const roomName = this.roomName || (await this.getSummary()).room.roomName;
-          const { invite, inviteToken } = await this.request(
-            "/invites",
-            "POST",
-            { rotate }
-          );
-          const inviteCode = encodeInviteCode({
-            v: 1,
-            kind: "invite",
-            serverUrl: this.serverUrl,
-            roomId: this.roomId,
-            roomName,
-            inviteToken
-          });
-          return { invite, inviteToken, inviteCode };
-        }
-        async revokeInvite(inviteId) {
-          await this.request(`/invites/${encodeURIComponent(inviteId)}`, "DELETE");
-        }
-        async inviteMember(name) {
-          const roomName = this.roomName || (await this.getSummary()).room.roomName;
-          const { member, token } = await this.request("/members", "POST", { name });
-          const inviteCode = encodeInviteCode({
-            v: 1,
-            kind: "member",
-            serverUrl: this.serverUrl,
-            roomId: this.roomId,
-            roomName,
-            token,
-            memberName: member.name
-          });
-          return { member, token, inviteCode };
-        }
-        async revokeMember(memberId) {
-          await this.request(`/members/${encodeURIComponent(memberId)}`, "DELETE");
-        }
-        async renameRoom(roomName) {
-          const { room } = await this.request("/room", "PATCH", { roomName });
-          this.roomName = room.roomName;
-          return room;
-        }
-        sendHttpPresence(clientId, activeItemId, activeTab) {
-          return this.request("/presence", "POST", { clientId, activeItemId, activeTab });
-        }
-        openWebSocket(clientId, callbacks) {
+        openWebSocket(callbacks) {
           var _a;
           let socket;
           try {
-            const url = this.roomUrl.replace(/^http/, "ws");
-            socket = new WebSocket(`${url}/ws?token=${encodeURIComponent(this.token)}&clientId=${encodeURIComponent(clientId)}`);
+            const url = this.serverUrl.replace(/^http/, "ws");
+            const query = [
+              `password=${encodeURIComponent(this.password)}`,
+              `deviceId=${encodeURIComponent(this.deviceId)}`,
+              `tabId=${encodeURIComponent(this.tabId)}`,
+              `name=${encodeURIComponent(this.nickname)}`
+            ].join("&");
+            socket = new WebSocket(`${url}/api/ws?${query}`);
           } catch {
             (_a = callbacks.onOpenFailure) == null ? void 0 : _a.call(callbacks);
             return null;
@@ -2366,7 +2400,7 @@ System.register("./__monkey.entry-Dv-ECtls.js", ['vue'], (function (exports, mod
             var _a2;
             clearTimeout(timeout);
             if (failed) return;
-            if (opened || code === 4003) (_a2 = callbacks.onClose) == null ? void 0 : _a2.call(callbacks, code);
+            if (opened) (_a2 = callbacks.onClose) == null ? void 0 : _a2.call(callbacks, code);
             else failOpen();
           });
           return socket;
@@ -3480,12 +3514,16 @@ System.register("./__monkey.entry-Dv-ECtls.js", ['vue'], (function (exports, mod
       };
       __publicField(_ConfigStorage, "instance");
       let ConfigStorage = exports("C", _ConfigStorage);
-      const configKey = "booth-enhancer-cloud-sync-v1";
-      const cloudBaseKey = "booth-enhancer-cloud-base-v1";
+      const deviceIdKey = "booth-enhancer-cloud-device-id-v1";
+      const configKey = "booth-enhancer-cloud-sync-v2";
+      const cloudBaseKey = "booth-enhancer-cloud-base-v2";
       const autoPushDelay = 1200;
       const httpPollInterval = 8e3;
       const heartbeatInterval = 2e4;
+      const cursorExpiryInterval = 2e3;
+      const cursorLifetime = 6500;
       const maxWriteAttempts = 3;
+      const invalidPasswordMessage = "访问密码错误";
       function readStored(key) {
         try {
           const value = _GM_getValue(key, null);
@@ -3507,32 +3545,41 @@ System.register("./__monkey.entry-Dv-ECtls.js", ['vue'], (function (exports, mod
         }
         return key === "tagTree" ? mergeNodeTree(base, local, remote) : mergeNodeTree(base, local, remote);
       }
-      function sameRoom(a, b) {
-        return a.serverUrl === b.serverUrl && a.roomId === b.roomId;
+      function getDeviceId() {
+        const stored2 = _GM_getValue(deviceIdKey, "");
+        if (typeof stored2 === "string" && /^[A-Za-z0-9_-]{4,64}$/.test(stored2)) return stored2;
+        const deviceId = crypto.randomUUID();
+        _GM_setValue(deviceIdKey, deviceId);
+        return deviceId;
+      }
+      function displayName(nickname, ipMasked) {
+        return Array.from(nickname).slice(0, 40).join("") || ipMasked;
       }
       const _CloudSyncManager = class _CloudSyncManager {
         constructor() {
+          __publicField(this, "deviceId", getDeviceId());
           __publicField(this, "state", reactive({
             configured: false,
             config: null,
+            deviceId: this.deviceId,
             status: "disconnected",
             transport: "none",
             error: null,
             lastSyncAt: null,
             syncingKeys: [],
             me: null,
-            members: [],
             presence: [],
             remoteRecords: [],
-            lastRemoteUpdate: null
+            remoteCursors: /* @__PURE__ */ Object.create(null),
+            lastRemoteUpdate: null,
+            lastDbReset: null
           }));
           __publicField(this, "storage", ConfigStorage.getInstance());
-          __publicField(this, "clientId", crypto.randomUUID());
+          __publicField(this, "tabId", crypto.randomUUID());
           __publicField(this, "session", null);
           __publicField(this, "generation", 0);
           __publicField(this, "started", false);
-          __publicField(this, "activeItemId", null);
-          __publicField(this, "activeTab", null);
+          __publicField(this, "activity", reactive({ activeItemId: null, activeTab: null }));
           __publicField(this, "unsubscribeSave", null);
           __publicField(this, "operation", Promise.resolve());
           __publicField(this, "syncJob", null);
@@ -3545,9 +3592,11 @@ System.register("./__monkey.entry-Dv-ECtls.js", ['vue'], (function (exports, mod
           __publicField(this, "socketDrops", 0);
           __publicField(this, "httpPolling", false);
           __publicField(this, "httpPollPending", false);
+          __publicField(this, "cursorVisible", false);
+          __publicField(this, "cursorTimer");
           __publicField(this, "onVisibilityChange", () => {
             const { session } = this;
-            if (!(session == null ? void 0 : session.config.enabled) || session.revoked) return;
+            if (!(session == null ? void 0 : session.config.enabled) || session.authFailed) return;
             if (this.state.transport === "http") {
               this.scheduleHttpPoll(session, 0);
             } else if (!document.hidden) {
@@ -3565,10 +3614,15 @@ System.register("./__monkey.entry-Dv-ECtls.js", ['vue'], (function (exports, mod
         }
         loadConfig() {
           const config = readStored(configKey);
-          if (this.session && config && sameRoom(this.session.config, config) && this.session.config.token === config.token) {
-            const autoSyncEnabled = config.autoSync && !this.session.config.autoSync;
-            this.session.config = config;
+          if (config) config.deviceId = this.deviceId;
+          const { session } = this;
+          if (session && config && session.config.serverUrl === config.serverUrl && session.config.password === config.password) {
+            const previous = session.config;
+            if (previous.showCursors && !config.showCursors) this.disableCursors();
+            session.config = config;
             this.state.config = config;
+            const nicknameChanged = previous.nickname !== config.nickname;
+            if (nicknameChanged) this.updateNickname(session);
             if (!config.enabled) {
               this.stopTransport();
               this.clearPushTimer();
@@ -3576,27 +3630,27 @@ System.register("./__monkey.entry-Dv-ECtls.js", ['vue'], (function (exports, mod
             } else if (this.started && this.state.transport === "none" && this.state.status === "disconnected") {
               this.startTransport();
             }
-            if (autoSyncEnabled) this.schedulePush();
+            if (config.autoSync && !previous.autoSync) this.schedulePush();
+            if (!config.autoSync) this.clearPushTimer();
             return;
           }
           this.generation++;
-          let session = null;
-          if ((config == null ? void 0 : config.serverUrl) && config.roomId && config.token) {
+          let nextSession = null;
+          if ((config == null ? void 0 : config.serverUrl) && config.password) {
             try {
-              const client = new CloudSyncClient(config);
-              session = { config, client, base: this.readBase(config), revoked: false };
+              const client = new CloudSyncClient({ ...config, tabId: this.tabId });
+              nextSession = { config, client, base: this.readBase(config), authFailed: false, resetAt: null };
             } catch {
             }
           }
-          this.setSession(session);
+          this.setSession(nextSession);
         }
         readBase(config) {
           const base = readStored(cloudBaseKey);
-          return base && sameRoom(base, config) ? base.records ?? {} : {};
+          return (base == null ? void 0 : base.serverUrl) === config.serverUrl ? base.records ?? {} : {};
         }
         writeBase(config, records) {
-          const { serverUrl, roomId } = config;
-          _GM_setValue(cloudBaseKey, JSON.stringify({ serverUrl, roomId, records }));
+          _GM_setValue(cloudBaseKey, JSON.stringify({ serverUrl: config.serverUrl, records }));
         }
         setSession(session, summary) {
           this.stopTransport();
@@ -3611,10 +3665,10 @@ System.register("./__monkey.entry-Dv-ECtls.js", ['vue'], (function (exports, mod
           this.state.lastSyncAt = null;
           this.state.syncingKeys = [];
           this.state.me = null;
-          this.state.members = [];
           this.state.presence = [];
           this.state.remoteRecords = [];
           this.state.lastRemoteUpdate = null;
+          this.state.lastDbReset = null;
           if (session && summary) this.applySummary(session, summary);
           if (this.started) this.startTransport();
         }
@@ -3629,21 +3683,6 @@ System.register("./__monkey.entry-Dv-ECtls.js", ['vue'], (function (exports, mod
         writeConfig(config) {
           _GM_setValue(configKey, JSON.stringify(config));
         }
-        createSession(client, room, me, token, autoSync) {
-          const config = {
-            enabled: true,
-            autoSync,
-            serverUrl: client.serverUrl,
-            roomId: room.roomId,
-            roomName: room.roomName,
-            token,
-            memberId: me.memberId,
-            memberName: me.name,
-            role: me.role,
-            color: me.color
-          };
-          return { config, client, base: {}, revoked: false };
-        }
         enqueue(work) {
           const result = this.operation.then(work);
           this.operation = result.catch(() => void 0);
@@ -3654,23 +3693,24 @@ System.register("./__monkey.entry-Dv-ECtls.js", ['vue'], (function (exports, mod
         }
         requireSession() {
           var _a, _b;
-          if ((_a = this.session) == null ? void 0 : _a.revoked) throw new CloudSyncError(401, invalidTokenMessage);
-          if (!((_b = this.session) == null ? void 0 : _b.config.enabled)) throw new Error("请先连接云同步房间。");
+          if ((_a = this.session) == null ? void 0 : _a.authFailed) throw new CloudSyncError(401, invalidPasswordMessage);
+          if (!((_b = this.session) == null ? void 0 : _b.config.enabled)) throw new Error("请先连接云同步服务器。");
           return this.session;
         }
-        ensureSession(session) {
+        ensureSession(session, resetAt = session.resetAt) {
           if (session !== this.session) throw new Error("同步连接已更改，请重试。");
           this.requireSession();
+          if (resetAt !== session.resetAt) throw new Error("云端数据库已重置，请重试。");
         }
         reportError(session, error) {
           if (session !== this.session) return;
           if (error instanceof CloudSyncError && error.status === 401) {
-            session.revoked = true;
+            session.authFailed = true;
             this.stopTransport();
             this.clearPushTimer();
             this.state.presence = [];
-            this.state.error = invalidTokenMessage;
-          } else if (!session.revoked) {
+            this.state.error = invalidPasswordMessage;
+          } else if (!session.authFailed) {
             this.state.error = error instanceof Error ? error.message : "云同步失败，请重试。";
           }
           this.state.status = "error";
@@ -3703,15 +3743,18 @@ System.register("./__monkey.entry-Dv-ECtls.js", ['vue'], (function (exports, mod
           if (this.state.status !== "error") this.state.status = "disconnected";
         }
         updateActivity(activeItemId, activeTab) {
-          if (this.activeItemId === activeItemId && this.activeTab === activeTab) return;
-          this.activeItemId = activeItemId;
-          this.activeTab = activeTab;
+          if (this.activity.activeItemId === activeItemId && this.activity.activeTab === activeTab) return;
+          if (this.cursorVisible) this.sendCursor({ visible: false });
+          this.activity.activeItemId = activeItemId;
+          this.activity.activeTab = activeTab;
+          for (const cursor of Object.values(this.state.remoteCursors)) {
+            if (!this.isSameContext(cursor)) this.removeCursor(cursor.deviceId);
+          }
           if (this.state.transport === "ws") this.sendActivity();
           if (this.session && this.state.transport === "http") this.scheduleHttpPoll(this.session, 0);
         }
-        async inspectRoom(params) {
-          const { serverUrl, roomId, token } = params;
-          const summary = await CloudSyncClient.getSummaryFor(serverUrl, roomId, token);
+        async inspectSpace(params) {
+          const summary = await CloudSyncClient.getSummaryFor({ ...params, deviceId: this.deviceId, tabId: this.tabId });
           const keys = new Set(summary.records.map((record) => record.key));
           return {
             summary,
@@ -3725,58 +3768,31 @@ System.register("./__monkey.entry-Dv-ECtls.js", ['vue'], (function (exports, mod
             localStats: this.storage.getLocalDataStats()
           };
         }
-        async inspectInvite({ serverUrl, roomId, inviteToken }) {
-          const preview = await CloudSyncClient.previewInvite(serverUrl, roomId, inviteToken);
-          return { ...preview, localStats: this.storage.getLocalDataStats() };
-        }
-        async joinWithInviteAndConnect(params, strategy) {
-          const generation = this.generation;
-          const { serverUrl, roomId, inviteToken, memberName, autoSync } = params;
-          const { token } = await CloudSyncClient.joinWithInvite(serverUrl, roomId, inviteToken, memberName);
-          this.ensureGeneration(generation);
-          await this.connectWithStrategy({ serverUrl, roomId, token, autoSync }, strategy);
-        }
-        createRoomAndConnect(params) {
-          const generation = this.generation;
-          return this.enqueue(async () => {
-            this.ensureGeneration(generation);
-            const serverUrl = normalizeServerUrl(params.serverUrl);
-            const result = await CloudSyncClient.createRoom(serverUrl, params);
-            this.ensureGeneration(generation);
-            const client = new CloudSyncClient({ serverUrl, roomId: result.roomId, token: result.token });
-            const room = { roomId: result.roomId, roomName: result.roomName, createdAt: result.member.createdAt };
-            const summary = { room, me: result.member, members: [result.member], records: [], presence: [] };
-            const session = this.createSession(client, room, result.member, result.token, params.autoSync ?? true);
-            this.storage.flushNow();
-            const keys = this.storage.listSyncableKeys().filter((key) => this.storage.hasSyncableData(key));
-            if (params.pushLocal === false) {
-              for (const key of keys) {
-                session.base[key] = { version: 0, snapshot: JSON.stringify(this.storage.getSyncableRecord(key)) };
-              }
-            }
-            this.commitConnection(session, summary);
-            if (params.pushLocal !== false) {
-              try {
-                for (const key of keys) await this.pushRecord(session, key, () => this.ensureSession(session));
-              } catch (error) {
-                this.reportError(session, error);
-              }
-            }
-            this.ensureSession(session);
-            return { inviteCode: result.inviteCode, ownerCode: result.ownerCode };
-          });
-        }
         connectWithStrategy(params, strategy) {
           const generation = this.generation;
           return this.enqueue(async () => {
-            var _a;
-            const check = () => this.ensureGeneration(generation);
+            var _a, _b, _c;
+            const client = new CloudSyncClient({ ...params, deviceId: this.deviceId, tabId: this.tabId });
+            const previous = ((_a = this.session) == null ? void 0 : _a.config.serverUrl) === client.serverUrl ? this.session : null;
+            const resetAt = previous == null ? void 0 : previous.resetAt;
+            const check = () => {
+              this.ensureGeneration(generation);
+              if (previous && previous.resetAt !== resetAt) throw new Error("云端数据库已重置，请重试。");
+            };
             check();
-            const client = new CloudSyncClient(params);
             const summary = await client.getSummary();
             const incoming = await client.getRecords();
             check();
-            const session = this.createSession(client, summary.room, summary.me, params.token, params.autoSync ?? true);
+            const config = {
+              enabled: true,
+              serverUrl: client.serverUrl,
+              password: params.password,
+              nickname: ((_b = params.nickname) == null ? void 0 : _b.trim()) ?? "",
+              deviceId: this.deviceId,
+              autoSync: params.autoSync ?? true,
+              showCursors: params.showCursors ?? true
+            };
+            const session = { config, client, base: {}, authFailed: false, resetAt: null };
             const remote = new Map(incoming.map((record) => [record.key, record]));
             const payloads = new Map(incoming.map((record) => [
               record.key,
@@ -3784,7 +3800,7 @@ System.register("./__monkey.entry-Dv-ECtls.js", ['vue'], (function (exports, mod
             ]));
             if (strategy !== "push") this.storage.backupBeforeCloudSync();
             else this.storage.flushNow();
-            if (((_a = this.session) == null ? void 0 : _a.config.enabled) && !sameRoom(this.session.config, session.config)) {
+            if (((_c = this.session) == null ? void 0 : _c.config.enabled) && this.session.config.serverUrl !== config.serverUrl) {
               this.updateConfig(this.session, { enabled: false });
               this.stopTransport();
               this.clearPushTimer();
@@ -3837,11 +3853,12 @@ System.register("./__monkey.entry-Dv-ECtls.js", ['vue'], (function (exports, mod
                 const forcePush = this.manualSyncRequested;
                 this.manualSyncRequested = false;
                 const session = this.session;
-                if (!(session == null ? void 0 : session.config.enabled) || session.revoked) return;
+                if (!(session == null ? void 0 : session.config.enabled) || session.authFailed) return;
+                const resetAt = session.resetAt;
                 try {
-                  await this.syncSession(session, forcePush);
+                  await this.syncSession(session, forcePush, resetAt);
                 } catch (error) {
-                  if (session !== this.session || !session.config.enabled) continue;
+                  if (session !== this.session || !session.config.enabled || resetAt !== session.resetAt) continue;
                   this.reportError(session, error);
                   throw error;
                 } finally {
@@ -3854,12 +3871,12 @@ System.register("./__monkey.entry-Dv-ECtls.js", ['vue'], (function (exports, mod
           });
           return this.syncJob;
         }
-        async syncSession(session, forcePush) {
+        async syncSession(session, forcePush, resetAt) {
           this.state.status = "syncing";
           session.base = this.readBase(session.config);
           this.storage.flushNow();
           const summary = await session.client.getSummary();
-          this.ensureSession(session);
+          this.ensureSession(session, resetAt);
           this.applySummary(session, summary);
           const metadata = new Map(summary.records.map((record) => [record.key, record]));
           const changed = summary.records.filter((record) => {
@@ -3869,7 +3886,7 @@ System.register("./__monkey.entry-Dv-ECtls.js", ['vue'], (function (exports, mod
           const removed = Object.keys(session.base).filter((key) => session.base[key].version > 0 && !metadata.has(key));
           this.state.syncingKeys = [...changed, ...removed];
           const incoming = new Map((await session.client.getRecords(changed)).map((record) => [record.key, record]));
-          this.ensureSession(session);
+          this.ensureSession(session, resetAt);
           if (!same(session.base, this.readBase(session.config))) {
             this.syncRequested = true;
             this.manualSyncRequested || (this.manualSyncRequested = forcePush);
@@ -3887,10 +3904,10 @@ System.register("./__monkey.entry-Dv-ECtls.js", ['vue'], (function (exports, mod
               if (!forcePush && (!this.started || !session.config.autoSync)) break;
               if (!this.isDirty(session, key)) continue;
               this.state.syncingKeys = [key];
-              await this.pushRecord(session, key, () => this.ensureSession(session));
+              await this.pushRecord(session, key, () => this.ensureSession(session, resetAt));
             }
           }
-          this.ensureSession(session);
+          this.ensureSession(session, resetAt);
           this.state.error = null;
           this.state.lastSyncAt = Date.now();
           this.state.status = this.started || this.state.transport !== "none" ? "connected" : "disconnected";
@@ -3959,26 +3976,25 @@ System.register("./__monkey.entry-Dv-ECtls.js", ['vue'], (function (exports, mod
           }
           throw new CloudSyncError(409, `云端记录 ${key} 多次更新，请稍后重试。`);
         }
+        applyIdentity(session, me) {
+          this.state.me = { ...me, name: displayName(session.config.nickname, me.ipMasked) };
+        }
         applySummary(session, summary) {
-          this.state.me = summary.me;
-          this.state.members = summary.members;
+          this.applyIdentity(session, summary.me);
           this.state.presence = summary.presence;
           this.state.remoteRecords = summary.records;
-          if (session.config.roomName !== summary.room.roomName) {
-            this.updateConfig(session, { roomName: summary.room.roomName });
-          }
         }
         updateMetadata(key, record) {
           const records = this.state.remoteRecords.filter((entry) => entry.key !== key);
           if (record) {
-            const { version, updatedBy, updatedByName, updatedAt, size } = record;
-            records.push({ key, version, updatedBy, updatedByName, updatedAt, size });
+            const { version, updatedByDevice, updatedByName, updatedByIp, updatedAt, size } = record;
+            records.push({ key, version, updatedByDevice, updatedByName, updatedByIp, updatedAt, size });
           }
           this.state.remoteRecords = records.sort((a, b) => a.key.localeCompare(b.key));
         }
         schedulePush() {
           const { session } = this;
-          if (!this.started || !(session == null ? void 0 : session.config.enabled) || session.revoked || !session.config.autoSync) return;
+          if (!this.started || !(session == null ? void 0 : session.config.enabled) || session.authFailed || !session.config.autoSync) return;
           this.clearPushTimer();
           this.pushTimer = setTimeout(() => {
             this.pushTimer = void 0;
@@ -3995,11 +4011,14 @@ System.register("./__monkey.entry-Dv-ECtls.js", ['vue'], (function (exports, mod
         }
         startTransport() {
           const { session } = this;
-          if (!(session == null ? void 0 : session.config.enabled) || session.revoked) return;
+          if (!(session == null ? void 0 : session.config.enabled) || session.authFailed) return;
           this.socketDrops = 0;
           this.openSocket(session);
         }
         stopTransport() {
+          if (this.cursorVisible) this.sendCursor({ visible: false });
+          this.cursorVisible = false;
+          this.clearCursors();
           this.transportGeneration++;
           clearTimeout(this.transportTimer);
           this.transportTimer = void 0;
@@ -4014,7 +4033,7 @@ System.register("./__monkey.entry-Dv-ECtls.js", ['vue'], (function (exports, mod
           const generation = ++this.transportGeneration;
           const current = () => generation === this.transportGeneration && session === this.session;
           if (this.state.status !== "syncing") this.state.status = "connecting";
-          const socket = session.client.openWebSocket(this.clientId, {
+          const socket = session.client.openWebSocket({
             onOpen: (connection) => {
               if (!current()) return;
               this.socket = connection;
@@ -4030,11 +4049,9 @@ System.register("./__monkey.entry-Dv-ECtls.js", ['vue'], (function (exports, mod
             onMessage: (event) => {
               if (current()) this.onSocketMessage(session, event);
             },
-            onClose: (code) => {
+            onClose: () => {
               if (!current()) return;
-              if (code === 4003) {
-                this.reportError(session, new CloudSyncError(401, invalidTokenMessage));
-              } else if (++this.socketDrops >= 2) {
+              if (++this.socketDrops >= 2) {
                 this.startHttp(session);
               } else {
                 this.stopTransport();
@@ -4051,6 +4068,7 @@ System.register("./__monkey.entry-Dv-ECtls.js", ['vue'], (function (exports, mod
         onSocketMessage(session, event) {
           switch (event.type) {
             case "welcome":
+              this.applyIdentity(session, event.me);
               this.state.remoteRecords = event.records;
               this.state.presence = event.presence;
               this.backgroundSync();
@@ -4060,14 +4078,23 @@ System.register("./__monkey.entry-Dv-ECtls.js", ['vue'], (function (exports, mod
               break;
             case "record_updated":
             case "record_deleted":
-              if (event.updatedBy !== session.config.memberId) {
+              if (event.updatedByDevice !== this.deviceId) {
                 this.state.lastRemoteUpdate = {
                   key: event.key,
                   updatedByName: event.updatedByName,
+                  updatedByIp: event.updatedByIp,
                   updatedAt: event.updatedAt
                 };
               }
               this.backgroundSync();
+              break;
+            case "db_reset": {
+              const { byName, byIp, at } = event;
+              this.applyDatabaseReset(session, { byName, byIp, at });
+              break;
+            }
+            case "cursor":
+              this.receiveCursor(event);
               break;
             case "pong":
               this.socketDrops = 0;
@@ -4075,16 +4102,78 @@ System.register("./__monkey.entry-Dv-ECtls.js", ['vue'], (function (exports, mod
           }
         }
         sendSocket(message) {
-          var _a;
-          if (((_a = this.socket) == null ? void 0 : _a.readyState) !== WebSocket.OPEN) return;
+          const socket = this.socket;
+          if (!socket || socket.readyState !== WebSocket.OPEN) return false;
           try {
-            this.socket.send(JSON.stringify(message));
+            socket.send(JSON.stringify(message));
+            return true;
           } catch {
-            this.socket.close();
+            socket.close();
+            return false;
           }
         }
         sendActivity() {
-          this.sendSocket({ type: "presence", activeItemId: this.activeItemId, activeTab: this.activeTab });
+          var _a;
+          this.sendSocket({ type: "presence", ...this.activity, name: (_a = this.session) == null ? void 0 : _a.config.nickname });
+        }
+        isSameContext({ activeItemId, activeTab }) {
+          return activeTab === this.activity.activeTab && (activeTab !== "edit" || activeItemId === this.activity.activeItemId);
+        }
+        hasOtherPeerOnSameContext() {
+          return this.state.presence.some((peer) => peer.deviceId !== this.deviceId && this.isSameContext(peer));
+        }
+        getVisibleRemoteCursors() {
+          return Object.values(this.state.remoteCursors).filter((cursor) => this.isSameContext(cursor));
+        }
+        sendCursor(payload) {
+          var _a;
+          if (((_a = this.session) == null ? void 0 : _a.config.showCursors) === false || payload.visible && !this.hasOtherPeerOnSameContext()) return;
+          if (this.sendSocket({ type: "cursor", ...payload, ...this.activity, ts: Date.now() })) {
+            this.cursorVisible = payload.visible;
+          }
+        }
+        receiveCursor(event) {
+          var _a;
+          if (event.deviceId === this.deviceId || ((_a = this.session) == null ? void 0 : _a.config.showCursors) === false) return;
+          if (!event.visible) {
+            this.removeCursor(event.deviceId);
+            return;
+          }
+          const previous = this.state.remoteCursors[event.deviceId];
+          this.state.remoteCursors[event.deviceId] = {
+            ...event,
+            receivedAt: Date.now(),
+            clickSeq: ((previous == null ? void 0 : previous.clickSeq) ?? 0) + (event.interaction === "click" ? 1 : 0)
+          };
+          this.scheduleCursorExpiry();
+        }
+        scheduleCursorExpiry() {
+          if (this.cursorTimer !== void 0 || !Object.keys(this.state.remoteCursors).length) return;
+          this.cursorTimer = setTimeout(() => {
+            this.cursorTimer = void 0;
+            const cutoff = Date.now() - cursorLifetime;
+            for (const cursor of Object.values(this.state.remoteCursors)) {
+              if (cursor.receivedAt < cutoff) this.removeCursor(cursor.deviceId);
+            }
+            this.scheduleCursorExpiry();
+          }, cursorExpiryInterval);
+        }
+        removeCursor(deviceId) {
+          delete this.state.remoteCursors[deviceId];
+          if (!Object.keys(this.state.remoteCursors).length) {
+            clearTimeout(this.cursorTimer);
+            this.cursorTimer = void 0;
+          }
+        }
+        clearCursors() {
+          clearTimeout(this.cursorTimer);
+          this.cursorTimer = void 0;
+          this.state.remoteCursors = /* @__PURE__ */ Object.create(null);
+        }
+        disableCursors() {
+          this.sendCursor({ visible: false });
+          this.cursorVisible = false;
+          this.clearCursors();
         }
         startHttp(session) {
           this.stopTransport();
@@ -4105,18 +4194,21 @@ System.register("./__monkey.entry-Dv-ECtls.js", ['vue'], (function (exports, mod
         async pollHttp(session, generation) {
           if (generation !== this.transportGeneration || document.hidden) return;
           this.httpPolling = true;
+          const resetAt = session.resetAt;
           try {
-            const { presence, records } = await session.client.sendHttpPresence(this.clientId, this.activeItemId, this.activeTab);
-            if (generation !== this.transportGeneration || document.hidden) return;
+            const { activeItemId, activeTab } = this.activity;
+            const { me, presence, records } = await session.client.sendHttpPresence(activeItemId, activeTab, session.config.nickname);
+            if (generation !== this.transportGeneration || resetAt !== session.resetAt || document.hidden) return;
+            this.applyIdentity(session, me);
             this.state.presence = presence;
             const previous = new Map(this.state.remoteRecords.map((record) => [record.key, record]));
             const updated = records.find((record) => {
               var _a, _b;
-              return record.updatedBy !== session.config.memberId && (record.version !== ((_a = previous.get(record.key)) == null ? void 0 : _a.version) || record.updatedAt !== ((_b = previous.get(record.key)) == null ? void 0 : _b.updatedAt));
+              return record.updatedByDevice !== this.deviceId && (record.version !== ((_a = previous.get(record.key)) == null ? void 0 : _a.version) || record.updatedAt !== ((_b = previous.get(record.key)) == null ? void 0 : _b.updatedAt));
             });
             if (updated) {
-              const { key, updatedByName, updatedAt } = updated;
-              this.state.lastRemoteUpdate = { key, updatedByName, updatedAt };
+              const { key, updatedByName, updatedByIp, updatedAt } = updated;
+              this.state.lastRemoteUpdate = { key, updatedByName, updatedByIp, updatedAt };
             }
             await this.requestSync();
           } catch (error) {
@@ -4131,9 +4223,7 @@ System.register("./__monkey.entry-Dv-ECtls.js", ['vue'], (function (exports, mod
           }
         }
         getOtherOnlinePeers() {
-          var _a;
-          const memberId = (_a = this.state.config) == null ? void 0 : _a.memberId;
-          return this.state.presence.filter((peer) => peer.memberId !== memberId);
+          return this.state.presence.filter((peer) => peer.deviceId !== this.deviceId);
         }
         getPeersOnItem(itemId) {
           return this.getOtherOnlinePeers().filter((peer) => peer.activeItemId === itemId);
@@ -4149,40 +4239,6 @@ System.register("./__monkey.entry-Dv-ECtls.js", ['vue'], (function (exports, mod
             throw error;
           }
         }
-        inviteMember(name) {
-          return this.useClient(async (session) => {
-            const result = await session.client.inviteMember(name);
-            this.ensureSession(session);
-            this.state.members = [...this.state.members.filter((member) => member.memberId !== result.member.memberId), result.member];
-            return result;
-          });
-        }
-        listInvites() {
-          return this.useClient((session) => session.client.listInvites());
-        }
-        createRoomInvite(rotate) {
-          return this.useClient((session) => session.client.createRoomInvite(rotate));
-        }
-        revokeInvite(inviteId) {
-          return this.useClient((session) => session.client.revokeInvite(inviteId));
-        }
-        revokeMember(memberId) {
-          return this.useClient(async (session) => {
-            await session.client.revokeMember(memberId);
-            this.ensureSession(session);
-            this.state.members = this.state.members.map((member) => member.memberId === memberId ? { ...member, revoked: true } : member);
-            this.state.presence = this.state.presence.filter((peer) => peer.memberId !== memberId);
-          });
-        }
-        renameRoom(name) {
-          return this.useClient((session) => this.enqueue(async () => {
-            this.ensureSession(session);
-            const room = await session.client.renameRoom(name);
-            this.ensureSession(session);
-            this.updateConfig(session, { roomName: room.roomName });
-            return room;
-          }));
-        }
         listRevisions(key) {
           return this.useClient((session) => session.client.listRevisions(key));
         }
@@ -4192,10 +4248,11 @@ System.register("./__monkey.entry-Dv-ECtls.js", ['vue'], (function (exports, mod
         restoreRevision(key, revId) {
           return this.useClient((session) => this.enqueue(async () => {
             this.ensureSession(session);
+            const resetAt = session.resetAt;
             this.storage.flushNow();
             const before = JSON.stringify(this.storage.getSyncableRecord(key));
             const record = await session.client.restoreRevision(key, revId);
-            this.ensureSession(session);
+            this.ensureSession(session, resetAt);
             this.storage.flushNow();
             const local = this.storage.getSyncableRecord(key);
             const remote = this.storage.normalizeCloudRecord(key, record.payload);
@@ -4216,6 +4273,19 @@ System.register("./__monkey.entry-Dv-ECtls.js", ['vue'], (function (exports, mod
           session.config = config;
           this.state.config = config;
         }
+        updateNickname(session) {
+          session.client.setNickname(session.config.nickname);
+          if (this.state.me) this.applyIdentity(session, this.state.me);
+          if (this.state.transport === "ws") this.sendActivity();
+          if (this.state.transport === "http") this.scheduleHttpPoll(session, 0);
+        }
+        setNickname(nickname) {
+          const { session } = this;
+          const trimmed = nickname.trim();
+          if (!session || session.config.nickname === trimmed) return;
+          this.updateConfig(session, { nickname: trimmed });
+          this.updateNickname(session);
+        }
         setAutoSync(enabled) {
           const { session } = this;
           if (!session || session.config.autoSync === enabled) return;
@@ -4223,18 +4293,47 @@ System.register("./__monkey.entry-Dv-ECtls.js", ['vue'], (function (exports, mod
           if (enabled) this.schedulePush();
           else this.clearPushTimer();
         }
+        setShowCursors(enabled) {
+          const { session } = this;
+          if (!session || session.config.showCursors === enabled) return;
+          if (!enabled) this.disableCursors();
+          this.updateConfig(session, { showCursors: enabled });
+        }
+        applyDatabaseReset(session, reset, local = false) {
+          if (session.resetAt !== null && reset.at < session.resetAt) return;
+          if (reset.at === session.resetAt) {
+            if (local && !Object.keys(this.readBase(session.config)).length) _GM_deleteValue(cloudBaseKey);
+            return;
+          }
+          session.resetAt = reset.at;
+          session.base = {};
+          if (local) _GM_deleteValue(cloudBaseKey);
+          else this.writeBase(session.config, session.base);
+          this.clearPushTimer();
+          this.syncRequested = this.manualSyncRequested;
+          this.state.syncingKeys = [];
+          this.state.remoteRecords = [];
+          this.state.lastRemoteUpdate = null;
+          this.state.lastDbReset = reset;
+          if (this.state.status === "syncing") {
+            this.state.status = this.state.transport === "none" ? "disconnected" : "connected";
+          }
+        }
+        resetDatabase(confirmPassword) {
+          return this.useClient((session) => this.enqueue(async () => {
+            var _a;
+            this.ensureSession(session);
+            const { resetAt } = await session.client.resetDatabase(confirmPassword);
+            this.ensureSession(session);
+            const byIp = ((_a = this.state.me) == null ? void 0 : _a.ipMasked) ?? "未知 IP";
+            this.applyDatabaseReset(session, { byName: displayName(session.config.nickname, byIp), byIp, at: resetAt }, true);
+          }));
+        }
         disconnect() {
           this.generation++;
           _GM_deleteValue(configKey);
           _GM_deleteValue(cloudBaseKey);
           this.setSession(null);
-        }
-        getCurrentOwnerInviteCode() {
-          var _a, _b;
-          const config = (_a = this.session) == null ? void 0 : _a.config;
-          if (!(config == null ? void 0 : config.enabled) || config.role !== "owner" || ((_b = this.session) == null ? void 0 : _b.revoked)) return null;
-          const { serverUrl, roomId, roomName, token, memberName } = config;
-          return encodeInviteCode({ v: 1, kind: "member", serverUrl, roomId, roomName, token, memberName });
         }
       };
       __publicField(_CloudSyncManager, "instance");
@@ -4246,30 +4345,26 @@ System.register("./__monkey.entry-Dv-ECtls.js", ['vue'], (function (exports, mod
           state,
           ...toRefs(state),
           otherOnlinePeers: computed(() => manager.getOtherOnlinePeers()),
+          visibleRemoteCursors: computed(() => manager.getVisibleRemoteCursors()),
           start: (activeItemId, activeTab) => manager.start(activeItemId, activeTab),
           stop: () => manager.stop(),
           updateActivity: (activeItemId, activeTab) => manager.updateActivity(activeItemId, activeTab),
           checkHealth: (serverUrl) => CloudSyncClient.checkHealth(serverUrl),
-          inspectRoom: (params) => manager.inspectRoom(params),
-          inspectInvite: (params) => manager.inspectInvite(params),
-          joinWithInviteAndConnect: (params, strategy) => manager.joinWithInviteAndConnect(params, strategy),
-          createRoomAndConnect: (params) => manager.createRoomAndConnect(params),
+          inspectSpace: (params) => manager.inspectSpace(params),
           connectWithStrategy: (params, strategy) => manager.connectWithStrategy(params, strategy),
           syncNow: () => manager.syncNow(),
           getPeersOnItem: (itemId) => manager.getPeersOnItem(itemId),
           getOtherOnlinePeers: () => manager.getOtherOnlinePeers(),
-          inviteMember: (name) => manager.inviteMember(name),
-          listInvites: () => manager.listInvites(),
-          createRoomInvite: (rotate) => manager.createRoomInvite(rotate),
-          revokeInvite: (inviteId) => manager.revokeInvite(inviteId),
-          revokeMember: (memberId) => manager.revokeMember(memberId),
-          renameRoom: (name) => manager.renameRoom(name),
+          hasOtherPeerOnSameContext: () => manager.hasOtherPeerOnSameContext(),
+          sendCursor: (payload) => manager.sendCursor(payload),
           listRevisions: (key) => manager.listRevisions(key),
           getRevision: (key, revId) => manager.getRevision(key, revId),
           restoreRevision: (key, revId) => manager.restoreRevision(key, revId),
+          setNickname: (nickname) => manager.setNickname(nickname),
           setAutoSync: (enabled) => manager.setAutoSync(enabled),
-          disconnect: () => manager.disconnect(),
-          getCurrentOwnerInviteCode: () => manager.getCurrentOwnerInviteCode()
+          setShowCursors: (enabled) => manager.setShowCursors(enabled),
+          resetDatabase: (confirmPassword) => manager.resetDatabase(confirmPassword),
+          disconnect: () => manager.disconnect()
         };
       }
       function useStorage() {
@@ -4299,18 +4394,18 @@ System.register("./__monkey.entry-Dv-ECtls.js", ['vue'], (function (exports, mod
           moveNode: (tree, nodeId, newParentId) => storage.moveNode(tree, nodeId, newParentId)
         };
       }
-      const _hoisted_1$5 = {
+      const _hoisted_1$6 = {
         key: 0,
         class: "menu-separator"
       };
-      const _hoisted_2$5 = ["onClick"];
-      const _hoisted_3$4 = ["innerHTML"];
-      const _hoisted_4$4 = { class: "menu-label" };
-      const _hoisted_5$4 = {
+      const _hoisted_2$6 = ["onClick"];
+      const _hoisted_3$5 = ["innerHTML"];
+      const _hoisted_4$5 = { class: "menu-label" };
+      const _hoisted_5$5 = {
         key: 2,
         class: "menu-separator"
       };
-      const _sfc_main$5 = /* @__PURE__ */ defineComponent({
+      const _sfc_main$6 = /* @__PURE__ */ defineComponent({
         __name: "ContextMenu",
         props: {
           show: { type: Boolean },
@@ -4410,7 +4505,7 @@ System.register("./__monkey.entry-Dv-ECtls.js", ['vue'], (function (exports, mod
                   }, [
                     (openBlock(true), createElementBlock(Fragment, null, renderList(_ctx.items, (item, index) => {
                       return openBlock(), createElementBlock(Fragment, { key: index }, [
-                        item.label === "-" ? (openBlock(), createElementBlock("div", _hoisted_1$5)) : (openBlock(), createElementBlock("div", {
+                        item.label === "-" ? (openBlock(), createElementBlock("div", _hoisted_1$6)) : (openBlock(), createElementBlock("div", {
                           key: 1,
                           class: normalizeClass(["menu-item", {
                             "menu-item-danger": item.danger,
@@ -4422,10 +4517,10 @@ System.register("./__monkey.entry-Dv-ECtls.js", ['vue'], (function (exports, mod
                             key: 0,
                             class: "menu-icon",
                             innerHTML: item.icon
-                          }, null, 8, _hoisted_3$4)) : createCommentVNode("", true),
-                          createElementVNode("span", _hoisted_4$4, toDisplayString(item.label), 1)
-                        ], 10, _hoisted_2$5)),
-                        item.separator ? (openBlock(), createElementBlock("div", _hoisted_5$4)) : createCommentVNode("", true)
+                          }, null, 8, _hoisted_3$5)) : createCommentVNode("", true),
+                          createElementVNode("span", _hoisted_4$5, toDisplayString(item.label), 1)
+                        ], 10, _hoisted_2$6)),
+                        item.separator ? (openBlock(), createElementBlock("div", _hoisted_5$5)) : createCommentVNode("", true)
                       ], 64);
                     }), 128))
                   ], 6)) : createCommentVNode("", true)
@@ -4443,10 +4538,10 @@ System.register("./__monkey.entry-Dv-ECtls.js", ['vue'], (function (exports, mod
         }
         return target;
       });
-      const ContextMenu = exports("e", /* @__PURE__ */ _export_sfc(_sfc_main$5, [["__scopeId", "data-v-4d60a255"]]));
-      const _hoisted_1$4 = ["title"];
-      const _hoisted_2$4 = ["innerHTML"];
-      const _sfc_main$4 = /* @__PURE__ */ defineComponent({
+      const ContextMenu = exports("e", /* @__PURE__ */ _export_sfc(_sfc_main$6, [["__scopeId", "data-v-4d60a255"]]));
+      const _hoisted_1$5 = ["title"];
+      const _hoisted_2$5 = ["innerHTML"];
+      const _sfc_main$5 = /* @__PURE__ */ defineComponent({
         __name: "IconButton",
         props: {
           icon: {},
@@ -4465,12 +4560,12 @@ System.register("./__monkey.entry-Dv-ECtls.js", ['vue'], (function (exports, mod
               title: _ctx.title,
               onClick: handleClick
             }, [
-              createElementVNode("span", { innerHTML: _ctx.icon }, null, 8, _hoisted_2$4)
-            ], 10, _hoisted_1$4);
+              createElementVNode("span", { innerHTML: _ctx.icon }, null, 8, _hoisted_2$5)
+            ], 10, _hoisted_1$5);
           };
         }
       });
-      const IconButton = /* @__PURE__ */ _export_sfc(_sfc_main$4, [["__scopeId", "data-v-eaa777fd"]]);
+      const IconButton = /* @__PURE__ */ _export_sfc(_sfc_main$5, [["__scopeId", "data-v-eaa777fd"]]);
       const withSize = exports("w", (svg, size, strokeWidth) => {
         let result = svg.replace("<svg ", `<svg width="${size}" height="${size}" `);
         if (strokeWidth !== void 0) {
@@ -4669,18 +4764,18 @@ System.register("./__monkey.entry-Dv-ECtls.js", ['vue'], (function (exports, mod
     <line x1="10" y1="14" x2="21" y2="3"></line>
   </svg>`
       });
-      const _hoisted_1$3 = { class: "modal-container" };
-      const _hoisted_2$3 = { class: "modal-header" };
-      const _hoisted_3$3 = { class: "modal-title" };
-      const _hoisted_4$3 = { class: "modal-header-actions" };
-      const _hoisted_5$3 = ["innerHTML"];
-      const _hoisted_6$3 = { class: "modal-body" };
+      const _hoisted_1$4 = { class: "modal-container" };
+      const _hoisted_2$4 = { class: "modal-header" };
+      const _hoisted_3$4 = { class: "modal-title" };
+      const _hoisted_4$4 = { class: "modal-header-actions" };
+      const _hoisted_5$4 = ["innerHTML"];
+      const _hoisted_6$4 = { class: "modal-body" };
       const _hoisted_7$2 = {
         key: 0,
         class: "modal-footer"
       };
       const _hoisted_8$2 = ["onClick"];
-      const _sfc_main$3 = /* @__PURE__ */ defineComponent({
+      const _sfc_main$4 = /* @__PURE__ */ defineComponent({
         __name: "Modal",
         props: {
           show: { type: Boolean },
@@ -4732,10 +4827,10 @@ System.register("./__monkey.entry-Dv-ECtls.js", ['vue'], (function (exports, mod
                     ]]),
                     onClick: handleOverlayClick
                   }, [
-                    createElementVNode("div", _hoisted_1$3, [
-                      createElementVNode("div", _hoisted_2$3, [
-                        createElementVNode("div", _hoisted_3$3, toDisplayString(_ctx.title || "提示"), 1),
-                        createElementVNode("div", _hoisted_4$3, [
+                    createElementVNode("div", _hoisted_1$4, [
+                      createElementVNode("div", _hoisted_2$4, [
+                        createElementVNode("div", _hoisted_3$4, toDisplayString(_ctx.title || "提示"), 1),
+                        createElementVNode("div", _hoisted_4$4, [
                           renderSlot(_ctx.$slots, "header-actions", {}, void 0, true),
                           createElementVNode("button", {
                             class: "modal-close-btn",
@@ -4746,11 +4841,11 @@ System.register("./__monkey.entry-Dv-ECtls.js", ['vue'], (function (exports, mod
                           }, [
                             createElementVNode("span", {
                               innerHTML: unref(icons).close
-                            }, null, 8, _hoisted_5$3)
+                            }, null, 8, _hoisted_5$4)
                           ])
                         ])
                       ]),
-                      createElementVNode("div", _hoisted_6$3, [
+                      createElementVNode("div", _hoisted_6$4, [
                         renderSlot(_ctx.$slots, "default", {}, void 0, true)
                       ]),
                       _ctx.$slots.footer || _ctx.buttons && _ctx.buttons.length > 0 ? (openBlock(), createElementBlock("div", _hoisted_7$2, [
@@ -4774,17 +4869,17 @@ System.register("./__monkey.entry-Dv-ECtls.js", ['vue'], (function (exports, mod
           };
         }
       });
-      const Modal = exports("M", /* @__PURE__ */ _export_sfc(_sfc_main$3, [["__scopeId", "data-v-06471afb"]]));
-      const _hoisted_1$2 = { class: "tab-bar" };
-      const _hoisted_2$2 = { class: "tab-list" };
-      const _hoisted_3$2 = ["onClick"];
-      const _hoisted_4$2 = ["innerHTML"];
-      const _hoisted_5$2 = { class: "tab-label" };
-      const _hoisted_6$2 = {
+      const Modal = exports("M", /* @__PURE__ */ _export_sfc(_sfc_main$4, [["__scopeId", "data-v-06471afb"]]));
+      const _hoisted_1$3 = { class: "tab-bar" };
+      const _hoisted_2$3 = { class: "tab-list" };
+      const _hoisted_3$3 = ["onClick"];
+      const _hoisted_4$3 = ["innerHTML"];
+      const _hoisted_5$3 = { class: "tab-label" };
+      const _hoisted_6$3 = {
         key: 0,
         class: "tab-actions"
       };
-      const _sfc_main$2 = /* @__PURE__ */ defineComponent({
+      const _sfc_main$3 = /* @__PURE__ */ defineComponent({
         __name: "TabBar",
         props: {
           tabs: {},
@@ -4797,8 +4892,8 @@ System.register("./__monkey.entry-Dv-ECtls.js", ['vue'], (function (exports, mod
             emit("update:activeTab", tabId);
           };
           return (_ctx, _cache) => {
-            return openBlock(), createElementBlock("div", _hoisted_1$2, [
-              createElementVNode("div", _hoisted_2$2, [
+            return openBlock(), createElementBlock("div", _hoisted_1$3, [
+              createElementVNode("div", _hoisted_2$3, [
                 (openBlock(true), createElementBlock(Fragment, null, renderList(_ctx.tabs, (tab) => {
                   return openBlock(), createElementBlock("button", {
                     key: tab.id,
@@ -4809,19 +4904,19 @@ System.register("./__monkey.entry-Dv-ECtls.js", ['vue'], (function (exports, mod
                       key: 0,
                       class: "tab-icon",
                       innerHTML: tab.icon
-                    }, null, 8, _hoisted_4$2)) : createCommentVNode("", true),
-                    createElementVNode("span", _hoisted_5$2, toDisplayString(tab.label), 1)
-                  ], 10, _hoisted_3$2);
+                    }, null, 8, _hoisted_4$3)) : createCommentVNode("", true),
+                    createElementVNode("span", _hoisted_5$3, toDisplayString(tab.label), 1)
+                  ], 10, _hoisted_3$3);
                 }), 128))
               ]),
-              _ctx.$slots.actions ? (openBlock(), createElementBlock("div", _hoisted_6$2, [
+              _ctx.$slots.actions ? (openBlock(), createElementBlock("div", _hoisted_6$3, [
                 renderSlot(_ctx.$slots, "actions", {}, void 0, true)
               ])) : createCommentVNode("", true)
             ]);
           };
         }
       });
-      const TabBar = /* @__PURE__ */ _export_sfc(_sfc_main$2, [["__scopeId", "data-v-a4df4728"]]);
+      const TabBar = /* @__PURE__ */ _export_sfc(_sfc_main$3, [["__scopeId", "data-v-a4df4728"]]);
       class ToastManager {
         constructor() {
           __publicField(this, "container", null);
@@ -5064,486 +5159,301 @@ System.register("./__monkey.entry-Dv-ECtls.js", ['vue'], (function (exports, mod
         }
       }
       const toast = exports("a", new ToastManager());
-      const _hoisted_1$1 = { class: "cs-root" };
-      const _hoisted_2$1 = { class: "cs-success-hero" };
-      const _hoisted_3$1 = ["innerHTML"];
-      const _hoisted_4$1 = { class: "cs-success-title" };
-      const _hoisted_5$1 = { class: "cs-invite-box cs-invite-box-emerald" };
-      const _hoisted_6$1 = { class: "cs-invite-box-head" };
-      const _hoisted_7$1 = { class: "cs-invite-box-title-group" };
-      const _hoisted_8$1 = ["innerHTML"];
-      const _hoisted_9$1 = { class: "cs-code-preview" };
-      const _hoisted_10$1 = ["innerHTML"];
-      const _hoisted_11$1 = { class: "cs-owner-backup-details" };
-      const _hoisted_12$1 = { class: "cs-owner-backup-summary" };
-      const _hoisted_13$1 = { class: "cs-owner-backup-title" };
-      const _hoisted_14 = ["innerHTML"];
-      const _hoisted_15 = { class: "cs-owner-backup-right" };
-      const _hoisted_16 = ["innerHTML"];
-      const _hoisted_17 = { class: "cs-owner-backup-body" };
-      const _hoisted_18 = { class: "cs-inline-warn" };
-      const _hoisted_19 = ["innerHTML"];
-      const _hoisted_20 = { class: "cs-code-preview cs-code-preview-neutral" };
-      const _hoisted_21 = ["innerHTML"];
-      const _hoisted_22 = { class: "cs-action-pair" };
-      const _hoisted_23 = ["innerHTML"];
-      const _hoisted_24 = { class: "cs-stage-intro" };
-      const _hoisted_25 = { class: "cs-identity-chip cs-identity-chip-invite" };
-      const _hoisted_26 = ["innerHTML"];
-      const _hoisted_27 = { class: "cs-identity-chip" };
-      const _hoisted_28 = { class: "cs-compare-grid" };
-      const _hoisted_29 = { class: "cs-compare-card" };
-      const _hoisted_30 = { class: "cs-stat-line" };
-      const _hoisted_31 = { class: "cs-stat-line" };
-      const _hoisted_32 = { class: "cs-stat-line" };
-      const _hoisted_33 = {
+      const _hoisted_1$2 = { class: "cs-root" };
+      const _hoisted_2$2 = { class: "cs-stage-intro" };
+      const _hoisted_3$2 = { class: "cs-identity-chip" };
+      const _hoisted_4$2 = { class: "cs-compare-grid" };
+      const _hoisted_5$2 = { class: "cs-compare-card" };
+      const _hoisted_6$2 = { class: "cs-stat-line" };
+      const _hoisted_7$1 = { class: "cs-stat-line" };
+      const _hoisted_8$1 = { class: "cs-stat-line" };
+      const _hoisted_9$1 = { class: "cs-stat-line" };
+      const _hoisted_10$1 = {
         key: 1,
         class: "cs-compare-empty"
       };
-      const _hoisted_34 = { class: "cs-compare-card cs-compare-card-cloud" };
-      const _hoisted_35 = { class: "cs-stat-line" };
-      const _hoisted_36 = { class: "cs-stat-line" };
-      const _hoisted_37 = {
-        key: 0,
-        class: "cs-stat-line"
-      };
-      const _hoisted_38 = {
+      const _hoisted_11$1 = { class: "cs-compare-card cs-compare-card-cloud" };
+      const _hoisted_12$1 = { class: "cs-stat-line" };
+      const _hoisted_13$1 = { class: "cs-stat-line" };
+      const _hoisted_14 = { class: "cs-stat-line" };
+      const _hoisted_15 = { class: "cs-stat-line" };
+      const _hoisted_16 = {
         key: 1,
-        class: "cs-stat-line"
+        class: "cs-compare-empty"
       };
-      const _hoisted_39 = {
-        key: 0,
-        class: "cs-stat-line"
+      const _hoisted_17 = {
+        key: 2,
+        class: "cs-stat-line cs-stat-line-divider"
       };
-      const _hoisted_40 = { class: "cs-strategy-list" };
-      const _hoisted_41 = ["onClick"];
-      const _hoisted_42 = ["innerHTML"];
-      const _hoisted_43 = { class: "cs-strategy-body" };
-      const _hoisted_44 = { class: "cs-strategy-head" };
-      const _hoisted_45 = { class: "cs-strategy-name" };
-      const _hoisted_46 = {
+      const _hoisted_18 = { class: "cs-strategy-list" };
+      const _hoisted_19 = ["onClick"];
+      const _hoisted_20 = ["innerHTML"];
+      const _hoisted_21 = { class: "cs-strategy-body" };
+      const _hoisted_22 = { class: "cs-strategy-head" };
+      const _hoisted_23 = { class: "cs-strategy-name" };
+      const _hoisted_24 = {
         key: 0,
         class: "cs-pill cs-pill-primary"
       };
-      const _hoisted_47 = {
-        key: 1,
-        class: "cs-pill cs-pill-amber"
-      };
-      const _hoisted_48 = { class: "cs-strategy-desc" };
-      const _hoisted_49 = {
+      const _hoisted_25 = { class: "cs-strategy-desc" };
+      const _hoisted_26 = {
         key: 0,
         class: "cs-alert cs-alert-danger"
       };
-      const _hoisted_50 = ["innerHTML"];
-      const _hoisted_51 = {
-        class: "cs-segmented",
-        role: "tablist"
-      };
-      const _hoisted_52 = ["aria-selected"];
-      const _hoisted_53 = ["aria-selected"];
-      const _hoisted_54 = {
-        key: 0,
-        class: "cs-section-stack"
-      };
-      const _hoisted_55 = { class: "form-group" };
-      const _hoisted_56 = { class: "cs-label-row" };
-      const _hoisted_57 = { class: "cs-parsed-card" };
-      const _hoisted_58 = { class: "cs-parsed-head" };
-      const _hoisted_59 = { class: "cs-parsed-head-left" };
-      const _hoisted_60 = ["innerHTML"];
-      const _hoisted_61 = { class: "cs-parsed-grid" };
-      const _hoisted_62 = { class: "cs-parsed-row" };
-      const _hoisted_63 = { class: "cs-parsed-val" };
-      const _hoisted_64 = { class: "cs-parsed-row" };
-      const _hoisted_65 = { class: "cs-parsed-val cs-mono-text" };
-      const _hoisted_66 = { class: "cs-nickname-card" };
-      const _hoisted_67 = { class: "form-group cs-mb-0" };
-      const _hoisted_68 = {
-        key: 1,
-        class: "cs-parsed-card cs-parsed-card-member"
-      };
-      const _hoisted_69 = { class: "cs-parsed-head" };
-      const _hoisted_70 = { class: "cs-parsed-head-left" };
-      const _hoisted_71 = ["innerHTML"];
-      const _hoisted_72 = { class: "cs-parsed-grid" };
-      const _hoisted_73 = { class: "cs-parsed-row" };
-      const _hoisted_74 = { class: "cs-parsed-val" };
-      const _hoisted_75 = { class: "cs-parsed-row" };
-      const _hoisted_76 = { class: "cs-parsed-val" };
-      const _hoisted_77 = { class: "cs-parsed-row" };
-      const _hoisted_78 = { class: "cs-parsed-val cs-mono-text" };
-      const _hoisted_79 = { class: "cs-inline-warn" };
-      const _hoisted_80 = ["innerHTML"];
-      const _hoisted_81 = {
-        key: 2,
-        class: "cs-inline-warn"
-      };
-      const _hoisted_82 = ["innerHTML"];
-      const _hoisted_83 = { class: "cs-collapse-block" };
-      const _hoisted_84 = ["innerHTML"];
-      const _hoisted_85 = {
-        key: 0,
-        class: "cs-collapse-body"
-      };
-      const _hoisted_86 = { class: "form-group" };
-      const _hoisted_87 = { class: "form-group" };
-      const _hoisted_88 = { class: "form-group" };
-      const _hoisted_89 = {
-        key: 3,
-        class: "cs-alert cs-alert-danger"
-      };
-      const _hoisted_90 = ["innerHTML"];
-      const _hoisted_91 = ["disabled"];
-      const _hoisted_92 = {
-        key: 0,
-        class: "cs-spinner"
-      };
-      const _hoisted_93 = { key: 1 };
-      const _hoisted_94 = { key: 2 };
-      const _hoisted_95 = {
-        key: 1,
-        class: "cs-section-stack"
-      };
-      const _hoisted_96 = { class: "form-group" };
-      const _hoisted_97 = { class: "cs-input-row" };
-      const _hoisted_98 = { class: "cs-input-grow" };
-      const _hoisted_99 = ["disabled"];
-      const _hoisted_100 = {
+      const _hoisted_27 = ["innerHTML"];
+      const _hoisted_28 = { class: "cs-hero-note" };
+      const _hoisted_29 = ["innerHTML"];
+      const _hoisted_30 = { class: "cs-section-stack" };
+      const _hoisted_31 = { class: "form-group" };
+      const _hoisted_32 = { class: "cs-input-row" };
+      const _hoisted_33 = { class: "cs-input-grow" };
+      const _hoisted_34 = ["disabled"];
+      const _hoisted_35 = {
         key: 0,
         class: "cs-spinner cs-spinner-dark"
       };
-      const _hoisted_101 = {
+      const _hoisted_36 = {
         key: 0,
         class: "cs-health-row"
       };
-      const _hoisted_102 = { class: "cs-pill cs-pill-success" };
-      const _hoisted_103 = ["innerHTML"];
-      const _hoisted_104 = {
+      const _hoisted_37 = { class: "cs-pill cs-pill-success" };
+      const _hoisted_38 = ["innerHTML"];
+      const _hoisted_39 = {
         key: 1,
         class: "cs-field-error"
       };
-      const _hoisted_105 = { class: "cs-two-col-fields" };
-      const _hoisted_106 = { class: "form-group" };
-      const _hoisted_107 = { class: "form-group" };
-      const _hoisted_108 = { for: "cs-create-secret" };
-      const _hoisted_109 = {
-        key: 0,
-        class: "required"
-      };
-      const _hoisted_110 = {
-        key: 1,
-        class: "label-hint"
-      };
-      const _hoisted_111 = ["placeholder"];
-      const _hoisted_112 = { class: "cs-checkbox-content" };
-      const _hoisted_113 = { class: "cs-checkbox-sub" };
-      const _hoisted_114 = {
+      const _hoisted_40 = { class: "form-group" };
+      const _hoisted_41 = { class: "cs-password-wrap" };
+      const _hoisted_42 = ["type"];
+      const _hoisted_43 = ["title", "aria-label"];
+      const _hoisted_44 = ["innerHTML"];
+      const _hoisted_45 = { class: "form-group" };
+      const _hoisted_46 = {
         key: 0,
         class: "cs-alert cs-alert-danger"
       };
-      const _hoisted_115 = ["innerHTML"];
-      const _hoisted_116 = ["disabled"];
-      const _hoisted_117 = {
+      const _hoisted_47 = ["innerHTML"];
+      const _hoisted_48 = ["disabled"];
+      const _hoisted_49 = {
         key: 0,
         class: "cs-spinner"
       };
-      const _hoisted_118 = { class: "cs-deploy-guide" };
-      const _hoisted_119 = { class: "cs-deploy-summary" };
-      const _hoisted_120 = ["innerHTML"];
-      const _hoisted_121 = { class: "cs-header-strip" };
-      const _hoisted_122 = { class: "cs-header-main" };
-      const _hoisted_123 = {
-        key: 0,
-        class: "cs-room-title-row"
-      };
-      const _hoisted_124 = ["title"];
-      const _hoisted_125 = ["innerHTML"];
-      const _hoisted_126 = {
-        key: 1,
-        class: "cs-rename-row"
-      };
-      const _hoisted_127 = { class: "cs-input-grow" };
-      const _hoisted_128 = ["disabled"];
-      const _hoisted_129 = ["innerHTML"];
-      const _hoisted_130 = ["disabled"];
-      const _hoisted_131 = ["innerHTML"];
-      const _hoisted_132 = { class: "cs-status-meta-row" };
-      const _hoisted_133 = { class: "cs-last-sync" };
-      const _hoisted_134 = ["disabled"];
-      const _hoisted_135 = ["innerHTML"];
-      const _hoisted_136 = {
+      const _hoisted_50 = { class: "cs-deploy-guide" };
+      const _hoisted_51 = { class: "cs-deploy-summary" };
+      const _hoisted_52 = ["innerHTML"];
+      const _hoisted_53 = { class: "cs-header-strip" };
+      const _hoisted_54 = { class: "cs-header-main" };
+      const _hoisted_55 = { class: "cs-server-row" };
+      const _hoisted_56 = ["innerHTML"];
+      const _hoisted_57 = ["title"];
+      const _hoisted_58 = { class: "cs-status-meta-row" };
+      const _hoisted_59 = { class: "cs-last-sync" };
+      const _hoisted_60 = ["disabled"];
+      const _hoisted_61 = ["innerHTML"];
+      const _hoisted_62 = {
         key: 0,
         class: "cs-alert cs-alert-danger cs-alert-actionable"
       };
-      const _hoisted_137 = { class: "cs-alert-body" };
-      const _hoisted_138 = ["innerHTML"];
-      const _hoisted_139 = ["disabled"];
-      const _hoisted_140 = {
+      const _hoisted_63 = { class: "cs-alert-body" };
+      const _hoisted_64 = ["innerHTML"];
+      const _hoisted_65 = ["disabled"];
+      const _hoisted_66 = {
         class: "cs-dash-tabs",
         role: "tablist"
       };
-      const _hoisted_141 = ["innerHTML"];
-      const _hoisted_142 = ["innerHTML"];
-      const _hoisted_143 = {
-        key: 0,
-        class: "cs-tab-count"
-      };
-      const _hoisted_144 = ["innerHTML"];
-      const _hoisted_145 = {
+      const _hoisted_67 = ["aria-selected"];
+      const _hoisted_68 = ["innerHTML"];
+      const _hoisted_69 = ["aria-selected"];
+      const _hoisted_70 = ["innerHTML"];
+      const _hoisted_71 = {
         key: 1,
         class: "cs-section-stack"
       };
-      const _hoisted_146 = { class: "cs-card" };
-      const _hoisted_147 = { class: "cs-card-head" };
-      const _hoisted_148 = { class: "cs-card-meta" };
-      const _hoisted_149 = {
+      const _hoisted_72 = { class: "cs-card cs-identity-card" };
+      const _hoisted_73 = {
+        key: 0,
+        class: "cs-me-row"
+      };
+      const _hoisted_74 = { class: "cs-me-info" };
+      const _hoisted_75 = { class: "cs-peer-name" };
+      const _hoisted_76 = {
+        key: 0,
+        class: "cs-ip-chip"
+      };
+      const _hoisted_77 = ["innerHTML"];
+      const _hoisted_78 = {
+        key: 1,
+        class: "cs-nickname-edit-row"
+      };
+      const _hoisted_79 = { class: "cs-input-grow" };
+      const _hoisted_80 = ["innerHTML"];
+      const _hoisted_81 = ["innerHTML"];
+      const _hoisted_82 = { class: "cs-card" };
+      const _hoisted_83 = { class: "cs-card-head" };
+      const _hoisted_84 = { class: "cs-card-meta" };
+      const _hoisted_85 = {
         key: 0,
         class: "cs-list"
       };
-      const _hoisted_150 = { class: "cs-peer-info" };
-      const _hoisted_151 = { class: "cs-peer-name-row" };
-      const _hoisted_152 = { class: "cs-peer-name" };
-      const _hoisted_153 = {
+      const _hoisted_86 = { class: "cs-peer-info" };
+      const _hoisted_87 = { class: "cs-peer-name-row" };
+      const _hoisted_88 = { class: "cs-peer-name" };
+      const _hoisted_89 = {
         key: 0,
+        class: "cs-ip-chip"
+      };
+      const _hoisted_90 = {
+        key: 1,
         class: "cs-pill cs-pill-primary"
       };
-      const _hoisted_154 = { class: "cs-transport-tag" };
-      const _hoisted_155 = { class: "cs-peer-activity-row" };
-      const _hoisted_156 = {
+      const _hoisted_91 = { class: "cs-transport-tag" };
+      const _hoisted_92 = { class: "cs-peer-activity-row" };
+      const _hoisted_93 = {
         key: 1,
         class: "cs-activity-pill"
       };
-      const _hoisted_157 = {
+      const _hoisted_94 = {
         key: 1,
         class: "cs-empty-inline"
       };
-      const _hoisted_158 = { class: "cs-card" };
-      const _hoisted_159 = { class: "cs-slice-list" };
-      const _hoisted_160 = ["onClick"];
-      const _hoisted_161 = { class: "cs-slice-left" };
-      const _hoisted_162 = { class: "cs-slice-name" };
-      const _hoisted_163 = { class: "cs-slice-sub" };
-      const _hoisted_164 = { class: "cs-slice-right" };
-      const _hoisted_165 = ["innerHTML"];
-      const _hoisted_166 = { class: "cs-slice-left" };
-      const _hoisted_167 = { class: "cs-slice-name" };
-      const _hoisted_168 = { class: "cs-slice-sub" };
-      const _hoisted_169 = { class: "cs-slice-right" };
-      const _hoisted_170 = ["innerHTML"];
-      const _hoisted_171 = { class: "cs-slice-left" };
-      const _hoisted_172 = { class: "cs-slice-sub" };
-      const _hoisted_173 = { class: "cs-slice-right" };
-      const _hoisted_174 = { class: "cs-ver-badge" };
-      const _hoisted_175 = ["innerHTML"];
-      const _hoisted_176 = { class: "cs-card" };
-      const _hoisted_177 = { class: "cs-setting-row" };
-      const _hoisted_178 = {
+      const _hoisted_95 = { class: "cs-card" };
+      const _hoisted_96 = { class: "cs-slice-list" };
+      const _hoisted_97 = ["onClick"];
+      const _hoisted_98 = { class: "cs-slice-left" };
+      const _hoisted_99 = { class: "cs-slice-name" };
+      const _hoisted_100 = { class: "cs-slice-sub" };
+      const _hoisted_101 = { class: "cs-slice-right" };
+      const _hoisted_102 = ["innerHTML"];
+      const _hoisted_103 = { class: "cs-slice-left" };
+      const _hoisted_104 = { class: "cs-slice-name" };
+      const _hoisted_105 = { class: "cs-slice-sub" };
+      const _hoisted_106 = { class: "cs-slice-right" };
+      const _hoisted_107 = ["innerHTML"];
+      const _hoisted_108 = { class: "cs-slice-left" };
+      const _hoisted_109 = { class: "cs-slice-sub" };
+      const _hoisted_110 = { class: "cs-slice-right" };
+      const _hoisted_111 = { class: "cs-ver-badge" };
+      const _hoisted_112 = ["innerHTML"];
+      const _hoisted_113 = { class: "cs-card" };
+      const _hoisted_114 = { class: "cs-setting-list" };
+      const _hoisted_115 = { class: "cs-setting-row" };
+      const _hoisted_116 = {
         class: "booth-toggle booth-toggle-sm",
         "aria-label": "自动同步开关"
       };
-      const _hoisted_179 = ["checked"];
-      const _hoisted_180 = { class: "cs-quick-actions-wrap" };
-      const _hoisted_181 = ["disabled"];
-      const _hoisted_182 = {
-        key: 0,
-        class: "cs-spinner"
+      const _hoisted_117 = ["checked"];
+      const _hoisted_118 = { class: "cs-setting-row" };
+      const _hoisted_119 = {
+        class: "booth-toggle booth-toggle-sm",
+        "aria-label": "协作者虚拟鼠标开关"
       };
-      const _hoisted_183 = ["innerHTML"];
-      const _hoisted_184 = { class: "cs-quick-actions-row" };
-      const _hoisted_185 = ["innerHTML"];
-      const _hoisted_186 = ["innerHTML"];
-      const _hoisted_187 = {
-        key: 1,
-        class: "cs-device-code-hint"
-      };
-      const _hoisted_188 = {
+      const _hoisted_120 = ["checked"];
+      const _hoisted_121 = { class: "cs-card-footer-row" };
+      const _hoisted_122 = ["innerHTML"];
+      const _hoisted_123 = {
         key: 0,
         class: "cs-inline-confirm"
       };
-      const _hoisted_189 = { class: "cs-confirm-btns" };
-      const _hoisted_190 = {
-        key: 2,
-        class: "cs-section-stack"
-      };
-      const _hoisted_191 = {
+      const _hoisted_124 = { class: "cs-confirm-btns" };
+      const _hoisted_125 = { class: "cs-danger-zone" };
+      const _hoisted_126 = { class: "cs-danger-zone-head" };
+      const _hoisted_127 = ["innerHTML"];
+      const _hoisted_128 = {
         key: 0,
-        class: "cs-card"
+        class: "cs-reset-panel"
       };
-      const _hoisted_192 = { class: "cs-card-head" };
-      const _hoisted_193 = {
+      const _hoisted_129 = { class: "form-group cs-mb-0" };
+      const _hoisted_130 = {
         key: 0,
-        class: "cs-pill cs-pill-success"
+        class: "cs-field-error"
       };
-      const _hoisted_194 = {
-        key: 0,
-        class: "cs-invite-box cs-invite-box-emerald"
-      };
-      const _hoisted_195 = { class: "cs-invite-box-head" };
-      const _hoisted_196 = { class: "cs-invite-box-title-group" };
-      const _hoisted_197 = ["innerHTML"];
-      const _hoisted_198 = { class: "cs-code-preview" };
-      const _hoisted_199 = { class: "cs-action-pair" };
-      const _hoisted_200 = ["innerHTML"];
-      const _hoisted_201 = ["disabled"];
-      const _hoisted_202 = {
-        key: 0,
-        class: "cs-spinner cs-spinner-dark"
-      };
-      const _hoisted_203 = ["innerHTML"];
-      const _hoisted_204 = {
-        key: 1,
-        class: "cs-invite-action-stack"
-      };
-      const _hoisted_205 = ["disabled"];
-      const _hoisted_206 = {
+      const _hoisted_131 = { class: "cs-confirm-btns" };
+      const _hoisted_132 = ["disabled"];
+      const _hoisted_133 = ["disabled"];
+      const _hoisted_134 = {
         key: 0,
         class: "cs-spinner"
       };
-      const _hoisted_207 = ["innerHTML"];
-      const _hoisted_208 = ["disabled"];
-      const _hoisted_209 = {
-        key: 0,
-        class: "cs-spinner cs-spinner-dark"
-      };
-      const _hoisted_210 = ["innerHTML"];
-      const _hoisted_211 = {
+      const _hoisted_135 = {
         key: 2,
-        class: "cs-field-error"
-      };
-      const _hoisted_212 = {
-        key: 3,
-        class: "cs-invites-meta-wrap"
-      };
-      const _hoisted_213 = { class: "cs-invites-meta-bar" };
-      const _hoisted_214 = { class: "cs-invites-meta-text" };
-      const _hoisted_215 = {
-        key: 0,
-        class: "cs-inline-confirm cs-inline-confirm-compact"
-      };
-      const _hoisted_216 = { class: "cs-confirm-text" };
-      const _hoisted_217 = { class: "cs-confirm-btns" };
-      const _hoisted_218 = ["disabled"];
-      const _hoisted_219 = ["disabled"];
-      const _hoisted_220 = {
-        key: 4,
-        class: "cs-invites-meta-muted"
-      };
-      const _hoisted_221 = {
-        key: 1,
-        class: "cs-info-strip"
-      };
-      const _hoisted_222 = ["innerHTML"];
-      const _hoisted_223 = { class: "cs-card" };
-      const _hoisted_224 = { class: "cs-card-head" };
-      const _hoisted_225 = { class: "cs-card-meta" };
-      const _hoisted_226 = {
-        key: 0,
-        class: "cs-list"
-      };
-      const _hoisted_227 = { class: "cs-member-top" };
-      const _hoisted_228 = { class: "cs-member-info" };
-      const _hoisted_229 = { class: "cs-peer-name-row" };
-      const _hoisted_230 = { class: "cs-peer-name" };
-      const _hoisted_231 = {
-        key: 0,
-        class: "cs-pill cs-pill-primary"
-      };
-      const _hoisted_232 = {
-        key: 1,
-        class: "cs-pill cs-pill-danger"
-      };
-      const _hoisted_233 = { class: "cs-member-sub" };
-      const _hoisted_234 = {
-        key: 0,
-        class: "cs-online-indicator"
-      };
-      const _hoisted_235 = {
-        key: 0,
-        class: "cs-shrink-0"
-      };
-      const _hoisted_236 = ["onClick"];
-      const _hoisted_237 = {
-        key: 0,
-        class: "cs-inline-confirm cs-inline-confirm-compact"
-      };
-      const _hoisted_238 = { class: "cs-confirm-text" };
-      const _hoisted_239 = { class: "cs-confirm-btns" };
-      const _hoisted_240 = ["disabled"];
-      const _hoisted_241 = ["disabled", "onClick"];
-      const _hoisted_242 = {
-        key: 1,
-        class: "cs-empty-inline"
-      };
-      const _hoisted_243 = {
-        key: 3,
         class: "cs-section-stack"
       };
-      const _hoisted_244 = { class: "cs-history-toolbar" };
-      const _hoisted_245 = { class: "cs-input-grow" };
-      const _hoisted_246 = ["value"];
-      const _hoisted_247 = ["disabled"];
-      const _hoisted_248 = ["innerHTML"];
-      const _hoisted_249 = {
+      const _hoisted_136 = { class: "cs-history-toolbar" };
+      const _hoisted_137 = { class: "cs-input-grow" };
+      const _hoisted_138 = ["value"];
+      const _hoisted_139 = ["disabled"];
+      const _hoisted_140 = ["innerHTML"];
+      const _hoisted_141 = {
         key: 0,
         class: "cs-empty-card"
       };
-      const _hoisted_250 = {
+      const _hoisted_142 = {
         key: 1,
         class: "cs-alert cs-alert-danger cs-alert-actionable"
       };
-      const _hoisted_251 = { class: "cs-alert-body" };
-      const _hoisted_252 = ["innerHTML"];
-      const _hoisted_253 = {
+      const _hoisted_143 = { class: "cs-alert-body" };
+      const _hoisted_144 = ["innerHTML"];
+      const _hoisted_145 = {
         key: 2,
         class: "cs-empty-card"
       };
-      const _hoisted_254 = {
+      const _hoisted_146 = {
         key: 3,
         class: "cs-rev-list"
       };
-      const _hoisted_255 = { class: "cs-rev-top" };
-      const _hoisted_256 = { class: "cs-rev-meta" };
-      const _hoisted_257 = { class: "cs-ver-badge" };
-      const _hoisted_258 = { class: "cs-rev-author" };
-      const _hoisted_259 = { class: "cs-rev-time" };
-      const _hoisted_260 = { class: "cs-rev-size" };
-      const _hoisted_261 = { class: "cs-rev-actions" };
-      const _hoisted_262 = ["onClick"];
-      const _hoisted_263 = ["onClick"];
-      const _hoisted_264 = {
+      const _hoisted_147 = { class: "cs-rev-top" };
+      const _hoisted_148 = { class: "cs-rev-meta" };
+      const _hoisted_149 = { class: "cs-ver-badge" };
+      const _hoisted_150 = { class: "cs-rev-author" };
+      const _hoisted_151 = {
+        key: 0,
+        class: "cs-ip-chip"
+      };
+      const _hoisted_152 = { class: "cs-rev-time" };
+      const _hoisted_153 = { class: "cs-rev-size" };
+      const _hoisted_154 = { class: "cs-rev-actions" };
+      const _hoisted_155 = ["onClick"];
+      const _hoisted_156 = ["onClick"];
+      const _hoisted_157 = {
         key: 0,
         class: "cs-rev-summary"
       };
-      const _hoisted_265 = {
+      const _hoisted_158 = {
         key: 0,
         class: "cs-rev-summary-loading"
       };
-      const _hoisted_266 = {
+      const _hoisted_159 = {
         key: 1,
         class: "cs-field-error"
       };
-      const _hoisted_267 = { class: "cs-summary-headline" };
-      const _hoisted_268 = { class: "cs-summary-metrics" };
-      const _hoisted_269 = { class: "cs-summary-chip-label" };
-      const _hoisted_270 = {
+      const _hoisted_160 = { class: "cs-summary-headline" };
+      const _hoisted_161 = { class: "cs-summary-metrics" };
+      const _hoisted_162 = { class: "cs-summary-chip-label" };
+      const _hoisted_163 = {
         key: 0,
         class: "cs-summary-samples"
       };
-      const _hoisted_271 = {
+      const _hoisted_164 = {
         key: 1,
         class: "cs-inline-confirm cs-inline-confirm-compact"
       };
-      const _hoisted_272 = { class: "cs-confirm-text" };
-      const _hoisted_273 = { class: "cs-confirm-btns" };
-      const _hoisted_274 = ["disabled"];
-      const _hoisted_275 = ["disabled", "onClick"];
-      const _hoisted_276 = ["disabled"];
-      const _hoisted_277 = ["disabled"];
-      const _hoisted_278 = {
+      const _hoisted_165 = { class: "cs-confirm-text" };
+      const _hoisted_166 = { class: "cs-confirm-btns" };
+      const _hoisted_167 = ["disabled"];
+      const _hoisted_168 = ["disabled", "onClick"];
+      const _hoisted_169 = ["disabled"];
+      const _hoisted_170 = ["disabled"];
+      const _hoisted_171 = {
         key: 0,
         class: "cs-spinner"
       };
-      const _sfc_main$1 = /* @__PURE__ */ defineComponent({
+      const eyeOffIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"></path>
+  <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"></path>
+  <path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"></path>
+  <line x1="1" y1="1" x2="23" y2="23"></line>
+</svg>`;
+      const _sfc_main$2 = /* @__PURE__ */ defineComponent({
         __name: "CloudSyncModal",
         props: {
           show: { type: Boolean },
@@ -5572,41 +5482,6 @@ System.register("./__monkey.entry-Dv-ECtls.js", ['vue'], (function (exports, mod
             }
           }
           onUnmounted(stopTick);
-          const localStats = ref(storage.getLocalDataStats());
-          function refreshLocalStats() {
-            localStats.value = storage.getLocalDataStats();
-          }
-          const copiedKey = ref(null);
-          let copiedResetTimer = null;
-          async function copyText(text, feedbackKey, successMessage) {
-            var _a;
-            try {
-              if ((_a = navigator.clipboard) == null ? void 0 : _a.writeText) {
-                await navigator.clipboard.writeText(text);
-              } else {
-                throw new Error("Clipboard API unavailable");
-              }
-            } catch {
-              const textarea = document.createElement("textarea");
-              textarea.value = text;
-              textarea.style.position = "fixed";
-              textarea.style.opacity = "0";
-              textarea.style.pointerEvents = "none";
-              document.body.appendChild(textarea);
-              textarea.select();
-              document.execCommand("copy");
-              textarea.remove();
-            }
-            copiedKey.value = feedbackKey;
-            if (copiedResetTimer !== null) clearTimeout(copiedResetTimer);
-            copiedResetTimer = setTimeout(() => {
-              if (copiedKey.value === feedbackKey) copiedKey.value = null;
-            }, 2e3);
-            toast.success(successMessage);
-          }
-          onUnmounted(() => {
-            if (copiedResetTimer !== null) clearTimeout(copiedResetTimer);
-          });
           function formatRelativeTime(timestamp, now = nowTick.value) {
             if (!timestamp) return "尚未同步";
             const diff = Math.max(0, now - timestamp);
@@ -5638,6 +5513,10 @@ System.register("./__monkey.entry-Dv-ECtls.js", ['vue'], (function (exports, mod
             }
             return fallback;
           }
+          function formatActor(name, ipMasked) {
+            if (!ipMasked || name === ipMasked) return name;
+            return `${name} (${ipMasked})`;
+          }
           function getTabActivityLabel(tab) {
             switch (tab) {
               case "tags":
@@ -5650,227 +5529,81 @@ System.register("./__monkey.entry-Dv-ECtls.js", ['vue'], (function (exports, mod
                 return "在线";
             }
           }
-          const onboardingMode = ref("join");
-          const inviteCodeInput = ref("");
-          const joinMemberName = ref("");
-          const joinMemberNameInput = ref(null);
-          const showManualEntry = ref(false);
-          const manualForm = reactive({
+          const connectForm = reactive({
             serverUrl: "",
-            roomId: "",
-            token: ""
+            password: "",
+            nickname: ""
           });
-          const inspecting = ref(false);
-          const joinError = ref(null);
-          const parsedInvite = computed(() => {
-            const raw = inviteCodeInput.value.trim();
-            if (!raw) return null;
-            return decodeInviteCode(raw);
-          });
-          const hasInvalidInviteInput = computed(() => {
-            return inviteCodeInput.value.trim().length > 0 && !parsedInvite.value;
-          });
-          const canInspect = computed(() => {
-            if (inspecting.value) return false;
-            if (parsedInvite.value) {
-              if (parsedInvite.value.kind === "invite") {
-                return Boolean(joinMemberName.value.trim());
-              }
-              return true;
-            }
-            if (showManualEntry.value) {
-              return Boolean(
-                manualForm.serverUrl.trim() && manualForm.roomId.trim() && manualForm.token.trim()
-              );
-            }
-            return false;
-          });
-          const createForm = reactive({
-            serverUrl: "",
-            roomName: "",
-            ownerName: "",
-            adminSecret: "",
-            pushLocal: true
-          });
+          const showPassword = ref(false);
           const healthChecking = ref(false);
           const healthInfo = ref(null);
           const healthError = ref(null);
-          const creating = ref(false);
-          const createError = ref(null);
-          const createdRoom = ref(null);
-          const activeShareInvite = ref(null);
-          watch(() => createForm.serverUrl, () => {
+          const inspecting = ref(false);
+          const inspectError = ref(null);
+          watch(() => connectForm.serverUrl, () => {
             healthInfo.value = null;
             healthError.value = null;
           });
-          const canCreateRoom = computed(() => {
-            var _a;
-            if (creating.value) return false;
-            if (!createForm.serverUrl.trim() || !createForm.roomName.trim() || !createForm.ownerName.trim()) {
-              return false;
-            }
-            if (((_a = healthInfo.value) == null ? void 0 : _a.adminSecretRequired) && !createForm.adminSecret.trim()) {
-              return false;
-            }
-            return true;
+          const canInspect = computed(() => {
+            return !inspecting.value && Boolean(connectForm.serverUrl.trim()) && Boolean(connectForm.password);
           });
           async function handleCheckHealth() {
-            const url = createForm.serverUrl.trim();
-            if (!url) {
-              healthError.value = "请先填写 Worker 服务器地址";
-              return;
-            }
+            const url = connectForm.serverUrl.trim();
+            if (!url || healthChecking.value) return;
             healthChecking.value = true;
             healthError.value = null;
             healthInfo.value = null;
             try {
               healthInfo.value = await cloudSync.checkHealth(url);
             } catch (error) {
-              healthError.value = getFriendlyError(error, "无法连接到服务器，请检查地址");
+              healthError.value = getFriendlyError(error, "无法连接到服务器，请检查 Worker 地址");
             } finally {
               healthChecking.value = false;
             }
           }
-          async function handleCreateRoom() {
-            var _a;
-            if (!canCreateRoom.value) return;
-            creating.value = true;
-            createError.value = null;
-            try {
-              const roomName = createForm.roomName.trim();
-              const { inviteCode, ownerCode } = await cloudSync.createRoomAndConnect({
-                serverUrl: createForm.serverUrl.trim(),
-                roomName,
-                ownerName: createForm.ownerName.trim(),
-                adminSecret: createForm.adminSecret.trim() || void 0,
-                pushLocal: createForm.pushLocal,
-                autoSync: true
-              });
-              createdRoom.value = { roomName, inviteCode, ownerCode };
-              if ((_a = state.config) == null ? void 0 : _a.roomId) {
-                activeShareInvite.value = { roomId: state.config.roomId, code: inviteCode };
-              }
-              createForm.adminSecret = "";
-              toast.success("房间创建成功，已开启云端同步");
-            } catch (error) {
-              createError.value = getFriendlyError(error, "创建房间失败，请检查服务器地址和密钥");
-            } finally {
-              creating.value = false;
-            }
-          }
-          function finishCreateOnboarding(targetTab) {
-            createdRoom.value = null;
-            dashboardTab.value = targetTab;
-          }
-          const pendingStageB = ref(null);
+          const pendingInspect = ref(null);
           const selectedStrategy = ref("merge");
           const connecting = ref(false);
           const strategyError = ref(null);
-          const stageBLocalStats = computed(() => {
-            const pending = pendingStageB.value;
-            if (!pending) return null;
-            return pending.mode === "invite" ? pending.preview.localStats : pending.inspect.localStats;
-          });
-          const stageBRemoteStats = computed(() => {
-            const pending = pendingStageB.value;
-            if (!pending) return null;
-            return pending.mode === "invite" ? pending.preview.remoteStats : pending.inspect.remoteStats;
-          });
-          const isJoiningAsEditor = computed(() => {
-            const pending = pendingStageB.value;
-            if (!pending) return false;
-            if (pending.mode === "invite") return true;
-            return pending.inspect.summary.me.role !== "owner";
-          });
           const recommendedStrategy = computed(() => {
-            const pending = pendingStageB.value;
-            const local = stageBLocalStats.value;
-            const remote = stageBRemoteStats.value;
-            if (!pending || !local || !remote) return "merge";
-            const hasLocal = local.hasData;
-            const hasRemote = remote.totalRecords > 0;
-            if (pending.mode === "invite" || isJoiningAsEditor.value) {
-              return !hasLocal ? "pull" : "merge";
-            }
+            const result = pendingInspect.value;
+            if (!result) return "merge";
+            const hasLocal = result.localStats.hasData;
+            const hasRemote = result.remoteStats.totalRecords > 0;
             if (!hasLocal && hasRemote) return "pull";
             if (hasLocal && !hasRemote) return "push";
             return "merge";
           });
-          const strategyOptions = computed(() => {
-            const pending = pendingStageB.value;
-            const options = [
-              {
-                id: "merge",
-                title: "智能合并",
-                desc: "按节点与商品 ID 合并两边数据，双方改动都保留（执行前自动留本地备份）。"
-              },
-              {
-                id: "pull",
-                title: "以云端为准（拉取覆盖）",
-                desc: "拉取云端完整数据覆盖本机，适合新设备或协作者首次加入（覆盖前自动留本地备份）。"
-              }
-            ];
-            if ((pending == null ? void 0 : pending.mode) !== "invite") {
-              options.push({
-                id: "push",
-                title: "用本机覆盖云端",
-                desc: isJoiningAsEditor.value ? "将本机数据直接覆盖云端同名记录，可能导致其他协作者的云端修改被替换，请谨慎使用。" : "将本机数据推送到云端；云端已有同名记录将被本机版本替换。",
-                caution: isJoiningAsEditor.value ? "慎用" : void 0
-              });
+          const strategyOptions = [
+            {
+              id: "merge",
+              title: "智能合并",
+              desc: "按节点与商品 ID 自动合并本机与云端数据，双方改动都保留（执行前自动留本地备份）。"
+            },
+            {
+              id: "pull",
+              title: "以云端为准（拉取覆盖）",
+              desc: "拉取云端完整数据覆盖本机，适合新设备或首次接入团队数据（覆盖前自动留本地备份）。"
+            },
+            {
+              id: "push",
+              title: "用本机覆盖云端",
+              desc: "将本机全部配置推送到云端，并覆盖云端同名记录。"
             }
-            return options;
-          });
-          const remoteSharedLabels = computed(() => {
-            const stats = stageBRemoteStats.value;
-            if (!stats) return [];
-            const list = [];
-            if (stats.hasTagTree) list.push("标签库");
-            if (stats.hasItemTree) list.push("商品库");
-            if (stats.hasTemplates) list.push("全局模板");
-            return list;
-          });
-          async function handleInspectRoom() {
-            var _a;
+          ];
+          async function handleInspectSpace() {
             if (!canInspect.value) return;
             inspecting.value = true;
-            joinError.value = null;
+            inspectError.value = null;
             try {
-              if (((_a = parsedInvite.value) == null ? void 0 : _a.kind) === "invite") {
-                const memberName = joinMemberName.value.trim();
-                const inviteParams = {
-                  serverUrl: parsedInvite.value.serverUrl,
-                  roomId: parsedInvite.value.roomId,
-                  inviteToken: parsedInvite.value.inviteToken,
-                  memberName,
-                  autoSync: true
-                };
-                const preview = await cloudSync.inspectInvite({
-                  serverUrl: inviteParams.serverUrl,
-                  roomId: inviteParams.roomId,
-                  inviteToken: inviteParams.inviteToken
-                });
-                pendingStageB.value = { mode: "invite", params: inviteParams, preview };
-                strategyError.value = null;
-                selectedStrategy.value = !preview.localStats.hasData ? "pull" : "merge";
-                return;
-              }
-              const params = parsedInvite.value ? {
-                serverUrl: parsedInvite.value.serverUrl,
-                roomId: parsedInvite.value.roomId,
-                token: parsedInvite.value.token,
-                autoSync: true
-              } : {
-                serverUrl: manualForm.serverUrl.trim(),
-                roomId: manualForm.roomId.trim(),
-                token: manualForm.token.trim(),
-                autoSync: true
-              };
-              const result = await cloudSync.inspectRoom(params);
-              pendingStageB.value = { mode: "member", params, inspect: result };
+              const result = await cloudSync.inspectSpace({
+                serverUrl: connectForm.serverUrl.trim(),
+                password: connectForm.password,
+                nickname: connectForm.nickname.trim() || void 0
+              });
+              pendingInspect.value = result;
               strategyError.value = null;
-              if (result.summary.me.role !== "owner") {
-                selectedStrategy.value = !result.localStats.hasData ? "pull" : "merge";
-              } else if (!result.localStats.hasData && result.remoteStats.totalRecords > 0) {
+              if (!result.localStats.hasData && result.remoteStats.totalRecords > 0) {
                 selectedStrategy.value = "pull";
               } else if (result.localStats.hasData && result.remoteStats.totalRecords === 0) {
                 selectedStrategy.value = "push";
@@ -5878,33 +5611,35 @@ System.register("./__monkey.entry-Dv-ECtls.js", ['vue'], (function (exports, mod
                 selectedStrategy.value = "merge";
               }
             } catch (error) {
-              joinError.value = getFriendlyError(error, "连接检查失败，请核对邀请码或服务器信息");
+              inspectError.value = getFriendlyError(error, "连接检查失败，请核对 Worker 地址与访问密码");
             } finally {
               inspecting.value = false;
             }
           }
-          function handleBackToOnboarding() {
-            pendingStageB.value = null;
+          function handleBackToForm() {
+            pendingInspect.value = null;
             strategyError.value = null;
           }
           async function handleConfirmConnect() {
-            const pending = pendingStageB.value;
-            if (!pending || connecting.value) return;
+            if (!pendingInspect.value || connecting.value) return;
             connecting.value = true;
             strategyError.value = null;
             try {
-              if (pending.mode === "invite") {
-                await cloudSync.joinWithInviteAndConnect(pending.params, selectedStrategy.value);
-                toast.success(`已以「${pending.params.memberName}」身份加入协作房间`);
-              } else {
-                await cloudSync.connectWithStrategy(pending.params, selectedStrategy.value);
-                toast.success("已连接云端协作房间");
-              }
-              pendingStageB.value = null;
-              inviteCodeInput.value = "";
-              joinMemberName.value = "";
-              manualForm.token = "";
+              await cloudSync.connectWithStrategy(
+                {
+                  serverUrl: connectForm.serverUrl.trim(),
+                  password: connectForm.password,
+                  nickname: connectForm.nickname.trim() || void 0,
+                  autoSync: true,
+                  showCursors: true
+                },
+                selectedStrategy.value
+              );
+              pendingInspect.value = null;
+              connectForm.password = "";
+              showPassword.value = false;
               dashboardTab.value = "status";
+              toast.success("已连接云端同步空间");
             } catch (error) {
               strategyError.value = getFriendlyError(error, "同步连接失败，请重试");
             } finally {
@@ -5912,17 +5647,9 @@ System.register("./__monkey.entry-Dv-ECtls.js", ['vue'], (function (exports, mod
             }
           }
           const dashboardTab = ref("status");
-          const isOwner = computed(() => {
-            var _a, _b;
-            return (((_a = state.me) == null ? void 0 : _a.role) ?? ((_b = state.config) == null ? void 0 : _b.role)) === "owner";
-          });
-          const myMemberId = computed(() => {
-            var _a, _b;
-            return ((_a = state.me) == null ? void 0 : _a.memberId) ?? ((_b = state.config) == null ? void 0 : _b.memberId) ?? "";
-          });
-          const roomDisplayName = computed(() => {
+          const serverHost = computed(() => {
             var _a;
-            return ((_a = state.config) == null ? void 0 : _a.roomName) || "未命名房间";
+            return extractHost(((_a = state.config) == null ? void 0 : _a.serverUrl) || "");
           });
           const statusMeta = computed(() => {
             if (state.status === "error") {
@@ -5945,38 +5672,10 @@ System.register("./__monkey.entry-Dv-ECtls.js", ['vue'], (function (exports, mod
             }
             return { label: "未连接", tone: "muted", pulse: false };
           });
-          const editingRoomName = ref(false);
-          const roomNameDraft = ref("");
-          const renamingRoom = ref(false);
-          function startEditRoomName() {
-            if (!isOwner.value) return;
-            roomNameDraft.value = roomDisplayName.value;
-            editingRoomName.value = true;
-          }
-          function cancelEditRoomName() {
-            editingRoomName.value = false;
-          }
-          async function saveRoomName() {
-            const nextName = roomNameDraft.value.trim();
-            if (!nextName) {
-              toast.warning("房间名称不能为空");
-              return;
-            }
-            if (nextName === roomDisplayName.value) {
-              editingRoomName.value = false;
-              return;
-            }
-            renamingRoom.value = true;
-            try {
-              await cloudSync.renameRoom(nextName);
-              editingRoomName.value = false;
-              toast.success("房间名称已更新");
-            } catch (error) {
-              toast.error(getFriendlyError(error, "修改房间名称失败"));
-            } finally {
-              renamingRoom.value = false;
-            }
-          }
+          const isPasswordError = computed(() => {
+            const err = state.error || "";
+            return err.includes("密码") || err.includes("401");
+          });
           const manualSyncing = ref(false);
           async function handleSyncNow() {
             if (manualSyncing.value || state.status === "syncing") return;
@@ -5990,96 +5689,55 @@ System.register("./__monkey.entry-Dv-ECtls.js", ['vue'], (function (exports, mod
               manualSyncing.value = false;
             }
           }
-          function handleAutoSyncToggle(event) {
-            const checked = event.target.checked;
-            cloudSync.setAutoSync(checked);
-            toast.info(checked ? "已开启自动同步" : "已暂停自动同步，可随时手动点击立即同步");
-          }
-          const activeShareInviteCode = computed(() => {
-            var _a;
-            const cached = activeShareInvite.value;
-            if (!cached || cached.roomId !== ((_a = state.config) == null ? void 0 : _a.roomId)) return null;
-            return cached.code;
-          });
-          const personalDeviceCode = computed(() => {
-            var _a;
-            if (isOwner.value) {
-              return cloudSync.getCurrentOwnerInviteCode();
-            }
-            const config = state.config;
-            if (!(config == null ? void 0 : config.enabled) || isTokenRevokedError.value) return null;
-            return encodeInviteCode({
-              v: 1,
-              kind: "member",
-              serverUrl: config.serverUrl,
-              roomId: config.roomId,
-              roomName: config.roomName,
-              token: config.token,
-              memberName: ((_a = state.me) == null ? void 0 : _a.name) || config.memberName
-            });
-          });
-          const quickCopyingInvite = ref(false);
-          async function handleCopyCollaboratorInvite() {
-            var _a;
-            if (!isOwner.value || quickCopyingInvite.value) return;
-            if (activeShareInviteCode.value) {
-              await copyText(
-                activeShareInviteCode.value,
-                "quick-share-invite",
-                "已复制协作者邀请码，对方粘贴后自填昵称即可加入"
-              );
-              return;
-            }
-            quickCopyingInvite.value = true;
-            try {
-              const result = await cloudSync.createRoomInvite(false);
-              if ((_a = state.config) == null ? void 0 : _a.roomId) {
-                activeShareInvite.value = { roomId: state.config.roomId, code: result.inviteCode };
-              }
-              invites.value = [result.invite, ...invites.value.filter((item) => item.inviteId !== result.invite.inviteId)];
-              invitesLoaded.value = true;
-              await copyText(
-                result.inviteCode,
-                "quick-share-invite",
-                "已生成并复制协作者邀请码，对方粘贴后自填昵称即可加入"
-              );
-            } catch (error) {
-              toast.error(getFriendlyError(error, "生成协作者邀请码失败，请稍后重试"));
-            } finally {
-              quickCopyingInvite.value = false;
-            }
-          }
-          function handleCopyPersonalDeviceCode() {
-            const code = personalDeviceCode.value;
-            if (!code) {
-              toast.warning("当前连接无法生成本人设备码");
-              return;
-            }
-            void copyText(
-              code,
-              "personal-device-code",
-              "已复制本人设备码（仅限自己换电脑使用，请勿发给他人）"
-            );
-          }
-          const confirmDisconnect = ref(false);
-          function handleConfirmDisconnect() {
-            confirmDisconnect.value = false;
-            editingRoomName.value = false;
-            activeShareInvite.value = null;
-            invites.value = [];
-            invitesLoaded.value = false;
-            inviteActionError.value = null;
-            confirmRevokeAllInvites.value = false;
-            confirmRevokeId.value = null;
+          function handleEditConnection() {
+            var _a, _b;
+            const previousUrl = ((_a = state.config) == null ? void 0 : _a.serverUrl) || "";
+            const previousNickname = ((_b = state.config) == null ? void 0 : _b.nickname) || "";
             cloudSync.disconnect();
-            refreshLocalStats();
-            toast.info("已退出协作房间，本机数据已完整保留");
+            connectForm.serverUrl = previousUrl;
+            connectForm.nickname = previousNickname;
+            connectForm.password = "";
+            inspectError.value = null;
+            toast.info("已断开旧连接，请重新输入访问密码");
+          }
+          const editingNickname = ref(false);
+          const nicknameDraft = ref("");
+          const nicknameInputRef = ref(null);
+          const myDisplayName = computed(() => {
+            var _a, _b, _c;
+            return ((_a = state.me) == null ? void 0 : _a.name) || ((_b = state.config) == null ? void 0 : _b.nickname) || ((_c = state.me) == null ? void 0 : _c.ipMasked) || "当前设备";
+          });
+          const myIpMasked = computed(() => {
+            var _a;
+            return ((_a = state.me) == null ? void 0 : _a.ipMasked) || "";
+          });
+          const myColor = computed(() => {
+            var _a;
+            return ((_a = state.me) == null ? void 0 : _a.color) || "#3b82f6";
+          });
+          function startEditNickname() {
+            var _a;
+            nicknameDraft.value = ((_a = state.config) == null ? void 0 : _a.nickname) || "";
+            editingNickname.value = true;
+            void nextTick(() => {
+              var _a2, _b;
+              (_a2 = nicknameInputRef.value) == null ? void 0 : _a2.focus();
+              (_b = nicknameInputRef.value) == null ? void 0 : _b.select();
+            });
+          }
+          function cancelEditNickname() {
+            editingNickname.value = false;
+          }
+          function saveNickname() {
+            const trimmed = nicknameDraft.value.trim();
+            cloudSync.setNickname(trimmed);
+            editingNickname.value = false;
+            toast.success(trimmed ? `昵称已更新为「${trimmed}」` : "已恢复默认脱敏 IP 显示");
           }
           const sortedPresence = computed(() => {
-            const list = [...state.presence];
-            return list.sort((a, b) => {
-              const aMe = a.memberId === myMemberId.value ? 1 : 0;
-              const bMe = b.memberId === myMemberId.value ? 1 : 0;
+            return [...state.presence].sort((a, b) => {
+              const aMe = a.deviceId === state.deviceId ? 1 : 0;
+              const bMe = b.deviceId === state.deviceId ? 1 : 0;
               if (aMe !== bMe) return bMe - aMe;
               const aSame = props.currentItemId && a.activeItemId === props.currentItemId ? 1 : 0;
               const bSame = props.currentItemId && b.activeItemId === props.currentItemId ? 1 : 0;
@@ -6112,118 +5770,55 @@ System.register("./__monkey.entry-Dv-ECtls.js", ['vue'], (function (exports, mod
             selectedHistoryKey.value = key;
             dashboardTab.value = "history";
           }
-          const invites = ref([]);
-          const invitesLoading = ref(false);
-          const invitesLoaded = ref(false);
-          const inviteActionLoading = ref(null);
-          const inviteActionError = ref(null);
-          const confirmRevokeAllInvites = ref(false);
-          const revokingInvites = ref(false);
-          const confirmRevokeId = ref(null);
-          const revokingId = ref(null);
-          const activeInvites = computed(() => invites.value.filter((invite) => !invite.revoked));
-          const totalInviteUses = computed(
-            () => activeInvites.value.reduce((sum, invite) => sum + invite.useCount, 0)
-          );
-          const onlineMemberIdSet = computed(() => new Set(state.presence.map((peer) => peer.memberId)));
-          const activeMemberCount = computed(() => state.members.filter((m) => !m.revoked).length);
-          const sortedMembers = computed(() => {
-            return [...state.members].sort((a, b) => {
-              if (a.revoked !== b.revoked) return a.revoked ? 1 : -1;
-              if (a.role !== b.role) return a.role === "owner" ? -1 : 1;
-              const aOnline = onlineMemberIdSet.value.has(a.memberId) ? 1 : 0;
-              const bOnline = onlineMemberIdSet.value.has(b.memberId) ? 1 : 0;
-              if (aOnline !== bOnline) return bOnline - aOnline;
-              return b.lastSeen - a.lastSeen;
-            });
-          });
-          async function loadInvites() {
-            var _a, _b, _c, _d;
-            if (!state.configured || !isOwner.value) return;
-            const roomId = (_a = state.config) == null ? void 0 : _a.roomId;
-            invitesLoading.value = true;
-            inviteActionError.value = null;
-            try {
-              const list = await cloudSync.listInvites();
-              if (((_b = state.config) == null ? void 0 : _b.roomId) === roomId) {
-                invites.value = list;
-                invitesLoaded.value = true;
-                if (list.every((item) => item.revoked)) {
-                  activeShareInvite.value = null;
-                }
-              }
-            } catch (error) {
-              if (((_c = state.config) == null ? void 0 : _c.roomId) === roomId) {
-                inviteActionError.value = getFriendlyError(error, "读取邀请码状态失败");
-              }
-            } finally {
-              if (((_d = state.config) == null ? void 0 : _d.roomId) === roomId) {
-                invitesLoading.value = false;
-              }
-            }
+          function handleAutoSyncToggle(event) {
+            const checked = event.target.checked;
+            cloudSync.setAutoSync(checked);
+            toast.info(checked ? "已开启自动同步" : "已暂停自动同步，可随时点击立即同步");
           }
-          async function handleGenerateShareInvite(rotate) {
-            var _a;
-            if (!isOwner.value || inviteActionLoading.value) return;
-            inviteActionLoading.value = rotate ? "rotate" : "create";
-            inviteActionError.value = null;
-            confirmRevokeAllInvites.value = false;
-            try {
-              const result = await cloudSync.createRoomInvite(rotate);
-              if ((_a = state.config) == null ? void 0 : _a.roomId) {
-                activeShareInvite.value = { roomId: state.config.roomId, code: result.inviteCode };
-              }
-              if (rotate) {
-                invites.value = [
-                  result.invite,
-                  ...invites.value.filter((item) => item.inviteId !== result.invite.inviteId).map((item) => ({ ...item, revoked: true }))
-                ];
-              } else {
-                invites.value = [
-                  result.invite,
-                  ...invites.value.filter((item) => item.inviteId !== result.invite.inviteId)
-                ];
-              }
-              invitesLoaded.value = true;
-              await copyText(
-                result.inviteCode,
-                "tab-share-invite",
-                rotate ? "已重新生成并复制协作者邀请码，旧邀请码已失效" : "已生成并复制协作者邀请码，对方粘贴后自填昵称即可加入"
-              );
-            } catch (error) {
-              inviteActionError.value = getFriendlyError(error, "生成协作者邀请码失败，请稍后重试");
-            } finally {
-              inviteActionLoading.value = null;
-            }
+          function handleShowCursorsToggle(event) {
+            const checked = event.target.checked;
+            cloudSync.setShowCursors(checked);
+            toast.info(checked ? "已开启协作者虚拟鼠标与操作高亮" : "已隐藏协作者虚拟鼠标与操作高亮");
           }
-          async function handleRevokeAllInvites() {
-            const targets = activeInvites.value;
-            if (!isOwner.value || revokingInvites.value || targets.length === 0) return;
-            revokingInvites.value = true;
-            inviteActionError.value = null;
-            try {
-              await Promise.all(targets.map((invite) => cloudSync.revokeInvite(invite.inviteId)));
-              activeShareInvite.value = null;
-              confirmRevokeAllInvites.value = false;
-              toast.success("已作废全部有效邀请码");
-              await loadInvites();
-            } catch (error) {
-              inviteActionError.value = getFriendlyError(error, "作废邀请码失败，请稍后重试");
-            } finally {
-              revokingInvites.value = false;
-            }
+          const confirmDisconnect = ref(false);
+          function handleConfirmDisconnect() {
+            var _a, _b;
+            const previousUrl = ((_a = state.config) == null ? void 0 : _a.serverUrl) || "";
+            const previousNickname = ((_b = state.config) == null ? void 0 : _b.nickname) || "";
+            confirmDisconnect.value = false;
+            showResetPanel.value = false;
+            resetConfirmPassword.value = "";
+            resetError.value = null;
+            editingNickname.value = false;
+            cloudSync.disconnect();
+            connectForm.serverUrl = previousUrl;
+            connectForm.nickname = previousNickname;
+            connectForm.password = "";
+            toast.info("已断开云端同步，本机数据已完整保留");
           }
-          async function handleRevokeMember(member) {
-            if (revokingId.value) return;
-            revokingId.value = member.memberId;
+          const showResetPanel = ref(false);
+          const resetConfirmPassword = ref("");
+          const resettingDb = ref(false);
+          const resetError = ref(null);
+          function toggleResetPanel() {
+            showResetPanel.value = !showResetPanel.value;
+            resetConfirmPassword.value = "";
+            resetError.value = null;
+          }
+          async function handleConfirmResetDatabase() {
+            if (!resetConfirmPassword.value || resettingDb.value) return;
+            resettingDb.value = true;
+            resetError.value = null;
             try {
-              await cloudSync.revokeMember(member.memberId);
-              confirmRevokeId.value = null;
-              toast.success(`已撤销「${member.name}」的访问权限`);
+              await cloudSync.resetDatabase(resetConfirmPassword.value);
+              showResetPanel.value = false;
+              resetConfirmPassword.value = "";
+              revisions.value = [];
+              toast.success("云端数据库已清空并重置，本机数据已完整保留");
             } catch (error) {
-              toast.error(getFriendlyError(error, "撤销权限失败"));
+              resetError.value = getFriendlyError(error, "重置失败，请确认访问密码是否正确");
             } finally {
-              revokingId.value = null;
+              resettingDb.value = false;
             }
           }
           const selectedHistoryKey = ref("tagTree");
@@ -6427,44 +6022,35 @@ System.register("./__monkey.entry-Dv-ECtls.js", ['vue'], (function (exports, mod
             }
           }
           const activeStage = computed(() => {
-            if (createdRoom.value) return "created";
-            if (pendingStageB.value) return "strategy";
+            if (pendingInspect.value) return "strategy";
             if (!state.configured) return "onboarding";
             return "dashboard";
           });
           const modalTitle = computed(() => {
-            switch (activeStage.value) {
-              case "created":
-                return "房间创建成功";
-              case "strategy":
-                return "确认首次同步方式";
-              default:
-                return "云端协作同步";
-            }
+            if (activeStage.value === "strategy") return "确认首次同步方式";
+            return "云端协作同步";
           });
+          const isBusy = computed(() => inspecting.value || connecting.value || resettingDb.value);
           watch(
             () => props.show,
             (visible) => {
               if (visible) {
                 startTick();
-                refreshLocalStats();
                 confirmDisconnect.value = false;
-                confirmRevokeAllInvites.value = false;
-                confirmRevokeId.value = null;
+                showResetPanel.value = false;
+                resetConfirmPassword.value = "";
+                resetError.value = null;
                 confirmRestoreRevId.value = null;
                 if (state.configured && dashboardTab.value === "history") {
                   void loadRevisions();
                 }
-                if (state.configured && isOwner.value && dashboardTab.value === "members") {
-                  void loadInvites();
-                }
               } else {
                 stopTick();
-                createdRoom.value = null;
-                editingRoomName.value = false;
+                editingNickname.value = false;
                 confirmDisconnect.value = false;
-                confirmRevokeAllInvites.value = false;
-                confirmRevokeId.value = null;
+                showResetPanel.value = false;
+                resetConfirmPassword.value = "";
+                resetError.value = null;
                 confirmRestoreRevId.value = null;
               }
             },
@@ -6478,51 +6064,6 @@ System.register("./__monkey.entry-Dv-ECtls.js", ['vue'], (function (exports, mod
               }
             }
           );
-          watch(
-            [dashboardTab, () => state.configured, isOwner],
-            ([tab, configured, owner]) => {
-              if (props.show && configured && owner && tab === "members") {
-                void loadInvites();
-              }
-            }
-          );
-          watch(
-            () => {
-              var _a;
-              return (_a = state.config) == null ? void 0 : _a.roomId;
-            },
-            (roomId) => {
-              invites.value = [];
-              invitesLoaded.value = false;
-              confirmRevokeAllInvites.value = false;
-              if (activeShareInvite.value && activeShareInvite.value.roomId !== roomId) {
-                activeShareInvite.value = null;
-              }
-            }
-          );
-          const isBusy = computed(() => inspecting.value || creating.value || connecting.value);
-          const isTokenRevokedError = computed(() => {
-            const err = state.error || "";
-            return err.includes("令牌") || err.includes("撤销");
-          });
-          watch(parsedInvite, (val) => {
-            if (val) {
-              showManualEntry.value = false;
-              joinError.value = null;
-              if (val.kind === "invite" && !joinMemberName.value.trim()) {
-                void nextTick(() => {
-                  var _a;
-                  (_a = joinMemberNameInput.value) == null ? void 0 : _a.focus();
-                });
-              }
-            }
-          });
-          function handleReconnectWithNewInvite() {
-            cloudSync.disconnect();
-            refreshLocalStats();
-            onboardingMode.value = "join";
-            toast.info("已断开旧连接，请粘贴新的邀请码");
-          }
           function handleClose() {
             if (isBusy.value) return;
             emit("close");
@@ -6538,182 +6079,70 @@ System.register("./__monkey.entry-Dv-ECtls.js", ['vue'], (function (exports, mod
               onClose: handleClose
             }, createSlots({
               default: withCtx(() => {
-                var _a, _b, _c, _d, _e, _f;
+                var _a, _b, _c;
                 return [
-                  createElementVNode("div", _hoisted_1$1, [
-                    activeStage.value === "created" && createdRoom.value ? (openBlock(), createElementBlock(Fragment, { key: 0 }, [
-                      createElementVNode("div", _hoisted_2$1, [
-                        createElementVNode("div", {
-                          class: "cs-success-badge",
-                          innerHTML: unref(withSize)(unref(icons).check, 22, 2.5)
-                        }, null, 8, _hoisted_3$1),
-                        createElementVNode("div", _hoisted_4$1, "「" + toDisplayString(createdRoom.value.roomName) + "」已就绪", 1),
-                        _cache[35] || (_cache[35] = createElementVNode("p", { class: "cs-success-desc" }, [
-                          createTextVNode(" 已自动连接并开启云端同步。把下方的"),
-                          createElementVNode("strong", null, "协作者邀请码"),
-                          createTextVNode("发给队友即可一起编辑。 ")
-                        ], -1))
-                      ]),
-                      createElementVNode("div", _hoisted_5$1, [
-                        createElementVNode("div", _hoisted_6$1, [
-                          createElementVNode("span", _hoisted_7$1, [
-                            createElementVNode("span", {
-                              class: "cs-inline-icon",
-                              innerHTML: unref(withSize)(unref(icons).users, 14)
-                            }, null, 8, _hoisted_8$1),
-                            _cache[36] || (_cache[36] = createElementVNode("span", null, "协作者邀请码（发给队友）", -1))
-                          ]),
-                          _cache[37] || (_cache[37] = createElementVNode("span", { class: "cs-pill cs-pill-success" }, "可分享", -1))
-                        ]),
-                        createElementVNode("div", _hoisted_9$1, toDisplayString(createdRoom.value.inviteCode), 1),
-                        createElementVNode("button", {
-                          type: "button",
-                          class: "booth-btn booth-btn-md booth-btn-success cs-full-btn",
-                          onClick: _cache[0] || (_cache[0] = ($event) => copyText(createdRoom.value.inviteCode, "created-share-invite", "已复制协作者邀请码，发给队友即可加入"))
-                        }, [
+                  createElementVNode("div", _hoisted_1$2, [
+                    activeStage.value === "strategy" && pendingInspect.value ? (openBlock(), createElementBlock(Fragment, { key: 0 }, [
+                      createElementVNode("div", _hoisted_2$2, [
+                        createElementVNode("span", _hoisted_3$2, [
                           createElementVNode("span", {
-                            class: "cs-btn-icon",
-                            innerHTML: unref(withSize)(copiedKey.value === "created-share-invite" ? unref(icons).check : unref(icons).copy, 14)
-                          }, null, 8, _hoisted_10$1),
-                          createElementVNode("span", null, toDisplayString(copiedKey.value === "created-share-invite" ? "已复制到剪贴板" : "复制邀请码"), 1)
-                        ]),
-                        _cache[38] || (_cache[38] = createElementVNode("p", { class: "cs-tip-text" }, " 发给协作者，对方粘贴后输入自己的昵称即可作为独立成员加入。 ", -1))
-                      ]),
-                      createElementVNode("details", _hoisted_11$1, [
-                        createElementVNode("summary", _hoisted_12$1, [
-                          createElementVNode("span", _hoisted_13$1, [
-                            createElementVNode("span", {
-                              class: "cs-inline-icon",
-                              innerHTML: unref(withSize)(unref(icons).key, 13)
-                            }, null, 8, _hoisted_14),
-                            _cache[39] || (_cache[39] = createElementVNode("span", null, "房主设备备份码（仅限本人换电脑用）", -1))
-                          ]),
-                          createElementVNode("span", _hoisted_15, [
-                            _cache[40] || (_cache[40] = createElementVNode("span", { class: "cs-pill cs-pill-amber" }, "私密", -1)),
-                            createElementVNode("span", {
-                              class: "cs-details-chevron",
-                              innerHTML: unref(withSize)(unref(icons).chevronDown, 13)
-                            }, null, 8, _hoisted_16)
-                          ])
-                        ]),
-                        createElementVNode("div", _hoisted_17, [
-                          createElementVNode("div", _hoisted_18, [
-                            createElementVNode("span", {
-                              class: "cs-inline-icon",
-                              innerHTML: unref(withSize)(unref(icons).alertCircle, 14)
-                            }, null, 8, _hoisted_19),
-                            _cache[41] || (_cache[41] = createElementVNode("span", null, [
-                              createTextVNode("含房主完整权限，"),
-                              createElementVNode("strong", null, "请勿发给他人"),
-                              createTextVNode("；仅用于在你的另一台电脑上同步登录。")
-                            ], -1))
-                          ]),
-                          createElementVNode("div", _hoisted_20, toDisplayString(createdRoom.value.ownerCode), 1),
-                          createElementVNode("button", {
-                            type: "button",
-                            class: "booth-btn booth-btn-sm booth-btn-secondary cs-full-btn",
-                            onClick: _cache[1] || (_cache[1] = ($event) => copyText(createdRoom.value.ownerCode, "created-owner-code", "已复制房主设备码（仅限本人换电脑使用，请勿发给他人）"))
-                          }, [
-                            createElementVNode("span", {
-                              class: "cs-btn-icon",
-                              innerHTML: unref(withSize)(copiedKey.value === "created-owner-code" ? unref(icons).check : unref(icons).copy, 13)
-                            }, null, 8, _hoisted_21),
-                            createElementVNode("span", null, toDisplayString(copiedKey.value === "created-owner-code" ? "已复制设备码" : "复制设备码"), 1)
-                          ])
+                            class: "cs-dot",
+                            style: normalizeStyle({ backgroundColor: pendingInspect.value.summary.me.color })
+                          }, null, 4),
+                          createElementVNode("span", null, " 将以「" + toDisplayString(formatActor(pendingInspect.value.summary.me.name, pendingInspect.value.summary.me.ipMasked)) + "」身份连接 ", 1)
                         ])
                       ]),
-                      createElementVNode("div", _hoisted_22, [
-                        createElementVNode("button", {
-                          type: "button",
-                          class: "booth-btn booth-btn-md booth-btn-primary cs-flex-1",
-                          onClick: _cache[2] || (_cache[2] = ($event) => finishCreateOnboarding("status"))
-                        }, _cache[42] || (_cache[42] = [
-                          createElementVNode("span", null, "进入同步面板", -1)
-                        ])),
-                        createElementVNode("button", {
-                          type: "button",
-                          class: "booth-btn booth-btn-md booth-btn-secondary cs-flex-1",
-                          onClick: _cache[3] || (_cache[3] = ($event) => finishCreateOnboarding("members"))
-                        }, [
-                          createElementVNode("span", {
-                            class: "cs-btn-icon",
-                            innerHTML: unref(withSize)(unref(icons).users, 14)
-                          }, null, 8, _hoisted_23),
-                          _cache[43] || (_cache[43] = createElementVNode("span", null, "管理成员", -1))
-                        ])
-                      ])
-                    ], 64)) : activeStage.value === "strategy" && pendingStageB.value && stageBLocalStats.value && stageBRemoteStats.value ? (openBlock(), createElementBlock(Fragment, { key: 1 }, [
-                      createElementVNode("div", _hoisted_24, [
-                        pendingStageB.value.mode === "invite" ? (openBlock(), createElementBlock(Fragment, { key: 0 }, [
-                          _cache[44] || (_cache[44] = createTextVNode(" 准备加入房间 ", -1)),
-                          createElementVNode("strong", null, toDisplayString(pendingStageB.value.preview.room.roomName), 1),
-                          createElementVNode("span", _hoisted_25, [
-                            createElementVNode("span", {
-                              class: "cs-inline-icon",
-                              innerHTML: unref(withSize)(unref(icons).users, 11)
-                            }, null, 8, _hoisted_26),
-                            createTextVNode(" 将以新协作者「" + toDisplayString(pendingStageB.value.params.memberName) + "」身份加入 ", 1)
-                          ])
-                        ], 64)) : (openBlock(), createElementBlock(Fragment, { key: 1 }, [
-                          _cache[45] || (_cache[45] = createTextVNode(" 已识别房间 ", -1)),
-                          createElementVNode("strong", null, toDisplayString(pendingStageB.value.inspect.summary.room.roomName), 1),
-                          createElementVNode("span", _hoisted_27, [
-                            createElementVNode("span", {
-                              class: "cs-dot",
-                              style: normalizeStyle({ backgroundColor: pendingStageB.value.inspect.summary.me.color })
-                            }, null, 4),
-                            createTextVNode(" " + toDisplayString(pendingStageB.value.inspect.summary.me.name) + " （" + toDisplayString(pendingStageB.value.inspect.summary.me.role === "owner" ? "房主" : "协作者") + "） ", 1)
-                          ])
-                        ], 64))
-                      ]),
-                      createElementVNode("div", _hoisted_28, [
-                        createElementVNode("div", _hoisted_29, [
-                          _cache[49] || (_cache[49] = createElementVNode("div", { class: "cs-compare-title" }, "本机数据", -1)),
-                          stageBLocalStats.value.hasData ? (openBlock(), createElementBlock(Fragment, { key: 0 }, [
-                            createElementVNode("div", _hoisted_30, [
-                              _cache[46] || (_cache[46] = createElementVNode("span", null, "标签预设", -1)),
-                              createElementVNode("strong", null, toDisplayString(stageBLocalStats.value.tagPresetCount), 1)
+                      createElementVNode("div", _hoisted_4$2, [
+                        createElementVNode("div", _hoisted_5$2, [
+                          _cache[18] || (_cache[18] = createElementVNode("div", { class: "cs-compare-title" }, "本机数据", -1)),
+                          pendingInspect.value.localStats.hasData ? (openBlock(), createElementBlock(Fragment, { key: 0 }, [
+                            createElementVNode("div", _hoisted_6$2, [
+                              _cache[14] || (_cache[14] = createElementVNode("span", null, "标签预设", -1)),
+                              createElementVNode("strong", null, toDisplayString(pendingInspect.value.localStats.tagPresetCount), 1)
                             ]),
-                            createElementVNode("div", _hoisted_31, [
-                              _cache[47] || (_cache[47] = createElementVNode("span", null, "商品模型", -1)),
-                              createElementVNode("strong", null, toDisplayString(stageBLocalStats.value.itemCount), 1)
+                            createElementVNode("div", _hoisted_7$1, [
+                              _cache[15] || (_cache[15] = createElementVNode("span", null, "商品模型", -1)),
+                              createElementVNode("strong", null, toDisplayString(pendingInspect.value.localStats.itemCount), 1)
                             ]),
-                            createElementVNode("div", _hoisted_32, [
-                              _cache[48] || (_cache[48] = createElementVNode("span", null, "商品配置", -1)),
-                              createElementVNode("strong", null, toDisplayString(stageBLocalStats.value.itemConfigCount), 1)
+                            createElementVNode("div", _hoisted_8$1, [
+                              _cache[16] || (_cache[16] = createElementVNode("span", null, "全局模板", -1)),
+                              createElementVNode("strong", null, toDisplayString(pendingInspect.value.localStats.templateCount), 1)
+                            ]),
+                            createElementVNode("div", _hoisted_9$1, [
+                              _cache[17] || (_cache[17] = createElementVNode("span", null, "商品配置", -1)),
+                              createElementVNode("strong", null, toDisplayString(pendingInspect.value.localStats.itemConfigCount), 1)
                             ])
-                          ], 64)) : (openBlock(), createElementBlock("div", _hoisted_33, "本机暂无数据"))
+                          ], 64)) : (openBlock(), createElementBlock("div", _hoisted_10$1, "本机暂无数据"))
                         ]),
-                        createElementVNode("div", _hoisted_34, [
-                          _cache[56] || (_cache[56] = createElementVNode("div", { class: "cs-compare-title" }, "云端房间", -1)),
-                          stageBRemoteStats.value.totalRecords > 0 ? (openBlock(), createElementBlock(Fragment, { key: 0 }, [
-                            createElementVNode("div", _hoisted_35, [
-                              _cache[50] || (_cache[50] = createElementVNode("span", null, "共享数据", -1)),
-                              createElementVNode("strong", null, toDisplayString(remoteSharedLabels.value.length ? remoteSharedLabels.value.join(" · ") : "暂无"), 1)
+                        createElementVNode("div", _hoisted_11$1, [
+                          _cache[24] || (_cache[24] = createElementVNode("div", { class: "cs-compare-title" }, "云端空间", -1)),
+                          pendingInspect.value.remoteStats.totalRecords > 0 ? (openBlock(), createElementBlock(Fragment, { key: 0 }, [
+                            createElementVNode("div", _hoisted_12$1, [
+                              _cache[19] || (_cache[19] = createElementVNode("span", null, "标签预设库", -1)),
+                              createElementVNode("strong", null, toDisplayString(pendingInspect.value.remoteStats.hasTagTree ? "已有" : "空"), 1)
                             ]),
-                            createElementVNode("div", _hoisted_36, [
-                              _cache[51] || (_cache[51] = createElementVNode("span", null, "商品配置", -1)),
-                              createElementVNode("strong", null, toDisplayString(stageBRemoteStats.value.itemConfigCount) + " 个", 1)
+                            createElementVNode("div", _hoisted_13$1, [
+                              _cache[20] || (_cache[20] = createElementVNode("span", null, "商品模型库", -1)),
+                              createElementVNode("strong", null, toDisplayString(pendingInspect.value.remoteStats.hasItemTree ? "已有" : "空"), 1)
                             ]),
-                            pendingStageB.value.mode === "invite" ? (openBlock(), createElementBlock("div", _hoisted_37, [
-                              _cache[52] || (_cache[52] = createElementVNode("span", null, "房间成员", -1)),
-                              createElementVNode("strong", null, toDisplayString(pendingStageB.value.preview.activeMemberCount) + " 人", 1)
-                            ])) : (openBlock(), createElementBlock("div", _hoisted_38, [
-                              _cache[53] || (_cache[53] = createElementVNode("span", null, "当前在线", -1)),
-                              createElementVNode("strong", null, toDisplayString(pendingStageB.value.inspect.summary.presence.length) + " 人", 1)
-                            ]))
-                          ], 64)) : (openBlock(), createElementBlock(Fragment, { key: 1 }, [
-                            _cache[55] || (_cache[55] = createElementVNode("div", { class: "cs-compare-empty" }, "云端房间为空", -1)),
-                            pendingStageB.value.mode === "invite" ? (openBlock(), createElementBlock("div", _hoisted_39, [
-                              _cache[54] || (_cache[54] = createElementVNode("span", null, "房间成员", -1)),
-                              createElementVNode("strong", null, toDisplayString(pendingStageB.value.preview.activeMemberCount) + " 人", 1)
-                            ])) : createCommentVNode("", true)
-                          ], 64))
+                            createElementVNode("div", _hoisted_14, [
+                              _cache[21] || (_cache[21] = createElementVNode("span", null, "全局模板", -1)),
+                              createElementVNode("strong", null, toDisplayString(pendingInspect.value.remoteStats.hasTemplates ? "已有" : "空"), 1)
+                            ]),
+                            createElementVNode("div", _hoisted_15, [
+                              _cache[22] || (_cache[22] = createElementVNode("span", null, "商品配置", -1)),
+                              createElementVNode("strong", null, toDisplayString(pendingInspect.value.remoteStats.itemConfigCount) + " 个", 1)
+                            ])
+                          ], 64)) : (openBlock(), createElementBlock("div", _hoisted_16, "云端空间为空")),
+                          pendingInspect.value.summary.presence.length > 0 ? (openBlock(), createElementBlock("div", _hoisted_17, [
+                            _cache[23] || (_cache[23] = createElementVNode("span", null, "当前在线", -1)),
+                            createElementVNode("strong", null, toDisplayString(pendingInspect.value.summary.presence.length) + " 台设备", 1)
+                          ])) : createCommentVNode("", true)
                         ])
                       ]),
-                      createElementVNode("div", _hoisted_40, [
-                        (openBlock(true), createElementBlock(Fragment, null, renderList(strategyOptions.value, (opt) => {
-                          return openBlock(), createElementBlock("button", {
+                      createElementVNode("div", _hoisted_18, [
+                        (openBlock(), createElementBlock(Fragment, null, renderList(strategyOptions, (opt) => {
+                          return createElementVNode("button", {
                             key: opt.id,
                             type: "button",
                             class: normalizeClass(["cs-strategy-card", { selected: selectedStrategy.value === opt.id }]),
@@ -6725,445 +6154,183 @@ System.register("./__monkey.entry-Dv-ECtls.js", ['vue'], (function (exports, mod
                               selectedStrategy.value === opt.id ? (openBlock(), createElementBlock("span", {
                                 key: 0,
                                 innerHTML: unref(withSize)(unref(icons).check, 11, 2.8)
-                              }, null, 8, _hoisted_42)) : createCommentVNode("", true)
+                              }, null, 8, _hoisted_20)) : createCommentVNode("", true)
                             ], 2),
-                            createElementVNode("span", _hoisted_43, [
-                              createElementVNode("span", _hoisted_44, [
-                                createElementVNode("span", _hoisted_45, toDisplayString(opt.title), 1),
-                                recommendedStrategy.value === opt.id ? (openBlock(), createElementBlock("span", _hoisted_46, "推荐")) : createCommentVNode("", true),
-                                opt.caution ? (openBlock(), createElementBlock("span", _hoisted_47, toDisplayString(opt.caution), 1)) : createCommentVNode("", true)
+                            createElementVNode("span", _hoisted_21, [
+                              createElementVNode("span", _hoisted_22, [
+                                createElementVNode("span", _hoisted_23, toDisplayString(opt.title), 1),
+                                recommendedStrategy.value === opt.id ? (openBlock(), createElementBlock("span", _hoisted_24, "推荐")) : createCommentVNode("", true)
                               ]),
-                              createElementVNode("span", _hoisted_48, toDisplayString(opt.desc), 1)
+                              createElementVNode("span", _hoisted_25, toDisplayString(opt.desc), 1)
                             ])
-                          ], 10, _hoisted_41);
-                        }), 128))
+                          ], 10, _hoisted_19);
+                        }), 64))
                       ]),
-                      strategyError.value ? (openBlock(), createElementBlock("div", _hoisted_49, [
+                      strategyError.value ? (openBlock(), createElementBlock("div", _hoisted_26, [
                         createElementVNode("span", {
                           class: "cs-alert-icon",
                           innerHTML: unref(withSize)(unref(icons).alertCircle, 15)
-                        }, null, 8, _hoisted_50),
+                        }, null, 8, _hoisted_27),
                         createElementVNode("span", null, toDisplayString(strategyError.value), 1)
                       ])) : createCommentVNode("", true)
-                    ], 64)) : activeStage.value === "onboarding" ? (openBlock(), createElementBlock(Fragment, { key: 2 }, [
-                      createElementVNode("div", _hoisted_51, [
-                        createElementVNode("button", {
-                          type: "button",
-                          role: "tab",
-                          class: normalizeClass(["cs-seg-btn", { active: onboardingMode.value === "join" }]),
-                          "aria-selected": onboardingMode.value === "join",
-                          onClick: _cache[4] || (_cache[4] = ($event) => {
-                            onboardingMode.value = "join";
-                            joinError.value = null;
-                          })
-                        }, " 加入协作房间 ", 10, _hoisted_52),
-                        createElementVNode("button", {
-                          type: "button",
-                          role: "tab",
-                          class: normalizeClass(["cs-seg-btn", { active: onboardingMode.value === "create" }]),
-                          "aria-selected": onboardingMode.value === "create",
-                          onClick: _cache[5] || (_cache[5] = ($event) => {
-                            onboardingMode.value = "create";
-                            createError.value = null;
-                          })
-                        }, " 创建新房间 ", 10, _hoisted_53)
+                    ], 64)) : activeStage.value === "onboarding" ? (openBlock(), createElementBlock(Fragment, { key: 1 }, [
+                      createElementVNode("div", _hoisted_28, [
+                        createElementVNode("span", {
+                          class: "cs-hero-icon",
+                          innerHTML: unref(withSize)(unref(icons).cloud, 16)
+                        }, null, 8, _hoisted_29),
+                        _cache[25] || (_cache[25] = createElementVNode("span", null, "输入自部署的 Cloudflare Worker 地址与访问密码，即可与队友实时同步商品配置与在线状态。", -1))
                       ]),
-                      onboardingMode.value === "join" ? (openBlock(), createElementBlock("div", _hoisted_54, [
-                        createElementVNode("div", _hoisted_55, [
-                          createElementVNode("div", _hoisted_56, [
-                            _cache[57] || (_cache[57] = createElementVNode("label", { for: "cs-invite-code" }, "协作邀请码", -1)),
-                            inviteCodeInput.value.trim() ? (openBlock(), createElementBlock("button", {
-                              key: 0,
-                              type: "button",
-                              class: "cs-link-btn",
-                              onClick: _cache[6] || (_cache[6] = ($event) => {
-                                inviteCodeInput.value = "";
-                                joinError.value = null;
-                              })
-                            }, " 清空 ")) : createCommentVNode("", true)
-                          ]),
-                          withDirectives(createElementVNode("textarea", {
-                            id: "cs-invite-code",
-                            "onUpdate:modelValue": _cache[7] || (_cache[7] = ($event) => inviteCodeInput.value = $event),
-                            rows: "3",
-                            class: "cs-mono-input",
-                            placeholder: "粘贴房主发给你的 be-sync://v1/... 邀请码",
-                            spellcheck: "false"
-                          }, null, 512), [
-                            [vModelText, inviteCodeInput.value]
-                          ])
-                        ]),
-                        ((_a = parsedInvite.value) == null ? void 0 : _a.kind) === "invite" ? (openBlock(), createElementBlock(Fragment, { key: 0 }, [
-                          createElementVNode("div", _hoisted_57, [
-                            createElementVNode("div", _hoisted_58, [
-                              createElementVNode("span", _hoisted_59, [
-                                createElementVNode("span", {
-                                  class: "cs-parsed-icon",
-                                  innerHTML: unref(withSize)(unref(icons).shield, 14)
-                                }, null, 8, _hoisted_60),
-                                _cache[58] || (_cache[58] = createElementVNode("span", null, "已识别有效邀请码", -1))
-                              ]),
-                              _cache[59] || (_cache[59] = createElementVNode("span", { class: "cs-pill cs-pill-success" }, "协作者邀请码", -1))
-                            ]),
-                            createElementVNode("div", _hoisted_61, [
-                              createElementVNode("div", _hoisted_62, [
-                                _cache[60] || (_cache[60] = createElementVNode("span", { class: "cs-parsed-label" }, "房间名称", -1)),
-                                createElementVNode("strong", _hoisted_63, toDisplayString(parsedInvite.value.roomName), 1)
-                              ]),
-                              createElementVNode("div", _hoisted_64, [
-                                _cache[61] || (_cache[61] = createElementVNode("span", { class: "cs-parsed-label" }, "服务器", -1)),
-                                createElementVNode("span", _hoisted_65, toDisplayString(extractHost(parsedInvite.value.serverUrl)), 1)
-                              ])
-                            ])
-                          ]),
-                          createElementVNode("div", _hoisted_66, [
-                            createElementVNode("div", _hoisted_67, [
-                              _cache[62] || (_cache[62] = createElementVNode("label", { for: "cs-join-member-name" }, [
-                                createTextVNode(" 你的昵称 "),
-                                createElementVNode("span", { class: "required" }, "*")
-                              ], -1)),
-                              withDirectives(createElementVNode("input", {
-                                id: "cs-join-member-name",
-                                ref_key: "joinMemberNameInput",
-                                ref: joinMemberNameInput,
-                                "onUpdate:modelValue": _cache[8] || (_cache[8] = ($event) => joinMemberName.value = $event),
-                                type: "text",
-                                maxlength: "32",
-                                placeholder: "输入你的昵称（如：小明），用于区分协作者与防撞车提醒",
-                                onKeyup: withKeys(handleInspectRoom, ["enter"])
-                              }, null, 544), [
-                                [vModelText, joinMemberName.value]
-                              ])
-                            ])
-                          ])
-                        ], 64)) : parsedInvite.value ? (openBlock(), createElementBlock("div", _hoisted_68, [
-                          createElementVNode("div", _hoisted_69, [
-                            createElementVNode("span", _hoisted_70, [
-                              createElementVNode("span", {
-                                class: "cs-parsed-icon",
-                                innerHTML: unref(withSize)(unref(icons).key, 14)
-                              }, null, 8, _hoisted_71),
-                              _cache[63] || (_cache[63] = createElementVNode("span", null, "已识别个人设备迁移码", -1))
-                            ]),
-                            _cache[64] || (_cache[64] = createElementVNode("span", { class: "cs-pill cs-pill-amber" }, "个人设备码", -1))
-                          ]),
-                          createElementVNode("div", _hoisted_72, [
-                            createElementVNode("div", _hoisted_73, [
-                              _cache[65] || (_cache[65] = createElementVNode("span", { class: "cs-parsed-label" }, "房间名称", -1)),
-                              createElementVNode("strong", _hoisted_74, toDisplayString(parsedInvite.value.roomName), 1)
-                            ]),
-                            createElementVNode("div", _hoisted_75, [
-                              _cache[66] || (_cache[66] = createElementVNode("span", { class: "cs-parsed-label" }, "将登录身份", -1)),
-                              createElementVNode("strong", _hoisted_76, toDisplayString(parsedInvite.value.memberName), 1)
-                            ]),
-                            createElementVNode("div", _hoisted_77, [
-                              _cache[67] || (_cache[67] = createElementVNode("span", { class: "cs-parsed-label" }, "服务器", -1)),
-                              createElementVNode("span", _hoisted_78, toDisplayString(extractHost(parsedInvite.value.serverUrl)), 1)
-                            ])
-                          ]),
-                          createElementVNode("div", _hoisted_79, [
-                            createElementVNode("span", {
-                              class: "cs-inline-icon",
-                              innerHTML: unref(withSize)(unref(icons).alertCircle, 14)
-                            }, null, 8, _hoisted_80),
-                            createElementVNode("span", null, " 这是「" + toDisplayString(parsedInvite.value.memberName) + "」的个人设备凭证（仅用于本人在其他电脑同步）。如果你是新协作者，请让房主发送「协作者邀请码」。 ", 1)
-                          ])
-                        ])) : hasInvalidInviteInput.value ? (openBlock(), createElementBlock("div", _hoisted_81, [
-                          createElementVNode("span", {
-                            class: "cs-inline-icon",
-                            innerHTML: unref(withSize)(unref(icons).alertCircle, 14)
-                          }, null, 8, _hoisted_82),
-                          _cache[68] || (_cache[68] = createElementVNode("span", null, [
-                            createTextVNode("未能识别该邀请码，请确认完整粘贴了 "),
-                            createElementVNode("code", null, "be-sync://v1/..."),
-                            createTextVNode(" 开头的内容。")
-                          ], -1))
-                        ])) : createCommentVNode("", true),
-                        createElementVNode("div", _hoisted_83, [
-                          createElementVNode("button", {
-                            type: "button",
-                            class: "cs-collapse-trigger",
-                            onClick: _cache[9] || (_cache[9] = ($event) => showManualEntry.value = !showManualEntry.value)
-                          }, [
-                            _cache[69] || (_cache[69] = createElementVNode("span", null, "或手动输入服务器 / 房间 ID / 令牌", -1)),
-                            createElementVNode("span", {
-                              class: normalizeClass(["cs-chevron", { open: showManualEntry.value }]),
-                              innerHTML: unref(withSize)(unref(icons).chevronDown, 14)
-                            }, null, 10, _hoisted_84)
-                          ]),
-                          showManualEntry.value ? (openBlock(), createElementBlock("div", _hoisted_85, [
-                            createElementVNode("div", _hoisted_86, [
-                              _cache[70] || (_cache[70] = createElementVNode("label", { for: "cs-manual-url" }, "服务器地址", -1)),
-                              withDirectives(createElementVNode("input", {
-                                id: "cs-manual-url",
-                                "onUpdate:modelValue": _cache[10] || (_cache[10] = ($event) => manualForm.serverUrl = $event),
-                                type: "url",
-                                placeholder: "https://booth-sync.你的域名.com"
-                              }, null, 512), [
-                                [vModelText, manualForm.serverUrl]
-                              ])
-                            ]),
-                            createElementVNode("div", _hoisted_87, [
-                              _cache[71] || (_cache[71] = createElementVNode("label", { for: "cs-manual-room" }, "房间 ID", -1)),
-                              withDirectives(createElementVNode("input", {
-                                id: "cs-manual-room",
-                                "onUpdate:modelValue": _cache[11] || (_cache[11] = ($event) => manualForm.roomId = $event),
-                                type: "text",
-                                placeholder: "输入房间 ID",
-                                spellcheck: "false"
-                              }, null, 512), [
-                                [vModelText, manualForm.roomId]
-                              ])
-                            ]),
-                            createElementVNode("div", _hoisted_88, [
-                              _cache[72] || (_cache[72] = createElementVNode("label", { for: "cs-manual-token" }, "成员令牌", -1)),
-                              withDirectives(createElementVNode("input", {
-                                id: "cs-manual-token",
-                                "onUpdate:modelValue": _cache[12] || (_cache[12] = ($event) => manualForm.token = $event),
-                                type: "password",
-                                placeholder: "输入成员访问令牌",
-                                autocomplete: "off"
-                              }, null, 512), [
-                                [vModelText, manualForm.token]
-                              ])
-                            ])
-                          ])) : createCommentVNode("", true)
-                        ]),
-                        joinError.value ? (openBlock(), createElementBlock("div", _hoisted_89, [
-                          createElementVNode("span", {
-                            class: "cs-alert-icon",
-                            innerHTML: unref(withSize)(unref(icons).alertCircle, 15)
-                          }, null, 8, _hoisted_90),
-                          createElementVNode("span", null, toDisplayString(joinError.value), 1)
-                        ])) : createCommentVNode("", true),
-                        createElementVNode("button", {
-                          type: "button",
-                          class: "booth-btn booth-btn-md booth-btn-primary cs-full-btn",
-                          disabled: !canInspect.value,
-                          onClick: handleInspectRoom
-                        }, [
-                          inspecting.value ? (openBlock(), createElementBlock("span", _hoisted_92)) : createCommentVNode("", true),
-                          ((_b = parsedInvite.value) == null ? void 0 : _b.kind) === "invite" ? (openBlock(), createElementBlock("span", _hoisted_93, toDisplayString(inspecting.value ? "正在检查云端房间..." : "加入并检查数据"), 1)) : (openBlock(), createElementBlock("span", _hoisted_94, toDisplayString(inspecting.value ? "正在连接并检查房间..." : "连接并检查数据"), 1))
-                        ], 8, _hoisted_91)
-                      ])) : (openBlock(), createElementBlock("div", _hoisted_95, [
-                        createElementVNode("div", _hoisted_96, [
-                          _cache[73] || (_cache[73] = createElementVNode("label", { for: "cs-create-url" }, [
+                      createElementVNode("div", _hoisted_30, [
+                        createElementVNode("div", _hoisted_31, [
+                          _cache[26] || (_cache[26] = createElementVNode("label", { for: "cs-server-url" }, [
                             createTextVNode("Worker 服务器地址 "),
                             createElementVNode("span", { class: "required" }, "*")
                           ], -1)),
-                          createElementVNode("div", _hoisted_97, [
-                            createElementVNode("div", _hoisted_98, [
+                          createElementVNode("div", _hoisted_32, [
+                            createElementVNode("div", _hoisted_33, [
                               withDirectives(createElementVNode("input", {
-                                id: "cs-create-url",
-                                "onUpdate:modelValue": _cache[13] || (_cache[13] = ($event) => createForm.serverUrl = $event),
+                                id: "cs-server-url",
+                                "onUpdate:modelValue": _cache[0] || (_cache[0] = ($event) => connectForm.serverUrl = $event),
                                 type: "url",
-                                placeholder: "https://booth-sync.你的域名.com"
-                              }, null, 512), [
-                                [vModelText, createForm.serverUrl]
+                                placeholder: "https://booth-enhancer-sync.xxx.workers.dev",
+                                spellcheck: "false",
+                                onKeyup: withKeys(handleInspectSpace, ["enter"])
+                              }, null, 544), [
+                                [vModelText, connectForm.serverUrl]
                               ])
                             ]),
                             createElementVNode("button", {
                               type: "button",
                               class: "booth-btn booth-btn-md booth-btn-secondary cs-shrink-0",
-                              disabled: healthChecking.value || !createForm.serverUrl.trim(),
+                              disabled: healthChecking.value || !connectForm.serverUrl.trim(),
                               onClick: handleCheckHealth
                             }, [
-                              healthChecking.value ? (openBlock(), createElementBlock("span", _hoisted_100)) : createCommentVNode("", true),
+                              healthChecking.value ? (openBlock(), createElementBlock("span", _hoisted_35)) : createCommentVNode("", true),
                               createElementVNode("span", null, toDisplayString(healthChecking.value ? "测试中" : "测试连接"), 1)
-                            ], 8, _hoisted_99)
+                            ], 8, _hoisted_34)
                           ]),
-                          healthInfo.value ? (openBlock(), createElementBlock("div", _hoisted_101, [
-                            createElementVNode("span", _hoisted_102, [
+                          healthInfo.value ? (openBlock(), createElementBlock("div", _hoisted_36, [
+                            createElementVNode("span", _hoisted_37, [
                               createElementVNode("span", {
                                 class: "cs-inline-icon",
                                 innerHTML: unref(withSize)(unref(icons).check, 11, 2.6)
-                              }, null, 8, _hoisted_103),
+                              }, null, 8, _hoisted_38),
                               createTextVNode(" 服务正常 v" + toDisplayString(healthInfo.value.version), 1)
                             ]),
                             createElementVNode("span", {
-                              class: normalizeClass(["cs-pill", healthInfo.value.adminSecretRequired ? "cs-pill-amber" : "cs-pill-muted"])
-                            }, toDisplayString(healthInfo.value.adminSecretRequired ? "需要管理员密钥" : "未设管理员密钥"), 3)
-                          ])) : healthError.value ? (openBlock(), createElementBlock("div", _hoisted_104, toDisplayString(healthError.value), 1)) : createCommentVNode("", true)
+                              class: normalizeClass(["cs-pill", healthInfo.value.passwordConfigured ? "cs-pill-success" : "cs-pill-amber"])
+                            }, toDisplayString(healthInfo.value.passwordConfigured ? "已启用密码保护" : "服务端尚未设置访问密码"), 3)
+                          ])) : healthError.value ? (openBlock(), createElementBlock("div", _hoisted_39, toDisplayString(healthError.value), 1)) : createCommentVNode("", true)
                         ]),
-                        createElementVNode("div", _hoisted_105, [
-                          createElementVNode("div", _hoisted_106, [
-                            _cache[74] || (_cache[74] = createElementVNode("label", { for: "cs-create-room-name" }, [
-                              createTextVNode("房间名称 "),
-                              createElementVNode("span", { class: "required" }, "*")
-                            ], -1)),
+                        createElementVNode("div", _hoisted_40, [
+                          _cache[27] || (_cache[27] = createElementVNode("label", { for: "cs-password" }, [
+                            createTextVNode("访问密码 "),
+                            createElementVNode("span", { class: "required" }, "*")
+                          ], -1)),
+                          createElementVNode("div", _hoisted_41, [
                             withDirectives(createElementVNode("input", {
-                              id: "cs-create-room-name",
-                              "onUpdate:modelValue": _cache[14] || (_cache[14] = ($event) => createForm.roomName = $event),
-                              type: "text",
-                              placeholder: "例如：我的 BOOTH 店铺"
-                            }, null, 512), [
-                              [vModelText, createForm.roomName]
-                            ])
-                          ]),
-                          createElementVNode("div", _hoisted_107, [
-                            _cache[75] || (_cache[75] = createElementVNode("label", { for: "cs-create-owner-name" }, [
-                              createTextVNode("我的昵称 "),
-                              createElementVNode("span", { class: "required" }, "*")
-                            ], -1)),
-                            withDirectives(createElementVNode("input", {
-                              id: "cs-create-owner-name",
-                              "onUpdate:modelValue": _cache[15] || (_cache[15] = ($event) => createForm.ownerName = $event),
-                              type: "text",
-                              placeholder: "例如：Yueby"
-                            }, null, 512), [
-                              [vModelText, createForm.ownerName]
-                            ])
+                              id: "cs-password",
+                              "onUpdate:modelValue": _cache[1] || (_cache[1] = ($event) => connectForm.password = $event),
+                              type: showPassword.value ? "text" : "password",
+                              class: "cs-password-input",
+                              placeholder: "输入 Cloudflare Worker 访问密码",
+                              autocomplete: "off",
+                              onKeyup: withKeys(handleInspectSpace, ["enter"])
+                            }, null, 40, _hoisted_42), [
+                              [vModelDynamic, connectForm.password]
+                            ]),
+                            createElementVNode("button", {
+                              type: "button",
+                              class: "cs-eye-btn",
+                              title: showPassword.value ? "隐藏密码" : "显示密码",
+                              "aria-label": showPassword.value ? "隐藏密码" : "显示密码",
+                              onClick: _cache[2] || (_cache[2] = ($event) => showPassword.value = !showPassword.value)
+                            }, [
+                              createElementVNode("span", {
+                                innerHTML: unref(withSize)(showPassword.value ? eyeOffIcon : unref(icons).eye, 15)
+                              }, null, 8, _hoisted_44)
+                            ], 8, _hoisted_43)
                           ])
                         ]),
-                        createElementVNode("div", {
-                          class: normalizeClass(["form-group", { "cs-secret-highlight": (_c = healthInfo.value) == null ? void 0 : _c.adminSecretRequired }])
-                        }, [
-                          createElementVNode("label", _hoisted_108, [
-                            _cache[76] || (_cache[76] = createTextVNode(" 管理员密钥 ", -1)),
-                            ((_d = healthInfo.value) == null ? void 0 : _d.adminSecretRequired) ? (openBlock(), createElementBlock("span", _hoisted_109, "*")) : (openBlock(), createElementBlock("span", _hoisted_110, "（服务端设置 ADMIN_SECRET 时填写）"))
-                          ]),
+                        createElementVNode("div", _hoisted_45, [
+                          _cache[28] || (_cache[28] = createElementVNode("label", { for: "cs-nickname" }, [
+                            createTextVNode(" 我的昵称 "),
+                            createElementVNode("span", { class: "label-hint" }, "（选填）")
+                          ], -1)),
                           withDirectives(createElementVNode("input", {
-                            id: "cs-create-secret",
-                            "onUpdate:modelValue": _cache[16] || (_cache[16] = ($event) => createForm.adminSecret = $event),
-                            type: "password",
-                            placeholder: ((_e = healthInfo.value) == null ? void 0 : _e.adminSecretRequired) ? "请输入服务端配置的 ADMIN_SECRET" : "未设置可留空",
-                            autocomplete: "off"
-                          }, null, 8, _hoisted_111), [
-                            [vModelText, createForm.adminSecret]
+                            id: "cs-nickname",
+                            "onUpdate:modelValue": _cache[3] || (_cache[3] = ($event) => connectForm.nickname = $event),
+                            type: "text",
+                            maxlength: "40",
+                            placeholder: "选填（如：Yueby），不填默认显示脱敏 IP",
+                            onKeyup: withKeys(handleInspectSpace, ["enter"])
+                          }, null, 544), [
+                            [vModelText, connectForm.nickname]
                           ])
-                        ], 2),
-                        createElementVNode("label", {
-                          class: normalizeClass(["cs-checkbox-card", { checked: createForm.pushLocal }])
-                        }, [
-                          withDirectives(createElementVNode("input", {
-                            "onUpdate:modelValue": _cache[17] || (_cache[17] = ($event) => createForm.pushLocal = $event),
-                            type: "checkbox"
-                          }, null, 512), [
-                            [vModelCheckbox, createForm.pushLocal]
-                          ]),
-                          createElementVNode("div", _hoisted_112, [
-                            _cache[77] || (_cache[77] = createElementVNode("div", { class: "cs-checkbox-title" }, "创建后立即将本地数据上传到云端", -1)),
-                            createElementVNode("div", _hoisted_113, [
-                              localStats.value.hasData ? (openBlock(), createElementBlock(Fragment, { key: 0 }, [
-                                createTextVNode(" 本机现有：标签预设 " + toDisplayString(localStats.value.tagPresetCount) + " · 模型 " + toDisplayString(localStats.value.itemCount) + " · 商品配置 " + toDisplayString(localStats.value.itemConfigCount), 1)
-                              ], 64)) : (openBlock(), createElementBlock(Fragment, { key: 1 }, [
-                                createTextVNode(" 本机暂无自定义数据，将创建空白云端房间 ")
-                              ], 64))
-                            ])
-                          ])
-                        ], 2),
-                        createError.value ? (openBlock(), createElementBlock("div", _hoisted_114, [
+                        ]),
+                        inspectError.value ? (openBlock(), createElementBlock("div", _hoisted_46, [
                           createElementVNode("span", {
                             class: "cs-alert-icon",
                             innerHTML: unref(withSize)(unref(icons).alertCircle, 15)
-                          }, null, 8, _hoisted_115),
-                          createElementVNode("span", null, toDisplayString(createError.value), 1)
+                          }, null, 8, _hoisted_47),
+                          createElementVNode("span", null, toDisplayString(inspectError.value), 1)
                         ])) : createCommentVNode("", true),
                         createElementVNode("button", {
                           type: "button",
                           class: "booth-btn booth-btn-md booth-btn-primary cs-full-btn",
-                          disabled: !canCreateRoom.value,
-                          onClick: handleCreateRoom
+                          disabled: !canInspect.value,
+                          onClick: handleInspectSpace
                         }, [
-                          creating.value ? (openBlock(), createElementBlock("span", _hoisted_117)) : createCommentVNode("", true),
-                          createElementVNode("span", null, toDisplayString(creating.value ? "正在创建并同步..." : "创建并开启同步"), 1)
-                        ], 8, _hoisted_116),
-                        createElementVNode("details", _hoisted_118, [
-                          createElementVNode("summary", _hoisted_119, [
+                          inspecting.value ? (openBlock(), createElementBlock("span", _hoisted_49)) : createCommentVNode("", true),
+                          createElementVNode("span", null, toDisplayString(inspecting.value ? "正在连接并检查数据..." : "连接并检查数据"), 1)
+                        ], 8, _hoisted_48),
+                        createElementVNode("details", _hoisted_50, [
+                          createElementVNode("summary", _hoisted_51, [
                             createElementVNode("span", {
                               class: "cs-inline-icon",
                               innerHTML: unref(withSize)(unref(icons).info, 14)
-                            }, null, 8, _hoisted_120),
-                            _cache[78] || (_cache[78] = createElementVNode("span", null, "如何免费自部署 Cloudflare 同步服务？", -1))
+                            }, null, 8, _hoisted_52),
+                            _cache[29] || (_cache[29] = createElementVNode("span", null, "如何 1 分钟免费自部署 Cloudflare 同步服务？", -1))
                           ]),
-                          _cache[79] || (_cache[79] = createElementVNode("ol", { class: "cs-deploy-steps" }, [
+                          _cache[30] || (_cache[30] = createElementVNode("ol", { class: "cs-deploy-steps" }, [
                             createElementVNode("li", null, [
-                              createElementVNode("strong", null, "零配置免费部署"),
-                              createTextVNode("：进入仓库 "),
-                              createElementVNode("code", null, "workers/cloud-sync"),
-                              createTextVNode(" 目录运行 "),
+                              createTextVNode(" 进入同步服务目录："),
+                              createElementVNode("code", null, "cd workers/booth-enhancer-sync")
+                            ]),
+                            createElementVNode("li", null, [
+                              createTextVNode(" 登录 Cloudflare 并设置访问密码："),
+                              createElementVNode("code", null, "npx wrangler login && npx wrangler secret put SYNC_PASSWORD")
+                            ]),
+                            createElementVNode("li", null, [
+                              createTextVNode(" 一键部署："),
                               createElementVNode("code", null, "npx wrangler deploy"),
-                              createTextVNode("，Cloudflare Workers 免费套餐自带 Durable Objects SQLite，无需额外数据库。 ")
-                            ]),
-                            createElementVNode("li", null, [
-                              createElementVNode("strong", null, "设置管理员密钥（推荐）"),
-                              createTextVNode("：运行 "),
-                              createElementVNode("code", null, "npx wrangler secret put ADMIN_SECRET"),
-                              createTextVNode("，避免服务被陌生人随意建房。 ")
-                            ]),
-                            createElementVNode("li", null, [
-                              createElementVNode("strong", null, "绑定自定义域名（推荐）"),
-                              createTextVNode("：在 Cloudflare 控制台为 Worker 绑定自定义域名，连接更稳且避免 "),
-                              createElementVNode("code", null, "workers.dev"),
-                              createTextVNode(" 网络受限。 ")
+                              createTextVNode("（免费套餐自带 Durable Objects SQLite，无需额外数据库） ")
                             ])
                           ], -1))
                         ])
-                      ]))
-                    ], 64)) : (openBlock(), createElementBlock(Fragment, { key: 3 }, [
-                      createElementVNode("div", _hoisted_121, [
-                        createElementVNode("div", _hoisted_122, [
-                          !editingRoomName.value ? (openBlock(), createElementBlock("div", _hoisted_123, [
+                      ])
+                    ], 64)) : (openBlock(), createElementBlock(Fragment, { key: 2 }, [
+                      createElementVNode("div", _hoisted_53, [
+                        createElementVNode("div", _hoisted_54, [
+                          createElementVNode("div", _hoisted_55, [
                             createElementVNode("span", {
-                              class: "cs-room-name",
-                              title: roomDisplayName.value
-                            }, toDisplayString(roomDisplayName.value), 9, _hoisted_124),
-                            isOwner.value ? (openBlock(), createElementBlock("button", {
-                              key: 0,
-                              type: "button",
-                              class: "cs-icon-mini",
-                              title: "重命名房间",
-                              onClick: startEditRoomName
-                            }, [
-                              createElementVNode("span", {
-                                innerHTML: unref(withSize)(unref(icons).edit, 13)
-                              }, null, 8, _hoisted_125)
-                            ])) : createCommentVNode("", true)
-                          ])) : (openBlock(), createElementBlock("div", _hoisted_126, [
-                            createElementVNode("div", _hoisted_127, [
-                              withDirectives(createElementVNode("input", {
-                                "onUpdate:modelValue": _cache[18] || (_cache[18] = ($event) => roomNameDraft.value = $event),
-                                type: "text",
-                                placeholder: "输入新的房间名称",
-                                onKeyup: [
-                                  withKeys(saveRoomName, ["enter"]),
-                                  withKeys(cancelEditRoomName, ["esc"])
-                                ]
-                              }, null, 544), [
-                                [vModelText, roomNameDraft.value]
-                              ])
-                            ]),
-                            createElementVNode("button", {
-                              type: "button",
-                              class: "booth-btn booth-btn-sm booth-btn-primary cs-shrink-0",
-                              disabled: renamingRoom.value,
-                              title: "保存",
-                              onClick: saveRoomName
-                            }, [
-                              createElementVNode("span", {
-                                innerHTML: unref(withSize)(unref(icons).check, 13)
-                              }, null, 8, _hoisted_129)
-                            ], 8, _hoisted_128),
-                            createElementVNode("button", {
-                              type: "button",
-                              class: "booth-btn booth-btn-sm booth-btn-secondary cs-shrink-0",
-                              disabled: renamingRoom.value,
-                              title: "取消",
-                              onClick: cancelEditRoomName
-                            }, [
-                              createElementVNode("span", {
-                                innerHTML: unref(withSize)(unref(icons).close, 13)
-                              }, null, 8, _hoisted_131)
-                            ], 8, _hoisted_130)
-                          ])),
-                          createElementVNode("div", _hoisted_132, [
+                              class: "cs-server-icon",
+                              innerHTML: unref(withSize)(unref(icons).cloud, 13)
+                            }, null, 8, _hoisted_56),
+                            createElementVNode("span", {
+                              class: "cs-server-host cs-mono-text",
+                              title: (_a = unref(state).config) == null ? void 0 : _a.serverUrl
+                            }, toDisplayString(serverHost.value), 9, _hoisted_57)
+                          ]),
+                          createElementVNode("div", _hoisted_58, [
                             createElementVNode("span", {
                               class: normalizeClass(["cs-status-pill", [`tone-${statusMeta.value.tone}`, { pulse: statusMeta.value.pulse }]])
                             }, [
-                              _cache[80] || (_cache[80] = createElementVNode("span", { class: "cs-status-dot" }, null, -1)),
+                              _cache[31] || (_cache[31] = createElementVNode("span", { class: "cs-status-dot" }, null, -1)),
                               createElementVNode("span", null, toDisplayString(statusMeta.value.label), 1)
                             ], 2),
-                            createElementVNode("span", _hoisted_133, toDisplayString(unref(state).status === "syncing" ? "正在同步数据..." : `上次同步：${formatRelativeTime(unref(state).lastSyncAt)}`), 1)
+                            createElementVNode("span", _hoisted_59, toDisplayString(unref(state).status === "syncing" ? "正在同步数据..." : `上次同步：${formatRelativeTime(unref(state).lastSyncAt)}`), 1)
                           ])
                         ]),
                         createElementVNode("button", {
@@ -7175,111 +6342,170 @@ System.register("./__monkey.entry-Dv-ECtls.js", ['vue'], (function (exports, mod
                           createElementVNode("span", {
                             class: normalizeClass(["cs-btn-icon", { spinning: manualSyncing.value || unref(state).status === "syncing" }]),
                             innerHTML: unref(withSize)(unref(icons).refresh, 13)
-                          }, null, 10, _hoisted_135),
-                          _cache[81] || (_cache[81] = createElementVNode("span", null, "立即同步", -1))
-                        ], 8, _hoisted_134)
+                          }, null, 10, _hoisted_61),
+                          _cache[32] || (_cache[32] = createElementVNode("span", null, "立即同步", -1))
+                        ], 8, _hoisted_60)
                       ]),
-                      unref(state).error ? (openBlock(), createElementBlock("div", _hoisted_136, [
-                        createElementVNode("div", _hoisted_137, [
+                      unref(state).error ? (openBlock(), createElementBlock("div", _hoisted_62, [
+                        createElementVNode("div", _hoisted_63, [
                           createElementVNode("span", {
                             class: "cs-alert-icon",
                             innerHTML: unref(withSize)(unref(icons).alertCircle, 15)
-                          }, null, 8, _hoisted_138),
+                          }, null, 8, _hoisted_64),
                           createElementVNode("span", null, toDisplayString(unref(state).error), 1)
                         ]),
-                        isTokenRevokedError.value ? (openBlock(), createElementBlock("button", {
+                        isPasswordError.value ? (openBlock(), createElementBlock("button", {
                           key: 0,
                           type: "button",
                           class: "booth-btn booth-btn-sm booth-btn-danger cs-shrink-0",
-                          onClick: handleReconnectWithNewInvite
-                        }, " 更换邀请码 ")) : (openBlock(), createElementBlock("button", {
+                          onClick: handleEditConnection
+                        }, " 修改连接 ")) : (openBlock(), createElementBlock("button", {
                           key: 1,
                           type: "button",
                           class: "booth-btn booth-btn-sm booth-btn-secondary cs-shrink-0",
                           disabled: manualSyncing.value,
                           onClick: handleSyncNow
-                        }, " 重试连接 ", 8, _hoisted_139))
+                        }, " 重试 ", 8, _hoisted_65))
                       ])) : createCommentVNode("", true),
-                      createElementVNode("div", _hoisted_140, [
+                      createElementVNode("div", _hoisted_66, [
                         createElementVNode("button", {
                           type: "button",
                           role: "tab",
                           class: normalizeClass(["cs-dash-tab", { active: dashboardTab.value === "status" }]),
-                          onClick: _cache[19] || (_cache[19] = ($event) => dashboardTab.value = "status")
+                          "aria-selected": dashboardTab.value === "status",
+                          onClick: _cache[4] || (_cache[4] = ($event) => dashboardTab.value = "status")
                         }, [
                           createElementVNode("span", {
                             class: "cs-tab-svg",
                             innerHTML: unref(withSize)(unref(icons).cloud, 14)
-                          }, null, 8, _hoisted_141),
-                          _cache[82] || (_cache[82] = createElementVNode("span", null, "状态", -1))
-                        ], 2),
-                        createElementVNode("button", {
-                          type: "button",
-                          role: "tab",
-                          class: normalizeClass(["cs-dash-tab", { active: dashboardTab.value === "members" }]),
-                          onClick: _cache[20] || (_cache[20] = ($event) => dashboardTab.value = "members")
-                        }, [
-                          createElementVNode("span", {
-                            class: "cs-tab-svg",
-                            innerHTML: unref(withSize)(unref(icons).users, 14)
-                          }, null, 8, _hoisted_142),
-                          _cache[83] || (_cache[83] = createElementVNode("span", null, "成员", -1)),
-                          activeMemberCount.value > 0 ? (openBlock(), createElementBlock("span", _hoisted_143, toDisplayString(activeMemberCount.value), 1)) : createCommentVNode("", true)
-                        ], 2),
+                          }, null, 8, _hoisted_68),
+                          _cache[33] || (_cache[33] = createElementVNode("span", null, "同步状态", -1))
+                        ], 10, _hoisted_67),
                         createElementVNode("button", {
                           type: "button",
                           role: "tab",
                           class: normalizeClass(["cs-dash-tab", { active: dashboardTab.value === "history" }]),
-                          onClick: _cache[21] || (_cache[21] = ($event) => dashboardTab.value = "history")
+                          "aria-selected": dashboardTab.value === "history",
+                          onClick: _cache[5] || (_cache[5] = ($event) => dashboardTab.value = "history")
                         }, [
                           createElementVNode("span", {
                             class: "cs-tab-svg",
                             innerHTML: unref(withSize)(unref(icons).history, 14)
-                          }, null, 8, _hoisted_144),
-                          _cache[84] || (_cache[84] = createElementVNode("span", null, "历史", -1))
-                        ], 2)
+                          }, null, 8, _hoisted_70),
+                          _cache[34] || (_cache[34] = createElementVNode("span", null, "历史版本", -1))
+                        ], 10, _hoisted_69)
                       ]),
-                      dashboardTab.value === "status" ? (openBlock(), createElementBlock("div", _hoisted_145, [
-                        createElementVNode("section", _hoisted_146, [
-                          createElementVNode("div", _hoisted_147, [
-                            _cache[85] || (_cache[85] = createElementVNode("span", { class: "cs-card-title" }, "在线协作者", -1)),
-                            createElementVNode("span", _hoisted_148, toDisplayString(sortedPresence.value.length) + " 人在线", 1)
+                      dashboardTab.value === "status" ? (openBlock(), createElementBlock("div", _hoisted_71, [
+                        createElementVNode("section", _hoisted_72, [
+                          _cache[36] || (_cache[36] = createElementVNode("div", { class: "cs-card-head" }, [
+                            createElementVNode("span", { class: "cs-card-title" }, "我的身份"),
+                            createElementVNode("span", { class: "cs-card-meta" }, "实时生效，无需重连")
+                          ], -1)),
+                          !editingNickname.value ? (openBlock(), createElementBlock("div", _hoisted_73, [
+                            createElementVNode("span", {
+                              class: "cs-avatar-dot",
+                              style: normalizeStyle({ backgroundColor: myColor.value })
+                            }, null, 4),
+                            createElementVNode("div", _hoisted_74, [
+                              createElementVNode("span", _hoisted_75, toDisplayString(myDisplayName.value), 1),
+                              myIpMasked.value ? (openBlock(), createElementBlock("span", _hoisted_76, toDisplayString(myIpMasked.value), 1)) : createCommentVNode("", true)
+                            ]),
+                            createElementVNode("button", {
+                              type: "button",
+                              class: "booth-btn booth-btn-sm booth-btn-ghost cs-shrink-0",
+                              title: "修改昵称",
+                              onClick: startEditNickname
+                            }, [
+                              createElementVNode("span", {
+                                class: "cs-btn-icon",
+                                innerHTML: unref(withSize)(unref(icons).edit, 13)
+                              }, null, 8, _hoisted_77),
+                              _cache[35] || (_cache[35] = createElementVNode("span", null, "改昵称", -1))
+                            ])
+                          ])) : (openBlock(), createElementBlock("div", _hoisted_78, [
+                            createElementVNode("span", {
+                              class: "cs-avatar-dot",
+                              style: normalizeStyle({ backgroundColor: myColor.value })
+                            }, null, 4),
+                            createElementVNode("div", _hoisted_79, [
+                              withDirectives(createElementVNode("input", {
+                                ref_key: "nicknameInputRef",
+                                ref: nicknameInputRef,
+                                "onUpdate:modelValue": _cache[6] || (_cache[6] = ($event) => nicknameDraft.value = $event),
+                                type: "text",
+                                maxlength: "40",
+                                placeholder: "输入昵称（留空则显示脱敏 IP）",
+                                onKeyup: [
+                                  withKeys(saveNickname, ["enter"]),
+                                  withKeys(cancelEditNickname, ["esc"])
+                                ]
+                              }, null, 544), [
+                                [vModelText, nicknameDraft.value]
+                              ])
+                            ]),
+                            createElementVNode("button", {
+                              type: "button",
+                              class: "booth-btn booth-btn-sm booth-btn-primary cs-shrink-0",
+                              title: "保存昵称",
+                              onClick: saveNickname
+                            }, [
+                              createElementVNode("span", {
+                                innerHTML: unref(withSize)(unref(icons).check, 13)
+                              }, null, 8, _hoisted_80)
+                            ]),
+                            createElementVNode("button", {
+                              type: "button",
+                              class: "booth-btn booth-btn-sm booth-btn-secondary cs-shrink-0",
+                              title: "取消",
+                              onClick: cancelEditNickname
+                            }, [
+                              createElementVNode("span", {
+                                innerHTML: unref(withSize)(unref(icons).close, 13)
+                              }, null, 8, _hoisted_81)
+                            ])
+                          ]))
+                        ]),
+                        createElementVNode("section", _hoisted_82, [
+                          createElementVNode("div", _hoisted_83, [
+                            _cache[37] || (_cache[37] = createElementVNode("span", { class: "cs-card-title" }, "在线设备", -1)),
+                            createElementVNode("span", _hoisted_84, toDisplayString(sortedPresence.value.length) + " 台在线", 1)
                           ]),
-                          sortedPresence.value.length > 0 ? (openBlock(), createElementBlock("div", _hoisted_149, [
+                          sortedPresence.value.length > 0 ? (openBlock(), createElementBlock("div", _hoisted_85, [
                             (openBlock(true), createElementBlock(Fragment, null, renderList(sortedPresence.value, (peer) => {
                               return openBlock(), createElementBlock("div", {
-                                key: `${peer.memberId}-${peer.transport}`,
+                                key: peer.deviceId,
                                 class: "cs-peer-row"
                               }, [
                                 createElementVNode("span", {
                                   class: "cs-avatar-dot",
                                   style: normalizeStyle({ backgroundColor: peer.color })
                                 }, null, 4),
-                                createElementVNode("div", _hoisted_150, [
-                                  createElementVNode("div", _hoisted_151, [
-                                    createElementVNode("span", _hoisted_152, toDisplayString(peer.name), 1),
-                                    peer.memberId === myMemberId.value ? (openBlock(), createElementBlock("span", _hoisted_153, "我")) : createCommentVNode("", true),
-                                    createElementVNode("span", _hoisted_154, toDisplayString(peer.transport === "ws" ? "实时" : "轮询"), 1)
+                                createElementVNode("div", _hoisted_86, [
+                                  createElementVNode("div", _hoisted_87, [
+                                    createElementVNode("span", _hoisted_88, toDisplayString(peer.name), 1),
+                                    peer.ipMasked && peer.name !== peer.ipMasked ? (openBlock(), createElementBlock("span", _hoisted_89, toDisplayString(peer.ipMasked), 1)) : createCommentVNode("", true),
+                                    peer.deviceId === unref(state).deviceId ? (openBlock(), createElementBlock("span", _hoisted_90, "本机")) : createCommentVNode("", true),
+                                    createElementVNode("span", _hoisted_91, toDisplayString(peer.transport === "ws" ? "实时" : "轮询"), 1)
                                   ]),
-                                  createElementVNode("div", _hoisted_155, [
+                                  createElementVNode("div", _hoisted_92, [
                                     peer.activeItemId ? (openBlock(), createElementBlock("span", {
                                       key: 0,
                                       class: normalizeClass(["cs-activity-pill", {
-                                        warn: peer.activeItemId === _ctx.currentItemId && peer.memberId !== myMemberId.value
+                                        warn: peer.activeItemId === _ctx.currentItemId && peer.deviceId !== unref(state).deviceId
                                       }])
-                                    }, toDisplayString(peer.activeItemId === _ctx.currentItemId && peer.memberId !== myMemberId.value ? `正在编辑当前商品 #${peer.activeItemId}` : `正在编辑 #${peer.activeItemId}`), 3)) : (openBlock(), createElementBlock("span", _hoisted_156, toDisplayString(getTabActivityLabel(peer.activeTab)), 1))
+                                    }, toDisplayString(peer.activeItemId === _ctx.currentItemId && peer.deviceId !== unref(state).deviceId ? `正在编辑当前商品 #${peer.activeItemId}` : `正在编辑 #${peer.activeItemId}`), 3)) : (openBlock(), createElementBlock("span", _hoisted_93, toDisplayString(getTabActivityLabel(peer.activeTab)), 1))
                                   ])
                                 ])
                               ]);
                             }), 128))
-                          ])) : (openBlock(), createElementBlock("div", _hoisted_157, " 当前暂无其他协作者在线 "))
+                          ])) : (openBlock(), createElementBlock("div", _hoisted_94, " 当前暂无其他设备在线 "))
                         ]),
-                        createElementVNode("section", _hoisted_158, [
-                          _cache[87] || (_cache[87] = createElementVNode("div", { class: "cs-card-head" }, [
+                        createElementVNode("section", _hoisted_95, [
+                          _cache[39] || (_cache[39] = createElementVNode("div", { class: "cs-card-head" }, [
                             createElementVNode("span", { class: "cs-card-title" }, "云端数据分片"),
                             createElementVNode("span", { class: "cs-card-meta" }, "点击查看历史")
                           ], -1)),
-                          createElementVNode("div", _hoisted_159, [
+                          createElementVNode("div", _hoisted_96, [
                             (openBlock(true), createElementBlock(Fragment, null, renderList(sharedSlices.value, (slice) => {
                               return openBlock(), createElementBlock("button", {
                                 key: slice.key,
@@ -7287,342 +6513,213 @@ System.register("./__monkey.entry-Dv-ECtls.js", ['vue'], (function (exports, mod
                                 class: "cs-slice-row",
                                 onClick: ($event) => openHistoryForKey(slice.key)
                               }, [
-                                createElementVNode("div", _hoisted_161, [
-                                  createElementVNode("span", _hoisted_162, toDisplayString(slice.label), 1),
-                                  createElementVNode("span", _hoisted_163, [
+                                createElementVNode("div", _hoisted_98, [
+                                  createElementVNode("span", _hoisted_99, toDisplayString(slice.label), 1),
+                                  createElementVNode("span", _hoisted_100, [
                                     slice.meta ? (openBlock(), createElementBlock(Fragment, { key: 0 }, [
-                                      createTextVNode(toDisplayString(slice.meta.updatedByName) + " · " + toDisplayString(formatRelativeTime(slice.meta.updatedAt)), 1)
+                                      createTextVNode(toDisplayString(formatActor(slice.meta.updatedByName, slice.meta.updatedByIp)) + " · " + toDisplayString(formatRelativeTime(slice.meta.updatedAt)), 1)
                                     ], 64)) : (openBlock(), createElementBlock(Fragment, { key: 1 }, [
                                       createTextVNode("尚未同步到云端")
                                     ], 64))
                                   ])
                                 ]),
-                                createElementVNode("div", _hoisted_164, [
+                                createElementVNode("div", _hoisted_101, [
                                   createElementVNode("span", {
                                     class: normalizeClass(["cs-ver-badge", { empty: !slice.meta }])
                                   }, toDisplayString(slice.meta ? `v${slice.meta.version}` : "空"), 3),
                                   createElementVNode("span", {
                                     class: "cs-row-arrow",
                                     innerHTML: unref(withSize)(unref(icons).chevronRight, 13)
-                                  }, null, 8, _hoisted_165)
+                                  }, null, 8, _hoisted_102)
                                 ])
-                              ], 8, _hoisted_160);
+                              ], 8, _hoisted_97);
                             }), 128)),
                             _ctx.currentItemId ? (openBlock(), createElementBlock("button", {
                               key: 0,
                               type: "button",
                               class: "cs-slice-row",
-                              onClick: _cache[22] || (_cache[22] = ($event) => openHistoryForKey(currentItemRecordKey.value))
+                              onClick: _cache[7] || (_cache[7] = ($event) => openHistoryForKey(currentItemRecordKey.value))
                             }, [
-                              createElementVNode("div", _hoisted_166, [
-                                createElementVNode("span", _hoisted_167, "当前商品 (#" + toDisplayString(_ctx.currentItemId) + ")", 1),
-                                createElementVNode("span", _hoisted_168, [
+                              createElementVNode("div", _hoisted_103, [
+                                createElementVNode("span", _hoisted_104, "当前商品 (#" + toDisplayString(_ctx.currentItemId) + ")", 1),
+                                createElementVNode("span", _hoisted_105, [
                                   currentItemMeta.value ? (openBlock(), createElementBlock(Fragment, { key: 0 }, [
-                                    createTextVNode(toDisplayString(currentItemMeta.value.updatedByName) + " · " + toDisplayString(formatRelativeTime(currentItemMeta.value.updatedAt)), 1)
+                                    createTextVNode(toDisplayString(formatActor(currentItemMeta.value.updatedByName, currentItemMeta.value.updatedByIp)) + " · " + toDisplayString(formatRelativeTime(currentItemMeta.value.updatedAt)), 1)
                                   ], 64)) : (openBlock(), createElementBlock(Fragment, { key: 1 }, [
                                     createTextVNode("本地尚未上传此商品配置")
                                   ], 64))
                                 ])
                               ]),
-                              createElementVNode("div", _hoisted_169, [
+                              createElementVNode("div", _hoisted_106, [
                                 createElementVNode("span", {
                                   class: normalizeClass(["cs-ver-badge", { empty: !currentItemMeta.value }])
                                 }, toDisplayString(currentItemMeta.value ? `v${currentItemMeta.value.version}` : "未上传"), 3),
                                 createElementVNode("span", {
                                   class: "cs-row-arrow",
                                   innerHTML: unref(withSize)(unref(icons).chevronRight, 13)
-                                }, null, 8, _hoisted_170)
+                                }, null, 8, _hoisted_107)
                               ])
                             ])) : createCommentVNode("", true),
                             createElementVNode("button", {
                               type: "button",
                               class: "cs-slice-row",
-                              onClick: _cache[23] || (_cache[23] = ($event) => {
+                              onClick: _cache[8] || (_cache[8] = ($event) => {
                                 var _a2;
                                 return openHistoryForKey(((_a2 = itemRemoteRecords.value[0]) == null ? void 0 : _a2.key) || currentItemRecordKey.value || "tagTree");
                               })
                             }, [
-                              createElementVNode("div", _hoisted_171, [
-                                _cache[86] || (_cache[86] = createElementVNode("span", { class: "cs-slice-name" }, "商品配置", -1)),
-                                createElementVNode("span", _hoisted_172, [
+                              createElementVNode("div", _hoisted_108, [
+                                _cache[38] || (_cache[38] = createElementVNode("span", { class: "cs-slice-name" }, "商品配置总览", -1)),
+                                createElementVNode("span", _hoisted_109, [
                                   itemRemoteRecords.value.length > 0 ? (openBlock(), createElementBlock(Fragment, { key: 0 }, [
-                                    createTextVNode(" 最近更新：" + toDisplayString(itemRemoteRecords.value[0].updatedByName) + " · " + toDisplayString(formatRelativeTime(itemRemoteRecords.value[0].updatedAt)), 1)
+                                    createTextVNode(" 最近更新：" + toDisplayString(formatActor(itemRemoteRecords.value[0].updatedByName, itemRemoteRecords.value[0].updatedByIp)) + " · " + toDisplayString(formatRelativeTime(itemRemoteRecords.value[0].updatedAt)), 1)
                                   ], 64)) : (openBlock(), createElementBlock(Fragment, { key: 1 }, [
                                     createTextVNode("云端暂无已保存的商品配置")
                                   ], 64))
                                 ])
                               ]),
-                              createElementVNode("div", _hoisted_173, [
-                                createElementVNode("span", _hoisted_174, toDisplayString(itemRemoteRecords.value.length) + " 个", 1),
+                              createElementVNode("div", _hoisted_110, [
+                                createElementVNode("span", _hoisted_111, toDisplayString(itemRemoteRecords.value.length) + " 个", 1),
                                 createElementVNode("span", {
                                   class: "cs-row-arrow",
                                   innerHTML: unref(withSize)(unref(icons).chevronRight, 13)
-                                }, null, 8, _hoisted_175)
+                                }, null, 8, _hoisted_112)
                               ])
                             ])
                           ])
                         ]),
-                        createElementVNode("section", _hoisted_176, [
-                          createElementVNode("div", _hoisted_177, [
-                            _cache[89] || (_cache[89] = createElementVNode("div", { class: "cs-setting-info" }, [
-                              createElementVNode("div", { class: "cs-setting-title" }, "自动同步"),
-                              createElementVNode("div", { class: "cs-setting-desc" }, "本地修改保存后自动推送到云端")
-                            ], -1)),
-                            createElementVNode("label", _hoisted_178, [
-                              createElementVNode("input", {
-                                type: "checkbox",
-                                checked: ((_f = unref(state).config) == null ? void 0 : _f.autoSync) ?? true,
-                                onChange: handleAutoSyncToggle
-                              }, null, 40, _hoisted_179),
-                              _cache[88] || (_cache[88] = createElementVNode("span", { class: "toggle-slider" }, null, -1))
+                        createElementVNode("section", _hoisted_113, [
+                          createElementVNode("div", _hoisted_114, [
+                            createElementVNode("div", _hoisted_115, [
+                              _cache[41] || (_cache[41] = createElementVNode("div", { class: "cs-setting-info" }, [
+                                createElementVNode("div", { class: "cs-setting-title" }, "自动同步"),
+                                createElementVNode("div", { class: "cs-setting-desc" }, "本地修改保存后自动推送到云端")
+                              ], -1)),
+                              createElementVNode("label", _hoisted_116, [
+                                createElementVNode("input", {
+                                  type: "checkbox",
+                                  checked: ((_b = unref(state).config) == null ? void 0 : _b.autoSync) ?? true,
+                                  onChange: handleAutoSyncToggle
+                                }, null, 40, _hoisted_117),
+                                _cache[40] || (_cache[40] = createElementVNode("span", { class: "toggle-slider" }, null, -1))
+                              ])
+                            ]),
+                            createElementVNode("div", _hoisted_118, [
+                              _cache[43] || (_cache[43] = createElementVNode("div", { class: "cs-setting-info" }, [
+                                createElementVNode("div", { class: "cs-setting-title" }, "显示协作者虚拟鼠标与操作高亮"),
+                                createElementVNode("div", { class: "cs-setting-desc" }, "仅在多人同屏且 WebSocket 实时连接时生效")
+                              ], -1)),
+                              createElementVNode("label", _hoisted_119, [
+                                createElementVNode("input", {
+                                  type: "checkbox",
+                                  checked: ((_c = unref(state).config) == null ? void 0 : _c.showCursors) ?? true,
+                                  onChange: handleShowCursorsToggle
+                                }, null, 40, _hoisted_120),
+                                _cache[42] || (_cache[42] = createElementVNode("span", { class: "toggle-slider" }, null, -1))
+                              ])
                             ])
                           ]),
-                          createElementVNode("div", _hoisted_180, [
-                            isOwner.value ? (openBlock(), createElementBlock("button", {
-                              key: 0,
+                          createElementVNode("div", _hoisted_121, [
+                            createElementVNode("button", {
                               type: "button",
-                              class: "booth-btn booth-btn-sm booth-btn-success cs-full-btn",
-                              disabled: quickCopyingInvite.value,
-                              onClick: handleCopyCollaboratorInvite
+                              class: "booth-btn booth-btn-sm cs-danger-outline-btn cs-full-btn",
+                              onClick: _cache[9] || (_cache[9] = ($event) => confirmDisconnect.value = !confirmDisconnect.value)
                             }, [
-                              quickCopyingInvite.value ? (openBlock(), createElementBlock("span", _hoisted_182)) : (openBlock(), createElementBlock("span", {
-                                key: 1,
+                              createElementVNode("span", {
                                 class: "cs-btn-icon",
-                                innerHTML: unref(withSize)(copiedKey.value === "quick-share-invite" ? unref(icons).check : unref(icons).users, 13)
-                              }, null, 8, _hoisted_183)),
-                              createElementVNode("span", null, toDisplayString(quickCopyingInvite.value ? "正在生成协作者邀请码..." : copiedKey.value === "quick-share-invite" ? "已复制协作者邀请码" : "复制协作者邀请码"), 1)
-                            ], 8, _hoisted_181)) : createCommentVNode("", true),
-                            createElementVNode("div", _hoisted_184, [
-                              personalDeviceCode.value ? (openBlock(), createElementBlock("button", {
-                                key: 0,
-                                type: "button",
-                                class: "booth-btn booth-btn-sm booth-btn-secondary cs-flex-1",
-                                title: "仅限本人在其他电脑换设备同步用，含个人凭证请勿发给他人",
-                                onClick: handleCopyPersonalDeviceCode
-                              }, [
-                                createElementVNode("span", {
-                                  class: "cs-btn-icon",
-                                  innerHTML: unref(withSize)(copiedKey.value === "personal-device-code" ? unref(icons).check : unref(icons).key, 13)
-                                }, null, 8, _hoisted_185),
-                                createElementVNode("span", null, toDisplayString(copiedKey.value === "personal-device-code" ? "已复制本人设备码" : "复制本人设备码"), 1)
-                              ])) : createCommentVNode("", true),
-                              createElementVNode("button", {
-                                type: "button",
-                                class: normalizeClass(["booth-btn booth-btn-sm cs-danger-outline-btn", { "cs-flex-1": !personalDeviceCode.value }]),
-                                onClick: _cache[24] || (_cache[24] = ($event) => confirmDisconnect.value = !confirmDisconnect.value)
-                              }, [
-                                createElementVNode("span", {
-                                  class: "cs-btn-icon",
-                                  innerHTML: unref(withSize)(unref(icons).logOut, 13)
-                                }, null, 8, _hoisted_186),
-                                _cache[90] || (_cache[90] = createElementVNode("span", null, "退出协作房间", -1))
-                              ], 2)
-                            ]),
-                            !isOwner.value && personalDeviceCode.value ? (openBlock(), createElementBlock("div", _hoisted_187, " 「本人设备码」仅限自己在其他电脑换设备同步使用，请勿发给他人。 ")) : createCommentVNode("", true)
+                                innerHTML: unref(withSize)(unref(icons).logOut, 13)
+                              }, null, 8, _hoisted_122),
+                              _cache[44] || (_cache[44] = createElementVNode("span", null, "断开连接", -1))
+                            ])
                           ]),
-                          confirmDisconnect.value ? (openBlock(), createElementBlock("div", _hoisted_188, [
-                            _cache[91] || (_cache[91] = createElementVNode("p", { class: "cs-confirm-text" }, [
-                              createTextVNode(" 退出后将断开云端同步连接，"),
-                              createElementVNode("strong", null, "本机已有数据会完整保留"),
-                              createTextVNode("，可随时通过邀请码重新加入。 ")
+                          confirmDisconnect.value ? (openBlock(), createElementBlock("div", _hoisted_123, [
+                            _cache[45] || (_cache[45] = createElementVNode("p", { class: "cs-confirm-text" }, [
+                              createTextVNode(" 断开后将停止云端同步，"),
+                              createElementVNode("strong", null, "本机数据会完整保留"),
+                              createTextVNode("，可随时重新输入地址与密码连接。 ")
                             ], -1)),
-                            createElementVNode("div", _hoisted_189, [
+                            createElementVNode("div", _hoisted_124, [
                               createElementVNode("button", {
                                 type: "button",
                                 class: "booth-btn booth-btn-sm booth-btn-secondary",
-                                onClick: _cache[25] || (_cache[25] = ($event) => confirmDisconnect.value = false)
+                                onClick: _cache[10] || (_cache[10] = ($event) => confirmDisconnect.value = false)
                               }, " 取消 "),
                               createElementVNode("button", {
                                 type: "button",
                                 class: "booth-btn booth-btn-sm booth-btn-danger",
                                 onClick: handleConfirmDisconnect
-                              }, " 确认退出 ")
+                              }, " 确认断开 ")
+                            ])
+                          ])) : createCommentVNode("", true)
+                        ]),
+                        createElementVNode("section", _hoisted_125, [
+                          createElementVNode("div", _hoisted_126, [
+                            _cache[46] || (_cache[46] = createElementVNode("div", { class: "cs-danger-zone-info" }, [
+                              createElementVNode("span", { class: "cs-danger-zone-title" }, "危险操作"),
+                              createElementVNode("span", { class: "cs-danger-zone-sub" }, "清空云端所有分片与历史版本，不影响本机数据")
+                            ], -1)),
+                            createElementVNode("button", {
+                              type: "button",
+                              class: "booth-btn booth-btn-sm cs-danger-outline-btn cs-shrink-0",
+                              onClick: toggleResetPanel
+                            }, [
+                              createElementVNode("span", {
+                                class: "cs-btn-icon",
+                                innerHTML: unref(withSize)(unref(icons).trash, 13)
+                              }, null, 8, _hoisted_127),
+                              createElementVNode("span", null, toDisplayString(showResetPanel.value ? "收起" : "清空并重置云端数据库"), 1)
+                            ])
+                          ]),
+                          showResetPanel.value ? (openBlock(), createElementBlock("div", _hoisted_128, [
+                            _cache[48] || (_cache[48] = createElementVNode("p", { class: "cs-reset-warn" }, " 将彻底清空云端全部配置与历史版本，并通知其他在线设备（不会删除你本机的数据）。此操作不可撤销。 ", -1)),
+                            createElementVNode("div", _hoisted_129, [
+                              _cache[47] || (_cache[47] = createElementVNode("label", { for: "cs-reset-confirm-pwd" }, [
+                                createTextVNode("再次输入访问密码确认 "),
+                                createElementVNode("span", { class: "required" }, "*")
+                              ], -1)),
+                              withDirectives(createElementVNode("input", {
+                                id: "cs-reset-confirm-pwd",
+                                "onUpdate:modelValue": _cache[11] || (_cache[11] = ($event) => resetConfirmPassword.value = $event),
+                                type: "password",
+                                placeholder: "请输入当前空间的访问密码",
+                                autocomplete: "off",
+                                onKeyup: withKeys(handleConfirmResetDatabase, ["enter"])
+                              }, null, 544), [
+                                [vModelText, resetConfirmPassword.value]
+                              ])
+                            ]),
+                            resetError.value ? (openBlock(), createElementBlock("div", _hoisted_130, toDisplayString(resetError.value), 1)) : createCommentVNode("", true),
+                            createElementVNode("div", _hoisted_131, [
+                              createElementVNode("button", {
+                                type: "button",
+                                class: "booth-btn booth-btn-sm booth-btn-secondary",
+                                disabled: resettingDb.value,
+                                onClick: toggleResetPanel
+                              }, " 取消 ", 8, _hoisted_132),
+                              createElementVNode("button", {
+                                type: "button",
+                                class: "booth-btn booth-btn-sm booth-btn-danger",
+                                disabled: resettingDb.value || !resetConfirmPassword.value,
+                                onClick: handleConfirmResetDatabase
+                              }, [
+                                resettingDb.value ? (openBlock(), createElementBlock("span", _hoisted_134)) : createCommentVNode("", true),
+                                createElementVNode("span", null, toDisplayString(resettingDb.value ? "正在清空..." : "确认清空云端"), 1)
+                              ], 8, _hoisted_133)
                             ])
                           ])) : createCommentVNode("", true)
                         ])
-                      ])) : dashboardTab.value === "members" ? (openBlock(), createElementBlock("div", _hoisted_190, [
-                        isOwner.value ? (openBlock(), createElementBlock("section", _hoisted_191, [
-                          createElementVNode("div", _hoisted_192, [
-                            _cache[92] || (_cache[92] = createElementVNode("span", { class: "cs-card-title" }, "邀请协作者加入", -1)),
-                            activeInvites.value.length > 0 ? (openBlock(), createElementBlock("span", _hoisted_193, " 有效 " + toDisplayString(activeInvites.value.length), 1)) : createCommentVNode("", true)
-                          ]),
-                          _cache[96] || (_cache[96] = createElementVNode("p", { class: "cs-card-desc" }, " 无需提前填写队友姓名。生成协作者邀请码发给对方，对方粘贴后输入自己的昵称即可作为独立成员加入。 ", -1)),
-                          activeShareInviteCode.value ? (openBlock(), createElementBlock("div", _hoisted_194, [
-                            createElementVNode("div", _hoisted_195, [
-                              createElementVNode("span", _hoisted_196, [
-                                createElementVNode("span", {
-                                  class: "cs-inline-icon",
-                                  innerHTML: unref(withSize)(unref(icons).users, 13)
-                                }, null, 8, _hoisted_197),
-                                _cache[93] || (_cache[93] = createElementVNode("span", { class: "cs-invite-box-title" }, "协作者邀请码", -1))
-                              ]),
-                              _cache[94] || (_cache[94] = createElementVNode("span", { class: "cs-pill cs-pill-success" }, "可分享", -1))
-                            ]),
-                            createElementVNode("div", _hoisted_198, toDisplayString(activeShareInviteCode.value), 1),
-                            createElementVNode("div", _hoisted_199, [
-                              createElementVNode("button", {
-                                type: "button",
-                                class: "booth-btn booth-btn-sm booth-btn-success cs-flex-1",
-                                onClick: _cache[26] || (_cache[26] = ($event) => copyText(activeShareInviteCode.value, "tab-share-invite", "已复制协作者邀请码，发给队友即可加入"))
-                              }, [
-                                createElementVNode("span", {
-                                  class: "cs-btn-icon",
-                                  innerHTML: unref(withSize)(copiedKey.value === "tab-share-invite" ? unref(icons).check : unref(icons).copy, 13)
-                                }, null, 8, _hoisted_200),
-                                createElementVNode("span", null, toDisplayString(copiedKey.value === "tab-share-invite" ? "已复制邀请码" : "复制邀请码"), 1)
-                              ]),
-                              createElementVNode("button", {
-                                type: "button",
-                                class: "booth-btn booth-btn-sm booth-btn-secondary cs-shrink-0",
-                                disabled: inviteActionLoading.value !== null,
-                                onClick: _cache[27] || (_cache[27] = ($event) => handleGenerateShareInvite(true))
-                              }, [
-                                inviteActionLoading.value === "rotate" ? (openBlock(), createElementBlock("span", _hoisted_202)) : (openBlock(), createElementBlock("span", {
-                                  key: 1,
-                                  class: "cs-btn-icon",
-                                  innerHTML: unref(withSize)(unref(icons).refresh, 12)
-                                }, null, 8, _hoisted_203)),
-                                createElementVNode("span", null, toDisplayString(inviteActionLoading.value === "rotate" ? "重新生成中..." : "重新生成（使旧码失效）"), 1)
-                              ], 8, _hoisted_201)
-                            ]),
-                            _cache[95] || (_cache[95] = createElementVNode("p", { class: "cs-tip-text" }, " 发给协作者，对方粘贴后自己输入昵称即可加入；可随时重新生成使旧邀请码失效。 ", -1))
-                          ])) : (openBlock(), createElementBlock("div", _hoisted_204, [
-                            createElementVNode("button", {
-                              type: "button",
-                              class: "booth-btn booth-btn-md booth-btn-success cs-full-btn",
-                              disabled: inviteActionLoading.value !== null,
-                              onClick: _cache[28] || (_cache[28] = ($event) => handleGenerateShareInvite(false))
-                            }, [
-                              inviteActionLoading.value === "create" ? (openBlock(), createElementBlock("span", _hoisted_206)) : (openBlock(), createElementBlock("span", {
-                                key: 1,
-                                class: "cs-btn-icon",
-                                innerHTML: unref(withSize)(unref(icons).copy, 14)
-                              }, null, 8, _hoisted_207)),
-                              createElementVNode("span", null, toDisplayString(inviteActionLoading.value === "create" ? "正在生成邀请码..." : "生成并复制协作者邀请码"), 1)
-                            ], 8, _hoisted_205),
-                            activeInvites.value.length > 0 ? (openBlock(), createElementBlock("button", {
-                              key: 0,
-                              type: "button",
-                              class: "booth-btn booth-btn-sm booth-btn-secondary cs-full-btn",
-                              disabled: inviteActionLoading.value !== null,
-                              onClick: _cache[29] || (_cache[29] = ($event) => handleGenerateShareInvite(true))
-                            }, [
-                              inviteActionLoading.value === "rotate" ? (openBlock(), createElementBlock("span", _hoisted_209)) : (openBlock(), createElementBlock("span", {
-                                key: 1,
-                                class: "cs-btn-icon",
-                                innerHTML: unref(withSize)(unref(icons).refresh, 13)
-                              }, null, 8, _hoisted_210)),
-                              createElementVNode("span", null, toDisplayString(inviteActionLoading.value === "rotate" ? "正在作废旧码并生成..." : "重新生成（使旧码失效）"), 1)
-                            ], 8, _hoisted_208)) : createCommentVNode("", true)
-                          ])),
-                          inviteActionError.value ? (openBlock(), createElementBlock("div", _hoisted_211, toDisplayString(inviteActionError.value), 1)) : createCommentVNode("", true),
-                          activeInvites.value.length > 0 ? (openBlock(), createElementBlock("div", _hoisted_212, [
-                            createElementVNode("div", _hoisted_213, [
-                              createElementVNode("span", _hoisted_214, " 当前有效邀请码：" + toDisplayString(activeInvites.value.length) + " 个（累计加入 " + toDisplayString(totalInviteUses.value) + " 人） ", 1),
-                              !confirmRevokeAllInvites.value ? (openBlock(), createElementBlock("button", {
-                                key: 0,
-                                type: "button",
-                                class: "cs-link-danger-btn",
-                                onClick: _cache[30] || (_cache[30] = ($event) => confirmRevokeAllInvites.value = true)
-                              }, " 全部作废 ")) : createCommentVNode("", true)
-                            ]),
-                            confirmRevokeAllInvites.value ? (openBlock(), createElementBlock("div", _hoisted_215, [
-                              createElementVNode("span", _hoisted_216, " 确认作废全部 " + toDisplayString(activeInvites.value.length) + " 个有效邀请码？作废后旧码无法再用于加入，已加入成员不受影响。 ", 1),
-                              createElementVNode("div", _hoisted_217, [
-                                createElementVNode("button", {
-                                  type: "button",
-                                  class: "booth-btn booth-btn-sm booth-btn-secondary",
-                                  disabled: revokingInvites.value,
-                                  onClick: _cache[31] || (_cache[31] = ($event) => confirmRevokeAllInvites.value = false)
-                                }, " 取消 ", 8, _hoisted_218),
-                                createElementVNode("button", {
-                                  type: "button",
-                                  class: "booth-btn booth-btn-sm booth-btn-danger",
-                                  disabled: revokingInvites.value,
-                                  onClick: handleRevokeAllInvites
-                                }, toDisplayString(revokingInvites.value ? "作废中..." : "确认作废"), 9, _hoisted_219)
-                              ])
-                            ])) : createCommentVNode("", true)
-                          ])) : invitesLoading.value && !invitesLoaded.value ? (openBlock(), createElementBlock("div", _hoisted_220, " 正在读取邀请码状态... ")) : createCommentVNode("", true)
-                        ])) : (openBlock(), createElementBlock("div", _hoisted_221, [
-                          createElementVNode("span", {
-                            class: "cs-inline-icon",
-                            innerHTML: unref(withSize)(unref(icons).info, 14)
-                          }, null, 8, _hoisted_222),
-                          _cache[97] || (_cache[97] = createElementVNode("span", null, "仅房主可生成协作者邀请码或撤销成员权限。", -1))
-                        ])),
-                        createElementVNode("section", _hoisted_223, [
-                          createElementVNode("div", _hoisted_224, [
-                            _cache[98] || (_cache[98] = createElementVNode("span", { class: "cs-card-title" }, "房间成员", -1)),
-                            createElementVNode("span", _hoisted_225, "共 " + toDisplayString(unref(state).members.length) + " 位（有效 " + toDisplayString(activeMemberCount.value) + "）", 1)
-                          ]),
-                          sortedMembers.value.length > 0 ? (openBlock(), createElementBlock("div", _hoisted_226, [
-                            (openBlock(true), createElementBlock(Fragment, null, renderList(sortedMembers.value, (member) => {
-                              return openBlock(), createElementBlock("div", {
-                                key: member.memberId,
-                                class: normalizeClass(["cs-member-item", { revoked: member.revoked }])
-                              }, [
-                                createElementVNode("div", _hoisted_227, [
-                                  createElementVNode("span", {
-                                    class: "cs-avatar-dot",
-                                    style: normalizeStyle({ backgroundColor: member.revoked ? "#9ca3af" : member.color })
-                                  }, null, 4),
-                                  createElementVNode("div", _hoisted_228, [
-                                    createElementVNode("div", _hoisted_229, [
-                                      createElementVNode("span", _hoisted_230, toDisplayString(member.name), 1),
-                                      member.memberId === myMemberId.value ? (openBlock(), createElementBlock("span", _hoisted_231, "我")) : createCommentVNode("", true),
-                                      createElementVNode("span", {
-                                        class: normalizeClass(["cs-pill", member.role === "owner" ? "cs-pill-amber" : "cs-pill-muted"])
-                                      }, toDisplayString(member.role === "owner" ? "房主" : "协作者"), 3),
-                                      member.revoked ? (openBlock(), createElementBlock("span", _hoisted_232, "已撤销")) : createCommentVNode("", true)
-                                    ]),
-                                    createElementVNode("div", _hoisted_233, [
-                                      !member.revoked && onlineMemberIdSet.value.has(member.memberId) ? (openBlock(), createElementBlock("span", _hoisted_234, "● 当前在线")) : (openBlock(), createElementBlock(Fragment, { key: 1 }, [
-                                        createTextVNode(" 上次活跃：" + toDisplayString(member.lastSeen ? formatRelativeTime(member.lastSeen) : "尚未上线"), 1)
-                                      ], 64))
-                                    ])
-                                  ]),
-                                  isOwner.value && !member.revoked && member.role !== "owner" && confirmRevokeId.value !== member.memberId ? (openBlock(), createElementBlock("div", _hoisted_235, [
-                                    createElementVNode("button", {
-                                      type: "button",
-                                      class: "booth-btn booth-btn-sm booth-btn-ghost cs-revoke-trigger",
-                                      onClick: ($event) => confirmRevokeId.value = member.memberId
-                                    }, " 撤销权限 ", 8, _hoisted_236)
-                                  ])) : createCommentVNode("", true)
-                                ]),
-                                confirmRevokeId.value === member.memberId ? (openBlock(), createElementBlock("div", _hoisted_237, [
-                                  createElementVNode("span", _hoisted_238, "确认撤销「" + toDisplayString(member.name) + "」的访问权限？", 1),
-                                  createElementVNode("div", _hoisted_239, [
-                                    createElementVNode("button", {
-                                      type: "button",
-                                      class: "booth-btn booth-btn-sm booth-btn-secondary",
-                                      disabled: revokingId.value === member.memberId,
-                                      onClick: _cache[32] || (_cache[32] = ($event) => confirmRevokeId.value = null)
-                                    }, " 取消 ", 8, _hoisted_240),
-                                    createElementVNode("button", {
-                                      type: "button",
-                                      class: "booth-btn booth-btn-sm booth-btn-danger",
-                                      disabled: revokingId.value === member.memberId,
-                                      onClick: ($event) => handleRevokeMember(member)
-                                    }, toDisplayString(revokingId.value === member.memberId ? "处理中..." : "确认撤销"), 9, _hoisted_241)
-                                  ])
-                                ])) : createCommentVNode("", true)
-                              ], 2);
-                            }), 128))
-                          ])) : (openBlock(), createElementBlock("div", _hoisted_242, "暂无成员记录"))
-                        ])
-                      ])) : (openBlock(), createElementBlock("div", _hoisted_243, [
-                        createElementVNode("div", _hoisted_244, [
-                          createElementVNode("div", _hoisted_245, [
+                      ])) : (openBlock(), createElementBlock("div", _hoisted_135, [
+                        createElementVNode("div", _hoisted_136, [
+                          createElementVNode("div", _hoisted_137, [
                             withDirectives(createElementVNode("select", {
-                              "onUpdate:modelValue": _cache[33] || (_cache[33] = ($event) => selectedHistoryKey.value = $event),
+                              "onUpdate:modelValue": _cache[12] || (_cache[12] = ($event) => selectedHistoryKey.value = $event),
                               "aria-label": "选择数据分片"
                             }, [
                               (openBlock(true), createElementBlock(Fragment, null, renderList(historyKeyOptions.value, (opt) => {
                                 return openBlock(), createElementBlock("option", {
                                   key: opt.value,
                                   value: opt.value
-                                }, toDisplayString(opt.label), 9, _hoisted_246);
+                                }, toDisplayString(opt.label), 9, _hoisted_138);
                               }), 128))
                             ], 512), [
                               [vModelSelect, selectedHistoryKey.value]
@@ -7638,18 +6735,18 @@ System.register("./__monkey.entry-Dv-ECtls.js", ['vue'], (function (exports, mod
                             createElementVNode("span", {
                               class: normalizeClass(["cs-btn-icon", { spinning: revisionsLoading.value }]),
                               innerHTML: unref(withSize)(unref(icons).refresh, 14)
-                            }, null, 10, _hoisted_248)
-                          ], 8, _hoisted_247)
+                            }, null, 10, _hoisted_140)
+                          ], 8, _hoisted_139)
                         ]),
-                        revisionsLoading.value ? (openBlock(), createElementBlock("div", _hoisted_249, _cache[99] || (_cache[99] = [
+                        revisionsLoading.value ? (openBlock(), createElementBlock("div", _hoisted_141, _cache[49] || (_cache[49] = [
                           createElementVNode("span", { class: "cs-spinner cs-spinner-dark" }, null, -1),
                           createElementVNode("span", null, "正在加载历史版本...", -1)
-                        ]))) : revisionsError.value ? (openBlock(), createElementBlock("div", _hoisted_250, [
-                          createElementVNode("div", _hoisted_251, [
+                        ]))) : revisionsError.value ? (openBlock(), createElementBlock("div", _hoisted_142, [
+                          createElementVNode("div", _hoisted_143, [
                             createElementVNode("span", {
                               class: "cs-alert-icon",
                               innerHTML: unref(withSize)(unref(icons).alertCircle, 15)
-                            }, null, 8, _hoisted_252),
+                            }, null, 8, _hoisted_144),
                             createElementVNode("span", null, toDisplayString(revisionsError.value), 1)
                           ]),
                           createElementVNode("button", {
@@ -7657,29 +6754,30 @@ System.register("./__monkey.entry-Dv-ECtls.js", ['vue'], (function (exports, mod
                             class: "booth-btn booth-btn-sm booth-btn-secondary cs-shrink-0",
                             onClick: loadRevisions
                           }, " 重试 ")
-                        ])) : revisions.value.length === 0 ? (openBlock(), createElementBlock("div", _hoisted_253, _cache[100] || (_cache[100] = [
+                        ])) : revisions.value.length === 0 ? (openBlock(), createElementBlock("div", _hoisted_145, _cache[50] || (_cache[50] = [
                           createElementVNode("span", { class: "cs-empty-title" }, "该分片暂无历史版本", -1),
                           createElementVNode("span", { class: "cs-empty-sub" }, "每次云端更新前都会自动保留历史快照，方便随时回滚。", -1)
-                        ]))) : (openBlock(), createElementBlock("div", _hoisted_254, [
+                        ]))) : (openBlock(), createElementBlock("div", _hoisted_146, [
                           (openBlock(true), createElementBlock(Fragment, null, renderList(revisions.value, (rev) => {
                             return openBlock(), createElementBlock("div", {
                               key: rev.id,
                               class: "cs-rev-card"
                             }, [
-                              createElementVNode("div", _hoisted_255, [
-                                createElementVNode("div", _hoisted_256, [
-                                  createElementVNode("span", _hoisted_257, "v" + toDisplayString(rev.version), 1),
-                                  createElementVNode("span", _hoisted_258, toDisplayString(rev.updatedByName), 1),
-                                  _cache[101] || (_cache[101] = createElementVNode("span", { class: "cs-rev-dot" }, "·", -1)),
-                                  createElementVNode("span", _hoisted_259, toDisplayString(formatRelativeTime(rev.updatedAt)), 1),
-                                  createElementVNode("span", _hoisted_260, toDisplayString(formatBytes(rev.size)), 1)
+                              createElementVNode("div", _hoisted_147, [
+                                createElementVNode("div", _hoisted_148, [
+                                  createElementVNode("span", _hoisted_149, "v" + toDisplayString(rev.version), 1),
+                                  createElementVNode("span", _hoisted_150, toDisplayString(rev.updatedByName), 1),
+                                  rev.updatedByIp && rev.updatedByName !== rev.updatedByIp ? (openBlock(), createElementBlock("span", _hoisted_151, toDisplayString(rev.updatedByIp), 1)) : createCommentVNode("", true),
+                                  _cache[51] || (_cache[51] = createElementVNode("span", { class: "cs-rev-dot" }, "·", -1)),
+                                  createElementVNode("span", _hoisted_152, toDisplayString(formatRelativeTime(rev.updatedAt)), 1),
+                                  createElementVNode("span", _hoisted_153, toDisplayString(formatBytes(rev.size)), 1)
                                 ]),
-                                createElementVNode("div", _hoisted_261, [
+                                createElementVNode("div", _hoisted_154, [
                                   createElementVNode("button", {
                                     type: "button",
                                     class: normalizeClass(["booth-btn booth-btn-sm booth-btn-ghost", { "cs-btn-active": expandedRevId.value === rev.id }]),
                                     onClick: ($event) => toggleRevisionSummary(rev)
-                                  }, toDisplayString(expandedRevId.value === rev.id ? "收起" : "摘要"), 11, _hoisted_262),
+                                  }, toDisplayString(expandedRevId.value === rev.id ? "收起" : "摘要"), 11, _hoisted_155),
                                   createElementVNode("button", {
                                     type: "button",
                                     class: "booth-btn booth-btn-sm booth-btn-secondary",
@@ -7687,48 +6785,48 @@ System.register("./__monkey.entry-Dv-ECtls.js", ['vue'], (function (exports, mod
                                       confirmRestoreRevId.value = confirmRestoreRevId.value === rev.id ? null : rev.id;
                                       expandedRevId.value = null;
                                     }
-                                  }, " 恢复 ", 8, _hoisted_263)
+                                  }, " 恢复 ", 8, _hoisted_156)
                                 ])
                               ]),
-                              expandedRevId.value === rev.id ? (openBlock(), createElementBlock("div", _hoisted_264, [
-                                loadingRevDetailId.value === rev.id ? (openBlock(), createElementBlock("div", _hoisted_265, _cache[102] || (_cache[102] = [
+                              expandedRevId.value === rev.id ? (openBlock(), createElementBlock("div", _hoisted_157, [
+                                loadingRevDetailId.value === rev.id ? (openBlock(), createElementBlock("div", _hoisted_158, _cache[52] || (_cache[52] = [
                                   createElementVNode("span", { class: "cs-spinner cs-spinner-dark" }, null, -1),
                                   createElementVNode("span", null, "正在读取版本内容...", -1)
-                                ]))) : revisionDetailError.value ? (openBlock(), createElementBlock("div", _hoisted_266, toDisplayString(revisionDetailError.value), 1)) : getRevisionSummary(selectedHistoryKey.value, rev.id) ? (openBlock(), createElementBlock(Fragment, { key: 2 }, [
-                                  createElementVNode("div", _hoisted_267, toDisplayString(getRevisionSummary(selectedHistoryKey.value, rev.id).headline), 1),
-                                  createElementVNode("div", _hoisted_268, [
+                                ]))) : revisionDetailError.value ? (openBlock(), createElementBlock("div", _hoisted_159, toDisplayString(revisionDetailError.value), 1)) : getRevisionSummary(selectedHistoryKey.value, rev.id) ? (openBlock(), createElementBlock(Fragment, { key: 2 }, [
+                                  createElementVNode("div", _hoisted_160, toDisplayString(getRevisionSummary(selectedHistoryKey.value, rev.id).headline), 1),
+                                  createElementVNode("div", _hoisted_161, [
                                     (openBlock(true), createElementBlock(Fragment, null, renderList(getRevisionSummary(selectedHistoryKey.value, rev.id).metrics, (metric) => {
                                       return openBlock(), createElementBlock("div", {
                                         key: metric.label,
                                         class: "cs-summary-chip"
                                       }, [
-                                        createElementVNode("span", _hoisted_269, toDisplayString(metric.label), 1),
+                                        createElementVNode("span", _hoisted_162, toDisplayString(metric.label), 1),
                                         createElementVNode("strong", null, toDisplayString(metric.value), 1)
                                       ]);
                                     }), 128))
                                   ]),
-                                  getRevisionSummary(selectedHistoryKey.value, rev.id).samples.length > 0 ? (openBlock(), createElementBlock("div", _hoisted_270, " 包含：" + toDisplayString(getRevisionSummary(selectedHistoryKey.value, rev.id).samples.join("、")), 1)) : createCommentVNode("", true)
+                                  getRevisionSummary(selectedHistoryKey.value, rev.id).samples.length > 0 ? (openBlock(), createElementBlock("div", _hoisted_163, " 包含：" + toDisplayString(getRevisionSummary(selectedHistoryKey.value, rev.id).samples.join("、")), 1)) : createCommentVNode("", true)
                                 ], 64)) : createCommentVNode("", true)
                               ])) : createCommentVNode("", true),
-                              confirmRestoreRevId.value === rev.id ? (openBlock(), createElementBlock("div", _hoisted_271, [
-                                createElementVNode("span", _hoisted_272, [
-                                  _cache[103] || (_cache[103] = createTextVNode(" 恢复到 ", -1)),
+                              confirmRestoreRevId.value === rev.id ? (openBlock(), createElementBlock("div", _hoisted_164, [
+                                createElementVNode("span", _hoisted_165, [
+                                  _cache[53] || (_cache[53] = createTextVNode(" 恢复到 ", -1)),
                                   createElementVNode("strong", null, "v" + toDisplayString(rev.version), 1),
-                                  _cache[104] || (_cache[104] = createTextVNode(" 后将生成新版本，不会丢失当前记录。 ", -1))
+                                  _cache[54] || (_cache[54] = createTextVNode(" 后将生成新版本，不会丢失当前记录。 ", -1))
                                 ]),
-                                createElementVNode("div", _hoisted_273, [
+                                createElementVNode("div", _hoisted_166, [
                                   createElementVNode("button", {
                                     type: "button",
                                     class: "booth-btn booth-btn-sm booth-btn-secondary",
                                     disabled: restoringRevId.value === rev.id,
-                                    onClick: _cache[34] || (_cache[34] = ($event) => confirmRestoreRevId.value = null)
-                                  }, " 取消 ", 8, _hoisted_274),
+                                    onClick: _cache[13] || (_cache[13] = ($event) => confirmRestoreRevId.value = null)
+                                  }, " 取消 ", 8, _hoisted_167),
                                   createElementVNode("button", {
                                     type: "button",
                                     class: "booth-btn booth-btn-sm booth-btn-primary",
                                     disabled: restoringRevId.value === rev.id,
                                     onClick: ($event) => handleRestoreRevision(rev)
-                                  }, toDisplayString(restoringRevId.value === rev.id ? "恢复中..." : "确认恢复"), 9, _hoisted_275)
+                                  }, toDisplayString(restoringRevId.value === rev.id ? "恢复中..." : "确认恢复"), 9, _hoisted_168)
                                 ])
                               ])) : createCommentVNode("", true)
                             ]);
@@ -7748,17 +6846,17 @@ System.register("./__monkey.entry-Dv-ECtls.js", ['vue'], (function (exports, mod
                     type: "button",
                     class: "booth-btn booth-btn-md booth-btn-secondary",
                     disabled: connecting.value,
-                    onClick: handleBackToOnboarding
-                  }, " 返回修改 ", 8, _hoisted_276),
+                    onClick: handleBackToForm
+                  }, " 返回 ", 8, _hoisted_169),
                   createElementVNode("button", {
                     type: "button",
                     class: "booth-btn booth-btn-md booth-btn-primary",
                     disabled: connecting.value,
                     onClick: handleConfirmConnect
                   }, [
-                    connecting.value ? (openBlock(), createElementBlock("span", _hoisted_278)) : createCommentVNode("", true),
+                    connecting.value ? (openBlock(), createElementBlock("span", _hoisted_171)) : createCommentVNode("", true),
                     createElementVNode("span", null, toDisplayString(connecting.value ? "正在同步..." : "确认并开始同步"), 1)
-                  ], 8, _hoisted_277)
+                  ], 8, _hoisted_170)
                 ]),
                 key: "0"
               } : void 0
@@ -7766,7 +6864,252 @@ System.register("./__monkey.entry-Dv-ECtls.js", ['vue'], (function (exports, mod
           };
         }
       });
-      const CloudSyncModal = /* @__PURE__ */ _export_sfc(_sfc_main$1, [["__scopeId", "data-v-ee00d58b"]]);
+      const CloudSyncModal = /* @__PURE__ */ _export_sfc(_sfc_main$2, [["__scopeId", "data-v-d267b214"]]);
+      const _hoisted_1$1 = {
+        key: 0,
+        "data-collab-overlay": "true",
+        class: "collab-cursor-overlay",
+        "aria-hidden": "true"
+      };
+      const _hoisted_2$1 = {
+        key: 0,
+        class: "collab-editing-dot"
+      };
+      const _hoisted_3$1 = { class: "collab-badge-name" };
+      const _hoisted_4$1 = {
+        key: 1,
+        class: "collab-badge-state"
+      };
+      const _hoisted_5$1 = {
+        class: "collab-cursor-svg",
+        width: "20",
+        height: "20",
+        viewBox: "0 0 20 20",
+        fill: "none",
+        xmlns: "http://www.w3.org/2000/svg"
+      };
+      const _hoisted_6$1 = ["fill"];
+      const _sfc_main$1 = /* @__PURE__ */ defineComponent({
+        __name: "CollabCursorOverlay",
+        props: {
+          rootEl: {},
+          cursors: {},
+          enabled: { type: Boolean }
+        },
+        setup(__props) {
+          const props = __props;
+          const layoutTick = ref(0);
+          let rafId = null;
+          function scheduleLayoutUpdate() {
+            if (rafId !== null) return;
+            rafId = requestAnimationFrame(() => {
+              rafId = null;
+              layoutTick.value++;
+            });
+          }
+          function cancelLayoutUpdate() {
+            if (rafId !== null) {
+              cancelAnimationFrame(rafId);
+              rafId = null;
+            }
+          }
+          function clamp01(value) {
+            if (!Number.isFinite(value)) return 0.5;
+            return Math.max(0, Math.min(1, value));
+          }
+          function toAlphaColor(color, alpha) {
+            const hex = color.trim().match(/^#([0-9a-f]{3}|[0-9a-f]{6})$/i);
+            if (hex) {
+              const raw = hex[1];
+              const full = raw.length === 3 ? raw.split("").map((ch) => ch + ch).join("") : raw;
+              const r = parseInt(full.slice(0, 2), 16);
+              const g = parseInt(full.slice(2, 4), 16);
+              const b = parseInt(full.slice(4, 6), 16);
+              return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+            }
+            return `color-mix(in srgb, ${color} ${Math.round(alpha * 100)}%, transparent)`;
+          }
+          watch(
+            [() => props.rootEl, () => props.enabled, () => props.cursors.length > 0],
+            ([rootEl, enabled, hasCursors], _prev, onCleanup) => {
+              if (!rootEl || !enabled || !hasCursors) {
+                cancelLayoutUpdate();
+                return;
+              }
+              const handleScroll = () => scheduleLayoutUpdate();
+              const handleResize = () => scheduleLayoutUpdate();
+              const handleTransitionEnd = (event) => {
+                const target = event.target;
+                if (target instanceof Element && target.closest("[data-collab-overlay]")) return;
+                scheduleLayoutUpdate();
+              };
+              rootEl.addEventListener("scroll", handleScroll, { capture: true, passive: true });
+              rootEl.addEventListener("transitionend", handleTransitionEnd, { passive: true });
+              window.addEventListener("resize", handleResize, { passive: true });
+              let resizeObserver = null;
+              if (typeof ResizeObserver !== "undefined") {
+                resizeObserver = new ResizeObserver(() => scheduleLayoutUpdate());
+                resizeObserver.observe(rootEl);
+              }
+              scheduleLayoutUpdate();
+              onCleanup(() => {
+                cancelLayoutUpdate();
+                rootEl.removeEventListener("scroll", handleScroll, true);
+                rootEl.removeEventListener("transitionend", handleTransitionEnd);
+                window.removeEventListener("resize", handleResize);
+                resizeObserver == null ? void 0 : resizeObserver.disconnect();
+              });
+            },
+            { immediate: true }
+          );
+          onUnmounted(cancelLayoutUpdate);
+          const renderedCursors = computed(() => {
+            void layoutTick.value;
+            const rootEl = props.rootEl;
+            if (!props.enabled || !rootEl || props.cursors.length === 0) return [];
+            const rootRect = rootEl.getBoundingClientRect();
+            if (rootRect.width <= 0 || rootRect.height <= 0) return [];
+            const scrollEl = getActiveScrollContainer(rootEl);
+            const scrollRect = scrollEl.getBoundingClientRect();
+            const items = [];
+            for (const cursor of props.cursors) {
+              if (!cursor.visible) continue;
+              const color = cursor.color || "#3b82f6";
+              const isFocus = cursor.interaction === "focus";
+              const isClick = cursor.interaction === "click";
+              const isActive = isFocus || isClick;
+              const el = cursor.targetKey ? resolveTargetKey(cursor.targetKey, rootEl) : null;
+              let highlight = null;
+              let x = 0;
+              let y = 0;
+              if (el) {
+                const elRect = el.getBoundingClientRect();
+                const left = elRect.left - rootRect.left;
+                const top = elRect.top - rootRect.top;
+                const width = elRect.width;
+                const height = elRect.height;
+                const withinRoot = left + width > 0 && left < rootRect.width && top + height > 0 && top < rootRect.height;
+                const withinScroll = scrollEl === rootEl || !scrollEl.contains(el) || elRect.bottom > scrollRect.top + 2 && elRect.top < scrollRect.bottom - 2;
+                if (withinRoot && withinScroll) {
+                  highlight = {
+                    left,
+                    top,
+                    width,
+                    height,
+                    badgeLeft: left + width > rootRect.width - 10 || left + width < 84,
+                    badgeBelow: top < 22,
+                    isFocus,
+                    isActive
+                  };
+                }
+                if (typeof cursor.targetRx === "number" && typeof cursor.targetRy === "number") {
+                  x = left + clamp01(cursor.targetRx) * width;
+                  y = top + clamp01(cursor.targetRy) * height;
+                } else {
+                  x = clamp01(cursor.xRatio ?? 0.5) * rootRect.width;
+                  y = scrollRect.top - rootRect.top + ((cursor.yContent ?? 0) - scrollEl.scrollTop);
+                }
+              } else {
+                x = clamp01(cursor.xRatio ?? 0.5) * rootRect.width;
+                y = scrollRect.top - rootRect.top + ((cursor.yContent ?? 0) - scrollEl.scrollTop);
+              }
+              const pointerVisible = x >= -24 && x <= rootRect.width + 24 && y >= -24 && y <= rootRect.height + 24;
+              if (!pointerVisible && !highlight) continue;
+              items.push({
+                deviceId: cursor.deviceId,
+                name: cursor.name || cursor.ipMasked || "协作者",
+                color,
+                bgTint: toAlphaColor(color, isActive ? 0.14 : 0.09),
+                glowTint: toAlphaColor(color, isActive ? 0.28 : 0.16),
+                x,
+                y,
+                pointerVisible,
+                flipLeft: x > rootRect.width - 110,
+                flipUp: y > rootRect.height - 34,
+                clickSeq: cursor.clickSeq,
+                interaction: cursor.interaction,
+                highlight
+              });
+            }
+            return items;
+          });
+          return (_ctx, _cache) => {
+            return _ctx.enabled && renderedCursors.value.length > 0 ? (openBlock(), createElementBlock("div", _hoisted_1$1, [
+              (openBlock(true), createElementBlock(Fragment, null, renderList(renderedCursors.value, (item) => {
+                return openBlock(), createElementBlock(Fragment, {
+                  key: `hl-${item.deviceId}`
+                }, [
+                  item.highlight ? (openBlock(), createElementBlock("div", {
+                    key: 0,
+                    class: normalizeClass(["collab-highlight-box", {
+                      "is-active": item.highlight.isActive,
+                      "is-focus": item.highlight.isFocus
+                    }]),
+                    style: normalizeStyle({
+                      left: `${item.highlight.left}px`,
+                      top: `${item.highlight.top}px`,
+                      width: `${item.highlight.width}px`,
+                      height: `${item.highlight.height}px`,
+                      borderColor: item.color,
+                      backgroundColor: item.bgTint,
+                      "--peer-color": item.color,
+                      "--peer-glow": item.glowTint
+                    })
+                  }, [
+                    createElementVNode("span", {
+                      class: normalizeClass(["collab-highlight-badge", {
+                        "align-left": item.highlight.badgeLeft,
+                        "align-below": item.highlight.badgeBelow
+                      }]),
+                      style: normalizeStyle({ backgroundColor: item.color })
+                    }, [
+                      item.highlight.isFocus ? (openBlock(), createElementBlock("span", _hoisted_2$1)) : createCommentVNode("", true),
+                      createElementVNode("span", _hoisted_3$1, toDisplayString(item.name), 1),
+                      item.highlight.isFocus ? (openBlock(), createElementBlock("span", _hoisted_4$1, "编辑中")) : createCommentVNode("", true)
+                    ], 6)
+                  ], 6)) : createCommentVNode("", true)
+                ], 64);
+              }), 128)),
+              (openBlock(true), createElementBlock(Fragment, null, renderList(renderedCursors.value, (item) => {
+                return openBlock(), createElementBlock(Fragment, {
+                  key: `ptr-${item.deviceId}`
+                }, [
+                  item.pointerVisible ? (openBlock(), createElementBlock("div", {
+                    key: 0,
+                    class: "collab-pointer",
+                    style: normalizeStyle({
+                      transform: `translate3d(${item.x}px, ${item.y}px, 0)`
+                    })
+                  }, [
+                    item.clickSeq > 0 ? (openBlock(), createElementBlock("span", {
+                      key: item.clickSeq,
+                      class: "collab-click-ripple",
+                      style: normalizeStyle({ borderColor: item.color })
+                    }, null, 4)) : createCommentVNode("", true),
+                    (openBlock(), createElementBlock("svg", _hoisted_5$1, [
+                      createElementVNode("path", {
+                        d: "M1.5 1.5L7.6 17.4L10.3 11.1L16.8 9.2L1.5 1.5Z",
+                        fill: item.color,
+                        stroke: "#ffffff",
+                        "stroke-width": "1.6",
+                        "stroke-linejoin": "round"
+                      }, null, 8, _hoisted_6$1)
+                    ])),
+                    createElementVNode("span", {
+                      class: normalizeClass(["collab-name-pill", {
+                        "flip-left": item.flipLeft,
+                        "flip-up": item.flipUp
+                      }]),
+                      style: normalizeStyle({ backgroundColor: item.color })
+                    }, toDisplayString(item.name), 7)
+                  ], 4)) : createCommentVNode("", true)
+                ], 64);
+              }), 128))
+            ])) : createCommentVNode("", true);
+          };
+        }
+      });
+      const CollabCursorOverlay = /* @__PURE__ */ _export_sfc(_sfc_main$1, [["__scopeId", "data-v-d9289530"]]);
       function cleanMissingFileIds(itemConfig, availableFileIds) {
         let commonRemoved = 0;
         let variationRemoved = 0;
@@ -7885,6 +7228,7 @@ System.register("./__monkey.entry-Dv-ECtls.js", ['vue'], (function (exports, mod
       const _hoisted_11 = ["innerHTML"];
       const _hoisted_12 = ["innerHTML"];
       const _hoisted_13 = { class: "sidebar-content" };
+      const CURSOR_MOVE_THROTTLE_MS = 75;
       const boothSaveButtonSelector = "#js-mount-point-manage-item-edit > div.bg-white > div > div > div > div";
       const _sfc_main = /* @__PURE__ */ defineComponent({
         __name: "App",
@@ -7894,9 +7238,9 @@ System.register("./__monkey.entry-Dv-ECtls.js", ['vue'], (function (exports, mod
         },
         setup(__props) {
           const props = __props;
-          const TagTab = defineAsyncComponent(() => __vitePreload(() => module.import('./TagTab-P4l0APIR-C7ie8-KW.js'), void 0 ));
-          const ItemTab = defineAsyncComponent(() => __vitePreload(() => module.import('./ItemTab-CiP_9Jgi-CM7RkN9u.js'), void 0 ));
-          const EditTab = defineAsyncComponent(() => __vitePreload(() => module.import('./EditTab-D97vr2Bo-BGoxarlm.js'), void 0 ));
+          const TagTab = defineAsyncComponent(() => __vitePreload(() => module.import('./TagTab-fghbjlTr-BQVdCsqj.js'), void 0 ));
+          const ItemTab = defineAsyncComponent(() => __vitePreload(() => module.import('./ItemTab-44MpwEpZ-Hla3HqFK.js'), void 0 ));
+          const EditTab = defineAsyncComponent(() => __vitePreload(() => module.import('./EditTab-DKoXa8fc-DyURaq5e.js'), void 0 ));
           const {
             storage,
             data,
@@ -7933,11 +7277,16 @@ System.register("./__monkey.entry-Dv-ECtls.js", ['vue'], (function (exports, mod
           const dismissedCollisionSignature = ref(null);
           let lastRemoteToastAt = 0;
           let lastRemoteUpdateToken = "";
+          let lastDbResetAt = 0;
+          function formatPeerLabel(peer) {
+            if (!peer.ipMasked || peer.name === peer.ipMasked) return peer.name;
+            return `${peer.name} (${peer.ipMasked})`;
+          }
           const peersOnCurrentItem = computed(() => {
             return props.itemId ? cloudSync.getPeersOnItem(props.itemId) : [];
           });
           const collisionSignature = computed(() => {
-            return peersOnCurrentItem.value.map((peer) => peer.memberId).sort().join(",");
+            return peersOnCurrentItem.value.map((peer) => peer.deviceId).sort().join(",");
           });
           watch(collisionSignature, (nextSignature) => {
             if (!nextSignature || nextSignature !== dismissedCollisionSignature.value) {
@@ -7951,9 +7300,9 @@ System.register("./__monkey.entry-Dv-ECtls.js", ['vue'], (function (exports, mod
             const peers = peersOnCurrentItem.value;
             if (peers.length === 0) return "";
             if (peers.length === 1) {
-              return `${peers[0].name} 正在编辑此商品 · 请避免同时点 BOOTH 保存`;
+              return `${formatPeerLabel(peers[0])} 正在编辑此商品 · 请避免同时点 BOOTH 保存`;
             }
-            const names = peers.slice(0, 2).map((peer) => peer.name).join("、");
+            const names = peers.slice(0, 2).map(formatPeerLabel).join("、");
             const suffix = peers.length > 2 ? ` 等 ${peers.length} 人` : "";
             return `${names}${suffix} 正在编辑此商品 · 请避免同时点 BOOTH 保存`;
           });
@@ -8014,6 +7363,159 @@ System.register("./__monkey.entry-Dv-ECtls.js", ['vue'], (function (exports, mod
               toast.info(`已同步 ${update.updatedByName} 更新的「${getFriendlyRecordName(update.key)}」`, 3e3);
             }
           );
+          watch(
+            cloudSync.lastDbReset,
+            (reset) => {
+              if (!reset || reset.at === lastDbResetAt) return;
+              lastDbResetAt = reset.at;
+              const actor = formatPeerLabel({ name: reset.byName, ipMasked: reset.byIp });
+              toast.warning(`${actor} 重置了云端数据库，本机数据已保留`, 5e3);
+            }
+          );
+          let localCursorSentVisible = false;
+          let lastCursorMoveSentAt = 0;
+          let trailingMoveTimer = null;
+          let trailingMovePayload = null;
+          let detachCursorTracking = null;
+          function clamp01(value) {
+            return Math.max(0, Math.min(1, value));
+          }
+          function canEmitLocalCursor() {
+            var _a;
+            return Boolean(
+              cloudSync.configured.value && cloudSync.transport.value === "ws" && ((_a = cloudSync.config.value) == null ? void 0 : _a.showCursors) !== false && cloudSync.hasOtherPeerOnSameContext()
+            );
+          }
+          function clearTrailingCursorMove() {
+            if (trailingMoveTimer !== null) {
+              clearTimeout(trailingMoveTimer);
+              trailingMoveTimer = null;
+            }
+            trailingMovePayload = null;
+          }
+          function emitCursorHidden() {
+            clearTrailingCursorMove();
+            if (!localCursorSentVisible) return;
+            localCursorSentVisible = false;
+            cloudSync.sendCursor({ visible: false });
+          }
+          function emitCursorPayload(payload) {
+            cloudSync.sendCursor(payload);
+            localCursorSentVisible = payload.visible;
+          }
+          function buildCursorPayload(target, interaction, clientX, clientY) {
+            var _a;
+            const rootEl = sidebarRef.value;
+            if (!rootEl) return null;
+            if (target instanceof Element && target.closest(".modal-container, [data-collab-overlay]")) {
+              return null;
+            }
+            const rootRect = rootEl.getBoundingClientRect();
+            if (rootRect.width <= 0 || rootRect.height <= 0) return null;
+            const control = findHighlightableControl(target, rootEl);
+            const targetKey = control ? computeTargetKey(control, rootEl) : null;
+            let targetRx;
+            let targetRy;
+            if (control && targetKey) {
+              const elRect = control.getBoundingClientRect();
+              if (typeof clientX === "number" && typeof clientY === "number" && elRect.width > 0 && elRect.height > 0) {
+                targetRx = clamp01((clientX - elRect.left) / elRect.width);
+                targetRy = clamp01((clientY - elRect.top) / elRect.height);
+              } else {
+                targetRx = 0.5;
+                targetRy = 0.5;
+              }
+            }
+            let px = clientX;
+            let py = clientY;
+            if (typeof px !== "number" || typeof py !== "number") {
+              const refRect = ((_a = control ?? (target instanceof HTMLElement ? target : null)) == null ? void 0 : _a.getBoundingClientRect()) ?? rootRect;
+              px = refRect.left + refRect.width / 2;
+              py = refRect.top + refRect.height / 2;
+            }
+            const scrollEl = getActiveScrollContainer(rootEl);
+            const scrollRect = scrollEl.getBoundingClientRect();
+            const xRatio = clamp01((px - rootRect.left) / rootRect.width);
+            const yContent = Math.max(0, py - scrollRect.top + scrollEl.scrollTop);
+            return {
+              visible: true,
+              xRatio,
+              yContent,
+              targetKey,
+              targetRx,
+              targetRy,
+              interaction: interaction === "move" && control ? "hover" : interaction
+            };
+          }
+          function attachCursorTracking(rootEl) {
+            const handlePointerMove = (event) => {
+              if (!canEmitLocalCursor()) {
+                clearTrailingCursorMove();
+                return;
+              }
+              const payload = buildCursorPayload(event.target, "move", event.clientX, event.clientY);
+              if (!payload) {
+                emitCursorHidden();
+                return;
+              }
+              const now = Date.now();
+              const elapsed = now - lastCursorMoveSentAt;
+              if (elapsed >= CURSOR_MOVE_THROTTLE_MS) {
+                clearTrailingCursorMove();
+                lastCursorMoveSentAt = now;
+                emitCursorPayload(payload);
+                return;
+              }
+              trailingMovePayload = payload;
+              if (trailingMoveTimer === null) {
+                trailingMoveTimer = setTimeout(() => {
+                  trailingMoveTimer = null;
+                  const next = trailingMovePayload;
+                  trailingMovePayload = null;
+                  if (next && canEmitLocalCursor()) {
+                    lastCursorMoveSentAt = Date.now();
+                    emitCursorPayload(next);
+                  }
+                }, CURSOR_MOVE_THROTTLE_MS - elapsed);
+              }
+            };
+            const handlePointerDown = (event) => {
+              if (!canEmitLocalCursor()) return;
+              clearTrailingCursorMove();
+              const payload = buildCursorPayload(event.target, "click", event.clientX, event.clientY);
+              if (!payload) return;
+              lastCursorMoveSentAt = Date.now();
+              emitCursorPayload(payload);
+            };
+            const handleFocusIn = (event) => {
+              if (!canEmitLocalCursor()) return;
+              const payload = buildCursorPayload(event.target, "focus");
+              if (!payload) return;
+              emitCursorPayload(payload);
+            };
+            const handlePointerLeave = () => {
+              emitCursorHidden();
+            };
+            const handleWindowBlur = () => {
+              emitCursorHidden();
+            };
+            rootEl.addEventListener("pointermove", handlePointerMove, { passive: true });
+            rootEl.addEventListener("pointerdown", handlePointerDown, { passive: true });
+            rootEl.addEventListener("focusin", handleFocusIn, { passive: true });
+            rootEl.addEventListener("pointerleave", handlePointerLeave, { passive: true });
+            window.addEventListener("blur", handleWindowBlur);
+            return () => {
+              clearTrailingCursorMove();
+              rootEl.removeEventListener("pointermove", handlePointerMove);
+              rootEl.removeEventListener("pointerdown", handlePointerDown);
+              rootEl.removeEventListener("focusin", handleFocusIn);
+              rootEl.removeEventListener("pointerleave", handlePointerLeave);
+              window.removeEventListener("blur", handleWindowBlur);
+            };
+          }
+          watch(showCloudSyncModal, (open) => {
+            if (open) emitCursorHidden();
+          });
           const tabs = [
             { id: "tags", label: "标签" },
             { id: "items", label: "商品" },
@@ -8298,6 +7800,7 @@ System.register("./__monkey.entry-Dv-ECtls.js", ['vue'], (function (exports, mod
           onMounted(() => {
             if (sidebarRef.value) {
               toast.setContainer(sidebarRef.value);
+              detachCursorTracking = attachCursorTracking(sidebarRef.value);
             }
             cloudSync.start(props.itemId || null, data.value.ui.activeTab);
             if (storage.loadRecoveryKey) {
@@ -8308,10 +7811,14 @@ System.register("./__monkey.entry-Dv-ECtls.js", ['vue'], (function (exports, mod
             }
           });
           onUnmounted(() => {
+            emitCursorHidden();
+            detachCursorTracking == null ? void 0 : detachCursorTracking();
+            detachCursorTracking = null;
             cloudSync.stop();
             toast.setContainer(null);
           });
           return (_ctx, _cache) => {
+            var _a;
             return openBlock(), createElementBlock("div", {
               ref_key: "sidebarRef",
               ref: sidebarRef,
@@ -8371,10 +7878,10 @@ System.register("./__monkey.entry-Dv-ECtls.js", ['vue'], (function (exports, mod
                     createElementVNode("div", _hoisted_6, [
                       (openBlock(true), createElementBlock(Fragment, null, renderList(peersOnCurrentItem.value.slice(0, 3), (peer) => {
                         return openBlock(), createElementBlock("span", {
-                          key: peer.memberId,
+                          key: peer.deviceId,
                           class: "collab-peer-dot",
                           style: normalizeStyle({ backgroundColor: peer.color }),
-                          title: peer.name
+                          title: formatPeerLabel(peer)
                         }, null, 12, _hoisted_7);
                       }), 128))
                     ]),
@@ -8436,12 +7943,12 @@ System.register("./__monkey.entry-Dv-ECtls.js", ['vue'], (function (exports, mod
                   ])
                 ]),
                 default: withCtx(() => {
-                  var _a;
+                  var _a2;
                   return [
                     createElementVNode("div", _hoisted_10, [
                       createElementVNode("p", null, [
                         _cache[4] || (_cache[4] = createTextVNode("商品 ID ", -1)),
-                        createElementVNode("strong", null, toDisplayString((_a = pendingImportConfig.value) == null ? void 0 : _a.itemId), 1),
+                        createElementVNode("strong", null, toDisplayString((_a2 = pendingImportConfig.value) == null ? void 0 : _a2.itemId), 1),
                         _cache[5] || (_cache[5] = createTextVNode(" 已存在配置。", -1))
                       ]),
                       _cache[6] || (_cache[6] = createElementVNode("p", null, "是否要替换现有配置？", -1))
@@ -8460,12 +7967,17 @@ System.register("./__monkey.entry-Dv-ECtls.js", ['vue'], (function (exports, mod
                   key: unref(data).ui.activeTab,
                   api: props.api
                 }, null, 8, ["api"]))
-              ])
+              ]),
+              createVNode(CollabCursorOverlay, {
+                "root-el": sidebarRef.value,
+                cursors: unref(cloudSync).visibleRemoteCursors.value,
+                enabled: Boolean(unref(cloudSync).configured.value && ((_a = unref(cloudSync).config.value) == null ? void 0 : _a.showCursors) !== false)
+              }, null, 8, ["root-el", "cursors", "enabled"])
             ], 512);
           };
         }
       });
-      const AppVue = /* @__PURE__ */ _export_sfc(_sfc_main, [["__scopeId", "data-v-39e23631"]]);
+      const AppVue = /* @__PURE__ */ _export_sfc(_sfc_main, [["__scopeId", "data-v-64ed1803"]]);
       class PageModule {
         constructor(api) {
           __publicField(this, "api");
@@ -11045,7 +10557,7 @@ ${errorText}`);
   };
 }));
 
-System.register("./TagTab-P4l0APIR-C7ie8-KW.js", ['vue', './__monkey.entry-Dv-ECtls.js', './Tree-Dwxk-osP-COgxS1qY.js', './ProbeTagsModal-ozRP2IBE-DsHP5Ywo.js'], (function (exports, module) {
+System.register("./TagTab-fghbjlTr-BQVdCsqj.js", ['vue', './__monkey.entry-fRkqEsRw.js', './Tree-BiffoeiU-CZS8wT1w.js', './ProbeTagsModal-BVfvErII-Dl__rvla.js'], (function (exports, module) {
   'use strict';
   var defineComponent, computed, ref, onUnmounted, createElementBlock, openBlock, createCommentVNode, createVNode, createElementVNode, unref, createTextVNode, toDisplayString, withCtx, Fragment, renderList, normalizeClass, withModifiers, withDirectives, withKeys, vModelText, _export_sfc, useStorage, tagHeatVersion, getTagHeat, heatLevel, withSize, icons, Modal, toast, uniqueTags, refreshTagHeat, compareTagHeat, getTagHeatTitle, formatHeat, normalizeTag, useTreeTab, Tree, tagSearchFilter, buildKnownModelsFromTrees, ProbeTagsModal, buildTagGroupsForNodes, applyTagsToPage, formatApplyTagsToast;
   return {
@@ -11881,7 +11393,7 @@ ${preview}${overflow}
   };
 }));
 
-System.register("./ItemTab-CiP_9Jgi-CM7RkN9u.js", ['vue', './__monkey.entry-Dv-ECtls.js', './ProbeTagsModal-ozRP2IBE-DsHP5Ywo.js', './Tree-Dwxk-osP-COgxS1qY.js'], (function (exports, module) {
+System.register("./ItemTab-44MpwEpZ-Hla3HqFK.js", ['vue', './__monkey.entry-fRkqEsRw.js', './ProbeTagsModal-BVfvErII-Dl__rvla.js', './Tree-BiffoeiU-CZS8wT1w.js'], (function (exports, module) {
   'use strict';
   var defineComponent, ref, computed, watch, onUnmounted, createElementBlock, openBlock, createVNode, unref, withCtx, createCommentVNode, createElementVNode, toDisplayString, Fragment, renderList, createTextVNode, withModifiers, withDirectives, withKeys, vModelText, normalizeClass, vModelCheckbox, _export_sfc, useStorage, normalizeTag, uniqueTags, withSize, icons, Modal, toast, extractBoothItemId, buildKnownModelsFromTrees, resolveTagNodeIdsForItem, ProbeTagsModal, extractNameTokens, fetchBoothItemMeta, useTreeTab, Tree, itemDataSearchFilter;
   return {
@@ -12749,7 +12261,7 @@ System.register("./ItemTab-CiP_9Jgi-CM7RkN9u.js", ['vue', './__monkey.entry-Dv-E
   };
 }));
 
-System.register("./Tree-Dwxk-osP-COgxS1qY.js", ['vue', './ProbeTagsModal-ozRP2IBE-DsHP5Ywo.js', './__monkey.entry-Dv-ECtls.js'], (function (exports, module) {
+System.register("./Tree-BiffoeiU-CZS8wT1w.js", ['vue', './ProbeTagsModal-BVfvErII-Dl__rvla.js', './__monkey.entry-fRkqEsRw.js'], (function (exports, module) {
   'use strict';
   var ref, computed, defineComponent, onMounted, onUnmounted, createElementBlock, openBlock, createCommentVNode, createVNode, withDirectives, createElementVNode, vModelText, renderSlot, Fragment, renderList, createBlock, createSlots, withCtx, mergeProps, withModifiers, normalizeClass, watch, resolveComponent, normalizeStyle, unref, toDisplayString, nextTick, useModal, _export_sfc, useStorage, ConfigStorage, ContextMenu, icons, withSize;
   return {
@@ -12878,25 +12390,26 @@ System.register("./Tree-Dwxk-osP-COgxS1qY.js", ['vue', './ProbeTagsModal-ozRP2IB
         };
       }
       const _hoisted_1$1 = { class: "tree-item" };
-      const _hoisted_2$1 = ["innerHTML"];
-      const _hoisted_3$1 = {
+      const _hoisted_2$1 = ["data-node-id"];
+      const _hoisted_3$1 = ["innerHTML"];
+      const _hoisted_4$1 = {
         key: 1,
         class: "expand-icon placeholder"
       };
-      const _hoisted_4$1 = ["innerHTML"];
       const _hoisted_5$1 = ["innerHTML"];
       const _hoisted_6$1 = ["innerHTML"];
       const _hoisted_7$1 = ["innerHTML"];
-      const _hoisted_8$1 = { class: "name" };
-      const _hoisted_9 = {
+      const _hoisted_8$1 = ["innerHTML"];
+      const _hoisted_9 = { class: "name" };
+      const _hoisted_10 = {
         key: 2,
         class: "count"
       };
-      const _hoisted_10 = {
+      const _hoisted_11 = {
         key: 3,
         class: "node-header-extra"
       };
-      const _hoisted_11 = {
+      const _hoisted_12 = {
         key: 2,
         class: "tree-children"
       };
@@ -13121,6 +12634,7 @@ System.register("./Tree-Dwxk-osP-COgxS1qY.js", ['vue', './ProbeTagsModal-ozRP2IB
                 onDrop: handleDrop
               }, [
                 createElementVNode("div", {
+                  "data-node-id": _ctx.node.id,
                   class: normalizeClass([
                     "node-item",
                     {
@@ -13150,12 +12664,12 @@ System.register("./Tree-Dwxk-osP-COgxS1qY.js", ['vue', './ProbeTagsModal-ozRP2IB
                         class: "expand-icon",
                         onClick: _cache[0] || (_cache[0] = withModifiers(($event) => toggleExpanded(), ["stop"])),
                         innerHTML: unref(withSize)(_ctx.node.expanded ? unref(icons).chevronDown : unref(icons).chevronRight, 12)
-                      }, null, 8, _hoisted_2$1)) : (openBlock(), createElementBlock("span", _hoisted_3$1)),
+                      }, null, 8, _hoisted_3$1)) : (openBlock(), createElementBlock("span", _hoisted_4$1)),
                       createElementVNode("span", {
                         class: "icon",
                         innerHTML: unref(withSize)(nodeIcon.value, 16),
                         style: normalizeStyle({ color: _ctx.node.data ? "#94a3b8" : "#fbbf24" })
-                      }, null, 12, _hoisted_4$1),
+                      }, null, 12, _hoisted_5$1),
                       withDirectives(createElementVNode("input", {
                         ref_key: "inputRef",
                         ref: inputRef,
@@ -13175,23 +12689,23 @@ System.register("./Tree-Dwxk-osP-COgxS1qY.js", ['vue', './ProbeTagsModal-ozRP2IB
                         createElementVNode("span", {
                           class: "expand-icon",
                           innerHTML: unref(withSize)(_ctx.node.expanded ? unref(icons).chevronDown : unref(icons).chevronRight, 12)
-                        }, null, 8, _hoisted_5$1),
+                        }, null, 8, _hoisted_6$1),
                         createElementVNode("span", {
                           class: "icon",
                           innerHTML: unref(withSize)(nodeIcon.value, 16),
                           style: normalizeStyle({ color: _ctx.node.data ? "#94a3b8" : "#fbbf24" })
-                        }, null, 12, _hoisted_6$1)
+                        }, null, 12, _hoisted_7$1)
                       ])) : (openBlock(), createElementBlock(Fragment, { key: 1 }, [
                         _cache[7] || (_cache[7] = createElementVNode("span", { class: "expand-icon placeholder" }, null, -1)),
                         createElementVNode("span", {
                           class: "icon",
                           innerHTML: unref(withSize)(nodeIcon.value, 16),
                           style: normalizeStyle({ color: _ctx.node.data ? "#94a3b8" : "#fbbf24" })
-                        }, null, 12, _hoisted_7$1)
+                        }, null, 12, _hoisted_8$1)
                       ], 64)),
-                      createElementVNode("span", _hoisted_8$1, toDisplayString(_ctx.node.name), 1),
-                      hasChildren.value ? (openBlock(), createElementBlock("span", _hoisted_9, "(" + toDisplayString(_ctx.node.children.length) + ")", 1)) : createCommentVNode("", true),
-                      _ctx.$slots.header ? (openBlock(), createElementBlock("div", _hoisted_10, [
+                      createElementVNode("span", _hoisted_9, toDisplayString(_ctx.node.name), 1),
+                      hasChildren.value ? (openBlock(), createElementBlock("span", _hoisted_10, "(" + toDisplayString(_ctx.node.children.length) + ")", 1)) : createCommentVNode("", true),
+                      _ctx.$slots.header ? (openBlock(), createElementBlock("div", _hoisted_11, [
                         renderSlot(_ctx.$slots, "header", {
                           node: _ctx.node,
                           level: currentLevel.value
@@ -13209,14 +12723,14 @@ System.register("./Tree-Dwxk-osP-COgxS1qY.js", ['vue', './ProbeTagsModal-ozRP2IB
                       level: currentLevel.value
                     }, void 0, true)
                   ], 4)) : createCommentVNode("", true)
-                ], 34)
+                ], 42, _hoisted_2$1)
               ], 34),
               isDragOver.value && dropPosition.value === "after" ? (openBlock(), createElementBlock("div", {
                 key: 1,
                 class: "drop-indicator drop-indicator-after",
                 style: normalizeStyle({ paddingLeft: currentLevel.value * 20 + "px" })
               }, null, 4)) : createCommentVNode("", true),
-              _ctx.showChildren && _ctx.node.expanded && hasChildren.value ? (openBlock(), createElementBlock("div", _hoisted_11, [
+              _ctx.showChildren && _ctx.node.expanded && hasChildren.value ? (openBlock(), createElementBlock("div", _hoisted_12, [
                 (openBlock(true), createElementBlock(Fragment, null, renderList(children.value, (child) => {
                   return openBlock(), createBlock(_component_TreeNode, {
                     key: child.id,
@@ -13248,7 +12762,7 @@ System.register("./Tree-Dwxk-osP-COgxS1qY.js", ['vue', './ProbeTagsModal-ozRP2IB
           };
         }
       });
-      const TreeNode = /* @__PURE__ */ _export_sfc(_sfc_main$1, [["__scopeId", "data-v-fbb1ef76"]]);
+      const TreeNode = /* @__PURE__ */ _export_sfc(_sfc_main$1, [["__scopeId", "data-v-d5a9ab8e"]]);
       const _hoisted_1 = {
         key: 0,
         class: "tree-search"
@@ -13707,7 +13221,7 @@ System.register("./Tree-Dwxk-osP-COgxS1qY.js", ['vue', './ProbeTagsModal-ozRP2IB
   };
 }));
 
-System.register("./EditTab-D97vr2Bo-BGoxarlm.js", ['vue', './__monkey.entry-Dv-ECtls.js', './ProbeTagsModal-ozRP2IBE-DsHP5Ywo.js'], (function (exports, module) {
+System.register("./EditTab-DKoXa8fc-DyURaq5e.js", ['vue', './__monkey.entry-fRkqEsRw.js', './ProbeTagsModal-BVfvErII-Dl__rvla.js'], (function (exports, module) {
   'use strict';
   var defineComponent, computed, ref, watch, onMounted, createElementBlock, openBlock, Fragment, createVNode, createCommentVNode, unref, withCtx, createElementVNode, withDirectives, createTextVNode, withKeys, vModelText, vModelSelect, toDisplayString, normalizeClass, createBlock, shallowRef, onUnmounted, renderSlot, withModifiers, renderList, normalizeStyle, vModelCheckbox, useSlots, vShow, TransitionGroup, _export_sfc, useStorage, getSelectedDiscountIndicatorTemplate, getSelectedDescriptionTemplate, getSelectedDiscountTemplate, toast, Modal, withSize, icons, createDefaultItemConfig, getSelectedNameTemplate, uniqueTags, getTagHeat, getTagHeatTitle, heatLevel, formatHeat, TAG_LIMIT, refreshTagHeat, ContextMenu, cleanMissingFileIds, getStableKey, ConfigStorage, Simulate, compareTagHeat, normalizeTag, tagHeatVersion, useModal, buildTagGroupsForNodes, collectAdaptedItemNodes, findUnmatchedAdaptedItems, buildKnownModelsFromTrees, planGroupedTags, ProbeTagsModal, extractNameTokens, resolveTagNodeIdsForItem, applyTagsToPage, formatApplyTagsToast, findBestMatchItem;
   return {
@@ -13838,7 +13352,7 @@ System.register("./EditTab-D97vr2Bo-BGoxarlm.js", ['vue', './__monkey.entry-Dv-E
       const _hoisted_1$o = { class: "file-selector" };
       const _hoisted_2$o = ["onClick"];
       const _hoisted_3$o = { class: "be-text-sm be-font-medium" };
-      const _hoisted_4$m = {
+      const _hoisted_4$n = {
         key: 1,
         class: "empty-hint be-text-center be-text-secondary be-py-md"
       };
@@ -13890,7 +13404,7 @@ System.register("./EditTab-D97vr2Bo-BGoxarlm.js", ['vue', './__monkey.entry-Dv-E
                     createElementVNode("span", _hoisted_3$o, toDisplayString(file.name), 1)
                   ], 10, _hoisted_2$o);
                 }), 128))
-              ], 4)) : (openBlock(), createElementBlock("div", _hoisted_4$m, toDisplayString(emptyHint.value), 1))
+              ], 4)) : (openBlock(), createElementBlock("div", _hoisted_4$n, toDisplayString(emptyHint.value), 1))
             ]);
           };
         }
@@ -13905,7 +13419,7 @@ System.register("./EditTab-D97vr2Bo-BGoxarlm.js", ['vue', './__monkey.entry-Dv-E
         key: 1,
         class: "be-text-secondary"
       };
-      const _hoisted_4$l = {
+      const _hoisted_4$m = {
         key: 2,
         class: "be-whitespace-pre-wrap be-break-words be-m-0"
       };
@@ -13922,7 +13436,7 @@ System.register("./EditTab-D97vr2Bo-BGoxarlm.js", ['vue', './__monkey.entry-Dv-E
           return (_ctx, _cache) => {
             return openBlock(), createElementBlock("div", _hoisted_1$n, [
               _ctx.label ? (openBlock(), createElementBlock("div", _hoisted_2$n, toDisplayString(_ctx.label), 1)) : createCommentVNode("", true),
-              _ctx.isEmpty ? (openBlock(), createElementBlock("div", _hoisted_3$n, toDisplayString(_ctx.emptyText || "暂无内容"), 1)) : _ctx.type === "pre" ? (openBlock(), createElementBlock("pre", _hoisted_4$l, [
+              _ctx.isEmpty ? (openBlock(), createElementBlock("div", _hoisted_3$n, toDisplayString(_ctx.emptyText || "暂无内容"), 1)) : _ctx.type === "pre" ? (openBlock(), createElementBlock("pre", _hoisted_4$m, [
                 _cache[0] || (_cache[0] = createTextVNode("      ", -1)),
                 renderSlot(_ctx.$slots, "default", {}, void 0, true),
                 _cache[1] || (_cache[1] = createTextVNode("\n    ", -1))
@@ -13934,12 +13448,13 @@ System.register("./EditTab-D97vr2Bo-BGoxarlm.js", ['vue', './__monkey.entry-Dv-E
         }
       });
       const PreviewBox = /* @__PURE__ */ _export_sfc(_sfc_main$n, [["__scopeId", "data-v-93d09832"]]);
-      const _hoisted_1$m = { class: "section-header-title" };
-      const _hoisted_2$m = {
+      const _hoisted_1$m = ["data-section-id"];
+      const _hoisted_2$m = { class: "section-header-title" };
+      const _hoisted_3$m = {
         key: 1,
         class: "be-text-base be-font-bold"
       };
-      const _hoisted_3$m = { class: "section-content" };
+      const _hoisted_4$l = { class: "section-content" };
       const _sfc_main$m = /* @__PURE__ */ defineComponent({
         __name: "SectionHeader",
         props: {
@@ -13983,6 +13498,7 @@ System.register("./EditTab-D97vr2Bo-BGoxarlm.js", ['vue', './__monkey.entry-Dv-E
           }
           return (_ctx, _cache) => {
             return openBlock(), createElementBlock("section", {
+              "data-section-id": _ctx.sectionId || void 0,
               class: normalizeClass(["section-header-container", { "no-header": !hasHeader.value, "no-border": _ctx.noBorder, "is-collapsed": _ctx.collapsible && isCollapsed.value }])
             }, [
               hasHeader.value ? (openBlock(), createElementBlock("div", {
@@ -13990,7 +13506,7 @@ System.register("./EditTab-D97vr2Bo-BGoxarlm.js", ['vue', './__monkey.entry-Dv-E
                 class: normalizeClass(["section-header", { "is-clickable": _ctx.collapsible }]),
                 onClick: toggleCollapse
               }, [
-                createElementVNode("div", _hoisted_1$m, [
+                createElementVNode("div", _hoisted_2$m, [
                   _ctx.collapsible ? (openBlock(), createElementBlock("span", {
                     key: 0,
                     class: normalizeClass(["collapse-icon", { "is-collapsed": isCollapsed.value }])
@@ -14008,7 +13524,7 @@ System.register("./EditTab-D97vr2Bo-BGoxarlm.js", ['vue', './__monkey.entry-Dv-E
                       createElementVNode("polyline", { points: "6 9 12 15 18 9" })
                     ], -1)
                   ]), 2)) : createCommentVNode("", true),
-                  _ctx.title || _ctx.$slots.title ? (openBlock(), createElementBlock("span", _hoisted_2$m, [
+                  _ctx.title || _ctx.$slots.title ? (openBlock(), createElementBlock("span", _hoisted_3$m, [
                     renderSlot(_ctx.$slots, "title", {}, () => [
                       createTextVNode(toDisplayString(_ctx.title), 1)
                     ], true)
@@ -14023,16 +13539,16 @@ System.register("./EditTab-D97vr2Bo-BGoxarlm.js", ['vue', './__monkey.entry-Dv-E
                   renderSlot(_ctx.$slots, "actions", {}, void 0, true)
                 ])) : createCommentVNode("", true)
               ], 2)) : createCommentVNode("", true),
-              withDirectives(createElementVNode("div", _hoisted_3$m, [
+              withDirectives(createElementVNode("div", _hoisted_4$l, [
                 renderSlot(_ctx.$slots, "default", {}, void 0, true)
               ], 512), [
                 [vShow, !isCollapsed.value]
               ])
-            ], 2);
+            ], 10, _hoisted_1$m);
           };
         }
       });
-      const SectionHeader = /* @__PURE__ */ _export_sfc(_sfc_main$m, [["__scopeId", "data-v-2fa32263"]]);
+      const SectionHeader = /* @__PURE__ */ _export_sfc(_sfc_main$m, [["__scopeId", "data-v-4dcfe36d"]]);
       const _hoisted_1$l = { class: "template-selector" };
       const _hoisted_2$l = {
         key: 0,
@@ -20365,7 +19881,7 @@ ${fileNames}
   };
 }));
 
-System.register("./ProbeTagsModal-ozRP2IBE-DsHP5Ywo.js", ['vue', './__monkey.entry-Dv-ECtls.js'], (function (exports, module) {
+System.register("./ProbeTagsModal-BVfvErII-Dl__rvla.js", ['vue', './__monkey.entry-fRkqEsRw.js'], (function (exports, module) {
   'use strict';
   var defineComponent, ref, computed, watch, onUnmounted, createBlock, openBlock, withCtx, createElementVNode, createElementBlock, createCommentVNode, Fragment, renderList, normalizeClass, toDisplayString, withDirectives, withKeys, withModifiers, vModelText, unref, vModelCheckbox, createTextVNode, normalizeStyle, _export_sfc, refreshTagHeat, TAG_LIMIT, normalizeTag, uniqueTags, tagHeatVersion, getTagHeat, getTagHeatTitle, heatLevel, formatHeat, Modal, withSize, icons, pickTagsWithinLimit, toast, enqueueTagRequest, pickTagsWithinLimitByGroups, _GM_getValue, recordTagHeat, parseTagCount, _GM_xmlhttpRequest, _GM_setValue;
   return {

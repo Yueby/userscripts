@@ -2,11 +2,18 @@
 import { computed, defineAsyncComponent, onMounted, onUnmounted, ref, watch } from 'vue';
 import type { ItemEditAPI } from '../../api/item-edit';
 import CloudSyncModal from './components/CloudSyncModal.vue';
+import CollabCursorOverlay from './components/CollabCursorOverlay.vue';
 import { IconButton, Modal, TabBar, toast } from './components/ui';
 import type { MenuItem } from './components/ui/ContextMenu.vue';
 import ContextMenu from './components/ui/ContextMenu.vue';
 import { icons, withSize } from './components/ui/icons';
 import { useCloudSync, useStorage } from './composables';
+import {
+  computeTargetKey,
+  findHighlightableControl,
+  getActiveScrollContainer,
+  type CursorPayload
+} from './modules/sync';
 import './styles/index.css';
 import { cleanMissingFileIds } from './utils/fileCleanup';
 import { downloadJSON, readJSONFile, triggerFileInput } from './utils/exportHelper';
@@ -67,6 +74,12 @@ const showCloudSyncModal = ref(false);
 const dismissedCollisionSignature = ref<string | null>(null);
 let lastRemoteToastAt = 0;
 let lastRemoteUpdateToken = '';
+let lastDbResetAt = 0;
+
+function formatPeerLabel(peer: { name: string; ipMasked?: string }): string {
+  if (!peer.ipMasked || peer.name === peer.ipMasked) return peer.name;
+  return `${peer.name} (${peer.ipMasked})`;
+}
 
 const peersOnCurrentItem = computed(() => {
   return props.itemId ? cloudSync.getPeersOnItem(props.itemId) : [];
@@ -74,7 +87,7 @@ const peersOnCurrentItem = computed(() => {
 
 const collisionSignature = computed(() => {
   return peersOnCurrentItem.value
-    .map(peer => peer.memberId)
+    .map(peer => peer.deviceId)
     .sort()
     .join(',');
 });
@@ -94,9 +107,9 @@ const collisionBannerText = computed(() => {
   const peers = peersOnCurrentItem.value;
   if (peers.length === 0) return '';
   if (peers.length === 1) {
-    return `${peers[0].name} 正在编辑此商品 · 请避免同时点 BOOTH 保存`;
+    return `${formatPeerLabel(peers[0])} 正在编辑此商品 · 请避免同时点 BOOTH 保存`;
   }
-  const names = peers.slice(0, 2).map(peer => peer.name).join('、');
+  const names = peers.slice(0, 2).map(formatPeerLabel).join('、');
   const suffix = peers.length > 2 ? ` 等 ${peers.length} 人` : '';
   return `${names}${suffix} 正在编辑此商品 · 请避免同时点 BOOTH 保存`;
 });
@@ -165,6 +178,190 @@ watch(
     toast.info(`已同步 ${update.updatedByName} 更新的「${getFriendlyRecordName(update.key)}」`, 3000);
   }
 );
+
+watch(
+  cloudSync.lastDbReset,
+  (reset) => {
+    if (!reset || reset.at === lastDbResetAt) return;
+    lastDbResetAt = reset.at;
+    const actor = formatPeerLabel({ name: reset.byName, ipMasked: reset.byIp });
+    toast.warning(`${actor} 重置了云端数据库，本机数据已保留`, 5000);
+  }
+);
+
+// ====== 协作者虚拟鼠标 & 控件高亮上报 ======
+type OutgoingCursorPayload = Omit<CursorPayload, 'activeItemId' | 'activeTab'>;
+const CURSOR_MOVE_THROTTLE_MS = 75;
+let localCursorSentVisible = false;
+let lastCursorMoveSentAt = 0;
+let trailingMoveTimer: ReturnType<typeof setTimeout> | null = null;
+let trailingMovePayload: OutgoingCursorPayload | null = null;
+let detachCursorTracking: (() => void) | null = null;
+
+function clamp01(value: number): number {
+  return Math.max(0, Math.min(1, value));
+}
+
+function canEmitLocalCursor(): boolean {
+  return Boolean(
+    cloudSync.configured.value
+    && cloudSync.transport.value === 'ws'
+    && cloudSync.config.value?.showCursors !== false
+    && cloudSync.hasOtherPeerOnSameContext()
+  );
+}
+
+function clearTrailingCursorMove(): void {
+  if (trailingMoveTimer !== null) {
+    clearTimeout(trailingMoveTimer);
+    trailingMoveTimer = null;
+  }
+  trailingMovePayload = null;
+}
+
+function emitCursorHidden(): void {
+  clearTrailingCursorMove();
+  if (!localCursorSentVisible) return;
+  localCursorSentVisible = false;
+  cloudSync.sendCursor({ visible: false });
+}
+
+function emitCursorPayload(payload: OutgoingCursorPayload): void {
+  cloudSync.sendCursor(payload);
+  localCursorSentVisible = payload.visible;
+}
+
+function buildCursorPayload(
+  target: EventTarget | null,
+  interaction: NonNullable<CursorPayload['interaction']>,
+  clientX?: number,
+  clientY?: number
+): OutgoingCursorPayload | null {
+  const rootEl = sidebarRef.value;
+  if (!rootEl) return null;
+  if (target instanceof Element && target.closest('.modal-container, [data-collab-overlay]')) {
+    return null;
+  }
+
+  const rootRect = rootEl.getBoundingClientRect();
+  if (rootRect.width <= 0 || rootRect.height <= 0) return null;
+
+  const control = findHighlightableControl(target, rootEl);
+  const targetKey = control ? computeTargetKey(control, rootEl) : null;
+
+  let targetRx: number | undefined;
+  let targetRy: number | undefined;
+  if (control && targetKey) {
+    const elRect = control.getBoundingClientRect();
+    if (typeof clientX === 'number' && typeof clientY === 'number' && elRect.width > 0 && elRect.height > 0) {
+      targetRx = clamp01((clientX - elRect.left) / elRect.width);
+      targetRy = clamp01((clientY - elRect.top) / elRect.height);
+    } else {
+      targetRx = 0.5;
+      targetRy = 0.5;
+    }
+  }
+
+  let px = clientX;
+  let py = clientY;
+  if (typeof px !== 'number' || typeof py !== 'number') {
+    const refRect = (control ?? (target instanceof HTMLElement ? target : null))?.getBoundingClientRect() ?? rootRect;
+    px = refRect.left + refRect.width / 2;
+    py = refRect.top + refRect.height / 2;
+  }
+
+  const scrollEl = getActiveScrollContainer(rootEl);
+  const scrollRect = scrollEl.getBoundingClientRect();
+  const xRatio = clamp01((px - rootRect.left) / rootRect.width);
+  const yContent = Math.max(0, (py - scrollRect.top) + scrollEl.scrollTop);
+
+  return {
+    visible: true,
+    xRatio,
+    yContent,
+    targetKey,
+    targetRx,
+    targetRy,
+    interaction: interaction === 'move' && control ? 'hover' : interaction
+  };
+}
+
+function attachCursorTracking(rootEl: HTMLElement): () => void {
+  const handlePointerMove = (event: PointerEvent) => {
+    if (!canEmitLocalCursor()) {
+      clearTrailingCursorMove();
+      return;
+    }
+    const payload = buildCursorPayload(event.target, 'move', event.clientX, event.clientY);
+    if (!payload) {
+      emitCursorHidden();
+      return;
+    }
+    const now = Date.now();
+    const elapsed = now - lastCursorMoveSentAt;
+    if (elapsed >= CURSOR_MOVE_THROTTLE_MS) {
+      clearTrailingCursorMove();
+      lastCursorMoveSentAt = now;
+      emitCursorPayload(payload);
+      return;
+    }
+    trailingMovePayload = payload;
+    if (trailingMoveTimer === null) {
+      trailingMoveTimer = setTimeout(() => {
+        trailingMoveTimer = null;
+        const next = trailingMovePayload;
+        trailingMovePayload = null;
+        if (next && canEmitLocalCursor()) {
+          lastCursorMoveSentAt = Date.now();
+          emitCursorPayload(next);
+        }
+      }, CURSOR_MOVE_THROTTLE_MS - elapsed);
+    }
+  };
+
+  const handlePointerDown = (event: PointerEvent) => {
+    if (!canEmitLocalCursor()) return;
+    clearTrailingCursorMove();
+    const payload = buildCursorPayload(event.target, 'click', event.clientX, event.clientY);
+    if (!payload) return;
+    lastCursorMoveSentAt = Date.now();
+    emitCursorPayload(payload);
+  };
+
+  const handleFocusIn = (event: FocusEvent) => {
+    if (!canEmitLocalCursor()) return;
+    const payload = buildCursorPayload(event.target, 'focus');
+    if (!payload) return;
+    emitCursorPayload(payload);
+  };
+
+  const handlePointerLeave = () => {
+    emitCursorHidden();
+  };
+
+  const handleWindowBlur = () => {
+    emitCursorHidden();
+  };
+
+  rootEl.addEventListener('pointermove', handlePointerMove, { passive: true });
+  rootEl.addEventListener('pointerdown', handlePointerDown, { passive: true });
+  rootEl.addEventListener('focusin', handleFocusIn, { passive: true });
+  rootEl.addEventListener('pointerleave', handlePointerLeave, { passive: true });
+  window.addEventListener('blur', handleWindowBlur);
+
+  return () => {
+    clearTrailingCursorMove();
+    rootEl.removeEventListener('pointermove', handlePointerMove);
+    rootEl.removeEventListener('pointerdown', handlePointerDown);
+    rootEl.removeEventListener('focusin', handleFocusIn);
+    rootEl.removeEventListener('pointerleave', handlePointerLeave);
+    window.removeEventListener('blur', handleWindowBlur);
+  };
+}
+
+watch(showCloudSyncModal, (open) => {
+  if (open) emitCursorHidden();
+});
 
 // 标签页配置
 const tabs = [
@@ -525,6 +722,7 @@ const menuItems = computed<MenuItem[]>(() => {
 onMounted(() => {
   if (sidebarRef.value) {
     toast.setContainer(sidebarRef.value);
+    detachCursorTracking = attachCursorTracking(sidebarRef.value);
   }
 
   cloudSync.start(props.itemId || null, data.value.ui.activeTab);
@@ -539,6 +737,9 @@ onMounted(() => {
 });
 
 onUnmounted(() => {
+  emitCursorHidden();
+  detachCursorTracking?.();
+  detachCursorTracking = null;
   cloudSync.stop();
   toast.setContainer(null);
 });
@@ -584,10 +785,10 @@ onUnmounted(() => {
         <div class="collab-banner-dots">
           <span
             v-for="peer in peersOnCurrentItem.slice(0, 3)"
-            :key="peer.memberId"
+            :key="peer.deviceId"
             class="collab-peer-dot"
             :style="{ backgroundColor: peer.color }"
-            :title="peer.name"
+            :title="formatPeerLabel(peer)"
           ></span>
         </div>
         <span class="collab-banner-text" :title="collisionBannerText">
@@ -658,6 +859,13 @@ onUnmounted(() => {
         :api="props.api"
       />
     </div>
+
+    <!-- 协作者虚拟鼠标与操作高亮层 -->
+    <CollabCursorOverlay
+      :root-el="sidebarRef"
+      :cursors="cloudSync.visibleRemoteCursors.value"
+      :enabled="Boolean(cloudSync.configured.value && cloudSync.config.value?.showCursors !== false)"
+    />
   </div>
 </template>
 

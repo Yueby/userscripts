@@ -9,4 +9,5 @@ bindings = [{ name = "SYNC_ROOM", class_name = "SyncRoom" }]
 tag = "v1"
 new_sqlite_classes = ["SyncRoom"]
 
-# Optional: set ADMIN_SECRET with `npx wrangler secret put ADMIN_SECRET`.
+# Set the shared password with `npx wrangler secret put SYNC_PASSWORD`.
+# Existing ADMIN_SECRET values are accepted as a fallback.
