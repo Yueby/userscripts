@@ -46,13 +46,17 @@ export interface PresencePeer extends DeviceIdentity {
   transport: 'ws' | 'http';
 }
 
+export type CursorSurface = 'sidebar' | 'page';
+
 export interface CursorPayload {
   visible: boolean;
   activeItemId: string | null;
   activeTab: string | null;
+  surface?: CursorSurface; // Defaults to 'sidebar'.
   xRatio?: number; // Position relative to the sidebar width (0–1).
   yContent?: number; // Pixel offset in the scroll container's content.
   targetKey?: string | null; // Semantic locator for the highlighted control.
+  targetLabel?: string | null; // Up to 40 characters without control characters.
   targetRx?: number; // Horizontal position within the target (0–1).
   targetRy?: number; // Vertical position within the target (0–1).
   interaction?: 'move' | 'hover' | 'focus' | 'click';

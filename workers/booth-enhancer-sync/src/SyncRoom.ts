@@ -57,17 +57,22 @@ function isRatio(value: unknown): value is number {
 
 function parseCursor(body: Record<string, unknown>): CursorPayload | null {
   const activity = parseActivity(body);
-  const { visible, xRatio, yContent, targetKey, targetRx, targetRy, interaction, ts } = body;
+  const { visible, surface, xRatio, yContent, targetKey, targetLabel, targetRx, targetRy, interaction, ts } = body;
   if (!activity || body.activeItemId === undefined || body.activeTab === undefined || typeof visible !== 'boolean') return null;
+  if (surface !== undefined && surface !== 'sidebar' && surface !== 'page') return null;
   if (xRatio !== undefined && !isRatio(xRatio)) return null;
   if (yContent !== undefined && !isFiniteNumber(yContent)) return null;
   if (targetKey != null && (typeof targetKey !== 'string' || targetKey.length > 200)) return null;
+  if (!isPresenceField(targetLabel) || (typeof targetLabel === 'string' && targetLabel.length > 40)) return null;
   if (targetRx !== undefined && !isRatio(targetRx)) return null;
   if (targetRy !== undefined && !isRatio(targetRy)) return null;
   if (interaction !== undefined && interaction !== 'move' && interaction !== 'hover'
     && interaction !== 'focus' && interaction !== 'click') return null;
   if (ts !== undefined && !isFiniteNumber(ts)) return null;
-  return { ...activity, visible, xRatio, yContent, targetKey, targetRx, targetRy, interaction, ts };
+  return {
+    ...activity, visible, surface: surface === 'page' ? 'page' : 'sidebar',
+    xRatio, yContent, targetKey, targetLabel, targetRx, targetRy, interaction, ts,
+  };
 }
 
 function presenceSignature(presence: PresencePeer[]): string {
@@ -457,8 +462,13 @@ export class SyncRoom extends DurableObject<Env> {
       if (event.type === 'cursor') {
         const peer = socketPeer(socket);
         if (!peer || peer.deviceId === event.deviceId) continue;
-        if (event.visible && (peer.activeTab !== event.activeTab
-          || (event.activeTab === 'edit' && peer.activeItemId !== event.activeItemId))) continue;
+        if (event.visible) {
+          const sameItem = event.activeItemId !== null && peer.activeItemId === event.activeItemId;
+          const sameContext = peer.activeTab === event.activeTab
+            && (event.activeTab !== 'edit' || peer.activeItemId === event.activeItemId);
+          const relay = event.surface === 'page' ? sameItem : sameContext || (event.activeTab === 'edit' && sameItem);
+          if (!relay) continue;
+        }
       }
       try {
         socket.send(data);

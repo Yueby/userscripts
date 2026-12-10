@@ -282,7 +282,9 @@ export class CloudSyncManager {
     this.activity.activeItemId = activeItemId;
     this.activity.activeTab = activeTab;
     for (const cursor of Object.values(this.state.remoteCursors)) {
-      if (!this.isSameContext(cursor)) this.removeCursor(cursor.deviceId);
+      if (!this.isSameItem(cursor) && (cursor.surface === 'page' || !this.isSameContext(cursor))) {
+        this.removeCursor(cursor.deviceId);
+      }
     }
     if (this.state.transport === 'ws') this.sendActivity();
     if (this.session && this.state.transport === 'http') this.scheduleHttpPoll(this.session, 0);
@@ -676,17 +678,43 @@ export class CloudSyncManager {
       && (activeTab !== 'edit' || activeItemId === this.activity.activeItemId);
   }
 
+  private isSameItem({ activeItemId }: Pick<Activity, 'activeItemId'>): boolean {
+    return activeItemId !== null && activeItemId === this.activity.activeItemId;
+  }
+
   hasOtherPeerOnSameContext(): boolean {
     return this.state.presence.some(peer => peer.deviceId !== this.deviceId && this.isSameContext(peer));
   }
 
+  hasOtherPeerOnSameItem(): boolean {
+    return this.state.presence.some(peer => peer.deviceId !== this.deviceId && this.isSameItem(peer));
+  }
+
+  getVisibleSidebarCursors(): RemoteCursorState[] {
+    return Object.values(this.state.remoteCursors).filter(cursor =>
+      cursor.visible && (cursor.surface ?? 'sidebar') === 'sidebar' && this.isSameContext(cursor));
+  }
+
+  getVisiblePageCursors(): RemoteCursorState[] {
+    return Object.values(this.state.remoteCursors).filter(cursor =>
+      cursor.visible && cursor.surface === 'page' && this.isSameItem(cursor));
+  }
+
+  getSidebarPeersOnSameItem(): RemoteCursorState[] {
+    return Object.values(this.state.remoteCursors).filter(cursor =>
+      cursor.visible && (cursor.surface ?? 'sidebar') === 'sidebar' && this.isSameItem(cursor));
+  }
+
   getVisibleRemoteCursors(): RemoteCursorState[] {
-    return Object.values(this.state.remoteCursors).filter(cursor => this.isSameContext(cursor));
+    return this.getVisibleSidebarCursors();
   }
 
   sendCursor(payload: OutgoingCursor): void {
-    if (this.session?.config.showCursors === false || (payload.visible && !this.hasOtherPeerOnSameContext())) return;
-    if (this.sendSocket({ type: 'cursor', ...payload, ...this.activity, ts: Date.now() })) {
+    if (this.session?.config.showCursors === false) return;
+    const surface = payload.surface ?? 'sidebar';
+    if (payload.visible && !this.hasOtherPeerOnSameItem()
+      && (surface === 'page' || !this.hasOtherPeerOnSameContext())) return;
+    if (this.sendSocket({ type: 'cursor', ...payload, surface, ...this.activity, ts: Date.now() })) {
       this.cursorVisible = payload.visible;
     }
   }

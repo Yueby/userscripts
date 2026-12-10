@@ -3,16 +3,24 @@ import { computed, defineAsyncComponent, onMounted, onUnmounted, ref, watch } fr
 import type { ItemEditAPI } from '../../api/item-edit';
 import CloudSyncModal from './components/CloudSyncModal.vue';
 import CollabCursorOverlay from './components/CollabCursorOverlay.vue';
+import PageCursorOverlay from './components/PageCursorOverlay.vue';
 import { IconButton, Modal, TabBar, toast } from './components/ui';
 import type { MenuItem } from './components/ui/ContextMenu.vue';
 import ContextMenu from './components/ui/ContextMenu.vue';
 import { icons, withSize } from './components/ui/icons';
 import { useCloudSync, useStorage } from './composables';
 import {
+  computePageTargetKey,
   computeTargetKey,
   findHighlightableControl,
+  findPageHighlightableControl,
   getActiveScrollContainer,
-  type CursorPayload
+  getBoothPageRoot,
+  inferPageControlLabel,
+  inferSidebarControlLabel,
+  isInsidePluginUi,
+  type CursorPayload,
+  type CursorSurface
 } from './modules/sync';
 import './styles/index.css';
 import { cleanMissingFileIds } from './utils/fileCleanup';
@@ -193,22 +201,37 @@ watch(
 type OutgoingCursorPayload = Omit<CursorPayload, 'activeItemId' | 'activeTab'>;
 const CURSOR_MOVE_THROTTLE_MS = 75;
 let localCursorSentVisible = false;
+let localCursorSurface: CursorSurface | null = null;
 let lastCursorMoveSentAt = 0;
 let trailingMoveTimer: ReturnType<typeof setTimeout> | null = null;
 let trailingMovePayload: OutgoingCursorPayload | null = null;
 let detachCursorTracking: (() => void) | null = null;
 
+const collabCursorsEnabled = computed(() => {
+  return Boolean(cloudSync.configured.value && cloudSync.config.value?.showCursors !== false);
+});
+
 function clamp01(value: number): number {
   return Math.max(0, Math.min(1, value));
 }
 
-function canEmitLocalCursor(): boolean {
+function canEmitCursorBase(): boolean {
   return Boolean(
     cloudSync.configured.value
     && cloudSync.transport.value === 'ws'
     && cloudSync.config.value?.showCursors !== false
-    && cloudSync.hasOtherPeerOnSameContext()
   );
+}
+
+function canEmitSidebarCursor(): boolean {
+  return canEmitCursorBase() && (
+    cloudSync.hasOtherPeerOnSameContext()
+    || cloudSync.hasOtherPeerOnSameItem()
+  );
+}
+
+function canEmitPageCursor(): boolean {
+  return canEmitCursorBase() && cloudSync.hasOtherPeerOnSameItem();
 }
 
 function clearTrailingCursorMove(): void {
@@ -219,27 +242,31 @@ function clearTrailingCursorMove(): void {
   trailingMovePayload = null;
 }
 
-function emitCursorHidden(): void {
+function emitCursorHidden(surface?: CursorSurface): void {
   clearTrailingCursorMove();
   if (!localCursorSentVisible) return;
+  const lastSurface = surface ?? localCursorSurface ?? 'sidebar';
   localCursorSentVisible = false;
-  cloudSync.sendCursor({ visible: false });
+  localCursorSurface = null;
+  cloudSync.sendCursor({ visible: false, surface: lastSurface });
 }
 
 function emitCursorPayload(payload: OutgoingCursorPayload): void {
   cloudSync.sendCursor(payload);
   localCursorSentVisible = payload.visible;
+  localCursorSurface = payload.visible ? (payload.surface ?? 'sidebar') : null;
 }
 
-function buildCursorPayload(
+function buildSidebarCursorPayload(
   target: EventTarget | null,
   interaction: NonNullable<CursorPayload['interaction']>,
   clientX?: number,
   clientY?: number
 ): OutgoingCursorPayload | null {
   const rootEl = sidebarRef.value;
-  if (!rootEl) return null;
-  if (target instanceof Element && target.closest('.modal-container, [data-collab-overlay]')) {
+  if (!rootEl || !data.value.ui.sidebarOpen) return null;
+  if (!(target instanceof Element) || !rootEl.contains(target)) return null;
+  if (target.closest('.modal-container, [data-collab-overlay]')) {
     return null;
   }
 
@@ -248,6 +275,7 @@ function buildCursorPayload(
 
   const control = findHighlightableControl(target, rootEl);
   const targetKey = control ? computeTargetKey(control, rootEl) : null;
+  const targetLabel = inferSidebarControlLabel(control, rootEl);
 
   let targetRx: number | undefined;
   let targetRy: number | undefined;
@@ -277,41 +305,134 @@ function buildCursorPayload(
 
   return {
     visible: true,
+    surface: 'sidebar',
     xRatio,
     yContent,
     targetKey,
+    targetLabel,
     targetRx,
     targetRy,
     interaction: interaction === 'move' && control ? 'hover' : interaction
   };
 }
 
-function attachCursorTracking(rootEl: HTMLElement): () => void {
+function buildPageCursorPayload(
+  target: EventTarget | null,
+  interaction: NonNullable<CursorPayload['interaction']>,
+  clientX?: number,
+  clientY?: number
+): OutgoingCursorPayload | null {
+  if (!(target instanceof Element) || isInsidePluginUi(target)) return null;
+
+  const pageRoot = getBoothPageRoot();
+  if (!pageRoot.contains(target)) return null;
+
+  const pageRootRect = pageRoot.getBoundingClientRect();
+  if (pageRootRect.width <= 0 || pageRootRect.height <= 0) return null;
+
+  const control = findPageHighlightableControl(target, pageRoot);
+  const targetKey = control ? computePageTargetKey(control, pageRoot) : null;
+  const targetLabel = inferPageControlLabel(control, pageRoot);
+
+  let targetRx: number | undefined;
+  let targetRy: number | undefined;
+  if (control && targetKey) {
+    const elRect = control.getBoundingClientRect();
+    if (typeof clientX === 'number' && typeof clientY === 'number' && elRect.width > 0 && elRect.height > 0) {
+      targetRx = clamp01((clientX - elRect.left) / elRect.width);
+      targetRy = clamp01((clientY - elRect.top) / elRect.height);
+    } else {
+      targetRx = 0.5;
+      targetRy = 0.5;
+    }
+  }
+
+  let px = clientX;
+  let py = clientY;
+  if (typeof px !== 'number' || typeof py !== 'number') {
+    const refRect = (control ?? (target instanceof HTMLElement ? target : null))?.getBoundingClientRect() ?? pageRootRect;
+    px = refRect.left + refRect.width / 2;
+    py = refRect.top + refRect.height / 2;
+  }
+
+  const xRatio = clamp01((px - pageRootRect.left) / pageRootRect.width);
+  const yContent = Math.max(0, py - pageRootRect.top);
+
+  return {
+    visible: true,
+    surface: 'page',
+    xRatio,
+    yContent,
+    targetKey,
+    targetLabel,
+    targetRx,
+    targetRy,
+    interaction: interaction === 'move' && control ? 'hover' : interaction
+  };
+}
+
+function resolveCursorPayload(
+  target: EventTarget | null,
+  interaction: NonNullable<CursorPayload['interaction']>,
+  clientX?: number,
+  clientY?: number
+): { payload: OutgoingCursorPayload | null; shouldHide: boolean } {
+  const rootEl = sidebarRef.value;
+  if (data.value.ui.sidebarOpen && rootEl && target instanceof Element && rootEl.contains(target)) {
+    if (!canEmitSidebarCursor()) {
+      return { payload: null, shouldHide: localCursorSentVisible };
+    }
+    const payload = buildSidebarCursorPayload(target, interaction, clientX, clientY);
+    return { payload, shouldHide: payload === null };
+  }
+
+  if (isInsidePluginUi(target)) {
+    return { payload: null, shouldHide: true };
+  }
+
+  if (!canEmitPageCursor()) {
+    return { payload: null, shouldHide: localCursorSentVisible };
+  }
+
+  const payload = buildPageCursorPayload(target, interaction, clientX, clientY);
+  return { payload, shouldHide: payload === null };
+}
+
+function attachCursorTracking(): () => void {
   const handlePointerMove = (event: PointerEvent) => {
-    if (!canEmitLocalCursor()) {
+    if (!canEmitCursorBase()) {
       clearTrailingCursorMove();
       return;
     }
-    const payload = buildCursorPayload(event.target, 'move', event.clientX, event.clientY);
+
+    const { payload, shouldHide } = resolveCursorPayload(event.target, 'move', event.clientX, event.clientY);
     if (!payload) {
-      emitCursorHidden();
+      if (shouldHide) emitCursorHidden();
+      else clearTrailingCursorMove();
       return;
     }
+
     const now = Date.now();
     const elapsed = now - lastCursorMoveSentAt;
-    if (elapsed >= CURSOR_MOVE_THROTTLE_MS) {
+    const surfaceChanged = localCursorSurface !== null && payload.surface !== localCursorSurface;
+    if (surfaceChanged || elapsed >= CURSOR_MOVE_THROTTLE_MS) {
       clearTrailingCursorMove();
       lastCursorMoveSentAt = now;
       emitCursorPayload(payload);
       return;
     }
+
     trailingMovePayload = payload;
     if (trailingMoveTimer === null) {
       trailingMoveTimer = setTimeout(() => {
         trailingMoveTimer = null;
         const next = trailingMovePayload;
         trailingMovePayload = null;
-        if (next && canEmitLocalCursor()) {
+        if (!next) return;
+        const canEmitNext = next.surface === 'page'
+          ? canEmitPageCursor()
+          : canEmitSidebarCursor();
+        if (canEmitNext) {
           lastCursorMoveSentAt = Date.now();
           emitCursorPayload(next);
         }
@@ -320,17 +441,20 @@ function attachCursorTracking(rootEl: HTMLElement): () => void {
   };
 
   const handlePointerDown = (event: PointerEvent) => {
-    if (!canEmitLocalCursor()) return;
+    if (!canEmitCursorBase()) return;
     clearTrailingCursorMove();
-    const payload = buildCursorPayload(event.target, 'click', event.clientX, event.clientY);
-    if (!payload) return;
+    const { payload, shouldHide } = resolveCursorPayload(event.target, 'click', event.clientX, event.clientY);
+    if (!payload) {
+      if (shouldHide) emitCursorHidden();
+      return;
+    }
     lastCursorMoveSentAt = Date.now();
     emitCursorPayload(payload);
   };
 
   const handleFocusIn = (event: FocusEvent) => {
-    if (!canEmitLocalCursor()) return;
-    const payload = buildCursorPayload(event.target, 'focus');
+    if (!canEmitCursorBase()) return;
+    const { payload } = resolveCursorPayload(event.target, 'focus');
     if (!payload) return;
     emitCursorPayload(payload);
   };
@@ -343,18 +467,18 @@ function attachCursorTracking(rootEl: HTMLElement): () => void {
     emitCursorHidden();
   };
 
-  rootEl.addEventListener('pointermove', handlePointerMove, { passive: true });
-  rootEl.addEventListener('pointerdown', handlePointerDown, { passive: true });
-  rootEl.addEventListener('focusin', handleFocusIn, { passive: true });
-  rootEl.addEventListener('pointerleave', handlePointerLeave, { passive: true });
+  document.addEventListener('pointermove', handlePointerMove, { passive: true });
+  document.addEventListener('pointerdown', handlePointerDown, { passive: true });
+  document.addEventListener('focusin', handleFocusIn, { passive: true });
+  document.documentElement.addEventListener('pointerleave', handlePointerLeave, { passive: true });
   window.addEventListener('blur', handleWindowBlur);
 
   return () => {
     clearTrailingCursorMove();
-    rootEl.removeEventListener('pointermove', handlePointerMove);
-    rootEl.removeEventListener('pointerdown', handlePointerDown);
-    rootEl.removeEventListener('focusin', handleFocusIn);
-    rootEl.removeEventListener('pointerleave', handlePointerLeave);
+    document.removeEventListener('pointermove', handlePointerMove);
+    document.removeEventListener('pointerdown', handlePointerDown);
+    document.removeEventListener('focusin', handleFocusIn);
+    document.documentElement.removeEventListener('pointerleave', handlePointerLeave);
     window.removeEventListener('blur', handleWindowBlur);
   };
 }
@@ -372,6 +496,10 @@ const tabs = [
 
 // 监听侧边栏开关状态
 watch(() => data.value.ui.sidebarOpen, (isOpen) => {
+  if (!isOpen && localCursorSurface === 'sidebar') {
+    emitCursorHidden('sidebar');
+  }
+
   const panelRoot = document.getElementById('booth-enhancer-panel-root');
   const toggleBtn = document.querySelector('.booth-enhancer-toggle');
   
@@ -722,8 +850,8 @@ const menuItems = computed<MenuItem[]>(() => {
 onMounted(() => {
   if (sidebarRef.value) {
     toast.setContainer(sidebarRef.value);
-    detachCursorTracking = attachCursorTracking(sidebarRef.value);
   }
+  detachCursorTracking = attachCursorTracking();
 
   cloudSync.start(props.itemId || null, data.value.ui.activeTab);
 
@@ -860,11 +988,20 @@ onUnmounted(() => {
       />
     </div>
 
-    <!-- 协作者虚拟鼠标与操作高亮层 -->
+    <!-- 侧边栏协作者虚拟鼠标与操作高亮层 -->
     <CollabCursorOverlay
       :root-el="sidebarRef"
-      :cursors="cloudSync.visibleRemoteCursors.value"
-      :enabled="Boolean(cloudSync.configured.value && cloudSync.config.value?.showCursors !== false)"
+      :cursors="cloudSync.visibleSidebarCursors.value"
+      :enabled="collabCursorsEnabled"
+    />
+
+    <!-- BOOTH 原生页面协作者虚拟鼠标、高亮、四向定位条与侧边栏收起提示 -->
+    <PageCursorOverlay
+      :page-cursors="cloudSync.visiblePageCursors.value"
+      :sidebar-peers="cloudSync.sidebarPeersOnSameItem.value"
+      :sidebar-open="data.ui.sidebarOpen"
+      :enabled="collabCursorsEnabled"
+      @open-sidebar="data.ui.sidebarOpen = true"
     />
   </div>
 </template>
