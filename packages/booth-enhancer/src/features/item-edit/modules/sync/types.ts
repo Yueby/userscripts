@@ -77,9 +77,30 @@ export interface InviteMemberResult {
   inviteCode: string;
 }
 
-export interface CreateRoomResult extends InviteMemberResult {
+export interface JoinRoomResult {
   roomId: string;
   roomName: string;
+  token: string;
+  member: SyncMember;
+}
+
+export interface CreateRoomResult extends JoinRoomResult {
+  ownerCode: string;
+  inviteCode: string;
+  inviteToken: string;
+}
+
+export interface RoomInviteInfo {
+  inviteId: string;
+  createdAt: number;
+  useCount: number;
+  revoked: boolean;
+}
+
+export interface CreateRoomInviteResult {
+  invite: RoomInviteInfo;
+  inviteToken: string;
+  inviteCode: string;
 }
 
 export interface CreateRoomParams {
@@ -92,6 +113,17 @@ export interface ConnectRoomParams {
   serverUrl: string;
   roomId: string;
   token: string;
+  autoSync?: boolean;
+}
+
+export interface InspectInviteParams {
+  serverUrl: string;
+  roomId: string;
+  inviteToken: string;
+}
+
+export interface JoinWithInviteParams extends InspectInviteParams {
+  memberName: string;
   autoSync?: boolean;
 }
 
@@ -112,14 +144,26 @@ export type RecordWriteResult<T> =
   | { ok: true; record: T }
   | { ok: false; conflict: true; current: RemoteRecord | null };
 
-export interface InvitePayload {
+export interface RoomInvitePayload {
   v: 1;
+  kind: 'invite';
+  serverUrl: string;
+  roomId: string;
+  roomName: string;
+  inviteToken: string;
+}
+
+export interface MemberBackupPayload {
+  v: 1;
+  kind?: 'member';
   serverUrl: string;
   roomId: string;
   roomName: string;
   token: string;
   memberName: string;
 }
+
+export type InvitePayload = RoomInvitePayload | MemberBackupPayload;
 
 const invitePrefix = 'be-sync://v1/';
 
@@ -137,16 +181,21 @@ export function decodeInviteCode(code: string): InvitePayload | null {
   try {
     const binary = atob(encoded.replace(/-/g, '+').replace(/_/g, '/'));
     const bytes = Uint8Array.from(binary, char => char.charCodeAt(0));
-    const data: Partial<InvitePayload> | null = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes));
+    const data: Record<string, unknown> | null = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes));
     if (!data || data.v !== 1 || typeof data.serverUrl !== 'string'
       || typeof data.roomId !== 'string' || !/^[A-Za-z0-9_-]{8,64}$/.test(data.roomId)
-      || typeof data.roomName !== 'string' || !data.roomName.trim()
-      || typeof data.token !== 'string' || !data.token.trim()
-      || typeof data.memberName !== 'string' || !data.memberName.trim()) return null;
-    const { serverUrl, roomId, roomName, token, memberName } = data;
+      || typeof data.roomName !== 'string' || !data.roomName.trim()) return null;
+    const { serverUrl, roomId, roomName } = data;
     if (!/^https?:\/\//i.test(serverUrl)) return null;
     normalizeServerUrl(serverUrl);
-    return { v: 1, serverUrl, roomId, roomName, token, memberName };
+    if (data.kind === 'invite') {
+      if (typeof data.inviteToken !== 'string' || !data.inviteToken.trim()) return null;
+      return { v: 1, kind: 'invite', serverUrl, roomId, roomName, inviteToken: data.inviteToken };
+    }
+    if ((data.kind !== undefined && data.kind !== 'member')
+      || typeof data.token !== 'string' || !data.token.trim()
+      || typeof data.memberName !== 'string' || !data.memberName.trim()) return null;
+    return { v: 1, kind: 'member', serverUrl, roomId, roomName, token: data.token, memberName: data.memberName };
   } catch {
     return null;
   }
@@ -208,6 +257,11 @@ export interface RoomInspectResult {
     itemConfigCount: number;
     hasData: boolean;
   };
+}
+
+export interface InvitePreviewResult extends Pick<RoomInspectResult, 'remoteStats' | 'localStats'> {
+  room: RoomSummary['room'];
+  activeMemberCount: number;
 }
 
 export interface SyncState {

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onUnmounted, reactive, ref, watch } from 'vue';
+import { computed, nextTick, onUnmounted, reactive, ref, watch } from 'vue';
 import type {
   GlobalTemplateConfig,
   ItemData,
@@ -11,15 +11,18 @@ import { useCloudSync } from '../composables';
 import { ConfigStorage } from '../modules/ConfigStorage';
 import {
   decodeInviteCode,
+  encodeInviteCode,
   isItemRecordKey,
   type ConnectRoomParams,
   type HealthInfo,
   type InitialSyncStrategy,
-  type InviteMemberResult,
+  type InvitePreviewResult,
+  type JoinWithInviteParams,
   type RecordMeta,
   type RevisionDetail,
   type RevisionMeta,
   type RoomInspectResult,
+  type RoomInviteInfo,
   type SyncMember
 } from '../modules/sync';
 import { Modal, toast } from './ui';
@@ -155,6 +158,8 @@ const onboardingMode = ref<'join' | 'create'>('join');
 
 // Mode 1: 加入协作房间
 const inviteCodeInput = ref('');
+const joinMemberName = ref('');
+const joinMemberNameInput = ref<HTMLInputElement | null>(null);
 const showManualEntry = ref(false);
 const manualForm = reactive({
   serverUrl: '',
@@ -176,7 +181,12 @@ const hasInvalidInviteInput = computed(() => {
 
 const canInspect = computed(() => {
   if (inspecting.value) return false;
-  if (parsedInvite.value) return true;
+  if (parsedInvite.value) {
+    if (parsedInvite.value.kind === 'invite') {
+      return Boolean(joinMemberName.value.trim());
+    }
+    return true;
+  }
   if (showManualEntry.value) {
     return Boolean(
       manualForm.serverUrl.trim()
@@ -202,8 +212,15 @@ const creating = ref(false);
 const createError = ref<string | null>(null);
 
 // 一次性创建成功卡片
-const createdInviteCode = ref<string | null>(null);
-const createdRoomName = ref('');
+interface CreatedRoomInfo {
+  roomName: string;
+  inviteCode: string;
+  ownerCode: string;
+}
+const createdRoom = ref<CreatedRoomInfo | null>(null);
+
+// 本次会话缓存的有效协作者邀请码（按 roomId 隔离，切换房间自动失效）
+const activeShareInvite = ref<{ roomId: string; code: string } | null>(null);
 
 watch(() => createForm.serverUrl, () => {
   healthInfo.value = null;
@@ -245,7 +262,7 @@ async function handleCreateRoom(): Promise<void> {
   createError.value = null;
   try {
     const roomName = createForm.roomName.trim();
-    const { inviteCode } = await cloudSync.createRoomAndConnect({
+    const { inviteCode, ownerCode } = await cloudSync.createRoomAndConnect({
       serverUrl: createForm.serverUrl.trim(),
       roomName,
       ownerName: createForm.ownerName.trim(),
@@ -253,8 +270,10 @@ async function handleCreateRoom(): Promise<void> {
       pushLocal: createForm.pushLocal,
       autoSync: true
     });
-    createdRoomName.value = roomName;
-    createdInviteCode.value = inviteCode;
+    createdRoom.value = { roomName, inviteCode, ownerCode };
+    if (state.config?.roomId) {
+      activeShareInvite.value = { roomId: state.config.roomId, code: inviteCode };
+    }
     createForm.adminSecret = '';
     toast.success('房间创建成功，已开启云端同步');
   } catch (error) {
@@ -265,47 +284,99 @@ async function handleCreateRoom(): Promise<void> {
 }
 
 function finishCreateOnboarding(targetTab: 'status' | 'members'): void {
-  createdInviteCode.value = null;
+  createdRoom.value = null;
   dashboardTab.value = targetTab;
 }
 
 // ====== Stage B: 首次同步策略确认 ======
-const pendingInspect = ref<RoomInspectResult | null>(null);
-const pendingConnectParams = ref<ConnectRoomParams | null>(null);
+type PendingStageB =
+  | {
+      mode: 'invite';
+      params: JoinWithInviteParams;
+      preview: InvitePreviewResult;
+    }
+  | {
+      mode: 'member';
+      params: ConnectRoomParams;
+      inspect: RoomInspectResult;
+    };
+
+const pendingStageB = ref<PendingStageB | null>(null);
 const selectedStrategy = ref<InitialSyncStrategy>('merge');
 const connecting = ref(false);
 const strategyError = ref<string | null>(null);
 
+const stageBLocalStats = computed(() => {
+  const pending = pendingStageB.value;
+  if (!pending) return null;
+  return pending.mode === 'invite' ? pending.preview.localStats : pending.inspect.localStats;
+});
+
+const stageBRemoteStats = computed(() => {
+  const pending = pendingStageB.value;
+  if (!pending) return null;
+  return pending.mode === 'invite' ? pending.preview.remoteStats : pending.inspect.remoteStats;
+});
+
+const isJoiningAsEditor = computed(() => {
+  const pending = pendingStageB.value;
+  if (!pending) return false;
+  if (pending.mode === 'invite') return true;
+  return pending.inspect.summary.me.role !== 'owner';
+});
+
 const recommendedStrategy = computed<InitialSyncStrategy>(() => {
-  const inspect = pendingInspect.value;
-  if (!inspect) return 'merge';
-  const hasLocal = inspect.localStats.hasData;
-  const hasRemote = inspect.remoteStats.totalRecords > 0;
+  const pending = pendingStageB.value;
+  const local = stageBLocalStats.value;
+  const remote = stageBRemoteStats.value;
+  if (!pending || !local || !remote) return 'merge';
+  const hasLocal = local.hasData;
+  const hasRemote = remote.totalRecords > 0;
+  if (pending.mode === 'invite' || isJoiningAsEditor.value) {
+    return !hasLocal ? 'pull' : 'merge';
+  }
   if (!hasLocal && hasRemote) return 'pull';
   if (hasLocal && !hasRemote) return 'push';
   return 'merge';
 });
 
-const strategyOptions = computed(() => [
-  {
-    id: 'merge' as InitialSyncStrategy,
-    title: '智能合并',
-    desc: '按节点与商品 ID 合并两边数据，双方改动都保留（执行前自动留本地备份）。'
-  },
-  {
-    id: 'pull' as InitialSyncStrategy,
-    title: '以云端为准（拉取覆盖）',
-    desc: '拉取云端完整数据覆盖本机，适合新设备或协作者首次加入（覆盖前自动留本地备份）。'
-  },
-  {
-    id: 'push' as InitialSyncStrategy,
-    title: '用本机覆盖云端',
-    desc: '将本机数据推送到云端；云端已有同名记录将被本机版本替换。'
+const strategyOptions = computed(() => {
+  const pending = pendingStageB.value;
+  const options: Array<{
+    id: InitialSyncStrategy;
+    title: string;
+    desc: string;
+    caution?: string;
+  }> = [
+    {
+      id: 'merge',
+      title: '智能合并',
+      desc: '按节点与商品 ID 合并两边数据，双方改动都保留（执行前自动留本地备份）。'
+    },
+    {
+      id: 'pull',
+      title: '以云端为准（拉取覆盖）',
+      desc: '拉取云端完整数据覆盖本机，适合新设备或协作者首次加入（覆盖前自动留本地备份）。'
+    }
+  ];
+
+  // 新协作者通过邀请码首次加入时隐藏「用本机覆盖云端」，防止误覆盖店铺云端数据
+  if (pending?.mode !== 'invite') {
+    options.push({
+      id: 'push',
+      title: '用本机覆盖云端',
+      desc: isJoiningAsEditor.value
+        ? '将本机数据直接覆盖云端同名记录，可能导致其他协作者的云端修改被替换，请谨慎使用。'
+        : '将本机数据推送到云端；云端已有同名记录将被本机版本替换。',
+      caution: isJoiningAsEditor.value ? '慎用' : undefined
+    });
   }
-]);
+
+  return options;
+});
 
 const remoteSharedLabels = computed(() => {
-  const stats = pendingInspect.value?.remoteStats;
+  const stats = stageBRemoteStats.value;
   if (!stats) return [];
   const list: string[] = [];
   if (stats.hasTagTree) list.push('标签库');
@@ -319,6 +390,26 @@ async function handleInspectRoom(): Promise<void> {
   inspecting.value = true;
   joinError.value = null;
   try {
+    if (parsedInvite.value?.kind === 'invite') {
+      const memberName = joinMemberName.value.trim();
+      const inviteParams: JoinWithInviteParams = {
+        serverUrl: parsedInvite.value.serverUrl,
+        roomId: parsedInvite.value.roomId,
+        inviteToken: parsedInvite.value.inviteToken,
+        memberName,
+        autoSync: true
+      };
+      const preview = await cloudSync.inspectInvite({
+        serverUrl: inviteParams.serverUrl,
+        roomId: inviteParams.roomId,
+        inviteToken: inviteParams.inviteToken
+      });
+      pendingStageB.value = { mode: 'invite', params: inviteParams, preview };
+      strategyError.value = null;
+      selectedStrategy.value = !preview.localStats.hasData ? 'pull' : 'merge';
+      return;
+    }
+
     const params: ConnectRoomParams = parsedInvite.value
       ? {
           serverUrl: parsedInvite.value.serverUrl,
@@ -333,10 +424,11 @@ async function handleInspectRoom(): Promise<void> {
           autoSync: true
         };
     const result = await cloudSync.inspectRoom(params);
-    pendingConnectParams.value = params;
-    pendingInspect.value = result;
+    pendingStageB.value = { mode: 'member', params, inspect: result };
     strategyError.value = null;
-    if (!result.localStats.hasData && result.remoteStats.totalRecords > 0) {
+    if (result.summary.me.role !== 'owner') {
+      selectedStrategy.value = !result.localStats.hasData ? 'pull' : 'merge';
+    } else if (!result.localStats.hasData && result.remoteStats.totalRecords > 0) {
       selectedStrategy.value = 'pull';
     } else if (result.localStats.hasData && result.remoteStats.totalRecords === 0) {
       selectedStrategy.value = 'push';
@@ -351,23 +443,28 @@ async function handleInspectRoom(): Promise<void> {
 }
 
 function handleBackToOnboarding(): void {
-  pendingInspect.value = null;
-  pendingConnectParams.value = null;
+  pendingStageB.value = null;
   strategyError.value = null;
 }
 
 async function handleConfirmConnect(): Promise<void> {
-  if (!pendingConnectParams.value || connecting.value) return;
+  const pending = pendingStageB.value;
+  if (!pending || connecting.value) return;
   connecting.value = true;
   strategyError.value = null;
   try {
-    await cloudSync.connectWithStrategy(pendingConnectParams.value, selectedStrategy.value);
-    pendingInspect.value = null;
-    pendingConnectParams.value = null;
+    if (pending.mode === 'invite') {
+      await cloudSync.joinWithInviteAndConnect(pending.params, selectedStrategy.value);
+      toast.success(`已以「${pending.params.memberName}」身份加入协作房间`);
+    } else {
+      await cloudSync.connectWithStrategy(pending.params, selectedStrategy.value);
+      toast.success('已连接云端协作房间');
+    }
+    pendingStageB.value = null;
     inviteCodeInput.value = '';
+    joinMemberName.value = '';
     manualForm.token = '';
     dashboardTab.value = 'status';
-    toast.success('已连接云端协作房间');
   } catch (error) {
     strategyError.value = getFriendlyError(error, '同步连接失败，请重试');
   } finally {
@@ -465,16 +562,73 @@ function handleAutoSyncToggle(event: Event): void {
   toast.info(checked ? '已开启自动同步' : '已暂停自动同步，可随时手动点击立即同步');
 }
 
-// 复制房主备份连接码
-const ownerInviteCode = computed(() => cloudSync.getCurrentOwnerInviteCode());
+// 协作者邀请码 & 本人设备备份码
+const activeShareInviteCode = computed(() => {
+  const cached = activeShareInvite.value;
+  if (!cached || cached.roomId !== state.config?.roomId) return null;
+  return cached.code;
+});
 
-function handleCopyOwnerCode(): void {
-  const code = cloudSync.getCurrentOwnerInviteCode();
-  if (!code) {
-    toast.warning('当前连接无法生成房主连接码');
+const personalDeviceCode = computed(() => {
+  if (isOwner.value) {
+    return cloudSync.getCurrentOwnerInviteCode();
+  }
+  const config = state.config;
+  if (!config?.enabled || isTokenRevokedError.value) return null;
+  return encodeInviteCode({
+    v: 1,
+    kind: 'member',
+    serverUrl: config.serverUrl,
+    roomId: config.roomId,
+    roomName: config.roomName,
+    token: config.token,
+    memberName: state.me?.name || config.memberName
+  });
+});
+
+const quickCopyingInvite = ref(false);
+
+async function handleCopyCollaboratorInvite(): Promise<void> {
+  if (!isOwner.value || quickCopyingInvite.value) return;
+  if (activeShareInviteCode.value) {
+    await copyText(
+      activeShareInviteCode.value,
+      'quick-share-invite',
+      '已复制协作者邀请码，对方粘贴后自填昵称即可加入'
+    );
     return;
   }
-  void copyText(code, 'owner-code', '已复制房主连接码，可用于在其他电脑登录此房间');
+  quickCopyingInvite.value = true;
+  try {
+    const result = await cloudSync.createRoomInvite(false);
+    if (state.config?.roomId) {
+      activeShareInvite.value = { roomId: state.config.roomId, code: result.inviteCode };
+    }
+    invites.value = [result.invite, ...invites.value.filter(item => item.inviteId !== result.invite.inviteId)];
+    invitesLoaded.value = true;
+    await copyText(
+      result.inviteCode,
+      'quick-share-invite',
+      '已生成并复制协作者邀请码，对方粘贴后自填昵称即可加入'
+    );
+  } catch (error) {
+    toast.error(getFriendlyError(error, '生成协作者邀请码失败，请稍后重试'));
+  } finally {
+    quickCopyingInvite.value = false;
+  }
+}
+
+function handleCopyPersonalDeviceCode(): void {
+  const code = personalDeviceCode.value;
+  if (!code) {
+    toast.warning('当前连接无法生成本人设备码');
+    return;
+  }
+  void copyText(
+    code,
+    'personal-device-code',
+    '已复制本人设备码（仅限自己换电脑使用，请勿发给他人）'
+  );
 }
 
 // 退出协作房间（二次确认）
@@ -483,7 +637,11 @@ const confirmDisconnect = ref(false);
 function handleConfirmDisconnect(): void {
   confirmDisconnect.value = false;
   editingRoomName.value = false;
-  generatedInvite.value = null;
+  activeShareInvite.value = null;
+  invites.value = [];
+  invitesLoaded.value = false;
+  inviteActionError.value = null;
+  confirmRevokeAllInvites.value = false;
   confirmRevokeId.value = null;
   cloudSync.disconnect();
   refreshLocalStats();
@@ -539,12 +697,20 @@ function openHistoryForKey(key: string): void {
 }
 
 // ====== Tab 2: 成员与邀请 ======
-const inviteName = ref('');
-const inviting = ref(false);
-const inviteError = ref<string | null>(null);
-const generatedInvite = ref<InviteMemberResult | null>(null);
+const invites = ref<RoomInviteInfo[]>([]);
+const invitesLoading = ref(false);
+const invitesLoaded = ref(false);
+const inviteActionLoading = ref<'create' | 'rotate' | null>(null);
+const inviteActionError = ref<string | null>(null);
+const confirmRevokeAllInvites = ref(false);
+const revokingInvites = ref(false);
 const confirmRevokeId = ref<string | null>(null);
 const revokingId = ref<string | null>(null);
+
+const activeInvites = computed(() => invites.value.filter(invite => !invite.revoked));
+const totalInviteUses = computed(() =>
+  activeInvites.value.reduce((sum, invite) => sum + invite.useCount, 0)
+);
 
 const onlineMemberIdSet = computed(() => new Set(state.presence.map(peer => peer.memberId)));
 
@@ -561,20 +727,84 @@ const sortedMembers = computed<SyncMember[]>(() => {
   });
 });
 
-async function handleInviteMember(): Promise<void> {
-  const name = inviteName.value.trim();
-  if (!name || inviting.value) return;
-  inviting.value = true;
-  inviteError.value = null;
+async function loadInvites(): Promise<void> {
+  if (!state.configured || !isOwner.value) return;
+  const roomId = state.config?.roomId;
+  invitesLoading.value = true;
+  inviteActionError.value = null;
   try {
-    const result = await cloudSync.inviteMember(name);
-    generatedInvite.value = result;
-    inviteName.value = '';
-    toast.success(`已为「${result.member.name}」生成邀请码`);
+    const list = await cloudSync.listInvites();
+    if (state.config?.roomId === roomId) {
+      invites.value = list;
+      invitesLoaded.value = true;
+      if (list.every(item => item.revoked)) {
+        activeShareInvite.value = null;
+      }
+    }
   } catch (error) {
-    inviteError.value = getFriendlyError(error, '生成邀请码失败，请稍后重试');
+    if (state.config?.roomId === roomId) {
+      inviteActionError.value = getFriendlyError(error, '读取邀请码状态失败');
+    }
   } finally {
-    inviting.value = false;
+    if (state.config?.roomId === roomId) {
+      invitesLoading.value = false;
+    }
+  }
+}
+
+async function handleGenerateShareInvite(rotate: boolean): Promise<void> {
+  if (!isOwner.value || inviteActionLoading.value) return;
+  inviteActionLoading.value = rotate ? 'rotate' : 'create';
+  inviteActionError.value = null;
+  confirmRevokeAllInvites.value = false;
+  try {
+    const result = await cloudSync.createRoomInvite(rotate);
+    if (state.config?.roomId) {
+      activeShareInvite.value = { roomId: state.config.roomId, code: result.inviteCode };
+    }
+    if (rotate) {
+      invites.value = [
+        result.invite,
+        ...invites.value
+          .filter(item => item.inviteId !== result.invite.inviteId)
+          .map(item => ({ ...item, revoked: true }))
+      ];
+    } else {
+      invites.value = [
+        result.invite,
+        ...invites.value.filter(item => item.inviteId !== result.invite.inviteId)
+      ];
+    }
+    invitesLoaded.value = true;
+    await copyText(
+      result.inviteCode,
+      'tab-share-invite',
+      rotate
+        ? '已重新生成并复制协作者邀请码，旧邀请码已失效'
+        : '已生成并复制协作者邀请码，对方粘贴后自填昵称即可加入'
+    );
+  } catch (error) {
+    inviteActionError.value = getFriendlyError(error, '生成协作者邀请码失败，请稍后重试');
+  } finally {
+    inviteActionLoading.value = null;
+  }
+}
+
+async function handleRevokeAllInvites(): Promise<void> {
+  const targets = activeInvites.value;
+  if (!isOwner.value || revokingInvites.value || targets.length === 0) return;
+  revokingInvites.value = true;
+  inviteActionError.value = null;
+  try {
+    await Promise.all(targets.map(invite => cloudSync.revokeInvite(invite.inviteId)));
+    activeShareInvite.value = null;
+    confirmRevokeAllInvites.value = false;
+    toast.success('已作废全部有效邀请码');
+    await loadInvites();
+  } catch (error) {
+    inviteActionError.value = getFriendlyError(error, '作废邀请码失败，请稍后重试');
+  } finally {
+    revokingInvites.value = false;
   }
 }
 
@@ -819,8 +1049,8 @@ async function handleRestoreRevision(rev: RevisionMeta): Promise<void> {
 
 // ====== 弹窗标题与生命周期监听 ======
 const activeStage = computed<'created' | 'strategy' | 'onboarding' | 'dashboard'>(() => {
-  if (createdInviteCode.value) return 'created';
-  if (pendingInspect.value) return 'strategy';
+  if (createdRoom.value) return 'created';
+  if (pendingStageB.value) return 'strategy';
   if (!state.configured) return 'onboarding';
   return 'dashboard';
 });
@@ -843,16 +1073,21 @@ watch(
       startTick();
       refreshLocalStats();
       confirmDisconnect.value = false;
+      confirmRevokeAllInvites.value = false;
       confirmRevokeId.value = null;
       confirmRestoreRevId.value = null;
       if (state.configured && dashboardTab.value === 'history') {
         void loadRevisions();
       }
+      if (state.configured && isOwner.value && dashboardTab.value === 'members') {
+        void loadInvites();
+      }
     } else {
       stopTick();
-      createdInviteCode.value = null;
+      createdRoom.value = null;
       editingRoomName.value = false;
       confirmDisconnect.value = false;
+      confirmRevokeAllInvites.value = false;
       confirmRevokeId.value = null;
       confirmRestoreRevId.value = null;
     }
@@ -869,6 +1104,27 @@ watch(
   }
 );
 
+watch(
+  [dashboardTab, () => state.configured, isOwner],
+  ([tab, configured, owner]) => {
+    if (props.show && configured && owner && tab === 'members') {
+      void loadInvites();
+    }
+  }
+);
+
+watch(
+  () => state.config?.roomId,
+  (roomId) => {
+    invites.value = [];
+    invitesLoaded.value = false;
+    confirmRevokeAllInvites.value = false;
+    if (activeShareInvite.value && activeShareInvite.value.roomId !== roomId) {
+      activeShareInvite.value = null;
+    }
+  }
+);
+
 const isBusy = computed(() => inspecting.value || creating.value || connecting.value);
 
 const isTokenRevokedError = computed(() => {
@@ -880,6 +1136,11 @@ watch(parsedInvite, (val) => {
   if (val) {
     showManualEntry.value = false;
     joinError.value = null;
+    if (val.kind === 'invite' && !joinMemberName.value.trim()) {
+      void nextTick(() => {
+        joinMemberNameInput.value?.focus();
+      });
+    }
   }
 });
 
@@ -908,83 +1169,128 @@ function handleClose(): void {
   >
     <div class="cs-root">
       <!-- ==================== 创建成功一次性卡片 ==================== -->
-      <template v-if="activeStage === 'created'">
+      <template v-if="activeStage === 'created' && createdRoom">
         <div class="cs-success-hero">
           <div class="cs-success-badge" v-html="withSize(icons.check, 22, 2.5)"></div>
-          <div class="cs-success-title">「{{ createdRoomName }}」已就绪</div>
+          <div class="cs-success-title">「{{ createdRoom.roomName }}」已就绪</div>
           <p class="cs-success-desc">
-            已自动连接并开启云端同步。下方是你专属的<strong>房主备份连接码</strong>，可用于在你的其他电脑上直接登录此房间。
+            已自动连接并开启云端同步。把下方的<strong>协作者邀请码</strong>发给队友即可一起编辑。
           </p>
         </div>
 
+        <!-- 主卡片：可分享的协作者邀请码 -->
         <div class="cs-invite-box cs-invite-box-emerald">
           <div class="cs-invite-box-head">
-            <span class="cs-inline-icon" v-html="withSize(icons.key, 14)"></span>
-            <span>房主备份连接码</span>
+            <span class="cs-invite-box-title-group">
+              <span class="cs-inline-icon" v-html="withSize(icons.users, 14)"></span>
+              <span>协作者邀请码（发给队友）</span>
+            </span>
+            <span class="cs-pill cs-pill-success">可分享</span>
           </div>
-          <div class="cs-code-preview">{{ createdInviteCode }}</div>
+          <div class="cs-code-preview">{{ createdRoom.inviteCode }}</div>
           <button
             type="button"
             class="booth-btn booth-btn-md booth-btn-success cs-full-btn"
-            @click="copyText(createdInviteCode!, 'created-owner-code', '已复制房主连接码')"
+            @click="copyText(createdRoom.inviteCode, 'created-share-invite', '已复制协作者邀请码，发给队友即可加入')"
           >
             <span
               class="cs-btn-icon"
-              v-html="withSize(copiedKey === 'created-owner-code' ? icons.check : icons.copy, 14)"
+              v-html="withSize(copiedKey === 'created-share-invite' ? icons.check : icons.copy, 14)"
             ></span>
-            <span>{{ copiedKey === 'created-owner-code' ? '已复制到剪贴板' : '复制房主连接码' }}</span>
+            <span>{{ copiedKey === 'created-share-invite' ? '已复制到剪贴板' : '复制邀请码' }}</span>
           </button>
           <p class="cs-tip-text">
-            此连接码包含房主管理权限，请勿发给协作者；邀请他人请使用下方「去邀请协作者」生成独立邀请码。
+            发给协作者，对方粘贴后输入自己的昵称即可作为独立成员加入。
           </p>
         </div>
+
+        <!-- 次要折叠区：房主个人设备备份码 -->
+        <details class="cs-owner-backup-details">
+          <summary class="cs-owner-backup-summary">
+            <span class="cs-owner-backup-title">
+              <span class="cs-inline-icon" v-html="withSize(icons.key, 13)"></span>
+              <span>房主设备备份码（仅限本人换电脑用）</span>
+            </span>
+            <span class="cs-owner-backup-right">
+              <span class="cs-pill cs-pill-amber">私密</span>
+              <span class="cs-details-chevron" v-html="withSize(icons.chevronDown, 13)"></span>
+            </span>
+          </summary>
+          <div class="cs-owner-backup-body">
+            <div class="cs-inline-warn">
+              <span class="cs-inline-icon" v-html="withSize(icons.alertCircle, 14)"></span>
+              <span>含房主完整权限，<strong>请勿发给他人</strong>；仅用于在你的另一台电脑上同步登录。</span>
+            </div>
+            <div class="cs-code-preview cs-code-preview-neutral">{{ createdRoom.ownerCode }}</div>
+            <button
+              type="button"
+              class="booth-btn booth-btn-sm booth-btn-secondary cs-full-btn"
+              @click="copyText(createdRoom.ownerCode, 'created-owner-code', '已复制房主设备码（仅限本人换电脑使用，请勿发给他人）')"
+            >
+              <span
+                class="cs-btn-icon"
+                v-html="withSize(copiedKey === 'created-owner-code' ? icons.check : icons.copy, 13)"
+              ></span>
+              <span>{{ copiedKey === 'created-owner-code' ? '已复制设备码' : '复制设备码' }}</span>
+            </button>
+          </div>
+        </details>
 
         <div class="cs-action-pair">
           <button
             type="button"
             class="booth-btn booth-btn-md booth-btn-primary cs-flex-1"
-            @click="finishCreateOnboarding('members')"
+            @click="finishCreateOnboarding('status')"
           >
-            <span class="cs-btn-icon" v-html="withSize(icons.users, 14)"></span>
-            <span>去邀请协作者</span>
+            <span>进入同步面板</span>
           </button>
           <button
             type="button"
             class="booth-btn booth-btn-md booth-btn-secondary cs-flex-1"
-            @click="finishCreateOnboarding('status')"
+            @click="finishCreateOnboarding('members')"
           >
-            <span>进入同步面板</span>
+            <span class="cs-btn-icon" v-html="withSize(icons.users, 14)"></span>
+            <span>管理成员</span>
           </button>
         </div>
       </template>
 
       <!-- ==================== Stage B: 首次同步策略确认 ==================== -->
-      <template v-else-if="activeStage === 'strategy' && pendingInspect">
+      <template v-else-if="activeStage === 'strategy' && pendingStageB && stageBLocalStats && stageBRemoteStats">
         <div class="cs-stage-intro">
-          已识别房间 <strong>{{ pendingInspect.summary.room.roomName }}</strong>
-          <span class="cs-identity-chip">
-            <span class="cs-dot" :style="{ backgroundColor: pendingInspect.summary.me.color }"></span>
-            {{ pendingInspect.summary.me.name }}
-            （{{ pendingInspect.summary.me.role === 'owner' ? '房主' : '协作者' }}）
-          </span>
+          <template v-if="pendingStageB.mode === 'invite'">
+            准备加入房间 <strong>{{ pendingStageB.preview.room.roomName }}</strong>
+            <span class="cs-identity-chip cs-identity-chip-invite">
+              <span class="cs-inline-icon" v-html="withSize(icons.users, 11)"></span>
+              将以新协作者「{{ pendingStageB.params.memberName }}」身份加入
+            </span>
+          </template>
+          <template v-else>
+            已识别房间 <strong>{{ pendingStageB.inspect.summary.room.roomName }}</strong>
+            <span class="cs-identity-chip">
+              <span class="cs-dot" :style="{ backgroundColor: pendingStageB.inspect.summary.me.color }"></span>
+              {{ pendingStageB.inspect.summary.me.name }}
+              （{{ pendingStageB.inspect.summary.me.role === 'owner' ? '房主' : '协作者' }}）
+            </span>
+          </template>
         </div>
 
         <!-- 2列数据对比卡片 -->
         <div class="cs-compare-grid">
           <div class="cs-compare-card">
             <div class="cs-compare-title">本机数据</div>
-            <template v-if="pendingInspect.localStats.hasData">
+            <template v-if="stageBLocalStats.hasData">
               <div class="cs-stat-line">
                 <span>标签预设</span>
-                <strong>{{ pendingInspect.localStats.tagPresetCount }}</strong>
+                <strong>{{ stageBLocalStats.tagPresetCount }}</strong>
               </div>
               <div class="cs-stat-line">
                 <span>商品模型</span>
-                <strong>{{ pendingInspect.localStats.itemCount }}</strong>
+                <strong>{{ stageBLocalStats.itemCount }}</strong>
               </div>
               <div class="cs-stat-line">
                 <span>商品配置</span>
-                <strong>{{ pendingInspect.localStats.itemConfigCount }}</strong>
+                <strong>{{ stageBLocalStats.itemConfigCount }}</strong>
               </div>
             </template>
             <div v-else class="cs-compare-empty">本机暂无数据</div>
@@ -992,25 +1298,35 @@ function handleClose(): void {
 
           <div class="cs-compare-card cs-compare-card-cloud">
             <div class="cs-compare-title">云端房间</div>
-            <template v-if="pendingInspect.remoteStats.totalRecords > 0">
+            <template v-if="stageBRemoteStats.totalRecords > 0">
               <div class="cs-stat-line">
                 <span>共享数据</span>
                 <strong>{{ remoteSharedLabels.length ? remoteSharedLabels.join(' · ') : '暂无' }}</strong>
               </div>
               <div class="cs-stat-line">
                 <span>商品配置</span>
-                <strong>{{ pendingInspect.remoteStats.itemConfigCount }} 个</strong>
+                <strong>{{ stageBRemoteStats.itemConfigCount }} 个</strong>
               </div>
-              <div class="cs-stat-line">
+              <div v-if="pendingStageB.mode === 'invite'" class="cs-stat-line">
+                <span>房间成员</span>
+                <strong>{{ pendingStageB.preview.activeMemberCount }} 人</strong>
+              </div>
+              <div v-else class="cs-stat-line">
                 <span>当前在线</span>
-                <strong>{{ pendingInspect.summary.presence.length }} 人</strong>
+                <strong>{{ pendingStageB.inspect.summary.presence.length }} 人</strong>
               </div>
             </template>
-            <div v-else class="cs-compare-empty">云端房间为空</div>
+            <template v-else>
+              <div class="cs-compare-empty">云端房间为空</div>
+              <div v-if="pendingStageB.mode === 'invite'" class="cs-stat-line">
+                <span>房间成员</span>
+                <strong>{{ pendingStageB.preview.activeMemberCount }} 人</strong>
+              </div>
+            </template>
           </div>
         </div>
 
-        <!-- 3张可选策略卡片 -->
+        <!-- 可选策略卡片 -->
         <div class="cs-strategy-list">
           <button
             v-for="opt in strategyOptions"
@@ -1027,6 +1343,7 @@ function handleClose(): void {
               <span class="cs-strategy-head">
                 <span class="cs-strategy-name">{{ opt.title }}</span>
                 <span v-if="recommendedStrategy === opt.id" class="cs-pill cs-pill-primary">推荐</span>
+                <span v-if="opt.caution" class="cs-pill cs-pill-amber">{{ opt.caution }}</span>
               </span>
               <span class="cs-strategy-desc">{{ opt.desc }}</span>
             </span>
@@ -1089,27 +1406,79 @@ function handleClose(): void {
             ></textarea>
           </div>
 
-          <!-- 实时解析预览卡片 -->
-          <div v-if="parsedInvite" class="cs-parsed-card">
-            <div class="cs-parsed-head">
-              <span class="cs-parsed-icon" v-html="withSize(icons.shield, 14)"></span>
-              <span>已识别有效邀请码</span>
+          <!-- 实时解析预览卡片：协作者邀请码（主路径） -->
+          <template v-if="parsedInvite?.kind === 'invite'">
+            <div class="cs-parsed-card">
+              <div class="cs-parsed-head">
+                <span class="cs-parsed-head-left">
+                  <span class="cs-parsed-icon" v-html="withSize(icons.shield, 14)"></span>
+                  <span>已识别有效邀请码</span>
+                </span>
+                <span class="cs-pill cs-pill-success">协作者邀请码</span>
+              </div>
+              <div class="cs-parsed-grid">
+                <div class="cs-parsed-row">
+                  <span class="cs-parsed-label">房间名称</span>
+                  <strong class="cs-parsed-val">{{ parsedInvite.roomName }}</strong>
+                </div>
+                <div class="cs-parsed-row">
+                  <span class="cs-parsed-label">服务器</span>
+                  <span class="cs-parsed-val cs-mono-text">{{ extractHost(parsedInvite.serverUrl) }}</span>
+                </div>
+              </div>
             </div>
-            <div class="cs-parsed-grid">
-              <div class="cs-parsed-row">
-                <span class="cs-parsed-label">房间名称</span>
-                <strong class="cs-parsed-val">{{ parsedInvite.roomName }}</strong>
-              </div>
-              <div class="cs-parsed-row">
-                <span class="cs-parsed-label">你的昵称</span>
-                <strong class="cs-parsed-val">{{ parsedInvite.memberName }}</strong>
-              </div>
-              <div class="cs-parsed-row">
-                <span class="cs-parsed-label">服务器</span>
-                <span class="cs-parsed-val cs-mono-text">{{ extractHost(parsedInvite.serverUrl) }}</span>
+
+            <!-- 协作者昵称必填高亮框 -->
+            <div class="cs-nickname-card">
+              <div class="form-group cs-mb-0">
+                <label for="cs-join-member-name">
+                  你的昵称 <span class="required">*</span>
+                </label>
+                <input
+                  id="cs-join-member-name"
+                  ref="joinMemberNameInput"
+                  v-model="joinMemberName"
+                  type="text"
+                  maxlength="32"
+                  placeholder="输入你的昵称（如：小明），用于区分协作者与防撞车提醒"
+                  @keyup.enter="handleInspectRoom"
+                />
               </div>
             </div>
-          </div>
+          </template>
+
+          <!-- 实时解析预览卡片：个人设备迁移码（次路径） -->
+          <template v-else-if="parsedInvite">
+            <div class="cs-parsed-card cs-parsed-card-member">
+              <div class="cs-parsed-head">
+                <span class="cs-parsed-head-left">
+                  <span class="cs-parsed-icon" v-html="withSize(icons.key, 14)"></span>
+                  <span>已识别个人设备迁移码</span>
+                </span>
+                <span class="cs-pill cs-pill-amber">个人设备码</span>
+              </div>
+              <div class="cs-parsed-grid">
+                <div class="cs-parsed-row">
+                  <span class="cs-parsed-label">房间名称</span>
+                  <strong class="cs-parsed-val">{{ parsedInvite.roomName }}</strong>
+                </div>
+                <div class="cs-parsed-row">
+                  <span class="cs-parsed-label">将登录身份</span>
+                  <strong class="cs-parsed-val">{{ parsedInvite.memberName }}</strong>
+                </div>
+                <div class="cs-parsed-row">
+                  <span class="cs-parsed-label">服务器</span>
+                  <span class="cs-parsed-val cs-mono-text">{{ extractHost(parsedInvite.serverUrl) }}</span>
+                </div>
+              </div>
+              <div class="cs-inline-warn">
+                <span class="cs-inline-icon" v-html="withSize(icons.alertCircle, 14)"></span>
+                <span>
+                  这是「{{ parsedInvite.memberName }}」的个人设备凭证（仅用于本人在其他电脑同步）。如果你是新协作者，请让房主发送「协作者邀请码」。
+                </span>
+              </div>
+            </div>
+          </template>
 
           <div v-else-if="hasInvalidInviteInput" class="cs-inline-warn">
             <span class="cs-inline-icon" v-html="withSize(icons.alertCircle, 14)"></span>
@@ -1175,7 +1544,12 @@ function handleClose(): void {
             @click="handleInspectRoom"
           >
             <span v-if="inspecting" class="cs-spinner"></span>
-            <span>{{ inspecting ? '正在连接并检查房间...' : '连接并检查数据' }}</span>
+            <span v-if="parsedInvite?.kind === 'invite'">
+              {{ inspecting ? '正在检查云端房间...' : '加入并检查数据' }}
+            </span>
+            <span v-else>
+              {{ inspecting ? '正在连接并检查房间...' : '连接并检查数据' }}
+            </span>
           </button>
         </div>
 
@@ -1583,29 +1957,62 @@ function handleClose(): void {
               </label>
             </div>
 
-            <div class="cs-quick-actions">
+            <div class="cs-quick-actions-wrap">
+              <!-- 房主主快捷操作：一键复制协作者邀请码 -->
               <button
-                v-if="isOwner && ownerInviteCode"
+                v-if="isOwner"
                 type="button"
-                class="booth-btn booth-btn-sm booth-btn-secondary cs-flex-1"
-                @click="handleCopyOwnerCode"
+                class="booth-btn booth-btn-sm booth-btn-success cs-full-btn"
+                :disabled="quickCopyingInvite"
+                @click="handleCopyCollaboratorInvite"
               >
+                <span v-if="quickCopyingInvite" class="cs-spinner"></span>
                 <span
+                  v-else
                   class="cs-btn-icon"
-                  v-html="withSize(copiedKey === 'owner-code' ? icons.check : icons.key, 13)"
+                  v-html="withSize(copiedKey === 'quick-share-invite' ? icons.check : icons.users, 13)"
                 ></span>
-                <span>{{ copiedKey === 'owner-code' ? '已复制连接码' : '复制我的连接码' }}</span>
+                <span>
+                  {{ quickCopyingInvite
+                    ? '正在生成协作者邀请码...'
+                    : copiedKey === 'quick-share-invite'
+                      ? '已复制协作者邀请码'
+                      : '复制协作者邀请码' }}
+                </span>
               </button>
 
-              <button
-                type="button"
-                class="booth-btn booth-btn-sm cs-danger-outline-btn"
-                :class="{ 'cs-flex-1': !(isOwner && ownerInviteCode) }"
-                @click="confirmDisconnect = !confirmDisconnect"
-              >
-                <span class="cs-btn-icon" v-html="withSize(icons.logOut, 13)"></span>
-                <span>退出协作房间</span>
-              </button>
+              <!-- 次要操作行：本人设备码（私密） + 退出协作房间 -->
+              <div class="cs-quick-actions-row">
+                <button
+                  v-if="personalDeviceCode"
+                  type="button"
+                  class="booth-btn booth-btn-sm booth-btn-secondary cs-flex-1"
+                  title="仅限本人在其他电脑换设备同步用，含个人凭证请勿发给他人"
+                  @click="handleCopyPersonalDeviceCode"
+                >
+                  <span
+                    class="cs-btn-icon"
+                    v-html="withSize(copiedKey === 'personal-device-code' ? icons.check : icons.key, 13)"
+                  ></span>
+                  <span>
+                    {{ copiedKey === 'personal-device-code' ? '已复制本人设备码' : '复制本人设备码' }}
+                  </span>
+                </button>
+
+                <button
+                  type="button"
+                  class="booth-btn booth-btn-sm cs-danger-outline-btn"
+                  :class="{ 'cs-flex-1': !personalDeviceCode }"
+                  @click="confirmDisconnect = !confirmDisconnect"
+                >
+                  <span class="cs-btn-icon" v-html="withSize(icons.logOut, 13)"></span>
+                  <span>退出协作房间</span>
+                </button>
+              </div>
+
+              <div v-if="!isOwner && personalDeviceCode" class="cs-device-code-hint">
+                「本人设备码」仅限自己在其他电脑换设备同步使用，请勿发给他人。
+              </div>
             </div>
 
             <!-- 退出房间内联二次确认 -->
@@ -1635,67 +2042,131 @@ function handleClose(): void {
 
         <!-- ===== Tab 2: 成员与邀请 ===== -->
         <div v-else-if="dashboardTab === 'members'" class="cs-section-stack">
-          <!-- 房主邀请框 -->
+          <!-- 房主邀请卡片：一键生成自助加入协作者邀请码 -->
           <section v-if="isOwner" class="cs-card">
             <div class="cs-card-head">
-              <span class="cs-card-title">邀请新协作者</span>
+              <span class="cs-card-title">邀请协作者加入</span>
+              <span v-if="activeInvites.length > 0" class="cs-pill cs-pill-success">
+                有效 {{ activeInvites.length }}
+              </span>
             </div>
-            <div class="cs-input-row">
-              <div class="cs-input-grow">
-                <input
-                  v-model="inviteName"
-                  type="text"
-                  placeholder="输入协作者昵称，如：小明"
-                  @keyup.enter="handleInviteMember"
-                />
-              </div>
-              <button
-                type="button"
-                class="booth-btn booth-btn-md booth-btn-primary cs-shrink-0"
-                :disabled="inviting || !inviteName.trim()"
-                @click="handleInviteMember"
-              >
-                <span v-if="inviting" class="cs-spinner"></span>
-                <span>{{ inviting ? '生成中' : '生成邀请码' }}</span>
-              </button>
-            </div>
+            <p class="cs-card-desc">
+              无需提前填写队友姓名。生成协作者邀请码发给对方，对方粘贴后输入自己的昵称即可作为独立成员加入。
+            </p>
 
-            <div v-if="inviteError" class="cs-field-error">{{ inviteError }}</div>
-
-            <!-- 生成结果高亮盒 -->
-            <div v-if="generatedInvite" class="cs-invite-box cs-invite-box-emerald cs-mt-sm">
+            <!-- 已在当前会话中生成的邀请码高亮盒 -->
+            <div v-if="activeShareInviteCode" class="cs-invite-box cs-invite-box-emerald">
               <div class="cs-invite-box-head">
-                <span class="cs-invite-box-title">
-                  已为「{{ generatedInvite.member.name }}」生成邀请码
+                <span class="cs-invite-box-title-group">
+                  <span class="cs-inline-icon" v-html="withSize(icons.users, 13)"></span>
+                  <span class="cs-invite-box-title">协作者邀请码</span>
                 </span>
+                <span class="cs-pill cs-pill-success">可分享</span>
+              </div>
+              <div class="cs-code-preview">{{ activeShareInviteCode }}</div>
+              <div class="cs-action-pair">
                 <button
                   type="button"
-                  class="cs-icon-mini"
-                  title="收起"
-                  @click="generatedInvite = null"
+                  class="booth-btn booth-btn-sm booth-btn-success cs-flex-1"
+                  @click="copyText(activeShareInviteCode, 'tab-share-invite', '已复制协作者邀请码，发给队友即可加入')"
                 >
-                  <span v-html="withSize(icons.close, 13)"></span>
+                  <span
+                    class="cs-btn-icon"
+                    v-html="withSize(copiedKey === 'tab-share-invite' ? icons.check : icons.copy, 13)"
+                  ></span>
+                  <span>{{ copiedKey === 'tab-share-invite' ? '已复制邀请码' : '复制邀请码' }}</span>
+                </button>
+                <button
+                  type="button"
+                  class="booth-btn booth-btn-sm booth-btn-secondary cs-shrink-0"
+                  :disabled="inviteActionLoading !== null"
+                  @click="handleGenerateShareInvite(true)"
+                >
+                  <span v-if="inviteActionLoading === 'rotate'" class="cs-spinner cs-spinner-dark"></span>
+                  <span v-else class="cs-btn-icon" v-html="withSize(icons.refresh, 12)"></span>
+                  <span>{{ inviteActionLoading === 'rotate' ? '重新生成中...' : '重新生成（使旧码失效）' }}</span>
                 </button>
               </div>
-              <div class="cs-code-preview">{{ generatedInvite.inviteCode }}</div>
+              <p class="cs-tip-text">
+                发给协作者，对方粘贴后自己输入昵称即可加入；可随时重新生成使旧邀请码失效。
+              </p>
+            </div>
+
+            <!-- 尚未在本会话生成时的一键生成按钮 -->
+            <div v-else class="cs-invite-action-stack">
               <button
                 type="button"
-                class="booth-btn booth-btn-sm booth-btn-success cs-full-btn"
-                @click="copyText(generatedInvite.inviteCode, 'member-invite', '已复制邀请码，发给协作者即可加入')"
+                class="booth-btn booth-btn-md booth-btn-success cs-full-btn"
+                :disabled="inviteActionLoading !== null"
+                @click="handleGenerateShareInvite(false)"
               >
-                <span
-                  class="cs-btn-icon"
-                  v-html="withSize(copiedKey === 'member-invite' ? icons.check : icons.copy, 13)"
-                ></span>
-                <span>{{ copiedKey === 'member-invite' ? '已复制邀请码' : '复制邀请码' }}</span>
+                <span v-if="inviteActionLoading === 'create'" class="cs-spinner"></span>
+                <span v-else class="cs-btn-icon" v-html="withSize(icons.copy, 14)"></span>
+                <span>{{ inviteActionLoading === 'create' ? '正在生成邀请码...' : '生成并复制协作者邀请码' }}</span>
               </button>
-              <p class="cs-tip-text">令牌仅显示一次，发给协作者粘贴即可加入。</p>
+              <button
+                v-if="activeInvites.length > 0"
+                type="button"
+                class="booth-btn booth-btn-sm booth-btn-secondary cs-full-btn"
+                :disabled="inviteActionLoading !== null"
+                @click="handleGenerateShareInvite(true)"
+              >
+                <span v-if="inviteActionLoading === 'rotate'" class="cs-spinner cs-spinner-dark"></span>
+                <span v-else class="cs-btn-icon" v-html="withSize(icons.refresh, 13)"></span>
+                <span>{{ inviteActionLoading === 'rotate' ? '正在作废旧码并生成...' : '重新生成（使旧码失效）' }}</span>
+              </button>
+            </div>
+
+            <div v-if="inviteActionError" class="cs-field-error">{{ inviteActionError }}</div>
+
+            <!-- 有效邀请码状态摘要与作废入口 -->
+            <div v-if="activeInvites.length > 0" class="cs-invites-meta-wrap">
+              <div class="cs-invites-meta-bar">
+                <span class="cs-invites-meta-text">
+                  当前有效邀请码：{{ activeInvites.length }} 个（累计加入 {{ totalInviteUses }} 人）
+                </span>
+                <button
+                  v-if="!confirmRevokeAllInvites"
+                  type="button"
+                  class="cs-link-danger-btn"
+                  @click="confirmRevokeAllInvites = true"
+                >
+                  全部作废
+                </button>
+              </div>
+
+              <div v-if="confirmRevokeAllInvites" class="cs-inline-confirm cs-inline-confirm-compact">
+                <span class="cs-confirm-text">
+                  确认作废全部 {{ activeInvites.length }} 个有效邀请码？作废后旧码无法再用于加入，已加入成员不受影响。
+                </span>
+                <div class="cs-confirm-btns">
+                  <button
+                    type="button"
+                    class="booth-btn booth-btn-sm booth-btn-secondary"
+                    :disabled="revokingInvites"
+                    @click="confirmRevokeAllInvites = false"
+                  >
+                    取消
+                  </button>
+                  <button
+                    type="button"
+                    class="booth-btn booth-btn-sm booth-btn-danger"
+                    :disabled="revokingInvites"
+                    @click="handleRevokeAllInvites"
+                  >
+                    {{ revokingInvites ? '作废中...' : '确认作废' }}
+                  </button>
+                </div>
+              </div>
+            </div>
+            <div v-else-if="invitesLoading && !invitesLoaded" class="cs-invites-meta-muted">
+              正在读取邀请码状态...
             </div>
           </section>
 
           <div v-else class="cs-info-strip">
             <span class="cs-inline-icon" v-html="withSize(icons.info, 14)"></span>
-            <span>仅房主可生成邀请码或撤销成员权限。</span>
+            <span>仅房主可生成协作者邀请码或撤销成员权限。</span>
           </div>
 
           <!-- 成员列表 -->
@@ -2126,10 +2597,18 @@ function handleClose(): void {
 .cs-parsed-head {
   display: flex;
   align-items: center;
-  gap: 6px;
+  justify-content: space-between;
+  gap: 8px;
   font-size: 12px;
   font-weight: 600;
   color: #15803d;
+}
+
+.cs-parsed-head-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
 }
 
 .cs-parsed-icon {
@@ -2163,6 +2642,44 @@ function handleClose(): void {
   text-overflow: ellipsis;
   white-space: nowrap;
   min-width: 0;
+}
+
+.cs-parsed-card-member {
+  background: #f0f9ff;
+  border-color: #bae6fd;
+}
+
+.cs-parsed-card-member .cs-parsed-head {
+  color: #0369a1;
+}
+
+.cs-parsed-card-member .cs-parsed-icon {
+  color: #0284c7;
+}
+
+.cs-parsed-card-member .cs-parsed-label {
+  color: #075985;
+}
+
+.cs-parsed-card-member .cs-parsed-val {
+  color: #0c4a6e;
+}
+
+.cs-nickname-card {
+  padding: 10px 12px;
+  border-radius: var(--be-radius-md);
+  background: #f8fafc;
+  border: 1.5px solid #86efac;
+  transition: border-color var(--be-transition-normal), box-shadow var(--be-transition-normal);
+}
+
+.cs-nickname-card:focus-within {
+  border-color: #16a34a;
+  box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.12);
+}
+
+.cs-mb-0 {
+  margin-bottom: 0;
 }
 
 .cs-inline-warn {
@@ -2375,6 +2892,13 @@ function handleClose(): void {
   color: #166534;
 }
 
+.cs-invite-box-title-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+}
+
 .cs-invite-box-title {
   min-width: 0;
   overflow: hidden;
@@ -2397,6 +2921,74 @@ function handleClose(): void {
   user-select: all;
 }
 
+.cs-code-preview-neutral {
+  border-color: var(--be-color-border);
+  color: var(--be-color-text);
+}
+
+.cs-owner-backup-details {
+  border: 1px solid var(--be-color-border);
+  border-radius: var(--be-radius-md);
+  background: var(--be-color-bg-secondary);
+  overflow: hidden;
+}
+
+.cs-owner-backup-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 12px;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--be-color-text-secondary);
+  list-style: none;
+  user-select: none;
+  transition: color var(--be-transition-normal), background var(--be-transition-normal);
+}
+
+.cs-owner-backup-summary::-webkit-details-marker {
+  display: none;
+}
+
+.cs-owner-backup-summary:hover {
+  color: var(--be-color-text);
+  background: var(--be-color-bg-tertiary);
+}
+
+.cs-owner-backup-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.cs-owner-backup-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.cs-details-chevron {
+  display: inline-flex;
+  transition: transform 0.2s ease;
+}
+
+.cs-owner-backup-details[open] .cs-details-chevron {
+  transform: rotate(180deg);
+}
+
+.cs-owner-backup-body {
+  padding: 10px 12px 12px;
+  border-top: 1px solid var(--be-color-border);
+  background: var(--be-color-bg);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
 .cs-tip-text {
   margin: 0;
   font-size: 11px;
@@ -2407,6 +2999,7 @@ function handleClose(): void {
 
 .cs-action-pair {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
 }
 
@@ -2434,6 +3027,12 @@ function handleClose(): void {
   background: var(--be-color-bg-tertiary);
   font-size: 11px;
   color: var(--be-color-text-secondary);
+}
+
+.cs-identity-chip-invite {
+  background: #dcfce7;
+  color: #166534;
+  font-weight: 500;
 }
 
 .cs-dot {
@@ -2981,16 +3580,83 @@ function handleClose(): void {
   margin-top: 1px;
 }
 
-.cs-quick-actions {
+.cs-quick-actions-wrap {
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: column;
   gap: 8px;
-  padding-top: 6px;
+  padding-top: 8px;
   border-top: 1px solid var(--be-color-border-light);
 }
 
-.cs-quick-actions .booth-btn {
+.cs-quick-actions-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.cs-quick-actions-wrap .booth-btn {
   gap: 5px;
+}
+
+.cs-device-code-hint {
+  font-size: 11px;
+  color: var(--be-color-text-muted);
+  line-height: 1.45;
+}
+
+.cs-card-desc {
+  margin: 0;
+  font-size: 11.5px;
+  color: var(--be-color-text-secondary);
+  line-height: 1.5;
+}
+
+.cs-invite-action-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.cs-invites-meta-wrap {
+  padding-top: 8px;
+  border-top: 1px solid var(--be-color-border-light);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.cs-invites-meta-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.cs-invites-meta-text {
+  font-size: 11px;
+  color: var(--be-color-text-secondary);
+}
+
+.cs-invites-meta-muted {
+  font-size: 11px;
+  color: var(--be-color-text-muted);
+}
+
+.cs-link-danger-btn {
+  border: none;
+  background: transparent;
+  color: #dc2626;
+  font-size: 11px;
+  font-weight: 500;
+  padding: 0;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: color var(--be-transition-normal);
+}
+
+.cs-link-danger-btn:hover {
+  color: #991b1b;
+  text-decoration: underline;
 }
 
 .cs-danger-outline-btn {

@@ -1,9 +1,9 @@
 import { GM_xmlhttpRequest } from '$';
 import {
   encodeInviteCode, normalizeServerUrl,
-  type ConnectRoomParams, type CreateRoomParams, type CreateRoomResult, type HealthInfo,
-  type InviteMemberResult, type PresencePeer, type RecordMeta, type RecordWriteResult,
-  type RemoteRecord, type RevisionDetail, type RevisionMeta, type RoomSummary, type SyncMember,
+  type ConnectRoomParams, type CreateRoomInviteResult, type CreateRoomParams, type CreateRoomResult, type HealthInfo,
+  type InviteMemberResult, type InvitePreviewResult, type JoinRoomResult, type PresencePeer, type RecordMeta,
+  type RecordWriteResult, type RemoteRecord, type RevisionDetail, type RevisionMeta, type RoomInviteInfo, type RoomSummary, type SyncMember,
   type WsServerEvent
 } from './types';
 
@@ -29,17 +29,22 @@ export class CloudSyncError extends Error {
   }
 }
 
-function httpError(status: number, response: unknown): CloudSyncError {
+function httpError(status: number, response: unknown, hasMemberToken: boolean): CloudSyncError {
   const error = response as { error?: unknown } | null;
   const detail = typeof error?.error === 'string' ? error.error : undefined;
   const messages: Record<number, string> = {
-    401: invalidTokenMessage,
+    401: hasMemberToken ? invalidTokenMessage : detail || invalidTokenMessage,
     403: detail || '没有执行此操作的权限，请检查房主权限或管理员密钥。',
     404: detail || '找不到同步房间或记录，请检查服务器地址和房间 ID。',
     409: '云端记录已更新，请重新同步后再试。',
     413: '云端记录不能超过 2 MB，请缩小记录后重试。'
   };
   return new CloudSyncError(status, messages[status] ?? detail ?? `同步请求失败（HTTP ${status}）。`);
+}
+
+function roomApiPath(roomId: string): string {
+  if (!/^[A-Za-z0-9_-]{8,64}$/.test(roomId)) throw new Error('房间 ID 无效。');
+  return `/api/rooms/${roomId}`;
 }
 
 function networkError(url: string, timedOut = false): CloudSyncError {
@@ -90,7 +95,7 @@ function request<T>(
           } else if (status >= 200 && status < 300) {
             resolve(response as T);
           } else {
-            reject(httpError(status, response));
+            reject(httpError(status, response, options.token !== undefined));
           }
         },
         ontimeout: () => reject(networkError(url, true)),
@@ -111,10 +116,10 @@ export class CloudSyncClient {
   private roomName = '';
 
   constructor({ serverUrl, roomId, token }: ConnectRoomParams) {
-    if (!/^[A-Za-z0-9_-]{8,64}$/.test(roomId)) throw new Error('房间 ID 无效。');
+    const path = roomApiPath(roomId);
     this.serverUrl = normalizeServerUrl(serverUrl);
     this.roomId = roomId;
-    this.roomUrl = `${this.serverUrl}/api/rooms/${roomId}`;
+    this.roomUrl = `${this.serverUrl}${path}`;
     this.token = token;
   }
 
@@ -135,6 +140,18 @@ export class CloudSyncClient {
 
   static getSummaryFor(serverUrl: string, roomId: string, token: string): Promise<RoomSummary> {
     return new CloudSyncClient({ serverUrl, roomId, token }).getSummary();
+  }
+
+  static previewInvite(serverUrl: string, roomId: string, inviteToken: string): Promise<Omit<InvitePreviewResult, 'localStats'>> {
+    return request(`${normalizeServerUrl(serverUrl)}${roomApiPath(roomId)}/invite-preview`, 'POST', {
+      body: { inviteToken }
+    });
+  }
+
+  static joinWithInvite(serverUrl: string, roomId: string, inviteToken: string, memberName: string): Promise<JoinRoomResult> {
+    return request(`${normalizeServerUrl(serverUrl)}${roomApiPath(roomId)}/join`, 'POST', {
+      body: { inviteToken, memberName }
+    });
   }
 
   private request<T>(path: string, method: HttpMethod = 'GET', body?: unknown, acceptConflict = false): Promise<T> {
@@ -203,11 +220,31 @@ export class CloudSyncClient {
     return members;
   }
 
+  async listInvites(): Promise<RoomInviteInfo[]> {
+    const { invites } = await this.request<{ invites: RoomInviteInfo[] }>('/invites');
+    return invites;
+  }
+
+  async createRoomInvite(rotate?: boolean): Promise<CreateRoomInviteResult> {
+    const roomName = this.roomName || (await this.getSummary()).room.roomName;
+    const { invite, inviteToken } = await this.request<Omit<CreateRoomInviteResult, 'inviteCode'>>(
+      '/invites', 'POST', { rotate }
+    );
+    const inviteCode = encodeInviteCode({
+      v: 1, kind: 'invite', serverUrl: this.serverUrl, roomId: this.roomId, roomName, inviteToken
+    });
+    return { invite, inviteToken, inviteCode };
+  }
+
+  async revokeInvite(inviteId: string): Promise<void> {
+    await this.request(`/invites/${encodeURIComponent(inviteId)}`, 'DELETE');
+  }
+
   async inviteMember(name: string): Promise<InviteMemberResult> {
     const roomName = this.roomName || (await this.getSummary()).room.roomName;
     const { member, token } = await this.request<Omit<InviteMemberResult, 'inviteCode'>>('/members', 'POST', { name });
     const inviteCode = encodeInviteCode({
-      v: 1, serverUrl: this.serverUrl, roomId: this.roomId, roomName, token, memberName: member.name
+      v: 1, kind: 'member', serverUrl: this.serverUrl, roomId: this.roomId, roomName, token, memberName: member.name
     });
     return { member, token, inviteCode };
   }

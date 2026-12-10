@@ -1,7 +1,7 @@
 import { DurableObject } from 'cloudflare:workers';
 import type {
   Env, PresencePeer, RecordMeta, RemoteRecord, RevisionDetail, RevisionMeta,
-  RoomSummary, SyncMember, WsServerEvent,
+  RoomInviteInfo, RoomSummary, SyncMember, WsServerEvent,
 } from './types';
 import {
   errorResponse, isValidRecordKey, isValidRoomId, jsonResponse, parseName,
@@ -16,6 +16,7 @@ const revisionLimit = 20;
 const roomColumns = 'room_id AS roomId, room_name AS roomName, created_at AS createdAt';
 const memberColumns = `member_id AS memberId, name, role, color,
   created_at AS createdAt, last_seen AS lastSeen, revoked`;
+const inviteColumns = 'invite_id AS inviteId, created_at AS createdAt, use_count AS useCount, revoked';
 const recordColumns = `key, version, updated_by AS updatedBy, updated_by_name AS updatedByName,
   updated_at AS updatedAt, size`;
 const revisionColumns = 'id, key, version, updated_by_name AS updatedByName, updated_at AS updatedAt, size';
@@ -25,6 +26,7 @@ const presenceColumns = `member_id AS memberId, name, color, active_item_id AS a
 type Room = RoomSummary['room'];
 type SqlRow<T> = { [Column in keyof T]: T[Column] };
 type MemberRow = Omit<SyncMember, 'revoked'> & { revoked: number };
+type InviteRow = Omit<RoomInviteInfo, 'revoked'> & { revoked: number };
 type RecordRow = SqlRow<RecordMeta> & { payload: string };
 type RevisionRow = SqlRow<RevisionMeta> & { payload: string };
 type HttpPresenceRow = Omit<PresencePeer, 'transport'> & { transport: 'http' };
@@ -85,6 +87,13 @@ export class SyncRoom extends DurableObject<Env> {
           last_seen INTEGER NOT NULL,
           revoked INTEGER NOT NULL DEFAULT 0
         );
+        CREATE TABLE IF NOT EXISTS invites (
+          token_hash TEXT PRIMARY KEY,
+          invite_id TEXT UNIQUE NOT NULL,
+          created_at INTEGER NOT NULL,
+          use_count INTEGER NOT NULL DEFAULT 0,
+          revoked INTEGER NOT NULL DEFAULT 0
+        );
         CREATE TABLE IF NOT EXISTS records (
           key TEXT PRIMARY KEY,
           payload TEXT NOT NULL,
@@ -125,6 +134,8 @@ export class SyncRoom extends DurableObject<Env> {
 
     const room = this.getRoom();
     if (!room) return errorResponse('房间不存在', 404);
+    if (method === 'POST' && path === '/join') return this.joinWithInvite(request, room);
+    if (method === 'POST' && path === '/invite-preview') return this.previewInvite(request, room);
     const wsRoute = method === 'GET' && path === '/ws';
     const bearer = /^Bearer\s+(\S+)$/i.exec(request.headers.get('Authorization') ?? '');
     const token = bearer?.[1] ?? (wsRoute ? url.searchParams.get('token') : null);
@@ -160,6 +171,11 @@ export class SyncRoom extends DurableObject<Env> {
     if (method === 'POST' && path === '/members') return this.createMember(member, body);
     if (method === 'PATCH' && path === '/room') return this.renameRoom(member, body);
     if (method === 'POST' && path === '/presence') return this.updateHttpPresence(member, body);
+    if (method === 'GET' && path === '/invites') return this.listInvites(member);
+    if (method === 'POST' && path === '/invites') return this.createInvite(member, body);
+
+    const invitePath = /^\/invites\/([A-Za-z0-9_-]+)$/.exec(path);
+    if (method === 'DELETE' && invitePath) return this.revokeInvite(member, invitePath[1]);
 
     const memberPath = /^\/members\/([A-Za-z0-9_-]+)$/.exec(path);
     if (method === 'DELETE' && memberPath) return this.revokeMember(member, memberPath[1]);
@@ -203,15 +219,20 @@ export class SyncRoom extends DurableObject<Env> {
     const body = await readJsonObject(request);
     const roomName = parseName(body?.roomName);
     const ownerName = parseName(body?.ownerName);
-    const { roomId, token } = body ?? {};
+    const { roomId, token, initialInviteToken } = body ?? {};
     if (!roomName || !ownerName || typeof roomId !== 'string' || !isValidRoomId(roomId)
-      || typeof token !== 'string' || !token) return errorResponse('房间初始化参数无效', 400);
+      || typeof token !== 'string' || !token
+      || (initialInviteToken !== undefined && (typeof initialInviteToken !== 'string' || !initialInviteToken.trim()))) {
+      return errorResponse('房间初始化参数无效', 400);
+    }
 
     const tokenHash = await sha256Hex(token);
+    const inviteTokenHash = initialInviteToken === undefined ? undefined : await sha256Hex(initialInviteToken);
     const result = this.ctx.storage.transactionSync(() => {
       if (this.getRoom()) return null;
       const now = Date.now();
       this.sql.exec('INSERT INTO room_meta VALUES (1, ?, ?, ?)', roomId, roomName, now);
+      if (inviteTokenHash) this.insertInvite(inviteTokenHash, now);
       return this.insertMember(tokenHash, ownerName, 'owner', 0, now);
     });
     return result ? jsonResponse({ member: result }, 201) : errorResponse('房间已初始化', 409);
@@ -219,6 +240,90 @@ export class SyncRoom extends DurableObject<Env> {
 
   private getRoom(): Room | undefined {
     return this.sql.exec<Room>(`SELECT ${roomColumns} FROM room_meta WHERE id = 1`).toArray()[0];
+  }
+
+  private insertInvite(tokenHash: string, createdAt: number): RoomInviteInfo {
+    const inviteId = randomMemberId();
+    this.sql.exec('INSERT INTO invites (token_hash, invite_id, created_at) VALUES (?, ?, ?)', tokenHash, inviteId, createdAt);
+    return { inviteId, createdAt, useCount: 0, revoked: false };
+  }
+
+  private getActiveInviteId(tokenHash: string): string | undefined {
+    return this.sql.exec<{ inviteId: string }>(
+      'SELECT invite_id AS inviteId FROM invites WHERE token_hash = ? AND revoked = 0', tokenHash,
+    ).toArray()[0]?.inviteId;
+  }
+
+  private async joinWithInvite(request: Request, room: Room): Promise<Response> {
+    const body = await readJsonObject(request);
+    const name = parseName(body?.memberName);
+    if (!name) return errorResponse('成员名称无效', 400);
+    const inviteToken = body?.inviteToken;
+    if (typeof inviteToken !== 'string' || !inviteToken.trim()) return errorResponse('缺少邀请码令牌', 400);
+
+    const inviteTokenHash = await sha256Hex(inviteToken);
+    if (!this.getActiveInviteId(inviteTokenHash)) return errorResponse('邀请码无效或已失效', 401);
+    const token = randomToken();
+    const tokenHash = await sha256Hex(token);
+    const member = this.ctx.storage.transactionSync(() => {
+      const inviteId = this.getActiveInviteId(inviteTokenHash);
+      if (!inviteId) return null;
+      const editor = this.insertEditor(tokenHash, name);
+      this.sql.exec('UPDATE invites SET use_count = use_count + 1 WHERE invite_id = ?', inviteId);
+      return editor;
+    });
+    if (!member) return errorResponse('邀请码无效或已失效', 401);
+    return jsonResponse({ roomId: room.roomId, roomName: this.getRoom()?.roomName ?? room.roomName, token, member }, 201);
+  }
+
+  private async previewInvite(request: Request, room: Room): Promise<Response> {
+    const body = await readJsonObject(request);
+    const inviteToken = body?.inviteToken;
+    if (typeof inviteToken !== 'string' || !inviteToken.trim() || !this.getActiveInviteId(await sha256Hex(inviteToken))) {
+      return errorResponse('邀请码无效或已失效', 401);
+    }
+
+    const { tagTrees, itemTrees, templates, itemConfigCount, totalRecords } = this.sql.exec<{
+      tagTrees: number; itemTrees: number; templates: number; itemConfigCount: number; totalRecords: number;
+    }>(`SELECT COUNT(*) FILTER (WHERE key = 'tagTree') AS tagTrees,
+      COUNT(*) FILTER (WHERE key = 'itemTree') AS itemTrees,
+      COUNT(*) FILTER (WHERE key = 'globalTemplates') AS templates,
+      COUNT(*) FILTER (WHERE key LIKE 'item:%') AS itemConfigCount,
+      COUNT(*) AS totalRecords FROM records`).one();
+    const { count: activeMemberCount } = this.sql.exec<{ count: number }>(
+      'SELECT COUNT(*) AS count FROM members WHERE revoked = 0',
+    ).one();
+    return jsonResponse({
+      room: this.getRoom() ?? room,
+      remoteStats: { hasTagTree: tagTrees > 0, hasItemTree: itemTrees > 0, hasTemplates: templates > 0, itemConfigCount, totalRecords },
+      activeMemberCount,
+    });
+  }
+
+  private listInvites(member: SyncMember): Response {
+    if (member.role !== 'owner') return errorResponse('仅房主可以管理邀请码', 403);
+    const invites = this.sql.exec<InviteRow>(
+      `SELECT ${inviteColumns} FROM invites ORDER BY created_at DESC, rowid DESC`,
+    ).toArray().map(row => ({ ...row, revoked: row.revoked !== 0 }));
+    return jsonResponse({ invites });
+  }
+
+  private async createInvite(member: SyncMember, body: Record<string, unknown>): Promise<Response> {
+    if (member.role !== 'owner') return errorResponse('仅房主可以管理邀请码', 403);
+    if (body.rotate !== undefined && typeof body.rotate !== 'boolean') return errorResponse('邀请码参数无效', 400);
+    const inviteToken = randomToken();
+    const tokenHash = await sha256Hex(inviteToken);
+    const invite = this.ctx.storage.transactionSync(() => {
+      if (body.rotate === true) this.sql.exec('UPDATE invites SET revoked = 1 WHERE revoked = 0');
+      return this.insertInvite(tokenHash, Date.now());
+    });
+    return jsonResponse({ invite, inviteToken }, 201);
+  }
+
+  private revokeInvite(member: SyncMember, inviteId: string): Response {
+    if (member.role !== 'owner') return errorResponse('仅房主可以管理邀请码', 403);
+    this.sql.exec('UPDATE invites SET revoked = 1 WHERE invite_id = ?', inviteId);
+    return jsonResponse({ ok: true });
   }
 
   private getActiveMember(column: 'token_hash' | 'member_id', value: string): SyncMember | undefined {
@@ -258,9 +363,12 @@ export class SyncRoom extends DurableObject<Env> {
     if (!name) return errorResponse('成员名称无效', 400);
     const token = randomToken();
     const tokenHash = await sha256Hex(token);
+    return jsonResponse({ member: this.insertEditor(tokenHash, name), token }, 201);
+  }
+
+  private insertEditor(tokenHash: string, name: string): SyncMember {
     const { count } = this.sql.exec<{ count: number }>('SELECT COUNT(*) AS count FROM members').one();
-    const editor = this.insertMember(tokenHash, name, 'editor', count, Date.now());
-    return jsonResponse({ member: editor, token }, 201);
+    return this.insertMember(tokenHash, name, 'editor', count, Date.now());
   }
 
   private revokeMember(member: SyncMember, memberId: string): Response {

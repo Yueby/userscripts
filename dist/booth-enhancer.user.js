@@ -2,7 +2,7 @@
 // @name               Booth ItemPage Enhancer
 // @name:zh-CN         Booth 商品页面增强
 // @namespace          yueby.booth
-// @version            0.5.0
+// @version            0.5.1
 // @author             Yueby
 // @description        A userscript for enhancing Booth item page experience
 // @description:zh-CN  增强 Booth 商品页面的功能体验，包括变体序号、标签管理、自动翻译等功能
@@ -27,12 +27,12 @@
 // @grant              GM_xmlhttpRequest
 // ==/UserScript==
 
-(e=>{if(typeof GM_addStyle=="function"){GM_addStyle(e);return}const a=document.createElement("style");a.textContent=e,document.head.append(a)})(` .menu-fade-enter-active[data-v-4d60a255]{transition:opacity .15s ease-out,transform .15s ease-out}.menu-fade-leave-active[data-v-4d60a255]{transition:opacity .1s ease-in,transform .1s ease-in}.menu-fade-enter-from[data-v-4d60a255]{opacity:0;transform:scale(.95) translateY(-4px)}.menu-fade-leave-to[data-v-4d60a255]{opacity:0;transform:scale(.95)}.context-menu[data-v-4d60a255]{position:fixed;background:#fff;border:1px solid #e5e7eb;border-radius:6px;box-shadow:0 4px 12px #00000026;z-index:10000;min-width:140px;overflow:hidden;padding:4px 0;transform-origin:top left}.context-menu.no-transition[data-v-4d60a255]{transition:none!important}.menu-item[data-v-4d60a255]{padding:8px 16px;cursor:pointer;transition:all .15s ease;font-size:12px;color:#374151;display:flex;align-items:center;gap:8px}.menu-item[data-v-4d60a255]:hover{background:#f3f4f6}.menu-item-danger[data-v-4d60a255]{color:#ef4444}.menu-item-danger[data-v-4d60a255]:hover{background:#fef2f2}.menu-item-disabled[data-v-4d60a255]{opacity:.5;cursor:not-allowed;pointer-events:none}.menu-icon[data-v-4d60a255]{display:flex;align-items:center;justify-content:center;color:#6b7280;flex-shrink:0}.menu-item-danger .menu-icon[data-v-4d60a255]{color:#ef4444}.menu-icon[data-v-4d60a255] svg{width:14px;height:14px}.menu-label[data-v-4d60a255]{flex:1}.menu-separator[data-v-4d60a255]{height:1px;background:#e5e7eb;margin:4px 0}.file-selector[data-v-43c71f00]{width:100%}.file-grid[data-v-43c71f00]{display:grid;gap:8px;overflow-y:auto;padding:8px;border:1px solid var(--be-color-border);border-radius:var(--be-radius-sm)}.file-item[data-v-43c71f00]{padding:6px 8px;transition:all .15s ease;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.file-item[data-v-43c71f00]:hover{transform:translateY(-1px)}.file-item.is-selected[data-v-43c71f00]{background-color:#3b82f61a;border-color:#3b82f64d}.icon-btn[data-v-eaa777fd]{width:30px;height:30px;display:inline-flex;align-items:center;justify-content:center;border:1px solid transparent;background:transparent;color:var(--be-color-text-secondary);border-radius:var(--be-radius);cursor:pointer;transition:background var(--be-transition-normal),color var(--be-transition-normal),border-color var(--be-transition-normal),transform var(--be-transition-fast);padding:0}.icon-btn[data-v-eaa777fd] svg{width:16px;height:16px;stroke-width:2}.icon-btn[data-v-eaa777fd]:hover{background:var(--be-color-bg-tertiary);color:var(--be-color-text);border-color:var(--be-color-border);transform:translateY(-1px)}.icon-btn[data-v-eaa777fd]:active{transform:translateY(0)}.icon-btn[data-v-eaa777fd]:focus{outline:none}.icon-btn[data-v-eaa777fd]:focus-visible{box-shadow:0 0 0 3px #3b82f633}.icon-btn.variant-danger[data-v-eaa777fd]:hover{background:#fef2f2;color:var(--be-color-danger);border-color:#fee2e2}.modal-overlay[data-v-06471afb]{position:fixed;top:0;right:0;bottom:0;left:0;background:#0f172a73;display:flex;align-items:center;justify-content:center;z-index:10000;padding:16px;backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}.modal-overlay.modal-in-sidebar[data-v-06471afb]{position:absolute;z-index:2000;padding:12px}.modal-overlay.size-sm .modal-container[data-v-06471afb]{max-width:320px;max-height:70%}.modal-overlay.size-md .modal-container[data-v-06471afb]{max-width:100%;max-height:75%}.modal-overlay.size-lg .modal-container[data-v-06471afb]{max-width:100%;max-height:85%}.modal-overlay.size-full .modal-container[data-v-06471afb]{max-width:100%;max-height:calc(100% - 24px);width:100%}.modal-overlay:not(.modal-in-sidebar).size-sm .modal-container[data-v-06471afb]{max-width:420px}.modal-overlay:not(.modal-in-sidebar).size-md .modal-container[data-v-06471afb]{max-width:560px}.modal-overlay:not(.modal-in-sidebar).size-lg .modal-container[data-v-06471afb]{max-width:720px}.modal-overlay:not(.modal-in-sidebar).size-full .modal-container[data-v-06471afb]{max-width:calc(100vw - 48px);max-height:calc(100vh - 48px)}.modal-container[data-v-06471afb]{background:#fff;border-radius:var(--be-radius-lg);box-shadow:0 20px 40px #0f172a2e,0 4px 10px #0f172a14;width:100%;display:flex;flex-direction:column;overflow:hidden;border:1px solid var(--be-color-border-light)}.modal-header[data-v-06471afb]{padding:12px 16px;border-bottom:1px solid var(--be-color-border);display:flex;align-items:center;justify-content:space-between;flex-shrink:0;background:linear-gradient(180deg,var(--be-color-bg) 0%,var(--be-color-bg-secondary) 100%);gap:8px}.modal-title[data-v-06471afb]{margin:0;font-size:15px;font-weight:600;color:var(--be-color-text);letter-spacing:-.01em;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.modal-header-actions[data-v-06471afb]{display:inline-flex;align-items:center;gap:4px;flex-shrink:0}.modal-header .booth-btn[data-v-06471afb] svg{width:16px;height:16px;stroke-width:2}.modal-close-btn[data-v-06471afb]{width:28px;height:28px;padding:0;display:inline-flex;align-items:center;justify-content:center;background:transparent;border:1px solid transparent;color:var(--be-color-text-secondary);border-radius:var(--be-radius);cursor:pointer;transition:background var(--be-transition-normal),color var(--be-transition-normal),border-color var(--be-transition-normal)}.modal-close-btn[data-v-06471afb] svg{width:16px;height:16px;stroke-width:2}.modal-close-btn[data-v-06471afb]:hover{background:var(--be-color-bg-tertiary);color:var(--be-color-text);border-color:var(--be-color-border)}.modal-close-btn[data-v-06471afb]:focus{outline:none}.modal-close-btn[data-v-06471afb]:focus-visible{box-shadow:0 0 0 3px #3b82f633}.modal-body[data-v-06471afb]{padding:16px;overflow-y:auto;flex:1;min-height:0;color:var(--be-color-text)}.modal-body[data-v-06471afb]::-webkit-scrollbar{width:6px}.modal-body[data-v-06471afb]::-webkit-scrollbar-track{background:transparent}.modal-body[data-v-06471afb]::-webkit-scrollbar-thumb{background:var(--be-color-border);border-radius:3px}.modal-body[data-v-06471afb]::-webkit-scrollbar-thumb:hover{background:var(--be-color-border-hover)}.modal-footer[data-v-06471afb]{padding:10px 16px;border-top:1px solid var(--be-color-border);display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-shrink:0;background:var(--be-color-bg-secondary)}.modal-body[data-v-06471afb] .section-header-container{padding-left:0!important;padding-right:0!important}.modal-footer .booth-btn[data-v-06471afb]{min-width:72px}.modal-footer .booth-btn.booth-btn-icon[data-v-06471afb]{min-width:32px}.modal-enter-active[data-v-06471afb],.modal-leave-active[data-v-06471afb]{transition:opacity .2s ease}.modal-enter-active .modal-container[data-v-06471afb],.modal-leave-active .modal-container[data-v-06471afb]{transition:transform .22s cubic-bezier(.16,1,.3,1),opacity .22s ease}.modal-enter-from[data-v-06471afb],.modal-leave-to[data-v-06471afb]{opacity:0}.modal-enter-from .modal-container[data-v-06471afb],.modal-leave-to .modal-container[data-v-06471afb]{transform:scale(.96) translateY(10px);opacity:0}.preview-box[data-v-93d09832]{padding:var(--be-space-sm);background:var(--be-color-bg-secondary);border:1px solid var(--be-color-border);border-radius:var(--be-radius-sm)}.preview-box pre[data-v-93d09832]{font-family:inherit;font-size:inherit;line-height:inherit}.section-header-container[data-v-2fa32263]{padding:12px 14px;border-bottom:1px solid var(--be-color-border);display:flex;flex-direction:column;gap:8px}.section-header-container.no-header[data-v-2fa32263]{padding-top:12px}.section-header-container.no-border[data-v-2fa32263]{border-bottom:none}.section-header-container.is-collapsed[data-v-2fa32263]{gap:0}.section-header[data-v-2fa32263]{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:28px}.section-header.is-clickable[data-v-2fa32263]{cursor:pointer;-webkit-user-select:none;user-select:none}.section-header.is-clickable:hover .section-header-title[data-v-2fa32263]{color:var(--be-color-primary)}.section-header-title[data-v-2fa32263]{display:flex;align-items:center;gap:4px;flex:1;min-width:0;letter-spacing:-.01em;transition:color .15s ease}.collapse-icon[data-v-2fa32263]{display:inline-flex;align-items:center;justify-content:center;color:var(--be-color-text-muted);transition:transform .2s ease}.collapse-icon.is-collapsed[data-v-2fa32263]{transform:rotate(-90deg)}.actions[data-v-2fa32263]{display:flex;gap:4px;flex-wrap:nowrap;align-items:center;flex-shrink:0}.tab-bar[data-v-a4df4728]{display:flex;align-items:stretch;justify-content:space-between;gap:var(--be-space-sm);padding:var(--be-space-xs) var(--be-space-md);background:linear-gradient(180deg,var(--be-color-bg) 0%,var(--be-color-bg-secondary) 100%);border-bottom:1px solid var(--be-color-border);flex-shrink:0}.tab-list[data-v-a4df4728]{display:flex;gap:var(--be-space-xs);align-items:stretch;min-width:0;flex:1}.tab-btn[data-v-a4df4728]{position:relative;padding:var(--be-space-sm) var(--be-space-md);border:none;background:transparent;cursor:pointer;font-size:var(--be-font-size-base);color:var(--be-color-text-secondary);border-radius:var(--be-radius-sm) var(--be-radius-sm) 0 0;transition:color var(--be-transition-normal),background var(--be-transition-normal);display:inline-flex;align-items:center;gap:var(--be-space-xs);font-weight:500;line-height:1.2;font-family:inherit;white-space:nowrap}.tab-btn[data-v-a4df4728]:after{content:"";position:absolute;left:50%;right:50%;bottom:-1px;height:2px;background:var(--be-color-primary);border-radius:2px 2px 0 0;transition:left var(--be-transition-normal),right var(--be-transition-normal),opacity var(--be-transition-normal);opacity:0}.tab-btn[data-v-a4df4728]:hover:not(.active){color:var(--be-color-text);background:var(--be-color-bg-hover)}.tab-btn[data-v-a4df4728]:hover:not(.active):after{left:30%;right:30%;opacity:.3}.tab-btn.active[data-v-a4df4728]{color:var(--be-color-primary);font-weight:600}.tab-btn.active[data-v-a4df4728]:after{left:var(--be-space-sm);right:var(--be-space-sm);opacity:1}.tab-btn[data-v-a4df4728]:focus{outline:none}.tab-btn[data-v-a4df4728]:focus-visible{box-shadow:0 0 0 3px #3b82f633;border-radius:var(--be-radius-sm)}.tab-icon[data-v-a4df4728]{display:inline-flex;align-items:center;justify-content:center;color:currentColor}.tab-icon[data-v-a4df4728] svg{width:14px;height:14px}.tab-label[data-v-a4df4728]{white-space:nowrap}.tab-actions[data-v-a4df4728]{display:inline-flex;align-items:center;gap:var(--be-space-xs);flex-shrink:0;padding-left:var(--be-space-sm);border-left:1px solid var(--be-color-border-light)}@media (max-width: 480px){.tab-bar[data-v-a4df4728]{padding:var(--be-space-xs) var(--be-space-sm)}.tab-btn[data-v-a4df4728]{padding:var(--be-space-sm)}.tab-actions[data-v-a4df4728]{padding-left:var(--be-space-xs)}}.template-selector[data-v-3d389fdb]{display:flex;flex-direction:column;gap:4px}.template-selector-label[data-v-3d389fdb]{font-size:var(--be-font-size-sm);font-weight:500;color:var(--be-color-text-primary)}.template-selector-select[data-v-3d389fdb]{width:100%}.tree-item[data-v-fbb1ef76]{-webkit-user-select:none;user-select:none}.tree-node-wrapper[data-v-fbb1ef76]{position:relative;transition:all .15s ease}.tree-node-wrapper[draggable=true][data-v-fbb1ef76]{cursor:move}.tree-node-wrapper[data-v-fbb1ef76]:active{cursor:grabbing}.tree-node-wrapper.drag-over-inside[data-v-fbb1ef76]{background:#eff6ff;border-radius:4px}.tree-node-wrapper.drag-over-inside[data-v-fbb1ef76]:before{content:"";position:absolute;left:0;right:0;top:0;bottom:0;border:2px solid #3b82f6;border-radius:4px;pointer-events:none;animation:pulse-fbb1ef76 1s ease-in-out infinite}@keyframes pulse-fbb1ef76{0%,to{opacity:1}50%{opacity:.5}}.drop-indicator[data-v-fbb1ef76]{position:relative;height:2px;margin:2px 0;pointer-events:none}.drop-indicator[data-v-fbb1ef76]:before{content:"";position:absolute;left:0;right:0;height:2px;background:#3b82f6;box-shadow:0 0 4px #3b82f680}.drop-indicator[data-v-fbb1ef76]:after{content:"";position:absolute;left:0;top:50%;transform:translateY(-50%);width:6px;height:6px;border-radius:50%;background:#3b82f6;box-shadow:0 0 4px #3b82f680}.node-item[data-v-fbb1ef76]{position:relative;border-bottom:1px solid rgba(0,0,0,.06);transition:background .15s ease;cursor:pointer}.node-item.is-editing[data-v-fbb1ef76]{cursor:default}.node-item[data-v-fbb1ef76]:not(.is-editing):after{content:"";position:absolute;top:0;left:0;right:0;bottom:0;background-color:transparent;pointer-events:none;transition:background-color .1s ease;z-index:1}.node-item[data-v-fbb1ef76]:not(.is-editing):hover:after{background-color:#0000000a}.node-item.selected[data-v-fbb1ef76]{background:#bfdbfe}.tree-node-content[data-v-fbb1ef76]{display:flex;align-items:center;padding:4px 8px;min-height:28px;cursor:inherit;transition:background .15s ease}.node-item.has-custom-content .tree-node-content[data-v-fbb1ef76]{padding-bottom:2px}.node-item.is-editing .tree-node-content[data-v-fbb1ef76]{cursor:default}.toggle-area[data-v-fbb1ef76]{display:flex;align-items:center;cursor:pointer;position:relative;z-index:2;transition:opacity .15s ease;margin-right:8px}.toggle-area[data-v-fbb1ef76]:hover{opacity:.7}.toggle-area .expand-icon[data-v-fbb1ef76]{margin-right:4px}.toggle-area .icon[data-v-fbb1ef76]{margin-right:0}.expand-icon[data-v-fbb1ef76]{display:flex;align-items:center;justify-content:center;width:16px;height:16px;margin-right:4px;color:#6b7280;flex-shrink:0;transition:transform .2s ease,opacity .15s ease;position:relative;z-index:2}.expand-icon.placeholder[data-v-fbb1ef76]{visibility:hidden;cursor:default}.node-item.is-editing .expand-icon[data-v-fbb1ef76]:not(.placeholder){cursor:pointer}.node-item.is-editing .expand-icon[data-v-fbb1ef76]:not(.placeholder):hover{opacity:.7}.expand-icon[data-v-fbb1ef76] svg{width:12px;height:12px}.icon[data-v-fbb1ef76]{display:flex;align-items:center;justify-content:center;width:16px;height:16px;margin-right:8px;flex-shrink:0;position:relative;z-index:2}.icon[data-v-fbb1ef76] svg{display:block;width:16px;height:16px;stroke-width:2}.node-custom-content[data-v-fbb1ef76]{padding-top:2px;padding-bottom:4px;padding-right:8px}.node-custom-content[data-v-fbb1ef76]:empty{display:none;padding:0}.node-item.is-editing .node-custom-content[data-v-fbb1ef76]{opacity:.6;pointer-events:none}.node-name-input[data-v-fbb1ef76]{flex:1;padding:2px 6px;border-radius:3px;font-size:13px;font-family:inherit;line-height:1.4}.name[data-v-fbb1ef76]{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;color:#374151;line-height:1.4}.count[data-v-fbb1ef76]{font-size:11px;color:#9ca3af;margin-left:6px;font-weight:400}.node-header-extra[data-v-fbb1ef76]{margin-left:auto;display:flex;align-items:center;gap:8px}.tree-wrapper[data-v-d653bc39]{display:flex;flex-direction:column;height:100%;overflow:hidden}.tree-search[data-v-d653bc39]{display:flex;align-items:center;gap:8px;padding:8px 12px;background:#f8fafc;border-bottom:1px solid #e5e7eb;flex-shrink:0}.tree-toolbar[data-v-d653bc39]{padding:8px 12px;background:#f8fafc;border-bottom:1px solid #e5e7eb;display:flex;align-items:center;gap:8px;flex-shrink:0}.search-input[data-v-d653bc39]{flex:1;border:none;outline:none;background:transparent;font-size:12px;color:#374151}.tree-search-toolbar[data-v-d653bc39]{display:flex;align-items:center;gap:6px;margin-left:auto}.search-input[data-v-d653bc39]::placeholder{color:#9ca3af}.search-results[data-v-d653bc39]{flex:1;overflow-y:auto;min-height:0}.search-empty[data-v-d653bc39]{padding:40px 20px;text-align:center;color:#9ca3af;font-size:13px}.tree-toolbar[data-v-d653bc39]{padding:8px;border-bottom:1px solid #e0e0e0;display:flex;align-items:center;background:#fff;min-height:40px}.node-tree[data-v-d653bc39]{-webkit-user-select:none;user-select:none;flex:1;overflow-y:auto;min-height:0;position:relative}.tree-content[data-v-d653bc39]{position:relative;z-index:1}.empty-state[data-v-d653bc39]{padding:40px 20px;text-align:center;color:#94a3b8;font-size:13px;border:1px dashed #cbd5e1;border-radius:4px;margin:8px;transition:all .15s ease}.draggable-card-list[data-v-1f5818aa]{display:flex;flex-direction:column;gap:6px}.drag-transition-move[data-v-1f5818aa]{transition:transform .3s ease}.drag-transition-enter-active[data-v-1f5818aa],.drag-transition-leave-active[data-v-1f5818aa]{transition:all .3s ease}.drag-transition-leave-active[data-v-1f5818aa]{position:absolute}.drag-transition-enter-from[data-v-1f5818aa],.drag-transition-leave-to[data-v-1f5818aa]{opacity:0;transform:translateY(-10px)}.draggable-card-list .draggable-card-list[data-v-1f5818aa]{gap:4px}.draggable-card[data-v-1f5818aa]{padding:6px 8px;background:var(--be-color-bg);border:1px solid var(--be-color-border);border-radius:var(--be-radius);cursor:default;transition:background var(--be-transition-normal),border-color var(--be-transition-normal),box-shadow var(--be-transition-normal),transform var(--be-transition-normal)}.draggable-card[data-v-1f5818aa]:hover{border-color:var(--be-color-border-hover);box-shadow:var(--be-shadow-sm)}.draggable-card.is-dragging[data-v-1f5818aa]{opacity:.55;box-shadow:0 8px 20px #0f172a1f,0 0 0 1px var(--be-color-primary);border-color:var(--be-color-primary)}.draggable-card.is-drag-over[data-v-1f5818aa]{opacity:.85}.card-actions[data-v-1f5818aa]{display:flex;align-items:center;gap:var(--be-space-xs);padding:2px 0 6px;border-bottom:1px solid var(--be-color-border-light);margin-bottom:6px;min-height:28px;flex-wrap:nowrap;overflow:hidden}.drag-handle[data-v-1f5818aa]{cursor:grab;color:var(--be-color-gray-400);flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;width:20px;height:24px;border-radius:var(--be-radius-sm);transition:color var(--be-transition-normal),background var(--be-transition-normal);touch-action:none;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}.draggable-card:hover .drag-handle[data-v-1f5818aa]{color:var(--be-color-gray-600);background:var(--be-color-bg-tertiary)}.drag-handle[data-v-1f5818aa]:active{cursor:grabbing;color:var(--be-color-primary);background:#3b82f61f}.drag-handle.is-locked[data-v-1f5818aa]{cursor:not-allowed!important;pointer-events:none;color:var(--be-color-gray-300)}.drag-handle.is-locked[data-v-1f5818aa] svg{opacity:.7}@media (max-width: 768px){.drag-handle[data-v-1f5818aa]{width:28px;height:32px}}.card-number[data-v-1f5818aa]{font-size:var(--be-font-size-xs);font-weight:600;color:var(--be-color-text-muted);flex-shrink:0;padding:2px 6px;border-radius:var(--be-radius-sm);background:var(--be-color-bg-tertiary);line-height:1.2;min-width:24px;text-align:center}.actions-content[data-v-1f5818aa]{flex:1;min-width:0;display:flex;align-items:center;gap:var(--be-space-xs);overflow:hidden}.card-content[data-v-1f5818aa]{display:flex;flex-direction:column;gap:var(--be-space-sm)}.cs-root[data-v-08c66935],.cs-section-stack[data-v-08c66935]{display:flex;flex-direction:column;gap:12px;min-width:0}.cs-segmented[data-v-08c66935]{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:3px;background:var(--be-color-bg-tertiary);border-radius:var(--be-radius-md);border:1px solid var(--be-color-border)}.cs-seg-btn[data-v-08c66935]{padding:7px 10px;border:none;border-radius:var(--be-radius);background:transparent;color:var(--be-color-text-secondary);font-size:12px;font-weight:500;cursor:pointer;transition:all var(--be-transition-normal);white-space:nowrap}.cs-seg-btn[data-v-08c66935]:hover:not(.active){color:var(--be-color-text)}.cs-seg-btn.active[data-v-08c66935]{background:var(--be-color-bg);color:var(--be-color-primary);font-weight:600;box-shadow:0 1px 2px #0f172a14}.cs-label-row[data-v-08c66935]{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px}.cs-label-row label[data-v-08c66935]{margin-bottom:0}.cs-link-btn[data-v-08c66935]{border:none;background:transparent;color:var(--be-color-text-secondary);font-size:11px;padding:0;cursor:pointer;transition:color var(--be-transition-normal)}.cs-link-btn[data-v-08c66935]:hover{color:var(--be-color-primary)}.cs-mono-input[data-v-08c66935]{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;font-size:11px!important;word-break:break-all}.cs-mono-text[data-v-08c66935]{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;font-size:11px}.cs-input-row[data-v-08c66935]{display:flex;align-items:stretch;gap:6px;min-width:0}.cs-input-grow[data-v-08c66935]{flex:1;min-width:0}.cs-shrink-0[data-v-08c66935]{flex-shrink:0}.cs-flex-1[data-v-08c66935]{flex:1;min-width:0}.cs-two-col-fields[data-v-08c66935]{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}.cs-two-col-fields .form-group[data-v-08c66935]{margin-bottom:0;min-width:0}.cs-secret-highlight[data-v-08c66935]{padding:10px;border-radius:var(--be-radius-md);background:#fffbeb;border:1px solid #fde68a}.cs-health-row[data-v-08c66935]{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:6px}.cs-field-error[data-v-08c66935]{margin-top:5px;font-size:11px;color:var(--be-color-danger);line-height:1.45}.cs-full-btn[data-v-08c66935]{width:100%;gap:6px}.cs-btn-icon[data-v-08c66935]{display:inline-flex;align-items:center;justify-content:center}.cs-inline-icon[data-v-08c66935]{display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}.cs-parsed-card[data-v-08c66935]{padding:10px 12px;border-radius:var(--be-radius-md);background:#f0fdf4;border:1px solid #bbf7d0;display:flex;flex-direction:column;gap:8px}.cs-parsed-head[data-v-08c66935]{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:#15803d}.cs-parsed-icon[data-v-08c66935]{display:inline-flex;color:#16a34a}.cs-parsed-grid[data-v-08c66935]{display:flex;flex-direction:column;gap:4px}.cs-parsed-row[data-v-08c66935]{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px}.cs-parsed-label[data-v-08c66935]{color:#166534;opacity:.8;flex-shrink:0}.cs-parsed-val[data-v-08c66935]{color:#14532d;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}.cs-inline-warn[data-v-08c66935]{display:flex;align-items:flex-start;gap:6px;padding:8px 10px;border-radius:var(--be-radius);background:#fffbeb;border:1px solid #fde68a;color:#92400e;font-size:11px;line-height:1.5}.cs-inline-warn code[data-v-08c66935]{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;background:#92400e14;padding:1px 4px;border-radius:3px}.cs-collapse-block[data-v-08c66935]{border:1px solid var(--be-color-border);border-radius:var(--be-radius-md);background:var(--be-color-bg-secondary);overflow:hidden}.cs-collapse-trigger[data-v-08c66935]{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;border:none;background:transparent;color:var(--be-color-text-secondary);font-size:12px;cursor:pointer;transition:color var(--be-transition-normal),background var(--be-transition-normal)}.cs-collapse-trigger[data-v-08c66935]:hover{color:var(--be-color-text);background:var(--be-color-bg-tertiary)}.cs-chevron[data-v-08c66935]{display:inline-flex;transition:transform .2s ease}.cs-chevron.open[data-v-08c66935]{transform:rotate(180deg)}.cs-collapse-body[data-v-08c66935]{padding:10px 12px 12px;border-top:1px solid var(--be-color-border);background:var(--be-color-bg)}.cs-checkbox-card[data-v-08c66935]{display:flex;align-items:flex-start;gap:10px;padding:10px 12px;border-radius:var(--be-radius-md);border:1px solid var(--be-color-border);background:var(--be-color-bg-secondary);cursor:pointer;transition:border-color var(--be-transition-normal),background var(--be-transition-normal)}.cs-checkbox-card.checked[data-v-08c66935]{border-color:#bfdbfe;background:#eff6ff}.cs-checkbox-card input[type=checkbox][data-v-08c66935]{margin:2px 0 0;width:15px;height:15px;accent-color:var(--be-color-primary);flex-shrink:0;cursor:pointer}.cs-checkbox-content[data-v-08c66935]{min-width:0;display:flex;flex-direction:column;gap:2px}.cs-checkbox-title[data-v-08c66935]{font-size:12px;font-weight:500;color:var(--be-color-text)}.cs-checkbox-sub[data-v-08c66935]{font-size:11px;color:var(--be-color-text-secondary);line-height:1.45}.cs-deploy-guide[data-v-08c66935]{border:1px solid var(--be-color-border);border-radius:var(--be-radius-md);background:var(--be-color-bg-secondary);font-size:11px;color:var(--be-color-text-secondary)}.cs-deploy-summary[data-v-08c66935]{display:flex;align-items:center;gap:6px;padding:9px 12px;cursor:pointer;font-weight:500;color:var(--be-color-text);list-style:none;-webkit-user-select:none;user-select:none}.cs-deploy-summary[data-v-08c66935]::-webkit-details-marker{display:none}.cs-deploy-steps[data-v-08c66935]{margin:0;padding:0 12px 12px 28px;display:flex;flex-direction:column;gap:6px;line-height:1.55}.cs-deploy-steps code[data-v-08c66935]{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;font-size:10.5px;background:var(--be-color-bg);border:1px solid var(--be-color-border);padding:1px 4px;border-radius:3px;color:var(--be-color-text)}.cs-success-hero[data-v-08c66935]{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding:8px 4px 4px}.cs-success-badge[data-v-08c66935]{width:40px;height:40px;border-radius:50%;background:#dcfce7;color:#16a34a;display:inline-flex;align-items:center;justify-content:center}.cs-success-title[data-v-08c66935]{font-size:15px;font-weight:600;color:var(--be-color-text)}.cs-success-desc[data-v-08c66935]{margin:0;font-size:12px;color:var(--be-color-text-secondary);line-height:1.55}.cs-invite-box[data-v-08c66935]{padding:10px 12px;border-radius:var(--be-radius-md);display:flex;flex-direction:column;gap:8px}.cs-invite-box-emerald[data-v-08c66935]{background:#f0fdf4;border:1px solid #86efac}.cs-invite-box-head[data-v-08c66935]{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:12px;font-weight:600;color:#166534}.cs-invite-box-title[data-v-08c66935]{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cs-code-preview[data-v-08c66935]{padding:8px 10px;background:#fff;border:1px solid #bbf7d0;border-radius:var(--be-radius);font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;font-size:10.5px;color:#14532d;word-break:break-all;line-height:1.45;max-height:76px;overflow-y:auto;-webkit-user-select:all;user-select:all}.cs-tip-text[data-v-08c66935]{margin:0;font-size:11px;color:#166534;opacity:.85;line-height:1.45}.cs-action-pair[data-v-08c66935]{display:flex;gap:8px}.cs-mt-sm[data-v-08c66935]{margin-top:8px}.cs-stage-intro[data-v-08c66935]{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:12px;color:var(--be-color-text);line-height:1.5}.cs-identity-chip[data-v-08c66935]{display:inline-flex;align-items:center;gap:5px;padding:2px 8px;border-radius:var(--be-radius-full);background:var(--be-color-bg-tertiary);font-size:11px;color:var(--be-color-text-secondary)}.cs-dot[data-v-08c66935]{width:7px;height:7px;border-radius:50%;flex-shrink:0}.cs-compare-grid[data-v-08c66935]{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}.cs-compare-card[data-v-08c66935]{padding:10px 12px;border-radius:var(--be-radius-md);border:1px solid var(--be-color-border);background:var(--be-color-bg-secondary);display:flex;flex-direction:column;gap:5px;min-width:0}.cs-compare-card-cloud[data-v-08c66935]{background:#f8fbff;border-color:#dbeafe}.cs-compare-title[data-v-08c66935]{font-size:11px;font-weight:600;color:var(--be-color-text-secondary);margin-bottom:2px}.cs-stat-line[data-v-08c66935]{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:11.5px;color:var(--be-color-text-secondary)}.cs-stat-line strong[data-v-08c66935]{color:var(--be-color-text);font-weight:600;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cs-compare-empty[data-v-08c66935]{font-size:12px;color:var(--be-color-text-muted);padding:10px 0}.cs-strategy-list[data-v-08c66935]{display:flex;flex-direction:column;gap:8px}.cs-strategy-card[data-v-08c66935]{width:100%;display:flex;align-items:flex-start;gap:10px;padding:10px 12px;border-radius:var(--be-radius-md);border:1.5px solid var(--be-color-border);background:var(--be-color-bg);text-align:left;cursor:pointer;transition:border-color var(--be-transition-normal),background var(--be-transition-normal),box-shadow var(--be-transition-normal)}.cs-strategy-card[data-v-08c66935]:hover{border-color:var(--be-color-border-hover);background:var(--be-color-bg-hover)}.cs-strategy-card.selected[data-v-08c66935]{border-color:var(--be-color-primary);background:#eff6ff;box-shadow:0 0 0 2px #3b82f61f}.cs-radio-mark[data-v-08c66935]{width:18px;height:18px;border-radius:50%;border:1.5px solid var(--be-color-gray-300);background:#fff;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;color:#fff;transition:all var(--be-transition-normal)}.cs-radio-mark.checked[data-v-08c66935]{border-color:var(--be-color-primary);background:var(--be-color-primary)}.cs-strategy-body[data-v-08c66935]{display:flex;flex-direction:column;gap:3px;min-width:0}.cs-strategy-head[data-v-08c66935]{display:flex;align-items:center;gap:6px}.cs-strategy-name[data-v-08c66935]{font-size:12.5px;font-weight:600;color:var(--be-color-text)}.cs-strategy-desc[data-v-08c66935]{font-size:11px;color:var(--be-color-text-secondary);line-height:1.45}.cs-header-strip[data-v-08c66935]{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:var(--be-radius-md);background:var(--be-color-bg-secondary);border:1px solid var(--be-color-border)}.cs-header-main[data-v-08c66935]{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}.cs-room-title-row[data-v-08c66935]{display:flex;align-items:center;gap:4px;min-width:0}.cs-room-name[data-v-08c66935]{font-size:14px;font-weight:600;color:var(--be-color-text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cs-rename-row[data-v-08c66935]{display:flex;align-items:center;gap:4px}.cs-icon-mini[data-v-08c66935]{width:22px;height:22px;padding:0;border:none;border-radius:var(--be-radius-sm);background:transparent;color:var(--be-color-text-secondary);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;transition:background var(--be-transition-normal),color var(--be-transition-normal)}.cs-icon-mini[data-v-08c66935]:hover{background:var(--be-color-bg-tertiary);color:var(--be-color-text)}.cs-status-meta-row[data-v-08c66935]{display:flex;flex-wrap:wrap;align-items:center;gap:6px}.cs-status-pill[data-v-08c66935]{display:inline-flex;align-items:center;gap:5px;padding:2px 8px;border-radius:var(--be-radius-full);font-size:11px;font-weight:500}.cs-status-dot[data-v-08c66935]{width:6px;height:6px;border-radius:50%;background:currentColor}.cs-status-pill.tone-success[data-v-08c66935]{background:#dcfce7;color:#15803d}.cs-status-pill.tone-info[data-v-08c66935]{background:#dbeafe;color:#1d4ed8}.cs-status-pill.tone-primary[data-v-08c66935]{background:#dbeafe;color:#2563eb}.cs-status-pill.tone-danger[data-v-08c66935]{background:#fee2e2;color:#b91c1c}.cs-status-pill.tone-muted[data-v-08c66935]{background:var(--be-color-bg-tertiary);color:var(--be-color-text-secondary)}.cs-status-pill.pulse .cs-status-dot[data-v-08c66935]{animation:cs-pulse-08c66935 1.2s ease-in-out infinite}.cs-last-sync[data-v-08c66935]{font-size:11px;color:var(--be-color-text-secondary)}.cs-sync-now-btn[data-v-08c66935]{gap:4px}.cs-dash-tabs[data-v-08c66935]{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;border-bottom:1px solid var(--be-color-border)}.cs-dash-tab[data-v-08c66935]{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:8px 6px;border:none;background:transparent;color:var(--be-color-text-secondary);font-size:12px;font-weight:500;cursor:pointer;transition:color var(--be-transition-normal),background var(--be-transition-normal);border-radius:var(--be-radius-sm) var(--be-radius-sm) 0 0}.cs-dash-tab[data-v-08c66935]:hover:not(.active){color:var(--be-color-text);background:var(--be-color-bg-secondary)}.cs-dash-tab.active[data-v-08c66935]{color:var(--be-color-primary);font-weight:600}.cs-dash-tab.active[data-v-08c66935]:after{content:"";position:absolute;left:10px;right:10px;bottom:-1px;height:2px;background:var(--be-color-primary);border-radius:2px 2px 0 0}.cs-tab-svg[data-v-08c66935]{display:inline-flex}.cs-tab-count[data-v-08c66935]{padding:0 5px;min-width:16px;height:16px;border-radius:var(--be-radius-full);background:var(--be-color-bg-tertiary);color:var(--be-color-text-secondary);font-size:10px;font-weight:600;display:inline-flex;align-items:center;justify-content:center}.cs-dash-tab.active .cs-tab-count[data-v-08c66935]{background:#dbeafe;color:var(--be-color-primary)}.cs-card[data-v-08c66935]{padding:10px 12px;border-radius:var(--be-radius-md);border:1px solid var(--be-color-border);background:var(--be-color-bg);display:flex;flex-direction:column;gap:8px}.cs-card-head[data-v-08c66935]{display:flex;align-items:center;justify-content:space-between;gap:8px}.cs-card-title[data-v-08c66935]{font-size:12px;font-weight:600;color:var(--be-color-text)}.cs-card-meta[data-v-08c66935]{font-size:11px;color:var(--be-color-text-muted)}.cs-list[data-v-08c66935]{display:flex;flex-direction:column;gap:6px}.cs-peer-row[data-v-08c66935]{display:flex;align-items:flex-start;gap:9px;padding:6px 8px;border-radius:var(--be-radius);background:var(--be-color-bg-secondary)}.cs-avatar-dot[data-v-08c66935]{width:10px;height:10px;border-radius:50%;flex-shrink:0;margin-top:4px;box-shadow:0 0 0 2px #fff,0 0 0 3px #0f172a14}.cs-peer-info[data-v-08c66935]{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}.cs-peer-name-row[data-v-08c66935]{display:flex;flex-wrap:wrap;align-items:center;gap:5px}.cs-peer-name[data-v-08c66935]{font-size:12px;font-weight:600;color:var(--be-color-text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:150px}.cs-transport-tag[data-v-08c66935]{margin-left:auto;font-size:10px;color:var(--be-color-text-muted)}.cs-peer-activity-row[data-v-08c66935]{display:flex;align-items:center}.cs-activity-pill[data-v-08c66935]{display:inline-flex;align-items:center;padding:1px 7px;border-radius:var(--be-radius-full);background:var(--be-color-bg);border:1px solid var(--be-color-border);font-size:11px;color:var(--be-color-text-secondary);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cs-activity-pill.warn[data-v-08c66935]{background:#fffbeb;border-color:#fde68a;color:#b45309;font-weight:500}.cs-slice-list[data-v-08c66935]{display:flex;flex-direction:column;gap:4px}.cs-slice-row[data-v-08c66935]{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 8px;border:1px solid transparent;border-radius:var(--be-radius);background:var(--be-color-bg-secondary);text-align:left;cursor:pointer;transition:background var(--be-transition-normal),border-color var(--be-transition-normal)}.cs-slice-row[data-v-08c66935]:hover{background:#f1f5f9;border-color:var(--be-color-border)}.cs-slice-left[data-v-08c66935]{display:flex;flex-direction:column;gap:2px;min-width:0}.cs-slice-name[data-v-08c66935]{font-size:12px;font-weight:500;color:var(--be-color-text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cs-slice-sub[data-v-08c66935]{font-size:11px;color:var(--be-color-text-secondary);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cs-slice-right[data-v-08c66935]{display:inline-flex;align-items:center;gap:4px;flex-shrink:0}.cs-ver-badge[data-v-08c66935]{padding:1px 6px;border-radius:var(--be-radius-sm);background:#eff6ff;color:#1d4ed8;font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;font-size:10.5px;font-weight:600}.cs-ver-badge.empty[data-v-08c66935]{background:var(--be-color-bg-tertiary);color:var(--be-color-text-muted);font-family:inherit;font-weight:500}.cs-row-arrow[data-v-08c66935]{display:inline-flex;color:var(--be-color-text-muted)}.cs-setting-row[data-v-08c66935]{display:flex;align-items:center;justify-content:space-between;gap:10px}.cs-setting-info[data-v-08c66935]{min-width:0}.cs-setting-title[data-v-08c66935]{font-size:12px;font-weight:600;color:var(--be-color-text)}.cs-setting-desc[data-v-08c66935]{font-size:11px;color:var(--be-color-text-secondary);margin-top:1px}.cs-quick-actions[data-v-08c66935]{display:flex;flex-wrap:wrap;gap:8px;padding-top:6px;border-top:1px solid var(--be-color-border-light)}.cs-quick-actions .booth-btn[data-v-08c66935]{gap:5px}.cs-danger-outline-btn[data-v-08c66935]{background:#fff;color:#dc2626;border:1px solid #fecaca}.cs-danger-outline-btn[data-v-08c66935]:hover:not(:disabled){background:#fef2f2;border-color:#fca5a5;color:#b91c1c}.cs-inline-confirm[data-v-08c66935]{padding:9px 10px;border-radius:var(--be-radius);background:#fef2f2;border:1px solid #fecaca;display:flex;flex-direction:column;gap:8px}.cs-inline-confirm-compact[data-v-08c66935]{margin-top:6px;padding:8px 10px;background:var(--be-color-bg-secondary);border-color:var(--be-color-border)}.cs-confirm-text[data-v-08c66935]{margin:0;font-size:11.5px;color:var(--be-color-text);line-height:1.45}.cs-confirm-btns[data-v-08c66935]{display:flex;justify-content:flex-end;gap:6px}.cs-member-item[data-v-08c66935]{padding:8px 10px;border-radius:var(--be-radius);background:var(--be-color-bg-secondary);border:1px solid var(--be-color-border-light)}.cs-member-item.revoked[data-v-08c66935]{opacity:.65}.cs-member-top[data-v-08c66935]{display:flex;align-items:flex-start;gap:9px}.cs-member-info[data-v-08c66935]{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}.cs-member-sub[data-v-08c66935]{font-size:11px;color:var(--be-color-text-secondary)}.cs-online-indicator[data-v-08c66935]{color:#16a34a;font-weight:500}.cs-revoke-trigger[data-v-08c66935]{color:#dc2626}.cs-revoke-trigger[data-v-08c66935]:hover:not(:disabled){background:#fef2f2;border-color:#fecaca;color:#b91c1c}.cs-info-strip[data-v-08c66935]{display:flex;align-items:center;gap:6px;padding:8px 10px;border-radius:var(--be-radius);background:var(--be-color-bg-secondary);border:1px solid var(--be-color-border);font-size:11.5px;color:var(--be-color-text-secondary)}.cs-history-toolbar[data-v-08c66935]{display:flex;align-items:center;gap:6px}.cs-rev-list[data-v-08c66935]{display:flex;flex-direction:column;gap:8px}.cs-rev-card[data-v-08c66935]{padding:9px 10px;border-radius:var(--be-radius-md);border:1px solid var(--be-color-border);background:var(--be-color-bg)}.cs-rev-top[data-v-08c66935]{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 8px}.cs-rev-meta[data-v-08c66935]{display:flex;flex-wrap:wrap;align-items:center;gap:5px;min-width:0;font-size:11.5px}.cs-rev-author[data-v-08c66935]{font-weight:500;color:var(--be-color-text);max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cs-rev-dot[data-v-08c66935]{color:var(--be-color-text-muted)}.cs-rev-time[data-v-08c66935]{color:var(--be-color-text-secondary)}.cs-rev-size[data-v-08c66935]{font-size:10.5px;color:var(--be-color-text-muted)}.cs-rev-actions[data-v-08c66935]{display:inline-flex;align-items:center;gap:4px;flex-shrink:0}.cs-btn-active[data-v-08c66935]{background:#eff6ff;color:var(--be-color-primary);border-color:#bfdbfe}.cs-rev-summary[data-v-08c66935]{margin-top:8px;padding:8px 10px;border-radius:var(--be-radius);background:var(--be-color-bg-secondary);border:1px solid var(--be-color-border-light);display:flex;flex-direction:column;gap:6px}.cs-rev-summary-loading[data-v-08c66935]{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--be-color-text-secondary)}.cs-summary-headline[data-v-08c66935]{font-size:12px;font-weight:600;color:var(--be-color-text)}.cs-summary-metrics[data-v-08c66935]{display:flex;flex-wrap:wrap;gap:5px}.cs-summary-chip[data-v-08c66935]{display:inline-flex;align-items:center;gap:4px;padding:2px 7px;border-radius:var(--be-radius-sm);background:var(--be-color-bg);border:1px solid var(--be-color-border);font-size:11px}.cs-summary-chip-label[data-v-08c66935]{color:var(--be-color-text-secondary)}.cs-summary-samples[data-v-08c66935]{font-size:11px;color:var(--be-color-text-secondary);line-height:1.45;word-break:break-word}.cs-pill[data-v-08c66935]{display:inline-flex;align-items:center;gap:3px;padding:1px 6px;border-radius:var(--be-radius-full);font-size:10px;font-weight:600;white-space:nowrap}.cs-pill-primary[data-v-08c66935]{background:#dbeafe;color:#1d4ed8}.cs-pill-success[data-v-08c66935]{background:#dcfce7;color:#15803d}.cs-pill-amber[data-v-08c66935]{background:#fef3c7;color:#b45309}.cs-pill-danger[data-v-08c66935]{background:#fee2e2;color:#b91c1c}.cs-pill-muted[data-v-08c66935]{background:var(--be-color-bg-tertiary);color:var(--be-color-text-secondary)}.cs-alert[data-v-08c66935]{display:flex;align-items:flex-start;gap:8px;padding:9px 10px;border-radius:var(--be-radius-md);font-size:11.5px;line-height:1.5}.cs-alert-danger[data-v-08c66935]{background:#fef2f2;border:1px solid #fecaca;color:#991b1b}.cs-alert-actionable[data-v-08c66935]{align-items:center;justify-content:space-between}.cs-alert-body[data-v-08c66935]{display:flex;align-items:flex-start;gap:6px;min-width:0}.cs-alert-icon[data-v-08c66935]{display:inline-flex;flex-shrink:0;margin-top:1px;color:#dc2626}.cs-empty-inline[data-v-08c66935]{font-size:11.5px;color:var(--be-color-text-muted);text-align:center;padding:8px 4px}.cs-empty-card[data-v-08c66935]{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:20px 12px;border-radius:var(--be-radius-md);border:1px dashed var(--be-color-border);background:var(--be-color-bg-secondary);text-align:center;font-size:12px;color:var(--be-color-text-secondary)}.cs-empty-title[data-v-08c66935]{font-weight:500;color:var(--be-color-text)}.cs-empty-sub[data-v-08c66935]{font-size:11px;color:var(--be-color-text-muted)}.cs-spinner[data-v-08c66935]{width:13px;height:13px;border:2px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:50%;animation:cs-spin-08c66935 .65s linear infinite;display:inline-block;flex-shrink:0}.cs-spinner-dark[data-v-08c66935]{border-color:#3b82f640;border-top-color:var(--be-color-primary)}.spinning[data-v-08c66935]{animation:cs-spin-08c66935 .8s linear infinite}@keyframes cs-spin-08c66935{to{transform:rotate(360deg)}}@keyframes cs-pulse-08c66935{0%,to{opacity:1;transform:scale(1)}50%{opacity:.45;transform:scale(.85)}}:root{--be-color-primary: #3b82f6;--be-color-primary-hover: #2563eb;--be-color-primary-active: #1d4ed8;--be-color-success: #10b981;--be-color-success-hover: #059669;--be-color-danger: #ef4444;--be-color-danger-hover: #dc2626;--be-color-warning: #f59e0b;--be-color-info: #3b82f6;--be-color-gray-50: #f8fafc;--be-color-gray-100: #f3f4f6;--be-color-gray-200: #e5e7eb;--be-color-gray-300: #d1d5db;--be-color-gray-400: #9ca3af;--be-color-gray-500: #6b7280;--be-color-gray-600: #4b5563;--be-color-gray-700: #374151;--be-color-gray-800: #1f2937;--be-color-gray-900: #111827;--be-color-text: #374151;--be-color-text-secondary: #6b7280;--be-color-text-muted: #9ca3af;--be-color-text-inverse: #ffffff;--be-color-bg: #ffffff;--be-color-bg-secondary: #f8fafc;--be-color-bg-tertiary: #f3f4f6;--be-color-bg-hover: #f9fafb;--be-color-bg-active: #f3f4f6;--be-color-border: #e5e7eb;--be-color-border-hover: #d1d5db;--be-color-border-light: #f3f4f6;--be-shadow-sm: 0 1px 2px rgba(0, 0, 0, .05);--be-shadow-md: 0 4px 6px rgba(0, 0, 0, .1);--be-shadow-lg: 0 10px 15px rgba(0, 0, 0, .1);--be-shadow-xl: 0 20px 25px rgba(0, 0, 0, .15);--be-space-xs: 4px;--be-space-sm: 8px;--be-space-md: 16px;--be-space-lg: 24px;--be-space-xl: 32px;--be-radius-sm: 4px;--be-radius: 6px;--be-radius-md: 8px;--be-radius-lg: 12px;--be-radius-xl: 16px;--be-radius-full: 9999px;--be-font-size-xs: 10px;--be-font-size-sm: 11px;--be-font-size-base: 12px;--be-font-size-md: 13px;--be-font-size-lg: 14px;--be-font-size-xl: 16px;--be-font-size-2xl: 18px;--be-transition-fast: .1s ease;--be-transition-normal: .15s ease;--be-transition-slow: .3s ease;--be-z-dropdown: 1000;--be-z-modal: 1500;--be-z-toast: 2000;--be-z-tooltip: 2500}.booth-enhancer-sidebar *{box-sizing:border-box}.booth-enhancer-sidebar input,.booth-enhancer-sidebar textarea,.booth-enhancer-sidebar select,.booth-enhancer-sidebar button{font-family:inherit}.booth-btn{display:inline-flex;align-items:center;justify-content:center;border:none;border-radius:6px;font-weight:500;cursor:pointer;transition:all .15s ease;text-decoration:none;white-space:nowrap;-webkit-user-select:none;user-select:none;position:relative;overflow:hidden;font-family:inherit;background:#f3f4f6;color:#374151;border:1px solid #d1d5db}.booth-btn:hover:not(:disabled){background:#e5e7eb;border-color:#9ca3af;transform:translateY(-1px)}.booth-btn:active:not(:disabled){background:#d1d5db;transform:translateY(1px)}.booth-btn:disabled{background:#f3f4f6;color:#9ca3af;cursor:not-allowed;box-shadow:none;opacity:.6}.booth-btn:disabled:hover{background:#f3f4f6;color:#9ca3af;box-shadow:none;transform:none}.booth-btn-sm{padding:4px 8px;font-size:11px;min-height:24px}.booth-btn-md{padding:6px 12px;font-size:12px;min-height:32px}.booth-btn-lg{padding:8px 16px;font-size:14px;min-height:40px}.booth-btn-primary{background:#3b82f6;color:#fff;box-shadow:0 1px 3px #3b82f64d;border:1px solid transparent}.booth-btn-primary:hover:not(:disabled){background:#2563eb;box-shadow:0 2px 4px #3b82f666}.booth-btn-primary:active:not(:disabled){background:#1d4ed8;transform:translateY(1px)}.booth-btn-secondary{background:#f3f4f6;color:#374151;border:1px solid #d1d5db}.booth-btn-secondary:hover:not(:disabled){background:#e5e7eb;border-color:#9ca3af}.booth-btn-secondary:active:not(:disabled){background:#d1d5db;transform:translateY(1px)}.booth-btn-success{background:#10b981;color:#fff;box-shadow:0 1px 3px #10b9814d;border:1px solid transparent}.booth-btn-success:hover:not(:disabled){background:#059669;box-shadow:0 2px 4px #10b98166}.booth-btn-success:active:not(:disabled){background:#047857;transform:translateY(1px)}.booth-btn-danger{background:#ef4444;color:#fff;box-shadow:0 1px 3px #ef44444d;border:1px solid transparent}.booth-btn-danger:hover:not(:disabled){background:#dc2626;box-shadow:0 2px 4px #ef444466}.booth-btn-danger:active:not(:disabled){background:#b91c1c;transform:translateY(1px)}.booth-btn-ghost{background:transparent;color:#64748b;border:1px solid transparent}.booth-btn-ghost:hover:not(:disabled){background:#f1f5f9;color:#475569;border-color:#e2e8f0}.booth-btn-ghost:active:not(:disabled){background:#e2e8f0;transform:translateY(1px)}.booth-btn-icon{padding:6px;min-width:32px;min-height:32px}.booth-btn-icon.booth-btn-sm{padding:4px;min-width:24px;min-height:24px}.booth-btn-icon.booth-btn-lg{padding:8px;min-width:40px;min-height:40px}.booth-btn:focus{outline:none;box-shadow:0 0 0 3px #3b82f633}.booth-btn:focus:not(:focus-visible){box-shadow:none}.booth-btn-primary:focus{box-shadow:0 1px 3px #3b82f64d,0 0 0 3px #3b82f633}.booth-btn-success:focus{box-shadow:0 1px 3px #10b9814d,0 0 0 3px #10b98133}.booth-btn-danger:focus{box-shadow:0 1px 3px #ef44444d,0 0 0 3px #ef444433}.booth-btn-group{display:inline-flex;border-radius:6px;overflow:hidden;box-shadow:0 1px 2px #0000000d}.booth-btn-group .booth-btn{border-radius:0;border-right:1px solid rgba(255,255,255,.2)}.booth-btn-group .booth-btn:first-child{border-top-left-radius:6px;border-bottom-left-radius:6px}.booth-btn-group .booth-btn:last-child{border-top-right-radius:6px;border-bottom-right-radius:6px;border-right:none}.booth-btn-loading{position:relative;color:transparent}.booth-btn-loading:after{content:"";position:absolute;top:50%;left:50%;width:16px;height:16px;margin:-8px 0 0 -8px;border:2px solid transparent;border-top-color:currentColor;border-radius:50%;animation:booth-btn-spin .6s linear infinite}@keyframes booth-btn-spin{to{transform:rotate(360deg)}}.booth-toggle{display:flex;align-items:center;gap:12px;cursor:pointer;position:relative}.booth-toggle input[type=checkbox]{position:absolute;opacity:0;width:0;height:0}.booth-toggle .toggle-slider{position:relative;width:36px;height:20px;background:#d1d5db;border-radius:10px;transition:all .15s ease}.booth-toggle .toggle-slider:before{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;background:#fff;border-radius:50%;transition:transform .3s;box-shadow:0 2px 4px #0003}.booth-toggle input[type=checkbox]:checked+.toggle-slider{background:#3b82f6}.booth-toggle input[type=checkbox]:checked+.toggle-slider:before{transform:translate(16px)}.booth-toggle .toggle-label{font-size:14px;color:#374151;font-weight:400}.booth-toggle:hover .toggle-slider{background:#9ca3af;transform:translateY(-1px)}.booth-toggle:hover .toggle-label{color:#1f2937}.booth-toggle input[type=checkbox]:active+.toggle-slider{transform:translateY(1px)}.booth-toggle input[type=checkbox]:active+.toggle-slider:before{transform:translate(2px)}.booth-toggle input[type=checkbox]:checked:active+.toggle-slider:before{transform:translate(16px)}.booth-toggle input[type=checkbox]:focus+.toggle-slider{box-shadow:0 0 0 3px #3b82f633}.booth-toggle input[type=checkbox]:focus:not(:focus-visible)+.toggle-slider{box-shadow:0 2px 4px #0003}.booth-toggle input[type=checkbox]:checked:focus+.toggle-slider{box-shadow:0 0 0 3px #3b82f64d}.booth-toggle-sm .toggle-slider{width:36px;height:20px}.booth-toggle-sm .toggle-slider:before{width:16px;height:16px}.booth-toggle-sm input[type=checkbox]:checked+.toggle-slider:before{transform:translate(16px)}.booth-toggle-lg .toggle-slider{width:52px;height:28px}.booth-toggle-lg .toggle-slider:before{width:24px;height:24px}.booth-toggle-lg input[type=checkbox]:checked+.toggle-slider:before{transform:translate(24px)}.booth-enhancer-sidebar input:not([type=checkbox]):not([type=radio]),.booth-enhancer-sidebar textarea,.booth-enhancer-sidebar select{width:100%;padding:6px 12px;margin:0;border:1px solid #d1d5db;border-radius:6px;font-size:12px;color:#374151;background:#fff;box-shadow:0 1px 2px #0000000d;outline:none;transition:all .15s ease;box-sizing:border-box;display:block;line-height:1.5;-webkit-appearance:none;-moz-appearance:none;appearance:none}.booth-enhancer-sidebar select{padding-right:32px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 8px center;background-size:16px 16px}.booth-enhancer-sidebar input:not([type=checkbox]):not([type=radio]):hover,.booth-enhancer-sidebar textarea:hover,.booth-enhancer-sidebar select:hover{border-color:#9ca3af}.booth-enhancer-sidebar input:not([type=checkbox]):not([type=radio]):focus,.booth-enhancer-sidebar textarea:focus,.booth-enhancer-sidebar select:focus{border-color:#3b82f6;box-shadow:0 0 0 3px #3b82f633}.booth-enhancer-sidebar input::placeholder,.booth-enhancer-sidebar textarea::placeholder{color:#9ca3af}.booth-enhancer-sidebar textarea{min-height:1.25em;resize:vertical}.modal-content{display:flex;flex-direction:column;gap:var(--be-space-sm)}.modal-content p{margin:0;line-height:1.6;color:#6b7280}.form-group{margin-bottom:var(--be-space-sm)}.form-group:last-child{margin-bottom:0}.form-group label{display:block;margin-bottom:4px;font-size:12px;font-weight:500;color:#374151}.form-group .required{color:#ef4444;margin-left:4px}.label-hint{font-size:var(--be-font-size-xs);color:var(--be-color-text-muted);font-weight:400;font-style:italic}.form-hint{margin:2px 0 0;font-size:var(--be-font-size-xs);color:var(--be-color-text-secondary)}.empty-hint{padding:var(--be-space-md);text-align:center;color:var(--be-color-text-secondary);font-size:var(--be-font-size-md);background:var(--be-color-bg-secondary);border-radius:var(--be-radius)}.hint-text{font-size:var(--be-font-size-base);color:var(--be-color-text-secondary)}.tab-nav{display:flex;gap:var(--be-space-xs);border-bottom:1px solid var(--be-color-border);margin-bottom:var(--be-space-sm)}.tab-btn{padding:var(--be-space-xs) var(--be-space-sm);font-size:var(--be-font-size-base);font-weight:500;color:var(--be-color-text-secondary);background:transparent;border:none;border-bottom:2px solid transparent;cursor:pointer;transition:var(--be-transition-normal)}.tab-btn:hover{color:var(--be-color-text);background:var(--be-color-bg-secondary)}.tab-btn.active{color:var(--be-color-primary);border-bottom-color:var(--be-color-primary)}.tab-content{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:var(--be-space-sm)}.form-group input,.form-group textarea,.form-group select{width:100%;padding:6px 12px;border:1px solid #d1d5db;border-radius:6px;font-size:12px;color:#374151;background:#fff;box-shadow:0 1px 2px #0000000d;outline:none;box-sizing:border-box;line-height:1.5;transition:all .15s ease;-webkit-appearance:none;-moz-appearance:none;appearance:none}.form-group select{padding-right:32px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 8px center;background-size:16px 16px}.form-group input:hover,.form-group textarea:hover,.form-group select:hover{border-color:#9ca3af}.form-group input:focus,.form-group textarea:focus,.form-group select:focus{border-color:#3b82f6;box-shadow:0 0 0 3px #3b82f633}.form-group textarea{min-height:1.25em;resize:vertical}.booth-enhancer-sidebar ::-webkit-scrollbar{width:6px;height:6px}.booth-enhancer-sidebar ::-webkit-scrollbar-track{background:#f5f5f5;border-radius:3px}.booth-enhancer-sidebar ::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:3px}.booth-enhancer-sidebar ::-webkit-scrollbar-thumb:hover{background:#94a3b8}.be-m-0{margin:0!important}.be-mt-0{margin-top:0!important}.be-mr-0{margin-right:0!important}.be-mb-0{margin-bottom:0!important}.be-ml-0{margin-left:0!important}.be-m-xs{margin:var(--be-space-xs)!important}.be-m-sm{margin:var(--be-space-sm)!important}.be-m-md{margin:var(--be-space-md)!important}.be-m-lg{margin:var(--be-space-lg)!important}.be-p-0{padding:0!important}.be-pt-0{padding-top:0!important}.be-pr-0{padding-right:0!important}.be-pb-0{padding-bottom:0!important}.be-pl-0{padding-left:0!important}.be-p-xs{padding:var(--be-space-xs)!important}.be-p-sm{padding:var(--be-space-sm)!important}.be-p-md{padding:var(--be-space-md)!important}.be-p-lg{padding:var(--be-space-lg)!important}.be-px-xs{padding-left:var(--be-space-xs)!important;padding-right:var(--be-space-xs)!important}.be-px-sm{padding-left:var(--be-space-sm)!important;padding-right:var(--be-space-sm)!important}.be-px-md{padding-left:var(--be-space-md)!important;padding-right:var(--be-space-md)!important}.be-px-lg{padding-left:var(--be-space-lg)!important;padding-right:var(--be-space-lg)!important}.be-pt-xs{padding-top:var(--be-space-xs)!important}.be-pt-sm{padding-top:var(--be-space-sm)!important}.be-pt-md{padding-top:var(--be-space-md)!important}.be-pt-lg{padding-top:var(--be-space-lg)!important}.be-pb-xs{padding-bottom:var(--be-space-xs)!important}.be-pb-sm{padding-bottom:var(--be-space-sm)!important}.be-pb-md{padding-bottom:var(--be-space-md)!important}.be-pb-lg{padding-bottom:var(--be-space-lg)!important}.be-mb-xs{margin-bottom:var(--be-space-xs)!important}.be-mb-sm{margin-bottom:var(--be-space-sm)!important}.be-mb-md{margin-bottom:var(--be-space-md)!important}.be-mb-lg{margin-bottom:var(--be-space-lg)!important}.be-flex{display:flex!important}.be-flex-column{flex-direction:column!important}.be-flex-row{flex-direction:row!important}.be-justify-start{justify-content:flex-start!important}.be-justify-center{justify-content:center!important}.be-justify-end{justify-content:flex-end!important}.be-justify-between{justify-content:space-between!important}.be-align-start{align-items:flex-start!important}.be-align-center{align-items:center!important}.be-align-end{align-items:flex-end!important}.be-flex-1{flex:1!important}.be-flex-grow{flex-grow:1!important}.be-flex-shrink-0{flex-shrink:0!important}.be-min-w-0{min-width:0!important}.be-gap-xs{gap:var(--be-space-xs)!important}.be-gap-sm{gap:var(--be-space-sm)!important}.be-gap-md{gap:var(--be-space-md)!important}.be-gap-lg{gap:var(--be-space-lg)!important}.be-text-left{text-align:left!important}.be-text-center{text-align:center!important}.be-text-right{text-align:right!important}.be-text-xs{font-size:var(--be-font-size-xs)!important}.be-text-sm{font-size:var(--be-font-size-sm)!important}.be-text-md{font-size:var(--be-font-size-md)!important}.be-text-lg{font-size:var(--be-font-size-lg)!important}.be-font-normal{font-weight:400!important}.be-font-medium{font-weight:500!important}.be-font-bold{font-weight:600!important}.be-text-primary{color:var(--be-color-text)!important}.be-text-secondary{color:var(--be-color-text-secondary)!important}.be-text-muted{color:var(--be-color-text-muted)!important}.be-text-danger{color:var(--be-color-danger)!important}.be-text-success{color:var(--be-color-success)!important}.be-hidden{display:none!important}.be-visible{visibility:visible!important}.be-invisible{visibility:hidden!important}.be-block{display:block!important}.be-inline{display:inline!important}.be-inline-block{display:inline-block!important}.be-w-full{width:100%!important}.be-w-auto{width:auto!important}.be-h-full{height:100%!important}.be-grid{display:grid!important}.be-grid-cols-2{grid-template-columns:repeat(2,1fr)!important}.be-grid-cols-3{grid-template-columns:repeat(3,1fr)!important}.be-grid-cols-4{grid-template-columns:repeat(4,1fr)!important}.be-border{border:1px solid var(--be-color-border)!important}.be-border-0{border:none!important}.be-border-t{border-top:1px solid var(--be-color-border)!important}.be-border-r{border-right:1px solid var(--be-color-border)!important}.be-border-b{border-bottom:1px solid var(--be-color-border)!important}.be-border-l{border-left:1px solid var(--be-color-border)!important}.be-rounded-sm{border-radius:var(--be-radius-sm)!important}.be-rounded-md{border-radius:var(--be-radius-md)!important}.be-rounded-lg{border-radius:var(--be-radius-lg)!important}.be-rounded-full{border-radius:9999px!important}.be-bg{background:var(--be-color-bg)!important}.be-bg-secondary{background:var(--be-color-bg-secondary)!important}.be-bg-tertiary{background:var(--be-color-bg-tertiary)!important}.be-shadow-sm{box-shadow:var(--be-shadow-sm)!important}.be-shadow-md{box-shadow:var(--be-shadow-md)!important}.be-shadow-lg{box-shadow:var(--be-shadow-lg)!important}.be-shadow-none{box-shadow:none!important}.be-cursor-pointer{cursor:pointer!important}.be-cursor-default{cursor:default!important}.be-cursor-not-allowed{cursor:not-allowed!important}.be-overflow-hidden{overflow:hidden!important}.be-overflow-auto{overflow:auto!important}.be-overflow-scroll{overflow:scroll!important}.be-whitespace-nowrap{white-space:nowrap!important}.be-text-ellipsis{text-overflow:ellipsis!important;overflow:hidden!important}.be-relative{position:relative!important}.be-absolute{position:absolute!important}.be-fixed{position:fixed!important}.be-sticky{position:sticky!important}.be-transition{transition:all var(--be-transition-normal)!important}.be-transition-fast{transition:all var(--be-transition-fast)!important}.be-transition-slow{transition:all var(--be-transition-slow)!important}@media (max-width: 768px){.booth-btn-md{padding:5px 10px;font-size:11px;min-height:28px}.booth-btn-lg{padding:7px 14px;font-size:13px;min-height:36px}.booth-toggle .toggle-label{font-size:12px}.form-group label{font-size:11px}.booth-enhancer-sidebar input:not([type=checkbox]):not([type=radio]),.booth-enhancer-sidebar textarea,.booth-enhancer-sidebar select{font-size:11px}}@media (max-width: 480px){:root{--be-space-md: 12px;--be-space-lg: 16px}.booth-btn-sm{padding:3px 6px;font-size:10px;min-height:20px}.booth-btn-md{padding:4px 8px;font-size:10px;min-height:24px}.booth-btn-lg{padding:6px 12px;font-size:12px;min-height:32px}.booth-toggle .toggle-slider{width:36px;height:20px}.booth-toggle .toggle-slider:before{width:16px;height:16px}.booth-toggle input[type=checkbox]:checked+.toggle-slider:before{transform:translate(16px)}.booth-toggle .toggle-label{font-size:11px}}.booth-enhancer-sidebar[data-v-39e23631]{position:relative;width:100%;height:100%;display:flex;flex-direction:column;background:#fffffffa;border:1px solid var(--be-color-border);border-radius:var(--be-radius-lg) 0 0 var(--be-radius-lg);box-shadow:-6px 0 24px #0f172a14;font-size:var(--be-font-size-base);color:var(--be-color-text);overflow:hidden}.sidebar-content[data-v-39e23631]{flex:1;overflow:hidden;display:flex;flex-direction:column;background:#fff;min-height:0;position:relative}.tab-slide-enter-active[data-v-39e23631]{transition:opacity .2s ease-out,transform .2s ease-out}.tab-slide-leave-active[data-v-39e23631]{transition:opacity .15s ease-in,transform .15s ease-in}.tab-slide-enter-from[data-v-39e23631]{opacity:0;transform:translate(15px)}.tab-slide-leave-to[data-v-39e23631]{opacity:0;transform:translate(-10px)}.tab-slide-enter-to[data-v-39e23631],.tab-slide-leave-from[data-v-39e23631]{opacity:1;transform:translate(0)}.sidebar-content[data-v-39e23631]>*{width:100%;height:100%}.cloud-sync-btn[data-v-39e23631]{position:relative;width:30px;height:30px;padding:0;display:inline-flex;align-items:center;justify-content:center;border:1px solid transparent;background:transparent;color:var(--be-color-text-secondary);border-radius:var(--be-radius);cursor:pointer;transition:background var(--be-transition-normal),color var(--be-transition-normal),border-color var(--be-transition-normal),transform var(--be-transition-fast)}.cloud-sync-btn[data-v-39e23631]:hover{background:var(--be-color-bg-tertiary);color:var(--be-color-text);border-color:var(--be-color-border);transform:translateY(-1px)}.cloud-sync-btn[data-v-39e23631]:active{transform:translateY(0)}.cloud-sync-btn[data-v-39e23631]:focus{outline:none}.cloud-sync-btn[data-v-39e23631]:focus-visible{box-shadow:0 0 0 3px #3b82f633}.cloud-sync-btn.status-connected[data-v-39e23631]{color:#059669}.cloud-sync-btn.status-syncing[data-v-39e23631]{color:var(--be-color-primary)}.cloud-sync-btn.status-error[data-v-39e23631]{color:var(--be-color-danger)}.cloud-sync-icon[data-v-39e23631]{display:inline-flex;align-items:center;justify-content:center}.cloud-sync-icon[data-v-39e23631] svg{width:16px;height:16px;stroke-width:2}.cloud-sync-dot[data-v-39e23631]{position:absolute;right:3px;bottom:3px;width:7px;height:7px;border-radius:50%;border:1.5px solid #ffffff;background:var(--be-color-gray-400);pointer-events:none}.cloud-sync-btn.status-connected .cloud-sync-dot[data-v-39e23631]{background:var(--be-color-success)}.cloud-sync-btn.status-syncing .cloud-sync-dot[data-v-39e23631]{background:var(--be-color-primary);animation:cloud-dot-pulse-39e23631 1.2s ease-in-out infinite}.cloud-sync-btn.status-error .cloud-sync-dot[data-v-39e23631]{background:var(--be-color-danger)}.cloud-sync-badge[data-v-39e23631]{position:absolute;top:1px;right:1px;min-width:14px;height:14px;padding:0 3px;border-radius:var(--be-radius-full);background:var(--be-color-primary);color:#fff;border:1.5px solid #ffffff;font-size:9px;font-weight:700;line-height:1;display:inline-flex;align-items:center;justify-content:center;pointer-events:none}@keyframes cloud-dot-pulse-39e23631{0%,to{opacity:1;transform:scale(1)}50%{opacity:.45;transform:scale(.8)}}.collab-banner[data-v-39e23631]{display:flex;align-items:center;gap:8px;padding:7px 12px;background:#fffbeb;border-bottom:1px solid #fde68a;color:#92400e;font-size:11.5px;line-height:1.4;flex-shrink:0}.collab-banner-dots[data-v-39e23631]{display:inline-flex;align-items:center;flex-shrink:0}.collab-peer-dot[data-v-39e23631]{width:8px;height:8px;border-radius:50%;border:1.5px solid #fffbeb;box-shadow:0 0 0 1px #92400e29}.collab-peer-dot+.collab-peer-dot[data-v-39e23631]{margin-left:-3px}.collab-banner-text[data-v-39e23631]{flex:1;min-width:0;font-weight:500;line-height:1.35;word-break:break-word}.collab-banner-detail[data-v-39e23631]{border:none;background:#f59e0b29;color:#92400e;font-size:11px;font-weight:600;padding:2px 7px;border-radius:var(--be-radius-sm);cursor:pointer;flex-shrink:0;transition:background var(--be-transition-normal),color var(--be-transition-normal)}.collab-banner-detail[data-v-39e23631]:hover{background:#f59e0b47;color:#78350f}.collab-banner-close[data-v-39e23631]{width:20px;height:20px;padding:0;border:none;border-radius:var(--be-radius-sm);background:transparent;color:#b45309;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;transition:background var(--be-transition-normal),color var(--be-transition-normal)}.collab-banner-close[data-v-39e23631]:hover{background:#f59e0b33;color:#78350f}.collab-banner-enter-active[data-v-39e23631],.collab-banner-leave-active[data-v-39e23631]{transition:opacity .2s ease,transform .2s ease}.collab-banner-enter-from[data-v-39e23631],.collab-banner-leave-to[data-v-39e23631]{opacity:0;transform:translateY(-6px)}.probe-tags-body[data-v-30043135]{display:flex;flex-direction:column;gap:8px}.btn-icon[data-v-30043135]{display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}.btn-icon.is-spinning[data-v-30043135]{animation:probe-spin-30043135 .9s linear infinite}.probe-controls[data-v-30043135]{display:flex;flex-direction:column;gap:6px;padding:8px;background:var(--be-color-bg-secondary);border:1px solid var(--be-color-border-light);border-radius:var(--be-radius)}.probe-query-row[data-v-30043135]{display:flex;align-items:center;gap:6px}.probe-tags-body input.probe-query-input[type=text][data-v-30043135]{flex:1;min-width:0;height:30px;padding:4px 10px;font-size:12px}.probe-submit-btn[data-v-30043135]{height:30px;padding:0 10px;gap:4px;font-size:12px;flex-shrink:0}.probe-submit-btn[data-v-30043135]:hover:not(:disabled),.probe-submit-btn[data-v-30043135]:active:not(:disabled){transform:none}.probe-options-row[data-v-30043135]{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}.probe-options-left[data-v-30043135]{display:inline-flex;align-items:center;gap:10px;flex-wrap:wrap}.quick-queries-row[data-v-30043135]{display:flex;align-items:center;gap:6px;min-width:0}.quick-queries-pills[data-v-30043135]{display:flex;align-items:center;gap:4px;flex:1;min-width:0;overflow-x:auto;scrollbar-width:none;padding:1px 0}.quick-queries-pills[data-v-30043135]::-webkit-scrollbar{display:none}.quick-query-pill[data-v-30043135]{display:inline-flex;align-items:center;gap:4px;height:22px;max-width:140px;padding:0 7px;border-radius:var(--be-radius-full);border:1px solid var(--be-color-border);background:var(--be-color-bg);color:var(--be-color-text-secondary);font-size:11px;font-weight:500;line-height:1;white-space:nowrap;flex-shrink:0;cursor:pointer;transition:background .12s ease,border-color .12s ease,color .12s ease}.quick-query-pill[data-v-30043135]:hover:not(:disabled){background:var(--be-color-gray-100);border-color:var(--be-color-border-hover);color:var(--be-color-text)}.quick-query-pill.is-unmatched[data-v-30043135]{border-color:#fde68a;background:#fffbeb;color:#92400e}.quick-query-pill.is-unmatched[data-v-30043135]:hover:not(:disabled){background:#fef3c7;border-color:#fcd34d;color:#78350f}.quick-query-pill.is-active[data-v-30043135]{background:#eff6ff;border-color:#93c5fd;color:#1d4ed8;font-weight:600}.quick-query-pill.is-active.is-unmatched[data-v-30043135]{background:#eff6ff;border-color:#60a5fa;color:#1d4ed8}.quick-query-pill[data-v-30043135]:disabled{opacity:.55;cursor:not-allowed}.quick-query-dot[data-v-30043135]{width:5px;height:5px;border-radius:50%;background:#f59e0b;flex-shrink:0}.quick-query-label[data-v-30043135]{overflow:hidden;text-overflow:ellipsis}.crowded-filter-toggle[data-v-30043135],.save-preset-row[data-v-30043135]{position:relative;display:inline-flex;align-items:center;gap:5px;font-size:11px;color:var(--be-color-text-secondary);cursor:pointer;-webkit-user-select:none;user-select:none;line-height:1.3}.crowded-filter-toggle[data-v-30043135]:hover:not(.is-disabled),.save-preset-row[data-v-30043135]:hover:not(.is-disabled){color:var(--be-color-text)}.crowded-filter-toggle.is-disabled[data-v-30043135],.save-preset-row.is-disabled[data-v-30043135]{opacity:.55;cursor:not-allowed}.inline-check-input[data-v-30043135]{position:absolute;opacity:0;width:1px;height:1px;margin:0;pointer-events:none}.inline-check-box[data-v-30043135]{display:inline-flex;align-items:center;justify-content:center;width:13px;height:13px;border-radius:3px;border:1.5px solid var(--be-color-gray-300);background:var(--be-color-bg);color:#fff;flex-shrink:0;transition:background .12s ease,border-color .12s ease}.inline-check-input:checked+.inline-check-box[data-v-30043135]{background:var(--be-color-primary);border-color:var(--be-color-primary)}.inline-check-input:focus-visible+.inline-check-box[data-v-30043135]{border-color:var(--be-color-primary);box-shadow:0 0 0 2px #3b82f640}.inline-check-mark[data-v-30043135]{display:inline-flex;align-items:center;justify-content:center}.official-quick-btn[data-v-30043135]{margin-top:4px;height:26px;padding:0 10px;font-size:11px}.sample-control[data-v-30043135]{display:inline-flex;align-items:center;gap:6px}.option-label[data-v-30043135]{font-size:11px;color:var(--be-color-text-secondary);white-space:nowrap}.sample-segmented[data-v-30043135]{display:inline-flex;align-items:center;border:1px solid var(--be-color-gray-300);border-radius:var(--be-radius);background:var(--be-color-bg);overflow:hidden}.sample-segmented .segment-btn[data-v-30043135]{min-width:30px;min-height:22px;height:22px;padding:0 7px;border:none;border-right:1px solid var(--be-color-border);border-radius:0;background:transparent;color:var(--be-color-gray-600);font-size:11px;font-weight:500;font-variant-numeric:tabular-nums;line-height:1}.sample-segmented .segment-btn[data-v-30043135]:last-child{border-right:none}.sample-segmented .segment-btn[data-v-30043135]:hover:not(:disabled){background:var(--be-color-gray-100);color:var(--be-color-gray-800);transform:none}.sample-segmented .segment-btn[data-v-30043135]:active:not(:disabled){transform:none}.sample-segmented .segment-btn.is-active[data-v-30043135]{background:#eff6ff;color:#2563eb;font-weight:600}.sample-segmented .segment-btn.is-active[data-v-30043135]:hover:not(:disabled){background:#dbeafe;color:#1d4ed8}.force-probe-btn[data-v-30043135]{height:24px;padding:0 8px;gap:4px;font-size:11px;flex-shrink:0}.force-probe-btn[data-v-30043135]:hover:not(:disabled),.force-probe-btn[data-v-30043135]:active:not(:disabled){transform:none}.probe-status-card[data-v-30043135]{display:flex;flex-direction:column;gap:8px;padding:12px 10px;background:var(--be-color-bg-secondary);border:1px solid var(--be-color-border);border-radius:var(--be-radius)}.status-card-top[data-v-30043135]{display:flex;align-items:center;justify-content:space-between;gap:8px}.status-card-left[data-v-30043135]{display:flex;align-items:center;gap:6px;min-width:0;flex:1}.progress-pill[data-v-30043135]{display:inline-flex;align-items:center;height:18px;padding:0 6px;border-radius:var(--be-radius-full);background:#eff6ff;border:1px solid #bfdbfe;color:#2563eb;font-size:10px;font-weight:600;font-variant-numeric:tabular-nums;line-height:1;flex-shrink:0}.status-msg[data-v-30043135]{font-size:11.5px;color:var(--be-color-text-secondary);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}.cancel-btn[data-v-30043135]{height:24px;padding:0 8px;font-size:11px;flex-shrink:0}.cancel-btn[data-v-30043135]:hover:not(:disabled),.cancel-btn[data-v-30043135]:active:not(:disabled){transform:none}.progress-track[data-v-30043135]{position:relative;width:100%;height:3px;border-radius:var(--be-radius-full);background:#dbeafe;overflow:hidden}.progress-fill[data-v-30043135]{display:block;height:100%;background:#3b82f6;border-radius:var(--be-radius-full);transition:width .2s ease}.progress-fill.is-indeterminate[data-v-30043135]{width:35%;animation:probe-indeterminate-30043135 1.2s ease-in-out infinite}.probe-error-card[data-v-30043135]{display:flex;align-items:center;gap:8px;padding:10px 12px;background:#fef2f2;border:1px solid #fecaca;border-radius:var(--be-radius);color:#991b1b}.error-icon[data-v-30043135]{display:inline-flex;align-items:center;justify-content:center;color:#dc2626;flex-shrink:0}.error-body[data-v-30043135]{flex:1;min-width:0}.error-title[data-v-30043135]{font-size:12px;font-weight:600;line-height:1.35}.error-desc[data-v-30043135]{font-size:11px;color:#b91c1c;line-height:1.4;margin-top:2px;word-break:break-word}.retry-btn[data-v-30043135]{height:26px;padding:0 10px;font-size:11px;flex-shrink:0}.retry-btn[data-v-30043135]:hover:not(:disabled),.retry-btn[data-v-30043135]:active:not(:disabled){transform:none}.probe-placeholder[data-v-30043135]{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:6px;padding:28px 16px;background:var(--be-color-bg-secondary);border:1px dashed var(--be-color-border-hover);border-radius:var(--be-radius)}.placeholder-icon[data-v-30043135]{display:inline-flex;align-items:center;justify-content:center;width:42px;height:42px;border-radius:50%;background:#3b82f614;color:var(--be-color-primary);margin-bottom:2px}.placeholder-icon.is-muted[data-v-30043135]{background:var(--be-color-gray-100);color:var(--be-color-text-muted)}.placeholder-title[data-v-30043135]{font-size:13px;font-weight:600;color:var(--be-color-text)}.placeholder-desc[data-v-30043135]{margin:0;max-width:310px;font-size:11.5px;line-height:1.5;color:var(--be-color-text-secondary)}.result-meta-block[data-v-30043135]{display:flex;flex-direction:column;gap:4px}.result-meta-row[data-v-30043135]{display:flex;align-items:center;justify-content:space-between;gap:8px}.result-meta-left[data-v-30043135]{display:flex;align-items:center;flex-wrap:wrap;gap:5px;min-width:0;flex:1;font-size:11px;color:var(--be-color-text-secondary);font-variant-numeric:tabular-nums}.meta-msg[data-v-30043135]{min-width:0;line-height:1.4}.meta-msg strong[data-v-30043135]{font-weight:600;color:var(--be-color-text)}.cache-pill[data-v-30043135]{display:inline-flex;align-items:center;height:17px;padding:0 6px;border-radius:var(--be-radius-full);background:var(--be-color-gray-100);border:1px solid var(--be-color-border);color:var(--be-color-text-secondary);font-size:10px;line-height:1;white-space:nowrap}.fallback-pill[data-v-30043135]{display:inline-flex;align-items:center;height:17px;padding:0 6px;border-radius:var(--be-radius-full);background:#fffbeb;border:1px solid #fde68a;color:#b45309;font-size:10px;line-height:1;white-space:nowrap}.heat-query-btn[data-v-30043135]{height:24px;padding:0 8px;gap:4px;font-size:11px;flex-shrink:0}.heat-query-btn[data-v-30043135]:hover:not(:disabled),.heat-query-btn[data-v-30043135]:active:not(:disabled){transform:none}.heat-query-btn.is-refreshing[data-v-30043135]{background:#eff6ff;border-color:#bfdbfe;color:#2563eb}.tier-toolbar[data-v-30043135]{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}.tier-tabs[data-v-30043135]{display:inline-flex;align-items:center;gap:2px;padding:2px;background:var(--be-color-gray-100);border:1px solid var(--be-color-border-light);border-radius:var(--be-radius)}.tier-tab[data-v-30043135]{display:inline-flex;align-items:center;gap:3px;height:22px;padding:0 7px;border:1px solid transparent;border-radius:var(--be-radius-sm);background:transparent;color:var(--be-color-text-secondary);font-size:11px;font-weight:500;line-height:1;cursor:pointer;white-space:nowrap;transition:background .12s ease,color .12s ease,border-color .12s ease}.tier-tab[data-v-30043135]:hover{color:var(--be-color-text)}.tier-tab.is-active[data-v-30043135]{background:var(--be-color-bg);border-color:var(--be-color-border);color:#2563eb;font-weight:600;box-shadow:var(--be-shadow-sm)}.tier-tab[data-v-30043135]:focus{outline:none}.tier-tab[data-v-30043135]:focus-visible{box-shadow:0 0 0 2px #3b82f640}.tier-tab-count[data-v-30043135]{font-size:10px;color:var(--be-color-text-muted);font-variant-numeric:tabular-nums}.tier-tab.is-active .tier-tab-count[data-v-30043135]{color:#60a5fa}.quick-actions[data-v-30043135]{display:inline-flex;align-items:center;gap:3px;margin-left:auto}.quick-core-btn[data-v-30043135]{height:24px;padding:0 8px;font-size:11px;background:#eff6ff;border-color:#bfdbfe;color:#2563eb}.quick-core-btn[data-v-30043135]:hover:not(:disabled){background:#dbeafe;border-color:#93c5fd;color:#1d4ed8;transform:none}.quick-core-btn[data-v-30043135]:active:not(:disabled){background:#bfdbfe;transform:none}.bulk-btn[data-v-30043135]{height:24px;padding:0 7px;font-size:11px}.bulk-btn[data-v-30043135]:hover:not(:disabled),.bulk-btn[data-v-30043135]:active:not(:disabled){transform:none}.probe-tags-list[data-v-30043135]{display:flex;flex-direction:column;gap:3px;max-height:clamp(160px,36vh,300px);overflow-y:auto;padding:3px;border:1px solid var(--be-color-border-light);border-radius:var(--be-radius);background:var(--be-color-bg-secondary)}.tier-group-header[data-v-30043135]{display:flex;align-items:center;justify-content:space-between;gap:6px;width:100%;padding:4px 6px;margin-top:2px;border:none;border-radius:var(--be-radius-sm);background:transparent;font-family:inherit;font-size:11px;color:var(--be-color-text-secondary);text-align:left}.tier-group-header[data-v-30043135]:first-child{margin-top:0}.tier-group-header.is-collapsible[data-v-30043135]{cursor:pointer;background:var(--be-color-gray-100);border:1px solid var(--be-color-border-light);transition:background .12s ease,border-color .12s ease}.tier-group-header.is-collapsible[data-v-30043135]:hover{background:var(--be-color-gray-200);border-color:var(--be-color-border)}.tier-group-header.is-collapsible[data-v-30043135]:focus{outline:none}.tier-group-header.is-collapsible[data-v-30043135]:focus-visible{box-shadow:0 0 0 2px #3b82f640}.tier-group-left[data-v-30043135]{display:inline-flex;align-items:center;gap:5px;min-width:0}.tier-chevron[data-v-30043135]{display:inline-flex;align-items:center;justify-content:center;color:var(--be-color-text-secondary)}.tier-dot[data-v-30043135]{width:6px;height:6px;border-radius:50%;flex-shrink:0}.tier-dot[data-tier=core][data-v-30043135]{background:#2563eb}.tier-dot[data-tier=common][data-v-30043135]{background:#60a5fa}.tier-dot[data-tier=longtail][data-v-30043135]{background:#94a3b8}.tier-group-title[data-v-30043135]{font-weight:600;color:var(--be-color-text)}.tier-group-range[data-v-30043135]{font-size:10px;color:var(--be-color-text-muted);font-variant-numeric:tabular-nums}.tier-group-count[data-v-30043135]{display:inline-flex;align-items:center;height:15px;padding:0 5px;border-radius:var(--be-radius-full);background:var(--be-color-bg);border:1px solid var(--be-color-border);color:var(--be-color-text-secondary);font-size:10px;font-variant-numeric:tabular-nums;line-height:1}.tier-selected-pill[data-v-30043135]{display:inline-flex;align-items:center;height:15px;padding:0 5px;border-radius:var(--be-radius-full);background:#eff6ff;border:1px solid #bfdbfe;color:#2563eb;font-size:9.5px;font-weight:600;font-variant-numeric:tabular-nums;line-height:1}.tier-toggle-hint[data-v-30043135]{font-size:10px;color:var(--be-color-text-muted);flex-shrink:0}.tier-empty-hint[data-v-30043135]{padding:14px 8px;text-align:center;font-size:11.5px;color:var(--be-color-text-muted)}.probe-tag-row[data-v-30043135]{position:relative;display:flex;align-items:center;gap:8px;min-height:32px;padding:4px 8px;background:var(--be-color-bg);border:1px solid var(--be-color-border-light);border-radius:var(--be-radius-sm);cursor:pointer;-webkit-user-select:none;user-select:none;transition:background .12s ease,border-color .12s ease}.probe-tag-row[data-v-30043135]:hover:not(.is-existing){background:var(--be-color-bg-hover);border-color:var(--be-color-border)}.probe-tag-row.is-selected[data-v-30043135]{background:#eff6ff;border-color:#bfdbfe}.probe-tag-row.is-selected[data-v-30043135]:hover{background:#dbeafe;border-color:#93c5fd}.probe-tag-row.is-existing[data-v-30043135]{background:var(--be-color-bg-secondary);border-color:var(--be-color-border-light);cursor:default;opacity:.65}.probe-tag-row.is-suspected-other[data-v-30043135]{background:#fafafa;border-color:var(--be-color-border-light);opacity:.72}.probe-tag-row.is-suspected-other[data-v-30043135]:hover{opacity:.95;background:#fffbeb;border-color:#fde68a}.probe-tag-row.is-suspected-other.is-selected[data-v-30043135]{opacity:1;background:#fffbeb;border-color:#fcd34d}.probe-tag-row.is-suspected-other.is-selected[data-v-30043135]:hover{background:#fef3c7;border-color:#f59e0b}.probe-tag-row.is-suspected-other.is-selected .row-checkbox[data-v-30043135]{background:#d97706;border-color:#d97706}.probe-tag-row.is-suspected-other.is-selected .row-tag-text[data-v-30043135]{color:#92400e}.row-checkbox-input[data-v-30043135]{position:absolute;opacity:0;width:1px;height:1px;margin:0;pointer-events:none}.row-checkbox[data-v-30043135]{display:inline-flex;align-items:center;justify-content:center;width:15px;height:15px;border-radius:4px;border:1.5px solid var(--be-color-gray-300);background:var(--be-color-bg);color:#fff;flex-shrink:0;transition:background .12s ease,border-color .12s ease,box-shadow .12s ease}.probe-tag-row:hover:not(.is-existing) .row-checkbox[data-v-30043135]{border-color:var(--be-color-gray-400)}.probe-tag-row.is-selected .row-checkbox[data-v-30043135]{background:var(--be-color-primary);border-color:var(--be-color-primary)}.probe-tag-row.is-existing .row-checkbox[data-v-30043135]{background:var(--be-color-gray-100);border-color:var(--be-color-gray-300)}.row-checkbox-input:focus-visible+.row-checkbox[data-v-30043135]{border-color:var(--be-color-primary);box-shadow:0 0 0 3px #3b82f633}.row-checkbox-check[data-v-30043135]{display:inline-flex;align-items:center;justify-content:center}.row-main[data-v-30043135]{display:flex;align-items:center;gap:5px;flex:1;min-width:0}.row-tag-text[data-v-30043135]{font-size:12px;color:var(--be-color-text);line-height:1.35;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}.probe-tag-row.is-selected .row-tag-text[data-v-30043135]{color:#1e3a8a;font-weight:500}.tag-pill[data-v-30043135]{display:inline-flex;align-items:center;flex-shrink:0;height:16px;padding:0 5px;border-radius:var(--be-radius-full);font-size:9.5px;font-weight:500;line-height:1;white-space:nowrap}.tag-pill--query[data-v-30043135]{background:#eff6ff;border:1px solid #bfdbfe;color:#2563eb}.tag-pill--official[data-v-30043135]{background:#ecfdf5;border:1px solid #a7f3d0;color:#047857}.tag-pill--other-model[data-v-30043135]{max-width:148px;overflow:hidden;text-overflow:ellipsis;background:#fffbeb;border:1px solid #fde68a;color:#b45309}.tag-pill--existing[data-v-30043135]{background:#f1f5f9;border:1px solid #cbd5e1;color:#64748b}.row-freq[data-v-30043135]{display:flex;flex-direction:column;align-items:flex-end;gap:2px;width:44px;flex-shrink:0}.row-freq-text[data-v-30043135]{font-size:10px;font-weight:600;color:var(--be-color-text-secondary);font-variant-numeric:tabular-nums;line-height:1.1}.row-freq-track[data-v-30043135]{width:100%;height:3px;border-radius:var(--be-radius-full);background:var(--be-color-gray-200);overflow:hidden}.row-freq-fill[data-v-30043135]{display:block;height:100%;border-radius:var(--be-radius-full)}.row-freq-fill[data-tier=core][data-v-30043135]{background:#2563eb}.row-freq-fill[data-tier=common][data-v-30043135]{background:#60a5fa}.row-freq-fill[data-tier=longtail][data-v-30043135]{background:#94a3b8}.tag-heat[data-v-30043135]{display:inline-flex;align-items:center;justify-content:center;gap:3px;flex-shrink:0;min-width:52px;height:16px;padding:0 5px;border-radius:5px;font-size:10px;font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:-.01em;line-height:1;background:#dbeafe;color:#1d4ed8;animation:tag-heat-in-30043135 .18s ease-out}.tag-heat[data-level=hot][data-v-30043135]{background:#2563eb;color:#fff}.tag-heat[data-level=warm][data-v-30043135]{background:#dbeafe;color:#1d4ed8}.tag-heat[data-level=cold][data-v-30043135]{background:#e2e8f0;color:#475569;font-weight:500}.tag-heat[data-level=none][data-v-30043135]{background:#f3f4f6;border:1px dashed #cbd5e1;color:#6b7280;font-weight:500}.tag-heat[data-level=unknown][data-v-30043135]{background:transparent;border:1px dashed #d1d5db;color:#9ca3af;font-weight:500}.tag-heat[data-stale][data-v-30043135]{opacity:.65}.tag-heat[data-stale][data-v-30043135]:before{content:"";width:4px;height:4px;border-radius:50%;background:currentColor;opacity:.7;flex-shrink:0}.probe-modal-footer[data-v-30043135]{width:100%;display:flex;flex-direction:column;gap:8px}.tag-capacity[data-v-30043135]{display:flex;flex-direction:column;gap:5px;padding:6px 8px;background:var(--be-color-bg);border:1px solid var(--be-color-border);border-radius:var(--be-radius-sm);transition:background .15s ease,border-color .15s ease}.tag-capacity.is-overflow[data-v-30043135]{background:#fffbeb;border-color:#fde68a}.tag-capacity-row[data-v-30043135]{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}.tag-capacity-metrics[data-v-30043135]{display:flex;align-items:center;flex-wrap:wrap;gap:4px;font-size:11px;line-height:1.4;color:var(--be-color-text-secondary);font-variant-numeric:tabular-nums}.capacity-metric[data-v-30043135]{display:inline-flex;align-items:center;gap:3px;white-space:nowrap}.capacity-metric strong[data-v-30043135]{font-weight:600;color:var(--be-color-text)}.capacity-sep[data-v-30043135]{color:var(--be-color-gray-300)}.tag-capacity.is-overflow .capacity-sep[data-v-30043135]{color:#d97706;opacity:.45}.capacity-dot[data-v-30043135]{width:6px;height:6px;border-radius:50%;flex-shrink:0}.capacity-dot--existing[data-v-30043135]{background:#94a3b8}.capacity-dot--add[data-v-30043135]{background:#3b82f6}.tag-capacity.is-overflow .capacity-dot--add[data-v-30043135]{background:#f59e0b}.capacity-overflow-pill[data-v-30043135]{display:inline-flex;align-items:center;height:16px;padding:0 6px;border-radius:var(--be-radius-full);background:#fef3c7;border:1px solid #fcd34d;color:#b45309;font-size:10px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;flex-shrink:0}.tag-capacity-bar[data-v-30043135]{display:flex;width:100%;height:4px;border-radius:var(--be-radius-full);background:#e5e7eb;overflow:hidden}.tag-capacity.is-overflow .tag-capacity-bar[data-v-30043135]{background:#fde68a}.tag-capacity-segment[data-v-30043135]{height:100%;transition:width .2s ease}.tag-capacity-segment--existing[data-v-30043135]{background:#94a3b8}.tag-capacity-segment--existing+.tag-capacity-segment--add[data-v-30043135]{box-shadow:inset 1px 0 #fff}.tag-capacity-segment--add[data-v-30043135]{background:#3b82f6}.tag-capacity.is-overflow .tag-capacity-segment--add[data-v-30043135]{background:#f59e0b}.tag-capacity-warning[data-v-30043135]{display:flex;align-items:flex-start;gap:5px;padding-top:2px;font-size:10.5px;line-height:1.45;color:#92400e}.warning-icon[data-v-30043135]{display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:2px;color:#d97706}.save-preset-row[data-v-30043135]{display:flex;width:100%;padding:5px 8px;background:var(--be-color-bg);border:1px solid var(--be-color-border-light);border-radius:var(--be-radius-sm);font-size:11px;color:var(--be-color-text);min-width:0}.save-preset-text[data-v-30043135]{font-weight:500;flex-shrink:0}.save-preset-name[data-v-30043135]{color:var(--be-color-text-secondary);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}.footer-action-row[data-v-30043135]{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.footer-hint[data-v-30043135]{display:inline-flex;align-items:flex-start;gap:4px;flex:1 1 130px;min-width:0;font-size:10.5px;line-height:1.35;color:var(--be-color-text-secondary)}.footer-hint.is-warning[data-v-30043135]{color:#b45309}.footer-hint.is-warning .footer-hint-icon[data-v-30043135]{color:#d97706}.footer-hint-icon[data-v-30043135]{display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;color:var(--be-color-text-muted)}.footer-actions[data-v-30043135]{display:inline-flex;align-items:center;gap:8px;margin-left:auto;flex-shrink:0}@keyframes probe-spin-30043135{to{transform:rotate(360deg)}}@keyframes probe-indeterminate-30043135{0%{transform:translate(-100%)}to{transform:translate(300%)}}@keyframes tag-heat-in-30043135{0%{opacity:0}to{opacity:1}}@media (prefers-reduced-motion: reduce){.btn-icon.is-spinning[data-v-30043135],.progress-fill.is-indeterminate[data-v-30043135],.tag-heat[data-v-30043135]{animation:none}.probe-tag-row[data-v-30043135],.row-checkbox[data-v-30043135],.tier-tab[data-v-30043135],.tier-group-header.is-collapsible[data-v-30043135],.tag-capacity[data-v-30043135],.tag-capacity-segment[data-v-30043135],.progress-fill[data-v-30043135]{transition:none}}.tag-preset-tab[data-v-be342240]{height:100%;display:flex;flex-direction:column;background:#fff}.tag-health-banner[data-v-be342240]{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 10px;background:#fffbeb;border-bottom:1px solid #fde68a;flex-shrink:0}.tag-health-left[data-v-be342240]{display:flex;align-items:center;gap:5px;min-width:0;flex:1}.tag-health-icon[data-v-be342240]{display:inline-flex;align-items:center;justify-content:center;color:#d97706;flex-shrink:0}.tag-health-text[data-v-be342240]{font-size:11px;line-height:1.4;color:#92400e;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tag-health-text strong[data-v-be342240]{font-weight:600;font-variant-numeric:tabular-nums}.tag-health-clean-btn[data-v-be342240]{display:inline-flex;align-items:center;gap:3px;height:22px;padding:0 7px;border-radius:var(--be-radius-sm);border:1px solid #fcd34d;background:#fff;color:#b45309;font-size:10.5px;font-weight:600;white-space:nowrap;flex-shrink:0;cursor:pointer;transition:background .15s ease,border-color .15s ease,color .15s ease}.tag-health-clean-btn[data-v-be342240]:hover{background:#fef3c7;border-color:#f59e0b;color:#92400e}.toolbar[data-v-be342240]{flex-shrink:0;background:#fff;border-bottom:1px solid #e0e0e0}.tree-container[data-v-be342240]{flex:1;overflow-y:auto;padding:4px;min-height:0;scrollbar-width:thin;scrollbar-color:#cbd5e1 #f5f5f5}.tree-container[data-v-be342240]::-webkit-scrollbar{width:6px}.tree-container[data-v-be342240]::-webkit-scrollbar-track{background:#f5f5f5;border-radius:3px}.tree-container[data-v-be342240]::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:3px}.tree-container[data-v-be342240]::-webkit-scrollbar-thumb:hover{background:#94a3b8}.folder-content[data-v-be342240]{display:flex;align-items:center;width:100%;padding:6px 8px}.folder-content .icon[data-v-be342240]{color:#fbbf24;display:flex;align-items:center;justify-content:center;margin-right:8px;flex-shrink:0}.folder-content .name[data-v-be342240]{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;color:#334155}.folder-content .count[data-v-be342240]{font-size:12px;color:#94a3b8;margin-left:4px}.tag-custom-content[data-v-be342240]{width:100%}.tag-badges-wrapper[data-v-be342240]{display:flex;flex-wrap:wrap;gap:4px}.tag-badge[data-v-be342240]{display:inline-flex;align-items:center;gap:4px;max-width:100%;padding:2px 4px 2px 6px;background:#eff6ff;border:1px solid #bfdbfe;border-radius:8px;font-size:10px;color:#2563eb;line-height:14px;white-space:nowrap;transition:background .15s ease,border-color .15s ease,color .15s ease}.tag-badge.has-heat[data-v-be342240]{padding:2px 3px 2px 6px}.tag-badge[data-v-be342240]:hover{background:#dbeafe;border-color:#93c5fd}.tag-text[data-v-be342240]{min-width:0;overflow:hidden;text-overflow:ellipsis}.tag-heat[data-v-be342240]{display:inline-flex;align-items:center;gap:3px;flex-shrink:0;height:14px;padding:0 4px;border-radius:5px;font-size:9.5px;font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:-.01em;line-height:1;background:#dbeafe;color:#1d4ed8}.tag-badge[data-level=hot][data-v-be342240]{background:#eff6ff;border-color:#93c5fd;color:#1d4ed8}.tag-badge[data-level=hot][data-v-be342240]:hover{background:#dbeafe;border-color:#60a5fa}.tag-badge[data-level=hot] .tag-heat[data-v-be342240]{background:#2563eb;color:#fff}.tag-badge[data-level=warm][data-v-be342240]{background:#eff6ff;border-color:#bfdbfe;color:#2563eb}.tag-badge[data-level=warm]:hover .tag-heat[data-v-be342240]{background:#bfdbfe}.tag-badge[data-level=cold][data-v-be342240]{background:#f8fafc;border-color:#cbd5e1;color:#3b82f6}.tag-badge[data-level=cold][data-v-be342240]:hover{background:#f1f5f9;border-color:#94a3b8}.tag-badge[data-level=cold] .tag-heat[data-v-be342240]{background:#e2e8f0;color:#475569;font-weight:500}.tag-badge[data-level=none][data-v-be342240]{background:#f9fafb;border-style:dashed;border-color:#cbd5e1;color:#6b7280}.tag-badge[data-level=none][data-v-be342240]:hover{background:#f3f4f6;border-color:#9ca3af}.tag-badge[data-level=none] .tag-heat[data-v-be342240]{background:#f3f4f6;color:#6b7280;font-weight:500}.tag-heat[data-stale][data-v-be342240]{opacity:.65}.tag-heat[data-stale][data-v-be342240]:before{content:"";width:4px;height:4px;border-radius:50%;background:currentColor;opacity:.7;flex-shrink:0}.tag-delete-btn[data-v-be342240]{flex-shrink:0;width:14px;height:14px;padding:0;display:flex;align-items:center;justify-content:center;background:transparent;border:none;border-radius:50%;color:currentColor;cursor:pointer;transition:all .15s ease;opacity:.55}.tag-badge:hover .tag-delete-btn[data-v-be342240]{opacity:.8}.tag-delete-btn[data-v-be342240]:hover{opacity:1!important;background:#3b82f6;color:#fff}.tag-badge[data-level=none] .tag-delete-btn[data-v-be342240]:hover,.tag-badge[data-level=cold] .tag-delete-btn[data-v-be342240]:hover{background:#64748b;color:#fff}.modal-message[data-v-be342240]{color:#6b7280;font-size:13px;line-height:1.6;margin:0;white-space:pre-line}.modal-message-with-margin[data-v-be342240]{color:#6b7280;font-size:13px;line-height:1.6;margin:0 0 12px}.modal-textarea-code[data-v-be342240]{font-family:Consolas,Monaco,monospace;line-height:1.5}.modal-textarea-code-small[data-v-be342240]{font-family:Consolas,Monaco,monospace;line-height:1.5;font-size:11px}.form-hint-small[data-v-be342240]{display:block;margin-top:6px;color:#6b7280;font-size:11px}.btn-icon[data-v-be342240]{display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}.tag-node-probe-btn[data-v-be342240]{position:relative;z-index:2;min-height:20px;height:20px;padding:0 6px;gap:3px;font-size:10px;color:#64748b;opacity:.78}.tag-node-probe-btn[data-v-be342240]:hover:not(:disabled){opacity:1;background:#eff6ff;border-color:#bfdbfe;color:#2563eb;transform:none}.tag-node-probe-btn[data-v-be342240]:active:not(:disabled){transform:none}.tag-empty-row[data-v-be342240]{display:flex;align-items:center;gap:6px;font-size:10.5px;color:#9ca3af}.tag-empty-probe-link[data-v-be342240]{position:relative;z-index:2;display:inline-flex;align-items:center;gap:3px;padding:1px 6px;border:1px solid #bfdbfe;border-radius:6px;background:#eff6ff;color:#2563eb;font-size:10px;font-weight:500;line-height:1.35;cursor:pointer;transition:background .15s ease,border-color .15s ease,color .15s ease}.tag-empty-probe-link[data-v-be342240]:hover{background:#dbeafe;border-color:#93c5fd;color:#1d4ed8}.form-label-row[data-v-be342240]{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px}.form-label-row label[data-v-be342240]{margin-bottom:0}.modal-probe-btn[data-v-be342240]{min-height:22px;height:22px;padding:0 7px;gap:4px;font-size:11px;color:#2563eb;background:#eff6ff;border-color:#bfdbfe}.modal-probe-btn[data-v-be342240]:hover:not(:disabled){background:#dbeafe;border-color:#93c5fd;color:#1d4ed8;transform:none}.modal-probe-btn[data-v-be342240]:active:not(:disabled){transform:none}.item-data-tab[data-v-d2c5748b]{height:100%;display:flex;flex-direction:column;background:#fff}.btn-icon[data-v-d2c5748b]{display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}.btn-icon.is-spinning[data-v-d2c5748b]{animation:item-spin-d2c5748b .9s linear infinite}.item-node-probe-btn[data-v-d2c5748b]{position:relative;z-index:2;min-height:20px;height:20px;padding:0 6px;gap:3px;font-size:10px;color:#64748b;opacity:.78}.item-node-probe-btn[data-v-d2c5748b]:hover:not(:disabled){opacity:1;background:#eff6ff;border-color:#bfdbfe;color:#2563eb;transform:none}.item-node-probe-btn[data-v-d2c5748b]:active:not(:disabled){transform:none}.item-custom-block[data-v-d2c5748b]{display:flex;flex-direction:column;gap:4px;width:100%}.item-custom-content[data-v-d2c5748b]{display:flex;align-items:center;gap:6px;font-size:11px;color:#94a3b8;line-height:1.4}.item-field[data-v-d2c5748b]{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.item-separator[data-v-d2c5748b]{flex-shrink:0}.item-tag-status-row[data-v-d2c5748b]{display:flex;align-items:center;flex-wrap:wrap;gap:4px}.item-tag-pill[data-v-d2c5748b]{display:inline-flex;align-items:center;gap:3px;padding:1px 6px;border-radius:6px;font-size:10px;line-height:1.35;white-space:nowrap}.item-tag-pill--explicit[data-v-d2c5748b]{background:#eff6ff;border:1px solid #bfdbfe;color:#1d4ed8;font-weight:500}.item-tag-pill--auto[data-v-d2c5748b]{background:#f8fafc;border:1px dashed #cbd5e1;color:#475569}.item-empty-probe-link[data-v-d2c5748b]{position:relative;z-index:2;display:inline-flex;align-items:center;gap:3px;padding:1px 6px;border:1px solid #bfdbfe;border-radius:6px;background:#eff6ff;color:#2563eb;font-size:10px;font-weight:500;line-height:1.35;cursor:pointer;transition:background .15s ease,border-color .15s ease,color .15s ease}.item-empty-probe-link[data-v-d2c5748b]:hover{background:#dbeafe;border-color:#93c5fd;color:#1d4ed8}.item-edit-form[data-v-d2c5748b]{display:flex;flex-direction:column;gap:2px}.url-fetch-row[data-v-d2c5748b]{display:flex;align-items:center;gap:6px}.url-fetch-row input[data-v-d2c5748b]{flex:1;min-width:0}.url-fetch-btn[data-v-d2c5748b]{height:30px;padding:0 9px;gap:4px;font-size:11px;flex-shrink:0;white-space:nowrap}.url-fetch-btn[data-v-d2c5748b]:hover:not(:disabled),.url-fetch-btn[data-v-d2c5748b]:active:not(:disabled){transform:none}.fetch-meta-error[data-v-d2c5748b]{margin-top:5px;padding:5px 8px;border-radius:var(--be-radius-sm);background:#fef2f2;border:1px solid #fecaca;color:#b91c1c;font-size:11px;line-height:1.4}.fetched-tags-card[data-v-d2c5748b]{display:flex;flex-direction:column;gap:6px;margin-top:6px;padding:7px 8px;border-radius:var(--be-radius-sm);background:#f8fafc;border:1px solid #dbeafe}.fetched-tags-header[data-v-d2c5748b]{display:flex;align-items:center;justify-content:space-between}.fetched-tags-title[data-v-d2c5748b]{font-size:11px;font-weight:600;color:#1e40af}.fetched-tags-preview[data-v-d2c5748b]{display:flex;flex-wrap:wrap;gap:4px}.fetched-tag-chip[data-v-d2c5748b]{padding:1px 6px;border-radius:6px;background:#eff6ff;border:1px solid #bfdbfe;color:#2563eb;font-size:10px;line-height:1.35}.fetched-tag-more[data-v-d2c5748b]{padding:1px 5px;border-radius:6px;background:#e2e8f0;color:#475569;font-size:10px;line-height:1.35}.sync-tags-checkbox[data-v-d2c5748b]{position:relative;display:inline-flex;align-items:center;gap:5px;font-size:11px;color:#334155;cursor:pointer;-webkit-user-select:none;user-select:none}.inline-check-input[data-v-d2c5748b]{position:absolute;opacity:0;width:1px;height:1px;margin:0;pointer-events:none}.inline-check-box[data-v-d2c5748b],.picker-check-box[data-v-d2c5748b]{display:inline-flex;align-items:center;justify-content:center;width:13px;height:13px;border-radius:3px;border:1.5px solid #cbd5e1;background:#fff;color:#fff;flex-shrink:0;transition:background .12s ease,border-color .12s ease}.inline-check-input:checked+.inline-check-box[data-v-d2c5748b],.tag-picker-option.is-selected .picker-check-box[data-v-d2c5748b]{background:#3b82f6;border-color:#3b82f6}.inline-check-mark[data-v-d2c5748b]{display:inline-flex;align-items:center;justify-content:center}.form-label-row[data-v-d2c5748b]{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:5px}.form-label-row label[data-v-d2c5748b]{margin-bottom:0}.picker-toggle-btn[data-v-d2c5748b]{min-height:22px;height:22px;padding:0 7px;gap:3px;font-size:11px;color:#2563eb}.linked-presets-list[data-v-d2c5748b]{display:flex;flex-wrap:wrap;gap:5px}.linked-preset-pill[data-v-d2c5748b]{display:inline-flex;align-items:center;gap:4px;max-width:100%;padding:2px 4px 2px 7px;border-radius:8px;background:#eff6ff;border:1px solid #bfdbfe;color:#1d4ed8;font-size:11px;line-height:1.3}.linked-preset-name[data-v-d2c5748b]{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:160px}.linked-preset-count[data-v-d2c5748b]{padding:0 4px;border-radius:4px;background:#dbeafe;color:#1d4ed8;font-size:9.5px;font-weight:600;font-variant-numeric:tabular-nums}.linked-preset-remove[data-v-d2c5748b]{display:inline-flex;align-items:center;justify-content:center;width:14px;height:14px;padding:0;border:none;border-radius:50%;background:transparent;color:#3b82f6;cursor:pointer}.linked-preset-remove[data-v-d2c5748b]:hover{background:#3b82f6;color:#fff}.linked-presets-empty[data-v-d2c5748b]{font-size:11px;color:#94a3b8;line-height:1.45}.tag-picker-panel[data-v-d2c5748b]{display:flex;flex-direction:column;gap:6px;margin-top:6px;padding:6px;border-radius:var(--be-radius-sm);background:#f8fafc;border:1px solid #e2e8f0}.tag-picker-search[data-v-d2c5748b]{height:26px!important;padding:2px 8px!important;font-size:11px!important}.tag-picker-list[data-v-d2c5748b]{display:flex;flex-direction:column;gap:2px;max-height:132px;overflow-y:auto}.tag-picker-option[data-v-d2c5748b]{display:flex;align-items:center;gap:6px;width:100%;padding:4px 6px;border:1px solid transparent;border-radius:var(--be-radius-sm);background:transparent;color:#334155;font-size:11px;text-align:left;cursor:pointer;transition:background .12s ease,border-color .12s ease}.tag-picker-option[data-v-d2c5748b]:hover{background:#fff;border-color:#e2e8f0}.tag-picker-option.is-selected[data-v-d2c5748b]{background:#eff6ff;border-color:#bfdbfe;color:#1e3a8a}.picker-option-name[data-v-d2c5748b]{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.picker-option-count[data-v-d2c5748b]{flex-shrink:0;font-size:10px;color:#94a3b8;font-variant-numeric:tabular-nums}.tag-picker-empty[data-v-d2c5748b]{padding:10px 6px;text-align:center;font-size:11px;color:#94a3b8}.modal-message[data-v-d2c5748b]{color:#6b7280;font-size:13px;line-height:1.6;margin:0}.modal-message-with-margin[data-v-d2c5748b]{color:#6b7280;font-size:13px;line-height:1.6;margin:0 0 12px}.modal-textarea-code[data-v-d2c5748b]{font-family:Consolas,Monaco,monospace;line-height:1.5}@keyframes item-spin-d2c5748b{to{transform:rotate(360deg)}}@media (prefers-reduced-motion: reduce){.btn-icon.is-spinning[data-v-d2c5748b]{animation:none}}.period-active-badge[data-v-2b10b38e]{display:inline-flex;align-items:center;padding:2px 6px;border-radius:8px;background:#10b9811f;color:var(--be-color-success);font-size:10px;font-weight:600;white-space:nowrap;flex-shrink:0}.item-select-list[data-v-9c42d516]{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;max-height:400px;overflow-y:auto;padding:2px}.item-select-card[data-v-9c42d516]{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;padding:8px 10px;min-height:0;text-align:left;background:transparent;border:1px solid var(--be-color-border);border-radius:var(--be-radius);cursor:pointer;font-family:inherit;transition:background var(--be-transition-normal),border-color var(--be-transition-normal);width:100%}.item-select-card[data-v-9c42d516]:hover{background:var(--be-color-bg-hover);border-color:var(--be-color-border-hover)}.item-select-card[data-v-9c42d516]:focus{outline:none}.item-select-card[data-v-9c42d516]:focus-visible{border-color:var(--be-color-primary);box-shadow:0 0 0 3px #3b82f633}.item-select-card.is-selected[data-v-9c42d516]{background:#3b82f614;border-color:#3b82f666}.item-select-card.is-selected[data-v-9c42d516]:hover{background:#3b82f61f}.item-select-card__name[data-v-9c42d516]{font-size:var(--be-font-size-md);font-weight:500;color:var(--be-color-text);line-height:1.4;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;width:100%}.item-select-card__author[data-v-9c42d516]{font-size:var(--be-font-size-xs);color:var(--be-color-text-secondary);line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;width:100%}.empty-hint[data-v-9c42d516]{padding:40px 20px;text-align:center;color:#9ca3af;font-size:13px}.template-grid[data-v-70ec8f42]{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;max-height:300px;overflow-y:auto;padding:8px;border:1px solid var(--be-color-border);border-radius:var(--be-radius-sm)}.template-item[data-v-70ec8f42]{padding:8px;transition:all .15s ease}.template-item[data-v-70ec8f42]:hover{transform:translateY(-1px)}.empty-hint[data-v-40a62b51]{padding:var(--be-space-md);text-align:center;color:var(--be-color-text-secondary);font-size:var(--be-font-size-md);background:var(--be-color-bg-secondary);border-radius:var(--be-radius)}.clean-tags-body[data-v-ef7ab996]{display:flex;flex-direction:column;gap:8px}.quick-toolbar[data-v-ef7ab996]{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;padding:6px 8px;background:var(--be-color-bg-secondary);border:1px solid var(--be-color-border-light);border-radius:var(--be-radius)}.quick-free-group[data-v-ef7ab996]{display:flex;align-items:center;gap:5px;flex-wrap:wrap}.quick-label[data-v-ef7ab996]{font-size:11px;color:var(--be-color-text-secondary);white-space:nowrap}.quick-stepper[data-v-ef7ab996]{display:inline-flex;align-items:center;border:1px solid var(--be-color-gray-300);border-radius:var(--be-radius);background:var(--be-color-bg);overflow:hidden}.quick-stepper .stepper-btn[data-v-ef7ab996]{min-width:22px;width:22px;min-height:24px;height:24px;padding:0;border:none;border-radius:0;background:transparent;color:var(--be-color-gray-700);font-size:12px;font-weight:600;line-height:1}.quick-stepper .stepper-btn[data-v-ef7ab996]:hover:not(:disabled){background:var(--be-color-gray-100);transform:none}.quick-stepper .stepper-btn[data-v-ef7ab996]:active:not(:disabled){background:var(--be-color-gray-200);transform:none}.quick-stepper .stepper-btn[data-v-ef7ab996]:disabled{background:transparent;opacity:.4}.clean-tags-body .quick-stepper input.stepper-input[type=number][data-v-ef7ab996]{width:38px;height:24px;padding:0 3px;border:none;border-left:1px solid var(--be-color-border);border-right:1px solid var(--be-color-border);border-radius:0;box-shadow:none;background:var(--be-color-bg);color:var(--be-color-text);font-size:11px;font-weight:600;font-variant-numeric:tabular-nums;text-align:center;line-height:24px;-moz-appearance:textfield}.clean-tags-body .quick-stepper input.stepper-input[type=number][data-v-ef7ab996]::-webkit-inner-spin-button,.clean-tags-body .quick-stepper input.stepper-input[type=number][data-v-ef7ab996]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}.clean-tags-body .quick-stepper input.stepper-input[type=number][data-v-ef7ab996]:focus{border-color:var(--be-color-primary);box-shadow:none}.clean-tags-body .quick-stepper input.stepper-input[type=number][data-v-ef7ab996]:disabled{background:var(--be-color-bg-secondary);color:var(--be-color-text-muted)}.quick-apply-btn[data-v-ef7ab996]{height:26px;padding:0 8px;font-size:11px;background:#eff6ff;border-color:#bfdbfe;color:#2563eb}.quick-apply-btn[data-v-ef7ab996]:hover:not(:disabled){background:#dbeafe;border-color:#93c5fd;color:#1d4ed8;transform:none}.quick-apply-btn[data-v-ef7ab996]:active:not(:disabled){background:#bfdbfe;transform:none}.quick-bulk-actions[data-v-ef7ab996]{display:inline-flex;align-items:center;gap:2px;margin-left:auto}.bulk-btn[data-v-ef7ab996]{height:24px;padding:0 7px;font-size:11px}.bulk-btn[data-v-ef7ab996]:hover:not(:disabled),.bulk-btn[data-v-ef7ab996]:active:not(:disabled){transform:none}.heat-status-block[data-v-ef7ab996]{display:flex;flex-direction:column;gap:4px}.heat-status-row[data-v-ef7ab996]{display:flex;align-items:center;justify-content:space-between;gap:8px}.heat-status-text[data-v-ef7ab996]{display:flex;align-items:center;gap:6px;min-width:0;flex:1;font-size:11px;color:var(--be-color-text-secondary);font-variant-numeric:tabular-nums}.heat-status-msg[data-v-ef7ab996]{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.heat-status-msg strong[data-v-ef7ab996]{font-weight:600;color:var(--be-color-text)}.heat-status-msg.is-muted[data-v-ef7ab996]{color:var(--be-color-text-muted);white-space:normal;line-height:1.35}.refresh-progress-pill[data-v-ef7ab996]{display:inline-flex;align-items:center;height:18px;padding:0 6px;border-radius:var(--be-radius-full);background:#eff6ff;border:1px solid #bfdbfe;color:#2563eb;font-size:10px;font-weight:600;font-variant-numeric:tabular-nums;line-height:1;flex-shrink:0}.heat-refresh-btn[data-v-ef7ab996]{height:24px;padding:0 8px;gap:4px;font-size:11px;flex-shrink:0}.heat-refresh-btn[data-v-ef7ab996]:hover:not(:disabled),.heat-refresh-btn[data-v-ef7ab996]:active:not(:disabled){transform:none}.heat-refresh-btn.is-refreshing[data-v-ef7ab996]:disabled{background:#eff6ff;border-color:#bfdbfe;color:#2563eb;opacity:.9}.btn-icon[data-v-ef7ab996]{display:inline-flex;align-items:center;justify-content:center}.btn-icon.is-spinning[data-v-ef7ab996]{animation:tag-heat-spin-ef7ab996 .9s linear infinite}.refresh-progress-track[data-v-ef7ab996]{width:100%;height:2px;border-radius:var(--be-radius-full);background:#dbeafe;overflow:hidden}.refresh-progress-fill[data-v-ef7ab996]{display:block;height:100%;background:#3b82f6;transition:width .2s ease}.clean-tags-list[data-v-ef7ab996]{display:flex;flex-direction:column;gap:3px;max-height:clamp(160px,38vh,300px);overflow-y:auto;padding:2px;border:1px solid var(--be-color-border-light);border-radius:var(--be-radius);background:var(--be-color-bg-secondary)}.clean-tag-row[data-v-ef7ab996]{position:relative;display:flex;align-items:center;gap:8px;min-height:30px;padding:4px 8px;background:var(--be-color-bg);border:1px solid var(--be-color-border-light);border-radius:var(--be-radius-sm);cursor:pointer;-webkit-user-select:none;user-select:none;transition:background .12s ease,border-color .12s ease}.clean-tag-row[data-v-ef7ab996]:hover{background:var(--be-color-bg-hover);border-color:var(--be-color-border)}.clean-tag-row.is-selected[data-v-ef7ab996]{background:#fef2f2;border-color:#fecaca}.clean-tag-row.is-selected[data-v-ef7ab996]:hover{background:#fee2e2;border-color:#fca5a5}.clean-tag-row.is-disabled[data-v-ef7ab996]{cursor:not-allowed;opacity:.7}.row-checkbox-input[data-v-ef7ab996]{position:absolute;opacity:0;width:1px;height:1px;margin:0;pointer-events:none}.row-checkbox[data-v-ef7ab996]{display:inline-flex;align-items:center;justify-content:center;width:15px;height:15px;border-radius:4px;border:1.5px solid var(--be-color-gray-300);background:var(--be-color-bg);color:#fff;flex-shrink:0;transition:background .12s ease,border-color .12s ease,box-shadow .12s ease}.clean-tag-row:hover .row-checkbox[data-v-ef7ab996]{border-color:var(--be-color-gray-400)}.clean-tag-row.is-selected .row-checkbox[data-v-ef7ab996]{background:var(--be-color-danger);border-color:var(--be-color-danger)}.row-checkbox-input:focus-visible+.row-checkbox[data-v-ef7ab996]{border-color:var(--be-color-primary);box-shadow:0 0 0 3px #3b82f633}.row-checkbox-check[data-v-ef7ab996]{display:inline-flex;align-items:center;justify-content:center}.row-main[data-v-ef7ab996]{display:flex;align-items:center;gap:6px;flex:1;min-width:0}.row-tag-text[data-v-ef7ab996]{font-size:12px;color:var(--be-color-text);line-height:1.35;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}.clean-tag-row.is-selected .row-tag-text[data-v-ef7ab996]{color:#991b1b}.tag-protected-pill[data-v-ef7ab996]{display:inline-flex;align-items:center;flex-shrink:0;height:16px;padding:0 5px;border-radius:var(--be-radius-full);background:#eff6ff;border:1px solid #bfdbfe;color:#2563eb;font-size:9.5px;font-weight:500;line-height:1;white-space:nowrap}.tag-heat[data-v-ef7ab996]{display:inline-flex;align-items:center;gap:3px;flex-shrink:0;height:16px;padding:0 5px;border-radius:5px;font-size:10px;font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:-.01em;line-height:1;background:#dbeafe;color:#1d4ed8;animation:tag-heat-in-ef7ab996 .18s ease-out}.tag-heat[data-level=hot][data-v-ef7ab996]{background:#2563eb;color:#fff}.tag-heat[data-level=warm][data-v-ef7ab996]{background:#dbeafe;color:#1d4ed8}.tag-heat[data-level=cold][data-v-ef7ab996]{background:#e2e8f0;color:#475569;font-weight:500}.tag-heat[data-level=none][data-v-ef7ab996]{background:#f3f4f6;border:1px dashed #cbd5e1;color:#6b7280;font-weight:500}.tag-heat[data-level=unknown][data-v-ef7ab996]{background:transparent;border:1px dashed #d1d5db;color:#9ca3af;font-weight:500}.tag-heat[data-stale][data-v-ef7ab996]{opacity:.65}.tag-heat[data-stale][data-v-ef7ab996]:before{content:"";width:4px;height:4px;border-radius:50%;background:currentColor;opacity:.7;flex-shrink:0}.tag-capacity[data-v-ef7ab996]{display:flex;flex-direction:column;gap:5px;padding:6px 8px;background:var(--be-color-bg);border:1px solid var(--be-color-border);border-radius:var(--be-radius-sm);transition:background .15s ease,border-color .15s ease}.tag-capacity.is-overflow[data-v-ef7ab996]{background:#fffbeb;border-color:#fde68a}.tag-capacity-row[data-v-ef7ab996]{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}.tag-capacity-metrics[data-v-ef7ab996]{display:flex;align-items:center;flex-wrap:wrap;gap:4px;font-size:11px;line-height:1.4;color:var(--be-color-text-secondary);font-variant-numeric:tabular-nums}.capacity-metric[data-v-ef7ab996]{display:inline-flex;align-items:center;gap:3px;white-space:nowrap}.capacity-metric strong[data-v-ef7ab996]{font-weight:600;color:var(--be-color-text)}.capacity-sep[data-v-ef7ab996]{color:var(--be-color-gray-300)}.tag-capacity.is-overflow .capacity-sep[data-v-ef7ab996]{color:#d97706;opacity:.45}.capacity-dot[data-v-ef7ab996]{width:6px;height:6px;border-radius:50%;flex-shrink:0}.capacity-dot--existing[data-v-ef7ab996]{background:#94a3b8}.tag-capacity.is-overflow .capacity-dot--existing[data-v-ef7ab996]{background:#f59e0b}.capacity-dot--removing[data-v-ef7ab996]{background:#ef4444}.capacity-warning-pill[data-v-ef7ab996]{display:inline-flex;align-items:center;height:16px;padding:0 6px;border-radius:var(--be-radius-full);background:#fef3c7;border:1px solid #fcd34d;color:#b45309;font-size:10px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;flex-shrink:0}.tag-capacity-bar[data-v-ef7ab996]{display:flex;width:100%;height:4px;border-radius:var(--be-radius-full);background:#e5e7eb;overflow:hidden}.tag-capacity.is-overflow .tag-capacity-bar[data-v-ef7ab996]{background:#fde68a}.tag-capacity-segment[data-v-ef7ab996]{height:100%;transition:width .2s ease}.tag-capacity-segment--existing[data-v-ef7ab996]{background:#94a3b8}.tag-capacity.is-overflow .tag-capacity-segment--existing[data-v-ef7ab996]{background:#f59e0b}.tag-capacity-segment--existing+.tag-capacity-segment--removing[data-v-ef7ab996]{box-shadow:inset 1px 0 #fff}.tag-capacity-segment--removing[data-v-ef7ab996]{background:#fca5a5}.clean-modal-footer[data-v-ef7ab996]{width:100%;display:flex;flex-direction:column;gap:8px}.footer-action-row[data-v-ef7ab996]{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.footer-hint[data-v-ef7ab996]{display:inline-flex;align-items:flex-start;gap:4px;flex:1 1 140px;min-width:0;font-size:10.5px;line-height:1.35;color:var(--be-color-text-secondary)}.footer-hint-icon[data-v-ef7ab996]{display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;color:var(--be-color-text-muted)}.footer-actions[data-v-ef7ab996]{display:inline-flex;align-items:center;gap:8px;margin-left:auto;flex-shrink:0}@keyframes tag-heat-spin-ef7ab996{to{transform:rotate(360deg)}}@keyframes tag-heat-in-ef7ab996{0%{opacity:0}to{opacity:1}}@media (prefers-reduced-motion: reduce){.btn-icon.is-spinning[data-v-ef7ab996],.tag-heat[data-v-ef7ab996]{animation:none}.clean-tag-row[data-v-ef7ab996],.row-checkbox[data-v-ef7ab996],.tag-capacity[data-v-ef7ab996],.tag-capacity-segment[data-v-ef7ab996],.refresh-progress-fill[data-v-ef7ab996]{transition:none}}.tag-modal-toolbar[data-v-d65fddb8]{display:flex;align-items:center;gap:6px}.heat-sort-btn[data-v-d65fddb8]{height:32px;padding:0 10px;gap:5px;font-size:11px;font-weight:500;background:var(--be-color-bg);color:var(--be-color-gray-600);border:1px solid var(--be-color-gray-300)}.heat-sort-btn[data-v-d65fddb8]:hover:not(:disabled){background:var(--be-color-bg-secondary);border-color:var(--be-color-gray-400);color:var(--be-color-gray-800);transform:none}.heat-sort-btn[data-v-d65fddb8]:active:not(:disabled){background:var(--be-color-gray-100);transform:none}.heat-sort-btn.is-active[data-v-d65fddb8]{background:#eff6ff;color:#2563eb;border-color:#93c5fd;font-weight:600}.heat-sort-btn.is-active[data-v-d65fddb8]:hover:not(:disabled){background:#dbeafe;border-color:#60a5fa;color:#1d4ed8}.sort-icon[data-v-d65fddb8]{display:inline-flex;flex-direction:column;justify-content:center;gap:2px;width:11px;height:11px;flex-shrink:0}.sort-icon>span[data-v-d65fddb8]{display:block;height:1.5px;border-radius:1px;background:currentColor}.sort-icon>span[data-v-d65fddb8]:nth-child(1){width:11px}.sort-icon>span[data-v-d65fddb8]:nth-child(2){width:7.5px}.sort-icon>span[data-v-d65fddb8]:nth-child(3){width:4px}.tag-modal-meta[data-v-d65fddb8]{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11px;color:var(--be-color-text-secondary);font-variant-numeric:tabular-nums}.tag-modal-meta strong[data-v-d65fddb8]{color:var(--be-color-text);font-weight:600}.tag-modal-count[data-v-d65fddb8]{flex-shrink:0;color:var(--be-color-text-muted)}.tag-select-list[data-v-d65fddb8]{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;max-height:400px;overflow-y:auto;padding:2px}.tag-select-card[data-v-d65fddb8]{display:flex;flex-direction:column;align-items:flex-start;gap:5px;width:100%;min-width:0;padding:8px 9px;text-align:left;background:var(--be-color-bg);border:1px solid var(--be-color-border);border-radius:var(--be-radius);cursor:pointer;font-family:inherit;transition:background var(--be-transition-normal),border-color var(--be-transition-normal)}.tag-select-card[data-v-d65fddb8]:hover{background:var(--be-color-bg-hover);border-color:var(--be-color-border-hover)}.tag-select-card[data-v-d65fddb8]:focus{outline:none}.tag-select-card[data-v-d65fddb8]:focus-visible{border-color:var(--be-color-primary);box-shadow:0 0 0 3px #3b82f633}.tag-select-card.is-selected[data-v-d65fddb8]{background:#3b82f614;border-color:#3b82f673}.tag-select-card.is-selected[data-v-d65fddb8]:hover{background:#3b82f61f}.tag-select-card__header[data-v-d65fddb8]{display:flex;align-items:center;justify-content:space-between;gap:6px;width:100%;min-width:0}.tag-select-card__name[data-v-d65fddb8]{font-size:12px;font-weight:600;color:var(--be-color-text);line-height:1.35;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}.tag-select-card__check[data-v-d65fddb8]{display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;color:#2563eb}.tag-select-card__tags[data-v-d65fddb8]{display:flex;flex-wrap:wrap;gap:3px 4px;width:100%}.empty-hint[data-v-d65fddb8]{padding:40px 20px;text-align:center;color:#9ca3af;font-size:13px}.tag-badge-preview[data-v-d65fddb8]{display:inline-flex;align-items:center;gap:4px;max-width:100%;padding:2px 6px;background:#eff6ff;border:1px solid #bfdbfe;border-radius:8px;font-size:10px;color:#2563eb;line-height:14px;white-space:nowrap;transition:background .15s ease,border-color .15s ease,color .15s ease}.tag-badge-preview.has-heat[data-v-d65fddb8]{padding:2px 3px 2px 6px}.tag-text[data-v-d65fddb8]{min-width:0;overflow:hidden;text-overflow:ellipsis}.tag-heat[data-v-d65fddb8]{display:inline-flex;align-items:center;gap:3px;flex-shrink:0;height:14px;padding:0 4px;border-radius:5px;font-size:9.5px;font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:-.01em;line-height:1;background:#dbeafe;color:#1d4ed8;animation:tag-heat-in-d65fddb8 .18s ease-out}.tag-badge-preview[data-level=hot][data-v-d65fddb8]{background:#eff6ff;border-color:#93c5fd;color:#1d4ed8}.tag-badge-preview[data-level=hot] .tag-heat[data-v-d65fddb8]{background:#2563eb;color:#fff}.tag-badge-preview[data-level=warm][data-v-d65fddb8]{background:#eff6ff;border-color:#bfdbfe;color:#2563eb}.tag-badge-preview[data-level=cold][data-v-d65fddb8]{background:#f8fafc;border-color:#cbd5e1;color:#3b82f6}.tag-badge-preview[data-level=cold] .tag-heat[data-v-d65fddb8]{background:#e2e8f0;color:#475569;font-weight:500}.tag-badge-preview[data-level=none][data-v-d65fddb8]{background:#f9fafb;border-style:dashed;border-color:#cbd5e1;color:#6b7280}.tag-badge-preview[data-level=none] .tag-heat[data-v-d65fddb8]{background:#f3f4f6;color:#6b7280;font-weight:500}.tag-heat[data-stale][data-v-d65fddb8]{opacity:.65}.tag-heat[data-stale][data-v-d65fddb8]:before{content:"";width:4px;height:4px;border-radius:50%;background:currentColor;opacity:.7;flex-shrink:0}@keyframes tag-heat-in-d65fddb8{0%{opacity:0}to{opacity:1}}@media (prefers-reduced-motion: reduce){.tag-heat[data-v-d65fddb8]{animation:none}.tag-select-card[data-v-d65fddb8],.tag-badge-preview[data-v-d65fddb8]{transition:none}}.btn-icon[data-v-891738da]{display:inline-flex;align-items:center;justify-content:center}.refresh-progress[data-v-891738da]{display:inline-flex;align-items:center;height:20px;padding:0 6px;border-radius:var(--be-radius-full);background:#eff6ff;border:1px solid #bfdbfe;color:#2563eb;font-size:10px;font-weight:600;font-variant-numeric:tabular-nums;line-height:1;white-space:nowrap}.more-actions-btn[data-v-891738da]{position:relative}.more-attention-dot[data-v-891738da]{position:absolute;top:4px;right:4px;width:5px;height:5px;border-radius:50%;background:#f59e0b;box-shadow:0 0 0 1.5px #fff}.unmatched-models-strip[data-v-891738da]{display:flex;flex-direction:column;gap:5px;margin-top:6px;padding:6px 8px;background:#fffbeb;border:1px solid #fde68a;border-radius:var(--be-radius-sm)}.unmatched-models-label[data-v-891738da]{display:flex;align-items:center;gap:5px;font-size:10.5px;color:#92400e;line-height:1.4}.unmatched-models-label strong[data-v-891738da]{font-weight:600;font-variant-numeric:tabular-nums}.unmatched-dot[data-v-891738da]{width:6px;height:6px;border-radius:50%;background:#f59e0b;flex-shrink:0}.unmatched-models-pills[data-v-891738da]{display:flex;flex-wrap:wrap;align-items:center;gap:4px}.unmatched-model-pill[data-v-891738da]{display:inline-flex;align-items:center;gap:3px;max-width:150px;padding:2px 7px;border-radius:var(--be-radius-full);border:1px solid #fcd34d;background:#fff;color:#b45309;font-size:10px;font-weight:500;line-height:1.3;cursor:pointer;transition:background .15s ease,border-color .15s ease,color .15s ease}.unmatched-model-pill[data-v-891738da]:hover:not(:disabled){background:#fef3c7;border-color:#f59e0b;color:#92400e}.unmatched-model-pill[data-v-891738da]:disabled{opacity:.55;cursor:not-allowed}.unmatched-model-pill--more[data-v-891738da]{padding:2px 6px;font-weight:600;font-variant-numeric:tabular-nums}.unmatched-model-name[data-v-891738da]{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tags-empty-state[data-v-891738da]{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;font-size:11.5px;line-height:1.5}.empty-probe-link[data-v-891738da]{display:inline-flex;align-items:center;gap:3px;padding:1px 6px;border-radius:var(--be-radius-sm);border:1px solid #bfdbfe;background:#eff6ff;color:#2563eb;font-size:10.5px;font-weight:500;line-height:1.35;white-space:nowrap;cursor:pointer;transition:background .15s ease,border-color .15s ease,color .15s ease}.empty-probe-link[data-v-891738da]:hover:not(:disabled){background:#dbeafe;border-color:#93c5fd;color:#1d4ed8}.empty-probe-link[data-v-891738da]:disabled{opacity:.55;cursor:not-allowed}.empty-probe-link[data-v-891738da]:focus{outline:none}.empty-probe-link[data-v-891738da]:focus-visible{box-shadow:0 0 0 2px #3b82f64d}.tag-badges-wrapper[data-v-891738da]{display:flex;flex-wrap:wrap;gap:4px}.tag-badge[data-v-891738da]{display:inline-flex;align-items:center;gap:4px;max-width:100%;padding:2px 6px;background:#eff6ff;border:1px solid #bfdbfe;border-radius:8px;font-size:10px;color:#2563eb;line-height:14px;white-space:nowrap;transition:background .15s ease,border-color .15s ease,color .15s ease}.tag-badge.has-heat[data-v-891738da]{padding:2px 3px 2px 6px}.tag-badge[data-v-891738da]:hover{background:#dbeafe;border-color:#93c5fd}.tag-text[data-v-891738da]{min-width:0;overflow:hidden;text-overflow:ellipsis}.tag-heat[data-v-891738da]{display:inline-flex;align-items:center;gap:3px;flex-shrink:0;height:14px;padding:0 4px;border-radius:5px;font-size:9.5px;font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:-.01em;line-height:1;background:#dbeafe;color:#1d4ed8;animation:tag-heat-in-891738da .18s ease-out}.tag-badge[data-level=hot][data-v-891738da]{background:#eff6ff;border-color:#93c5fd;color:#1d4ed8}.tag-badge[data-level=hot][data-v-891738da]:hover{background:#dbeafe;border-color:#60a5fa}.tag-badge[data-level=hot] .tag-heat[data-v-891738da]{background:#2563eb;color:#fff}.tag-badge[data-level=warm][data-v-891738da]{background:#eff6ff;border-color:#bfdbfe;color:#2563eb}.tag-badge[data-level=warm]:hover .tag-heat[data-v-891738da]{background:#bfdbfe}.tag-badge[data-level=cold][data-v-891738da]{background:#f8fafc;border-color:#cbd5e1;color:#3b82f6}.tag-badge[data-level=cold][data-v-891738da]:hover{background:#f1f5f9;border-color:#94a3b8}.tag-badge[data-level=cold] .tag-heat[data-v-891738da]{background:#e2e8f0;color:#475569;font-weight:500}.tag-badge[data-level=none][data-v-891738da]{background:#f9fafb;border-style:dashed;border-color:#cbd5e1;color:#6b7280}.tag-badge[data-level=none][data-v-891738da]:hover{background:#f3f4f6;border-color:#9ca3af}.tag-badge[data-level=none] .tag-heat[data-v-891738da]{background:#f3f4f6;color:#6b7280;font-weight:500}.tag-heat[data-stale][data-v-891738da]{opacity:.65}.tag-heat[data-stale][data-v-891738da]:before{content:"";width:4px;height:4px;border-radius:50%;background:currentColor;opacity:.7;flex-shrink:0}.tag-capacity[data-v-891738da]{display:flex;flex-direction:column;gap:5px;margin-top:6px;padding:6px 8px;background:var(--be-color-bg-secondary);border:1px solid var(--be-color-border-light);border-radius:var(--be-radius-sm);transition:background .15s ease,border-color .15s ease}.tag-capacity.is-overflow[data-v-891738da],.tag-capacity.is-near-limit[data-v-891738da]{background:#fffbeb;border-color:#fde68a}.tag-capacity-row[data-v-891738da]{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}.tag-capacity-metrics[data-v-891738da]{display:flex;align-items:center;flex-wrap:wrap;gap:4px;font-size:11px;line-height:1.4;color:var(--be-color-text-secondary);font-variant-numeric:tabular-nums}.capacity-metric[data-v-891738da]{display:inline-flex;align-items:center;gap:3px;white-space:nowrap}.capacity-metric strong[data-v-891738da]{font-weight:600;color:var(--be-color-text)}.capacity-sep[data-v-891738da]{color:var(--be-color-gray-300)}.tag-capacity.is-overflow .capacity-sep[data-v-891738da]{color:#d97706;opacity:.45}.capacity-dot[data-v-891738da]{width:6px;height:6px;border-radius:50%;flex-shrink:0}.capacity-dot--existing[data-v-891738da]{background:#94a3b8}.capacity-dot--add[data-v-891738da]{background:#3b82f6}.tag-capacity.is-overflow .capacity-dot--add[data-v-891738da]{background:#f59e0b}.capacity-overflow-pill[data-v-891738da]{display:inline-flex;align-items:center;height:16px;padding:0 6px;border-radius:var(--be-radius-full);background:#fef3c7;border:1px solid #fcd34d;color:#b45309;font-size:10px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;flex-shrink:0}.tag-capacity-bar[data-v-891738da]{display:flex;width:100%;height:4px;border-radius:var(--be-radius-full);background:#e5e7eb;overflow:hidden}.tag-capacity.is-overflow .tag-capacity-bar[data-v-891738da]{background:#fde68a}.tag-capacity-segment[data-v-891738da]{height:100%;transition:width .2s ease}.tag-capacity-segment--existing[data-v-891738da]{background:#94a3b8}.tag-capacity-segment--existing+.tag-capacity-segment--add[data-v-891738da]{box-shadow:inset 1px 0 #fff}.tag-capacity-segment--add[data-v-891738da]{background:#3b82f6}.tag-capacity.is-overflow .tag-capacity-segment--add[data-v-891738da]{background:#f59e0b}.tag-capacity-warning[data-v-891738da]{display:flex;align-items:flex-start;gap:5px;padding-top:2px;font-size:10.5px;line-height:1.5;color:#92400e}.warning-icon[data-v-891738da]{display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:2px;color:#d97706}.warning-body[data-v-891738da]{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;flex:1;min-width:0}.capacity-clean-link[data-v-891738da]{display:inline-flex;align-items:center;gap:3px;padding:1px 6px;border-radius:var(--be-radius-sm);border:1px solid #fcd34d;background:#fff;color:#b45309;font-size:10px;font-weight:600;line-height:1.35;white-space:nowrap;cursor:pointer;transition:background .15s ease,border-color .15s ease,color .15s ease}.capacity-clean-link[data-v-891738da]:hover{background:#fef3c7;border-color:#f59e0b;color:#92400e}.capacity-clean-link[data-v-891738da]:focus{outline:none}.capacity-clean-link[data-v-891738da]:focus-visible{box-shadow:0 0 0 2px #f59e0b59}@keyframes tag-heat-spin-891738da{to{transform:rotate(360deg)}}@keyframes tag-heat-in-891738da{0%{opacity:0}to{opacity:1}}@media (prefers-reduced-motion: reduce){.btn-icon.is-spinning[data-v-891738da],.tag-heat[data-v-891738da]{animation:none}.tag-badge[data-v-891738da],.tag-capacity[data-v-891738da],.tag-capacity-segment[data-v-891738da],.capacity-clean-link[data-v-891738da],.empty-probe-link[data-v-891738da]{transition:none}}.empty-hint[data-v-dc0a1c56]{padding:var(--be-space-md);text-align:center;color:var(--be-color-text-secondary);font-size:var(--be-font-size-md);background:var(--be-color-bg-secondary);border-radius:var(--be-radius)}.item-cards-grid[data-v-dc0a1c56]{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:4px}.item-cards-grid.single-item[data-v-dc0a1c56]{grid-template-columns:1fr}.item-card[data-v-dc0a1c56]{display:flex;flex-direction:column;background:var(--be-color-bg);border:1px solid var(--be-color-border);border-radius:var(--be-radius-md);overflow:hidden}.item-card-header[data-v-dc0a1c56]{display:flex;align-items:center;justify-content:space-between;padding:6px 8px;background:var(--be-color-bg-secondary);border-bottom:1px solid var(--be-color-border);gap:4px}.item-card-title[data-v-dc0a1c56]{flex:1;font-size:11px;font-weight:600;color:var(--be-color-text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.item-card-title.is-missing[data-v-dc0a1c56]{color:var(--be-color-danger, #ef4444);font-style:italic;font-weight:500}.item-card-delete-btn[data-v-dc0a1c56]{flex-shrink:0;width:16px;height:16px;padding:0;display:flex;align-items:center;justify-content:center;background:transparent;border:none;border-radius:50%;color:var(--be-color-text-secondary);cursor:pointer;opacity:.6}.item-card-delete-btn[data-v-dc0a1c56]:hover{opacity:1;background:var(--be-color-bg-hover)}.item-card-delete-btn[data-v-dc0a1c56]:focus{outline:none;box-shadow:0 0 0 3px #6b728033}.item-card-delete-btn[data-v-dc0a1c56]:focus:not(:focus-visible){box-shadow:none}.item-card-content[data-v-dc0a1c56]{padding:6px 8px}.item-list-container[data-v-dc0a1c56]{display:flex;flex-wrap:wrap;gap:4px;align-items:center}.item-tag[data-v-dc0a1c56]{display:inline-flex;align-items:center;gap:var(--be-space-xs);padding:4px 8px;background:var(--be-color-bg-secondary);border:1px solid var(--be-color-border);border-radius:var(--be-radius-sm);font-size:var(--be-font-size-xs);color:var(--be-color-text);font-weight:500;transition:var(--be-transition-normal)}.item-tag-text[data-v-dc0a1c56]{max-width:100px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.item-tag-remove[data-v-dc0a1c56]{flex-shrink:0;width:16px;height:16px;padding:0;display:flex;align-items:center;justify-content:center;background:transparent;border:none;border-radius:50%;color:var(--be-color-text-secondary);cursor:pointer;transition:var(--be-transition-normal)}.item-tag-remove[data-v-dc0a1c56]:hover{background:var(--be-color-danger);color:#fff}.item-tag-remove[data-v-dc0a1c56]:focus{outline:none;box-shadow:0 0 0 2px #3b82f64d}.item-tag-remove[data-v-dc0a1c56]:focus:not(:focus-visible){box-shadow:none}.item-add-btn[data-v-dc0a1c56]{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;padding:0;background:var(--be-color-bg);border:1px dashed var(--be-color-border);border-radius:var(--be-radius-sm);color:var(--be-color-text-secondary);cursor:pointer;transition:var(--be-transition-normal)}.item-add-btn[data-v-dc0a1c56]:hover{border-style:solid;border-color:var(--be-color-primary);color:var(--be-color-primary);background:var(--be-color-bg-secondary)}.item-add-btn[data-v-dc0a1c56]:focus{outline:none;box-shadow:0 0 0 3px #3b82f633}.item-add-btn[data-v-dc0a1c56]:focus:not(:focus-visible){box-shadow:none}.item-add-text[data-v-dc0a1c56]{white-space:nowrap}.common-file-tag[data-v-dc0a1c56]{display:inline-flex;align-items:center;gap:4px;padding:2px 4px 2px 6px;background:var(--be-color-bg);border:1px solid var(--be-color-border);border-radius:4px;font-size:var(--be-font-size-xs);line-height:1.2;transition:var(--be-transition-normal)}.common-file-tag.is-missing[data-v-dc0a1c56]{background:#ef444414;border-color:#ef444459;color:var(--be-color-danger, #ef4444);font-style:italic}.common-file-tag-text[data-v-dc0a1c56]{max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.common-file-remove[data-v-dc0a1c56]{flex-shrink:0;width:14px;height:14px;padding:0;display:flex;align-items:center;justify-content:center;background:transparent;border:none;border-radius:50%;color:inherit;cursor:pointer;opacity:.6;transition:var(--be-transition-normal)}.common-file-remove[data-v-dc0a1c56]:hover{opacity:1;background:#ef444426}.common-file-remove[data-v-dc0a1c56]:focus{outline:none;box-shadow:0 0 0 2px #3b82f64d}.common-file-remove[data-v-dc0a1c56]:focus:not(:focus-visible){box-shadow:none}.booth-enhancer-lock-icon{position:absolute;right:8px;top:50%;transform:translateY(-50%);color:#999;cursor:help;z-index:10}.booth-enhancer-lock-icon svg{display:block}.empty-state[data-v-ad3172a3]{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;padding:var(--be-space-xl);text-align:center;gap:var(--be-space-md)}.empty-icon-wrap[data-v-ad3172a3]{display:inline-flex;align-items:center;justify-content:center;width:72px;height:72px;border-radius:50%;margin-bottom:var(--be-space-xs)}.empty-icon-wrap--primary[data-v-ad3172a3]{background:#3b82f614;color:var(--be-color-primary);box-shadow:0 0 0 6px #3b82f60a}.empty-icon-wrap--warning[data-v-ad3172a3]{background:#f59e0b1a;color:var(--be-color-warning);box-shadow:0 0 0 6px #f59e0b0d}.empty-title[data-v-ad3172a3]{font-size:var(--be-font-size-xl);font-weight:600;color:var(--be-color-text);letter-spacing:-.01em}.empty-subtitle[data-v-ad3172a3]{margin:0;font-size:var(--be-font-size-md);line-height:1.55;color:var(--be-color-text-secondary);max-width:360px}.empty-cta[data-v-ad3172a3]{margin-top:var(--be-space-xs);gap:6px}.edit-tab[data-v-ad3172a3]{display:flex;flex-direction:column;height:100%;position:relative}.edit-tab-toolbar[data-v-ad3172a3]{display:flex;align-items:center;gap:8px;padding:8px 12px;background:#f8fafc;border-bottom:1px solid #e5e7eb;flex-shrink:0}.edit-tab-toolbar .booth-btn[data-v-ad3172a3]{gap:4px}.toolbar-badge[data-v-ad3172a3]{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:var(--be-color-primary);color:#fff;font-size:11px;font-weight:600;line-height:1}.toolbar-badge--sale[data-v-ad3172a3]{background:var(--be-color-success)}.edit-tab-scrollable[data-v-ad3172a3]{flex:1;overflow-y:auto;display:flex;flex-direction:column}.item-select-list[data-v-ad3172a3]{max-height:400px;overflow-y:auto}.item-select-btn[data-v-ad3172a3]{width:100%;justify-content:flex-start;padding:var(--be-space-sm)}.item-select-btn[data-v-ad3172a3]:hover{background:var(--be-color-bg-hover)}.modal-message[data-v-ad3172a3]{color:var(--be-color-text-secondary);font-size:13px;line-height:1.6;margin:0;white-space:pre-line} `);
+(e=>{if(typeof GM_addStyle=="function"){GM_addStyle(e);return}const a=document.createElement("style");a.textContent=e,document.head.append(a)})(` .menu-fade-enter-active[data-v-4d60a255]{transition:opacity .15s ease-out,transform .15s ease-out}.menu-fade-leave-active[data-v-4d60a255]{transition:opacity .1s ease-in,transform .1s ease-in}.menu-fade-enter-from[data-v-4d60a255]{opacity:0;transform:scale(.95) translateY(-4px)}.menu-fade-leave-to[data-v-4d60a255]{opacity:0;transform:scale(.95)}.context-menu[data-v-4d60a255]{position:fixed;background:#fff;border:1px solid #e5e7eb;border-radius:6px;box-shadow:0 4px 12px #00000026;z-index:10000;min-width:140px;overflow:hidden;padding:4px 0;transform-origin:top left}.context-menu.no-transition[data-v-4d60a255]{transition:none!important}.menu-item[data-v-4d60a255]{padding:8px 16px;cursor:pointer;transition:all .15s ease;font-size:12px;color:#374151;display:flex;align-items:center;gap:8px}.menu-item[data-v-4d60a255]:hover{background:#f3f4f6}.menu-item-danger[data-v-4d60a255]{color:#ef4444}.menu-item-danger[data-v-4d60a255]:hover{background:#fef2f2}.menu-item-disabled[data-v-4d60a255]{opacity:.5;cursor:not-allowed;pointer-events:none}.menu-icon[data-v-4d60a255]{display:flex;align-items:center;justify-content:center;color:#6b7280;flex-shrink:0}.menu-item-danger .menu-icon[data-v-4d60a255]{color:#ef4444}.menu-icon[data-v-4d60a255] svg{width:14px;height:14px}.menu-label[data-v-4d60a255]{flex:1}.menu-separator[data-v-4d60a255]{height:1px;background:#e5e7eb;margin:4px 0}.file-selector[data-v-43c71f00]{width:100%}.file-grid[data-v-43c71f00]{display:grid;gap:8px;overflow-y:auto;padding:8px;border:1px solid var(--be-color-border);border-radius:var(--be-radius-sm)}.file-item[data-v-43c71f00]{padding:6px 8px;transition:all .15s ease;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.file-item[data-v-43c71f00]:hover{transform:translateY(-1px)}.file-item.is-selected[data-v-43c71f00]{background-color:#3b82f61a;border-color:#3b82f64d}.icon-btn[data-v-eaa777fd]{width:30px;height:30px;display:inline-flex;align-items:center;justify-content:center;border:1px solid transparent;background:transparent;color:var(--be-color-text-secondary);border-radius:var(--be-radius);cursor:pointer;transition:background var(--be-transition-normal),color var(--be-transition-normal),border-color var(--be-transition-normal),transform var(--be-transition-fast);padding:0}.icon-btn[data-v-eaa777fd] svg{width:16px;height:16px;stroke-width:2}.icon-btn[data-v-eaa777fd]:hover{background:var(--be-color-bg-tertiary);color:var(--be-color-text);border-color:var(--be-color-border);transform:translateY(-1px)}.icon-btn[data-v-eaa777fd]:active{transform:translateY(0)}.icon-btn[data-v-eaa777fd]:focus{outline:none}.icon-btn[data-v-eaa777fd]:focus-visible{box-shadow:0 0 0 3px #3b82f633}.icon-btn.variant-danger[data-v-eaa777fd]:hover{background:#fef2f2;color:var(--be-color-danger);border-color:#fee2e2}.modal-overlay[data-v-06471afb]{position:fixed;top:0;right:0;bottom:0;left:0;background:#0f172a73;display:flex;align-items:center;justify-content:center;z-index:10000;padding:16px;backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}.modal-overlay.modal-in-sidebar[data-v-06471afb]{position:absolute;z-index:2000;padding:12px}.modal-overlay.size-sm .modal-container[data-v-06471afb]{max-width:320px;max-height:70%}.modal-overlay.size-md .modal-container[data-v-06471afb]{max-width:100%;max-height:75%}.modal-overlay.size-lg .modal-container[data-v-06471afb]{max-width:100%;max-height:85%}.modal-overlay.size-full .modal-container[data-v-06471afb]{max-width:100%;max-height:calc(100% - 24px);width:100%}.modal-overlay:not(.modal-in-sidebar).size-sm .modal-container[data-v-06471afb]{max-width:420px}.modal-overlay:not(.modal-in-sidebar).size-md .modal-container[data-v-06471afb]{max-width:560px}.modal-overlay:not(.modal-in-sidebar).size-lg .modal-container[data-v-06471afb]{max-width:720px}.modal-overlay:not(.modal-in-sidebar).size-full .modal-container[data-v-06471afb]{max-width:calc(100vw - 48px);max-height:calc(100vh - 48px)}.modal-container[data-v-06471afb]{background:#fff;border-radius:var(--be-radius-lg);box-shadow:0 20px 40px #0f172a2e,0 4px 10px #0f172a14;width:100%;display:flex;flex-direction:column;overflow:hidden;border:1px solid var(--be-color-border-light)}.modal-header[data-v-06471afb]{padding:12px 16px;border-bottom:1px solid var(--be-color-border);display:flex;align-items:center;justify-content:space-between;flex-shrink:0;background:linear-gradient(180deg,var(--be-color-bg) 0%,var(--be-color-bg-secondary) 100%);gap:8px}.modal-title[data-v-06471afb]{margin:0;font-size:15px;font-weight:600;color:var(--be-color-text);letter-spacing:-.01em;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.modal-header-actions[data-v-06471afb]{display:inline-flex;align-items:center;gap:4px;flex-shrink:0}.modal-header .booth-btn[data-v-06471afb] svg{width:16px;height:16px;stroke-width:2}.modal-close-btn[data-v-06471afb]{width:28px;height:28px;padding:0;display:inline-flex;align-items:center;justify-content:center;background:transparent;border:1px solid transparent;color:var(--be-color-text-secondary);border-radius:var(--be-radius);cursor:pointer;transition:background var(--be-transition-normal),color var(--be-transition-normal),border-color var(--be-transition-normal)}.modal-close-btn[data-v-06471afb] svg{width:16px;height:16px;stroke-width:2}.modal-close-btn[data-v-06471afb]:hover{background:var(--be-color-bg-tertiary);color:var(--be-color-text);border-color:var(--be-color-border)}.modal-close-btn[data-v-06471afb]:focus{outline:none}.modal-close-btn[data-v-06471afb]:focus-visible{box-shadow:0 0 0 3px #3b82f633}.modal-body[data-v-06471afb]{padding:16px;overflow-y:auto;flex:1;min-height:0;color:var(--be-color-text)}.modal-body[data-v-06471afb]::-webkit-scrollbar{width:6px}.modal-body[data-v-06471afb]::-webkit-scrollbar-track{background:transparent}.modal-body[data-v-06471afb]::-webkit-scrollbar-thumb{background:var(--be-color-border);border-radius:3px}.modal-body[data-v-06471afb]::-webkit-scrollbar-thumb:hover{background:var(--be-color-border-hover)}.modal-footer[data-v-06471afb]{padding:10px 16px;border-top:1px solid var(--be-color-border);display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-shrink:0;background:var(--be-color-bg-secondary)}.modal-body[data-v-06471afb] .section-header-container{padding-left:0!important;padding-right:0!important}.modal-footer .booth-btn[data-v-06471afb]{min-width:72px}.modal-footer .booth-btn.booth-btn-icon[data-v-06471afb]{min-width:32px}.modal-enter-active[data-v-06471afb],.modal-leave-active[data-v-06471afb]{transition:opacity .2s ease}.modal-enter-active .modal-container[data-v-06471afb],.modal-leave-active .modal-container[data-v-06471afb]{transition:transform .22s cubic-bezier(.16,1,.3,1),opacity .22s ease}.modal-enter-from[data-v-06471afb],.modal-leave-to[data-v-06471afb]{opacity:0}.modal-enter-from .modal-container[data-v-06471afb],.modal-leave-to .modal-container[data-v-06471afb]{transform:scale(.96) translateY(10px);opacity:0}.preview-box[data-v-93d09832]{padding:var(--be-space-sm);background:var(--be-color-bg-secondary);border:1px solid var(--be-color-border);border-radius:var(--be-radius-sm)}.preview-box pre[data-v-93d09832]{font-family:inherit;font-size:inherit;line-height:inherit}.section-header-container[data-v-2fa32263]{padding:12px 14px;border-bottom:1px solid var(--be-color-border);display:flex;flex-direction:column;gap:8px}.section-header-container.no-header[data-v-2fa32263]{padding-top:12px}.section-header-container.no-border[data-v-2fa32263]{border-bottom:none}.section-header-container.is-collapsed[data-v-2fa32263]{gap:0}.section-header[data-v-2fa32263]{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:28px}.section-header.is-clickable[data-v-2fa32263]{cursor:pointer;-webkit-user-select:none;user-select:none}.section-header.is-clickable:hover .section-header-title[data-v-2fa32263]{color:var(--be-color-primary)}.section-header-title[data-v-2fa32263]{display:flex;align-items:center;gap:4px;flex:1;min-width:0;letter-spacing:-.01em;transition:color .15s ease}.collapse-icon[data-v-2fa32263]{display:inline-flex;align-items:center;justify-content:center;color:var(--be-color-text-muted);transition:transform .2s ease}.collapse-icon.is-collapsed[data-v-2fa32263]{transform:rotate(-90deg)}.actions[data-v-2fa32263]{display:flex;gap:4px;flex-wrap:nowrap;align-items:center;flex-shrink:0}.tab-bar[data-v-a4df4728]{display:flex;align-items:stretch;justify-content:space-between;gap:var(--be-space-sm);padding:var(--be-space-xs) var(--be-space-md);background:linear-gradient(180deg,var(--be-color-bg) 0%,var(--be-color-bg-secondary) 100%);border-bottom:1px solid var(--be-color-border);flex-shrink:0}.tab-list[data-v-a4df4728]{display:flex;gap:var(--be-space-xs);align-items:stretch;min-width:0;flex:1}.tab-btn[data-v-a4df4728]{position:relative;padding:var(--be-space-sm) var(--be-space-md);border:none;background:transparent;cursor:pointer;font-size:var(--be-font-size-base);color:var(--be-color-text-secondary);border-radius:var(--be-radius-sm) var(--be-radius-sm) 0 0;transition:color var(--be-transition-normal),background var(--be-transition-normal);display:inline-flex;align-items:center;gap:var(--be-space-xs);font-weight:500;line-height:1.2;font-family:inherit;white-space:nowrap}.tab-btn[data-v-a4df4728]:after{content:"";position:absolute;left:50%;right:50%;bottom:-1px;height:2px;background:var(--be-color-primary);border-radius:2px 2px 0 0;transition:left var(--be-transition-normal),right var(--be-transition-normal),opacity var(--be-transition-normal);opacity:0}.tab-btn[data-v-a4df4728]:hover:not(.active){color:var(--be-color-text);background:var(--be-color-bg-hover)}.tab-btn[data-v-a4df4728]:hover:not(.active):after{left:30%;right:30%;opacity:.3}.tab-btn.active[data-v-a4df4728]{color:var(--be-color-primary);font-weight:600}.tab-btn.active[data-v-a4df4728]:after{left:var(--be-space-sm);right:var(--be-space-sm);opacity:1}.tab-btn[data-v-a4df4728]:focus{outline:none}.tab-btn[data-v-a4df4728]:focus-visible{box-shadow:0 0 0 3px #3b82f633;border-radius:var(--be-radius-sm)}.tab-icon[data-v-a4df4728]{display:inline-flex;align-items:center;justify-content:center;color:currentColor}.tab-icon[data-v-a4df4728] svg{width:14px;height:14px}.tab-label[data-v-a4df4728]{white-space:nowrap}.tab-actions[data-v-a4df4728]{display:inline-flex;align-items:center;gap:var(--be-space-xs);flex-shrink:0;padding-left:var(--be-space-sm);border-left:1px solid var(--be-color-border-light)}@media (max-width: 480px){.tab-bar[data-v-a4df4728]{padding:var(--be-space-xs) var(--be-space-sm)}.tab-btn[data-v-a4df4728]{padding:var(--be-space-sm)}.tab-actions[data-v-a4df4728]{padding-left:var(--be-space-xs)}}.template-selector[data-v-3d389fdb]{display:flex;flex-direction:column;gap:4px}.template-selector-label[data-v-3d389fdb]{font-size:var(--be-font-size-sm);font-weight:500;color:var(--be-color-text-primary)}.template-selector-select[data-v-3d389fdb]{width:100%}.tree-item[data-v-fbb1ef76]{-webkit-user-select:none;user-select:none}.tree-node-wrapper[data-v-fbb1ef76]{position:relative;transition:all .15s ease}.tree-node-wrapper[draggable=true][data-v-fbb1ef76]{cursor:move}.tree-node-wrapper[data-v-fbb1ef76]:active{cursor:grabbing}.tree-node-wrapper.drag-over-inside[data-v-fbb1ef76]{background:#eff6ff;border-radius:4px}.tree-node-wrapper.drag-over-inside[data-v-fbb1ef76]:before{content:"";position:absolute;left:0;right:0;top:0;bottom:0;border:2px solid #3b82f6;border-radius:4px;pointer-events:none;animation:pulse-fbb1ef76 1s ease-in-out infinite}@keyframes pulse-fbb1ef76{0%,to{opacity:1}50%{opacity:.5}}.drop-indicator[data-v-fbb1ef76]{position:relative;height:2px;margin:2px 0;pointer-events:none}.drop-indicator[data-v-fbb1ef76]:before{content:"";position:absolute;left:0;right:0;height:2px;background:#3b82f6;box-shadow:0 0 4px #3b82f680}.drop-indicator[data-v-fbb1ef76]:after{content:"";position:absolute;left:0;top:50%;transform:translateY(-50%);width:6px;height:6px;border-radius:50%;background:#3b82f6;box-shadow:0 0 4px #3b82f680}.node-item[data-v-fbb1ef76]{position:relative;border-bottom:1px solid rgba(0,0,0,.06);transition:background .15s ease;cursor:pointer}.node-item.is-editing[data-v-fbb1ef76]{cursor:default}.node-item[data-v-fbb1ef76]:not(.is-editing):after{content:"";position:absolute;top:0;left:0;right:0;bottom:0;background-color:transparent;pointer-events:none;transition:background-color .1s ease;z-index:1}.node-item[data-v-fbb1ef76]:not(.is-editing):hover:after{background-color:#0000000a}.node-item.selected[data-v-fbb1ef76]{background:#bfdbfe}.tree-node-content[data-v-fbb1ef76]{display:flex;align-items:center;padding:4px 8px;min-height:28px;cursor:inherit;transition:background .15s ease}.node-item.has-custom-content .tree-node-content[data-v-fbb1ef76]{padding-bottom:2px}.node-item.is-editing .tree-node-content[data-v-fbb1ef76]{cursor:default}.toggle-area[data-v-fbb1ef76]{display:flex;align-items:center;cursor:pointer;position:relative;z-index:2;transition:opacity .15s ease;margin-right:8px}.toggle-area[data-v-fbb1ef76]:hover{opacity:.7}.toggle-area .expand-icon[data-v-fbb1ef76]{margin-right:4px}.toggle-area .icon[data-v-fbb1ef76]{margin-right:0}.expand-icon[data-v-fbb1ef76]{display:flex;align-items:center;justify-content:center;width:16px;height:16px;margin-right:4px;color:#6b7280;flex-shrink:0;transition:transform .2s ease,opacity .15s ease;position:relative;z-index:2}.expand-icon.placeholder[data-v-fbb1ef76]{visibility:hidden;cursor:default}.node-item.is-editing .expand-icon[data-v-fbb1ef76]:not(.placeholder){cursor:pointer}.node-item.is-editing .expand-icon[data-v-fbb1ef76]:not(.placeholder):hover{opacity:.7}.expand-icon[data-v-fbb1ef76] svg{width:12px;height:12px}.icon[data-v-fbb1ef76]{display:flex;align-items:center;justify-content:center;width:16px;height:16px;margin-right:8px;flex-shrink:0;position:relative;z-index:2}.icon[data-v-fbb1ef76] svg{display:block;width:16px;height:16px;stroke-width:2}.node-custom-content[data-v-fbb1ef76]{padding-top:2px;padding-bottom:4px;padding-right:8px}.node-custom-content[data-v-fbb1ef76]:empty{display:none;padding:0}.node-item.is-editing .node-custom-content[data-v-fbb1ef76]{opacity:.6;pointer-events:none}.node-name-input[data-v-fbb1ef76]{flex:1;padding:2px 6px;border-radius:3px;font-size:13px;font-family:inherit;line-height:1.4}.name[data-v-fbb1ef76]{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;color:#374151;line-height:1.4}.count[data-v-fbb1ef76]{font-size:11px;color:#9ca3af;margin-left:6px;font-weight:400}.node-header-extra[data-v-fbb1ef76]{margin-left:auto;display:flex;align-items:center;gap:8px}.tree-wrapper[data-v-d653bc39]{display:flex;flex-direction:column;height:100%;overflow:hidden}.tree-search[data-v-d653bc39]{display:flex;align-items:center;gap:8px;padding:8px 12px;background:#f8fafc;border-bottom:1px solid #e5e7eb;flex-shrink:0}.tree-toolbar[data-v-d653bc39]{padding:8px 12px;background:#f8fafc;border-bottom:1px solid #e5e7eb;display:flex;align-items:center;gap:8px;flex-shrink:0}.search-input[data-v-d653bc39]{flex:1;border:none;outline:none;background:transparent;font-size:12px;color:#374151}.tree-search-toolbar[data-v-d653bc39]{display:flex;align-items:center;gap:6px;margin-left:auto}.search-input[data-v-d653bc39]::placeholder{color:#9ca3af}.search-results[data-v-d653bc39]{flex:1;overflow-y:auto;min-height:0}.search-empty[data-v-d653bc39]{padding:40px 20px;text-align:center;color:#9ca3af;font-size:13px}.tree-toolbar[data-v-d653bc39]{padding:8px;border-bottom:1px solid #e0e0e0;display:flex;align-items:center;background:#fff;min-height:40px}.node-tree[data-v-d653bc39]{-webkit-user-select:none;user-select:none;flex:1;overflow-y:auto;min-height:0;position:relative}.tree-content[data-v-d653bc39]{position:relative;z-index:1}.empty-state[data-v-d653bc39]{padding:40px 20px;text-align:center;color:#94a3b8;font-size:13px;border:1px dashed #cbd5e1;border-radius:4px;margin:8px;transition:all .15s ease}.draggable-card-list[data-v-1f5818aa]{display:flex;flex-direction:column;gap:6px}.drag-transition-move[data-v-1f5818aa]{transition:transform .3s ease}.drag-transition-enter-active[data-v-1f5818aa],.drag-transition-leave-active[data-v-1f5818aa]{transition:all .3s ease}.drag-transition-leave-active[data-v-1f5818aa]{position:absolute}.drag-transition-enter-from[data-v-1f5818aa],.drag-transition-leave-to[data-v-1f5818aa]{opacity:0;transform:translateY(-10px)}.draggable-card-list .draggable-card-list[data-v-1f5818aa]{gap:4px}.draggable-card[data-v-1f5818aa]{padding:6px 8px;background:var(--be-color-bg);border:1px solid var(--be-color-border);border-radius:var(--be-radius);cursor:default;transition:background var(--be-transition-normal),border-color var(--be-transition-normal),box-shadow var(--be-transition-normal),transform var(--be-transition-normal)}.draggable-card[data-v-1f5818aa]:hover{border-color:var(--be-color-border-hover);box-shadow:var(--be-shadow-sm)}.draggable-card.is-dragging[data-v-1f5818aa]{opacity:.55;box-shadow:0 8px 20px #0f172a1f,0 0 0 1px var(--be-color-primary);border-color:var(--be-color-primary)}.draggable-card.is-drag-over[data-v-1f5818aa]{opacity:.85}.card-actions[data-v-1f5818aa]{display:flex;align-items:center;gap:var(--be-space-xs);padding:2px 0 6px;border-bottom:1px solid var(--be-color-border-light);margin-bottom:6px;min-height:28px;flex-wrap:nowrap;overflow:hidden}.drag-handle[data-v-1f5818aa]{cursor:grab;color:var(--be-color-gray-400);flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;width:20px;height:24px;border-radius:var(--be-radius-sm);transition:color var(--be-transition-normal),background var(--be-transition-normal);touch-action:none;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}.draggable-card:hover .drag-handle[data-v-1f5818aa]{color:var(--be-color-gray-600);background:var(--be-color-bg-tertiary)}.drag-handle[data-v-1f5818aa]:active{cursor:grabbing;color:var(--be-color-primary);background:#3b82f61f}.drag-handle.is-locked[data-v-1f5818aa]{cursor:not-allowed!important;pointer-events:none;color:var(--be-color-gray-300)}.drag-handle.is-locked[data-v-1f5818aa] svg{opacity:.7}@media (max-width: 768px){.drag-handle[data-v-1f5818aa]{width:28px;height:32px}}.card-number[data-v-1f5818aa]{font-size:var(--be-font-size-xs);font-weight:600;color:var(--be-color-text-muted);flex-shrink:0;padding:2px 6px;border-radius:var(--be-radius-sm);background:var(--be-color-bg-tertiary);line-height:1.2;min-width:24px;text-align:center}.actions-content[data-v-1f5818aa]{flex:1;min-width:0;display:flex;align-items:center;gap:var(--be-space-xs);overflow:hidden}.card-content[data-v-1f5818aa]{display:flex;flex-direction:column;gap:var(--be-space-sm)}.cs-root[data-v-ee00d58b],.cs-section-stack[data-v-ee00d58b]{display:flex;flex-direction:column;gap:12px;min-width:0}.cs-segmented[data-v-ee00d58b]{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:3px;background:var(--be-color-bg-tertiary);border-radius:var(--be-radius-md);border:1px solid var(--be-color-border)}.cs-seg-btn[data-v-ee00d58b]{padding:7px 10px;border:none;border-radius:var(--be-radius);background:transparent;color:var(--be-color-text-secondary);font-size:12px;font-weight:500;cursor:pointer;transition:all var(--be-transition-normal);white-space:nowrap}.cs-seg-btn[data-v-ee00d58b]:hover:not(.active){color:var(--be-color-text)}.cs-seg-btn.active[data-v-ee00d58b]{background:var(--be-color-bg);color:var(--be-color-primary);font-weight:600;box-shadow:0 1px 2px #0f172a14}.cs-label-row[data-v-ee00d58b]{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px}.cs-label-row label[data-v-ee00d58b]{margin-bottom:0}.cs-link-btn[data-v-ee00d58b]{border:none;background:transparent;color:var(--be-color-text-secondary);font-size:11px;padding:0;cursor:pointer;transition:color var(--be-transition-normal)}.cs-link-btn[data-v-ee00d58b]:hover{color:var(--be-color-primary)}.cs-mono-input[data-v-ee00d58b]{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;font-size:11px!important;word-break:break-all}.cs-mono-text[data-v-ee00d58b]{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;font-size:11px}.cs-input-row[data-v-ee00d58b]{display:flex;align-items:stretch;gap:6px;min-width:0}.cs-input-grow[data-v-ee00d58b]{flex:1;min-width:0}.cs-shrink-0[data-v-ee00d58b]{flex-shrink:0}.cs-flex-1[data-v-ee00d58b]{flex:1;min-width:0}.cs-two-col-fields[data-v-ee00d58b]{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}.cs-two-col-fields .form-group[data-v-ee00d58b]{margin-bottom:0;min-width:0}.cs-secret-highlight[data-v-ee00d58b]{padding:10px;border-radius:var(--be-radius-md);background:#fffbeb;border:1px solid #fde68a}.cs-health-row[data-v-ee00d58b]{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:6px}.cs-field-error[data-v-ee00d58b]{margin-top:5px;font-size:11px;color:var(--be-color-danger);line-height:1.45}.cs-full-btn[data-v-ee00d58b]{width:100%;gap:6px}.cs-btn-icon[data-v-ee00d58b]{display:inline-flex;align-items:center;justify-content:center}.cs-inline-icon[data-v-ee00d58b]{display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}.cs-parsed-card[data-v-ee00d58b]{padding:10px 12px;border-radius:var(--be-radius-md);background:#f0fdf4;border:1px solid #bbf7d0;display:flex;flex-direction:column;gap:8px}.cs-parsed-head[data-v-ee00d58b]{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;font-weight:600;color:#15803d}.cs-parsed-head-left[data-v-ee00d58b]{display:inline-flex;align-items:center;gap:6px;min-width:0}.cs-parsed-icon[data-v-ee00d58b]{display:inline-flex;color:#16a34a}.cs-parsed-grid[data-v-ee00d58b]{display:flex;flex-direction:column;gap:4px}.cs-parsed-row[data-v-ee00d58b]{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px}.cs-parsed-label[data-v-ee00d58b]{color:#166534;opacity:.8;flex-shrink:0}.cs-parsed-val[data-v-ee00d58b]{color:#14532d;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}.cs-parsed-card-member[data-v-ee00d58b]{background:#f0f9ff;border-color:#bae6fd}.cs-parsed-card-member .cs-parsed-head[data-v-ee00d58b]{color:#0369a1}.cs-parsed-card-member .cs-parsed-icon[data-v-ee00d58b]{color:#0284c7}.cs-parsed-card-member .cs-parsed-label[data-v-ee00d58b]{color:#075985}.cs-parsed-card-member .cs-parsed-val[data-v-ee00d58b]{color:#0c4a6e}.cs-nickname-card[data-v-ee00d58b]{padding:10px 12px;border-radius:var(--be-radius-md);background:#f8fafc;border:1.5px solid #86efac;transition:border-color var(--be-transition-normal),box-shadow var(--be-transition-normal)}.cs-nickname-card[data-v-ee00d58b]:focus-within{border-color:#16a34a;box-shadow:0 0 0 3px #16a34a1f}.cs-mb-0[data-v-ee00d58b]{margin-bottom:0}.cs-inline-warn[data-v-ee00d58b]{display:flex;align-items:flex-start;gap:6px;padding:8px 10px;border-radius:var(--be-radius);background:#fffbeb;border:1px solid #fde68a;color:#92400e;font-size:11px;line-height:1.5}.cs-inline-warn code[data-v-ee00d58b]{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;background:#92400e14;padding:1px 4px;border-radius:3px}.cs-collapse-block[data-v-ee00d58b]{border:1px solid var(--be-color-border);border-radius:var(--be-radius-md);background:var(--be-color-bg-secondary);overflow:hidden}.cs-collapse-trigger[data-v-ee00d58b]{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;border:none;background:transparent;color:var(--be-color-text-secondary);font-size:12px;cursor:pointer;transition:color var(--be-transition-normal),background var(--be-transition-normal)}.cs-collapse-trigger[data-v-ee00d58b]:hover{color:var(--be-color-text);background:var(--be-color-bg-tertiary)}.cs-chevron[data-v-ee00d58b]{display:inline-flex;transition:transform .2s ease}.cs-chevron.open[data-v-ee00d58b]{transform:rotate(180deg)}.cs-collapse-body[data-v-ee00d58b]{padding:10px 12px 12px;border-top:1px solid var(--be-color-border);background:var(--be-color-bg)}.cs-checkbox-card[data-v-ee00d58b]{display:flex;align-items:flex-start;gap:10px;padding:10px 12px;border-radius:var(--be-radius-md);border:1px solid var(--be-color-border);background:var(--be-color-bg-secondary);cursor:pointer;transition:border-color var(--be-transition-normal),background var(--be-transition-normal)}.cs-checkbox-card.checked[data-v-ee00d58b]{border-color:#bfdbfe;background:#eff6ff}.cs-checkbox-card input[type=checkbox][data-v-ee00d58b]{margin:2px 0 0;width:15px;height:15px;accent-color:var(--be-color-primary);flex-shrink:0;cursor:pointer}.cs-checkbox-content[data-v-ee00d58b]{min-width:0;display:flex;flex-direction:column;gap:2px}.cs-checkbox-title[data-v-ee00d58b]{font-size:12px;font-weight:500;color:var(--be-color-text)}.cs-checkbox-sub[data-v-ee00d58b]{font-size:11px;color:var(--be-color-text-secondary);line-height:1.45}.cs-deploy-guide[data-v-ee00d58b]{border:1px solid var(--be-color-border);border-radius:var(--be-radius-md);background:var(--be-color-bg-secondary);font-size:11px;color:var(--be-color-text-secondary)}.cs-deploy-summary[data-v-ee00d58b]{display:flex;align-items:center;gap:6px;padding:9px 12px;cursor:pointer;font-weight:500;color:var(--be-color-text);list-style:none;-webkit-user-select:none;user-select:none}.cs-deploy-summary[data-v-ee00d58b]::-webkit-details-marker{display:none}.cs-deploy-steps[data-v-ee00d58b]{margin:0;padding:0 12px 12px 28px;display:flex;flex-direction:column;gap:6px;line-height:1.55}.cs-deploy-steps code[data-v-ee00d58b]{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;font-size:10.5px;background:var(--be-color-bg);border:1px solid var(--be-color-border);padding:1px 4px;border-radius:3px;color:var(--be-color-text)}.cs-success-hero[data-v-ee00d58b]{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding:8px 4px 4px}.cs-success-badge[data-v-ee00d58b]{width:40px;height:40px;border-radius:50%;background:#dcfce7;color:#16a34a;display:inline-flex;align-items:center;justify-content:center}.cs-success-title[data-v-ee00d58b]{font-size:15px;font-weight:600;color:var(--be-color-text)}.cs-success-desc[data-v-ee00d58b]{margin:0;font-size:12px;color:var(--be-color-text-secondary);line-height:1.55}.cs-invite-box[data-v-ee00d58b]{padding:10px 12px;border-radius:var(--be-radius-md);display:flex;flex-direction:column;gap:8px}.cs-invite-box-emerald[data-v-ee00d58b]{background:#f0fdf4;border:1px solid #86efac}.cs-invite-box-head[data-v-ee00d58b]{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:12px;font-weight:600;color:#166534}.cs-invite-box-title-group[data-v-ee00d58b]{display:inline-flex;align-items:center;gap:5px;min-width:0}.cs-invite-box-title[data-v-ee00d58b]{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cs-code-preview[data-v-ee00d58b]{padding:8px 10px;background:#fff;border:1px solid #bbf7d0;border-radius:var(--be-radius);font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;font-size:10.5px;color:#14532d;word-break:break-all;line-height:1.45;max-height:76px;overflow-y:auto;-webkit-user-select:all;user-select:all}.cs-code-preview-neutral[data-v-ee00d58b]{border-color:var(--be-color-border);color:var(--be-color-text)}.cs-owner-backup-details[data-v-ee00d58b]{border:1px solid var(--be-color-border);border-radius:var(--be-radius-md);background:var(--be-color-bg-secondary);overflow:hidden}.cs-owner-backup-summary[data-v-ee00d58b]{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 12px;cursor:pointer;font-size:12px;font-weight:500;color:var(--be-color-text-secondary);list-style:none;-webkit-user-select:none;user-select:none;transition:color var(--be-transition-normal),background var(--be-transition-normal)}.cs-owner-backup-summary[data-v-ee00d58b]::-webkit-details-marker{display:none}.cs-owner-backup-summary[data-v-ee00d58b]:hover{color:var(--be-color-text);background:var(--be-color-bg-tertiary)}.cs-owner-backup-title[data-v-ee00d58b]{display:inline-flex;align-items:center;gap:6px;min-width:0}.cs-owner-backup-right[data-v-ee00d58b]{display:inline-flex;align-items:center;gap:6px;flex-shrink:0}.cs-details-chevron[data-v-ee00d58b]{display:inline-flex;transition:transform .2s ease}.cs-owner-backup-details[open] .cs-details-chevron[data-v-ee00d58b]{transform:rotate(180deg)}.cs-owner-backup-body[data-v-ee00d58b]{padding:10px 12px 12px;border-top:1px solid var(--be-color-border);background:var(--be-color-bg);display:flex;flex-direction:column;gap:8px}.cs-tip-text[data-v-ee00d58b]{margin:0;font-size:11px;color:#166534;opacity:.85;line-height:1.45}.cs-action-pair[data-v-ee00d58b]{display:flex;flex-wrap:wrap;gap:8px}.cs-mt-sm[data-v-ee00d58b]{margin-top:8px}.cs-stage-intro[data-v-ee00d58b]{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:12px;color:var(--be-color-text);line-height:1.5}.cs-identity-chip[data-v-ee00d58b]{display:inline-flex;align-items:center;gap:5px;padding:2px 8px;border-radius:var(--be-radius-full);background:var(--be-color-bg-tertiary);font-size:11px;color:var(--be-color-text-secondary)}.cs-identity-chip-invite[data-v-ee00d58b]{background:#dcfce7;color:#166534;font-weight:500}.cs-dot[data-v-ee00d58b]{width:7px;height:7px;border-radius:50%;flex-shrink:0}.cs-compare-grid[data-v-ee00d58b]{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}.cs-compare-card[data-v-ee00d58b]{padding:10px 12px;border-radius:var(--be-radius-md);border:1px solid var(--be-color-border);background:var(--be-color-bg-secondary);display:flex;flex-direction:column;gap:5px;min-width:0}.cs-compare-card-cloud[data-v-ee00d58b]{background:#f8fbff;border-color:#dbeafe}.cs-compare-title[data-v-ee00d58b]{font-size:11px;font-weight:600;color:var(--be-color-text-secondary);margin-bottom:2px}.cs-stat-line[data-v-ee00d58b]{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:11.5px;color:var(--be-color-text-secondary)}.cs-stat-line strong[data-v-ee00d58b]{color:var(--be-color-text);font-weight:600;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cs-compare-empty[data-v-ee00d58b]{font-size:12px;color:var(--be-color-text-muted);padding:10px 0}.cs-strategy-list[data-v-ee00d58b]{display:flex;flex-direction:column;gap:8px}.cs-strategy-card[data-v-ee00d58b]{width:100%;display:flex;align-items:flex-start;gap:10px;padding:10px 12px;border-radius:var(--be-radius-md);border:1.5px solid var(--be-color-border);background:var(--be-color-bg);text-align:left;cursor:pointer;transition:border-color var(--be-transition-normal),background var(--be-transition-normal),box-shadow var(--be-transition-normal)}.cs-strategy-card[data-v-ee00d58b]:hover{border-color:var(--be-color-border-hover);background:var(--be-color-bg-hover)}.cs-strategy-card.selected[data-v-ee00d58b]{border-color:var(--be-color-primary);background:#eff6ff;box-shadow:0 0 0 2px #3b82f61f}.cs-radio-mark[data-v-ee00d58b]{width:18px;height:18px;border-radius:50%;border:1.5px solid var(--be-color-gray-300);background:#fff;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;color:#fff;transition:all var(--be-transition-normal)}.cs-radio-mark.checked[data-v-ee00d58b]{border-color:var(--be-color-primary);background:var(--be-color-primary)}.cs-strategy-body[data-v-ee00d58b]{display:flex;flex-direction:column;gap:3px;min-width:0}.cs-strategy-head[data-v-ee00d58b]{display:flex;align-items:center;gap:6px}.cs-strategy-name[data-v-ee00d58b]{font-size:12.5px;font-weight:600;color:var(--be-color-text)}.cs-strategy-desc[data-v-ee00d58b]{font-size:11px;color:var(--be-color-text-secondary);line-height:1.45}.cs-header-strip[data-v-ee00d58b]{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:var(--be-radius-md);background:var(--be-color-bg-secondary);border:1px solid var(--be-color-border)}.cs-header-main[data-v-ee00d58b]{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}.cs-room-title-row[data-v-ee00d58b]{display:flex;align-items:center;gap:4px;min-width:0}.cs-room-name[data-v-ee00d58b]{font-size:14px;font-weight:600;color:var(--be-color-text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cs-rename-row[data-v-ee00d58b]{display:flex;align-items:center;gap:4px}.cs-icon-mini[data-v-ee00d58b]{width:22px;height:22px;padding:0;border:none;border-radius:var(--be-radius-sm);background:transparent;color:var(--be-color-text-secondary);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;transition:background var(--be-transition-normal),color var(--be-transition-normal)}.cs-icon-mini[data-v-ee00d58b]:hover{background:var(--be-color-bg-tertiary);color:var(--be-color-text)}.cs-status-meta-row[data-v-ee00d58b]{display:flex;flex-wrap:wrap;align-items:center;gap:6px}.cs-status-pill[data-v-ee00d58b]{display:inline-flex;align-items:center;gap:5px;padding:2px 8px;border-radius:var(--be-radius-full);font-size:11px;font-weight:500}.cs-status-dot[data-v-ee00d58b]{width:6px;height:6px;border-radius:50%;background:currentColor}.cs-status-pill.tone-success[data-v-ee00d58b]{background:#dcfce7;color:#15803d}.cs-status-pill.tone-info[data-v-ee00d58b]{background:#dbeafe;color:#1d4ed8}.cs-status-pill.tone-primary[data-v-ee00d58b]{background:#dbeafe;color:#2563eb}.cs-status-pill.tone-danger[data-v-ee00d58b]{background:#fee2e2;color:#b91c1c}.cs-status-pill.tone-muted[data-v-ee00d58b]{background:var(--be-color-bg-tertiary);color:var(--be-color-text-secondary)}.cs-status-pill.pulse .cs-status-dot[data-v-ee00d58b]{animation:cs-pulse-ee00d58b 1.2s ease-in-out infinite}.cs-last-sync[data-v-ee00d58b]{font-size:11px;color:var(--be-color-text-secondary)}.cs-sync-now-btn[data-v-ee00d58b]{gap:4px}.cs-dash-tabs[data-v-ee00d58b]{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;border-bottom:1px solid var(--be-color-border)}.cs-dash-tab[data-v-ee00d58b]{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:8px 6px;border:none;background:transparent;color:var(--be-color-text-secondary);font-size:12px;font-weight:500;cursor:pointer;transition:color var(--be-transition-normal),background var(--be-transition-normal);border-radius:var(--be-radius-sm) var(--be-radius-sm) 0 0}.cs-dash-tab[data-v-ee00d58b]:hover:not(.active){color:var(--be-color-text);background:var(--be-color-bg-secondary)}.cs-dash-tab.active[data-v-ee00d58b]{color:var(--be-color-primary);font-weight:600}.cs-dash-tab.active[data-v-ee00d58b]:after{content:"";position:absolute;left:10px;right:10px;bottom:-1px;height:2px;background:var(--be-color-primary);border-radius:2px 2px 0 0}.cs-tab-svg[data-v-ee00d58b]{display:inline-flex}.cs-tab-count[data-v-ee00d58b]{padding:0 5px;min-width:16px;height:16px;border-radius:var(--be-radius-full);background:var(--be-color-bg-tertiary);color:var(--be-color-text-secondary);font-size:10px;font-weight:600;display:inline-flex;align-items:center;justify-content:center}.cs-dash-tab.active .cs-tab-count[data-v-ee00d58b]{background:#dbeafe;color:var(--be-color-primary)}.cs-card[data-v-ee00d58b]{padding:10px 12px;border-radius:var(--be-radius-md);border:1px solid var(--be-color-border);background:var(--be-color-bg);display:flex;flex-direction:column;gap:8px}.cs-card-head[data-v-ee00d58b]{display:flex;align-items:center;justify-content:space-between;gap:8px}.cs-card-title[data-v-ee00d58b]{font-size:12px;font-weight:600;color:var(--be-color-text)}.cs-card-meta[data-v-ee00d58b]{font-size:11px;color:var(--be-color-text-muted)}.cs-list[data-v-ee00d58b]{display:flex;flex-direction:column;gap:6px}.cs-peer-row[data-v-ee00d58b]{display:flex;align-items:flex-start;gap:9px;padding:6px 8px;border-radius:var(--be-radius);background:var(--be-color-bg-secondary)}.cs-avatar-dot[data-v-ee00d58b]{width:10px;height:10px;border-radius:50%;flex-shrink:0;margin-top:4px;box-shadow:0 0 0 2px #fff,0 0 0 3px #0f172a14}.cs-peer-info[data-v-ee00d58b]{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}.cs-peer-name-row[data-v-ee00d58b]{display:flex;flex-wrap:wrap;align-items:center;gap:5px}.cs-peer-name[data-v-ee00d58b]{font-size:12px;font-weight:600;color:var(--be-color-text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:150px}.cs-transport-tag[data-v-ee00d58b]{margin-left:auto;font-size:10px;color:var(--be-color-text-muted)}.cs-peer-activity-row[data-v-ee00d58b]{display:flex;align-items:center}.cs-activity-pill[data-v-ee00d58b]{display:inline-flex;align-items:center;padding:1px 7px;border-radius:var(--be-radius-full);background:var(--be-color-bg);border:1px solid var(--be-color-border);font-size:11px;color:var(--be-color-text-secondary);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cs-activity-pill.warn[data-v-ee00d58b]{background:#fffbeb;border-color:#fde68a;color:#b45309;font-weight:500}.cs-slice-list[data-v-ee00d58b]{display:flex;flex-direction:column;gap:4px}.cs-slice-row[data-v-ee00d58b]{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 8px;border:1px solid transparent;border-radius:var(--be-radius);background:var(--be-color-bg-secondary);text-align:left;cursor:pointer;transition:background var(--be-transition-normal),border-color var(--be-transition-normal)}.cs-slice-row[data-v-ee00d58b]:hover{background:#f1f5f9;border-color:var(--be-color-border)}.cs-slice-left[data-v-ee00d58b]{display:flex;flex-direction:column;gap:2px;min-width:0}.cs-slice-name[data-v-ee00d58b]{font-size:12px;font-weight:500;color:var(--be-color-text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cs-slice-sub[data-v-ee00d58b]{font-size:11px;color:var(--be-color-text-secondary);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cs-slice-right[data-v-ee00d58b]{display:inline-flex;align-items:center;gap:4px;flex-shrink:0}.cs-ver-badge[data-v-ee00d58b]{padding:1px 6px;border-radius:var(--be-radius-sm);background:#eff6ff;color:#1d4ed8;font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;font-size:10.5px;font-weight:600}.cs-ver-badge.empty[data-v-ee00d58b]{background:var(--be-color-bg-tertiary);color:var(--be-color-text-muted);font-family:inherit;font-weight:500}.cs-row-arrow[data-v-ee00d58b]{display:inline-flex;color:var(--be-color-text-muted)}.cs-setting-row[data-v-ee00d58b]{display:flex;align-items:center;justify-content:space-between;gap:10px}.cs-setting-info[data-v-ee00d58b]{min-width:0}.cs-setting-title[data-v-ee00d58b]{font-size:12px;font-weight:600;color:var(--be-color-text)}.cs-setting-desc[data-v-ee00d58b]{font-size:11px;color:var(--be-color-text-secondary);margin-top:1px}.cs-quick-actions-wrap[data-v-ee00d58b]{display:flex;flex-direction:column;gap:8px;padding-top:8px;border-top:1px solid var(--be-color-border-light)}.cs-quick-actions-row[data-v-ee00d58b]{display:flex;flex-wrap:wrap;gap:8px}.cs-quick-actions-wrap .booth-btn[data-v-ee00d58b]{gap:5px}.cs-device-code-hint[data-v-ee00d58b]{font-size:11px;color:var(--be-color-text-muted);line-height:1.45}.cs-card-desc[data-v-ee00d58b]{margin:0;font-size:11.5px;color:var(--be-color-text-secondary);line-height:1.5}.cs-invite-action-stack[data-v-ee00d58b]{display:flex;flex-direction:column;gap:6px}.cs-invites-meta-wrap[data-v-ee00d58b]{padding-top:8px;border-top:1px solid var(--be-color-border-light);display:flex;flex-direction:column;gap:4px}.cs-invites-meta-bar[data-v-ee00d58b]{display:flex;align-items:center;justify-content:space-between;gap:8px}.cs-invites-meta-text[data-v-ee00d58b]{font-size:11px;color:var(--be-color-text-secondary)}.cs-invites-meta-muted[data-v-ee00d58b]{font-size:11px;color:var(--be-color-text-muted)}.cs-link-danger-btn[data-v-ee00d58b]{border:none;background:transparent;color:#dc2626;font-size:11px;font-weight:500;padding:0;cursor:pointer;flex-shrink:0;transition:color var(--be-transition-normal)}.cs-link-danger-btn[data-v-ee00d58b]:hover{color:#991b1b;text-decoration:underline}.cs-danger-outline-btn[data-v-ee00d58b]{background:#fff;color:#dc2626;border:1px solid #fecaca}.cs-danger-outline-btn[data-v-ee00d58b]:hover:not(:disabled){background:#fef2f2;border-color:#fca5a5;color:#b91c1c}.cs-inline-confirm[data-v-ee00d58b]{padding:9px 10px;border-radius:var(--be-radius);background:#fef2f2;border:1px solid #fecaca;display:flex;flex-direction:column;gap:8px}.cs-inline-confirm-compact[data-v-ee00d58b]{margin-top:6px;padding:8px 10px;background:var(--be-color-bg-secondary);border-color:var(--be-color-border)}.cs-confirm-text[data-v-ee00d58b]{margin:0;font-size:11.5px;color:var(--be-color-text);line-height:1.45}.cs-confirm-btns[data-v-ee00d58b]{display:flex;justify-content:flex-end;gap:6px}.cs-member-item[data-v-ee00d58b]{padding:8px 10px;border-radius:var(--be-radius);background:var(--be-color-bg-secondary);border:1px solid var(--be-color-border-light)}.cs-member-item.revoked[data-v-ee00d58b]{opacity:.65}.cs-member-top[data-v-ee00d58b]{display:flex;align-items:flex-start;gap:9px}.cs-member-info[data-v-ee00d58b]{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}.cs-member-sub[data-v-ee00d58b]{font-size:11px;color:var(--be-color-text-secondary)}.cs-online-indicator[data-v-ee00d58b]{color:#16a34a;font-weight:500}.cs-revoke-trigger[data-v-ee00d58b]{color:#dc2626}.cs-revoke-trigger[data-v-ee00d58b]:hover:not(:disabled){background:#fef2f2;border-color:#fecaca;color:#b91c1c}.cs-info-strip[data-v-ee00d58b]{display:flex;align-items:center;gap:6px;padding:8px 10px;border-radius:var(--be-radius);background:var(--be-color-bg-secondary);border:1px solid var(--be-color-border);font-size:11.5px;color:var(--be-color-text-secondary)}.cs-history-toolbar[data-v-ee00d58b]{display:flex;align-items:center;gap:6px}.cs-rev-list[data-v-ee00d58b]{display:flex;flex-direction:column;gap:8px}.cs-rev-card[data-v-ee00d58b]{padding:9px 10px;border-radius:var(--be-radius-md);border:1px solid var(--be-color-border);background:var(--be-color-bg)}.cs-rev-top[data-v-ee00d58b]{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 8px}.cs-rev-meta[data-v-ee00d58b]{display:flex;flex-wrap:wrap;align-items:center;gap:5px;min-width:0;font-size:11.5px}.cs-rev-author[data-v-ee00d58b]{font-weight:500;color:var(--be-color-text);max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cs-rev-dot[data-v-ee00d58b]{color:var(--be-color-text-muted)}.cs-rev-time[data-v-ee00d58b]{color:var(--be-color-text-secondary)}.cs-rev-size[data-v-ee00d58b]{font-size:10.5px;color:var(--be-color-text-muted)}.cs-rev-actions[data-v-ee00d58b]{display:inline-flex;align-items:center;gap:4px;flex-shrink:0}.cs-btn-active[data-v-ee00d58b]{background:#eff6ff;color:var(--be-color-primary);border-color:#bfdbfe}.cs-rev-summary[data-v-ee00d58b]{margin-top:8px;padding:8px 10px;border-radius:var(--be-radius);background:var(--be-color-bg-secondary);border:1px solid var(--be-color-border-light);display:flex;flex-direction:column;gap:6px}.cs-rev-summary-loading[data-v-ee00d58b]{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--be-color-text-secondary)}.cs-summary-headline[data-v-ee00d58b]{font-size:12px;font-weight:600;color:var(--be-color-text)}.cs-summary-metrics[data-v-ee00d58b]{display:flex;flex-wrap:wrap;gap:5px}.cs-summary-chip[data-v-ee00d58b]{display:inline-flex;align-items:center;gap:4px;padding:2px 7px;border-radius:var(--be-radius-sm);background:var(--be-color-bg);border:1px solid var(--be-color-border);font-size:11px}.cs-summary-chip-label[data-v-ee00d58b]{color:var(--be-color-text-secondary)}.cs-summary-samples[data-v-ee00d58b]{font-size:11px;color:var(--be-color-text-secondary);line-height:1.45;word-break:break-word}.cs-pill[data-v-ee00d58b]{display:inline-flex;align-items:center;gap:3px;padding:1px 6px;border-radius:var(--be-radius-full);font-size:10px;font-weight:600;white-space:nowrap}.cs-pill-primary[data-v-ee00d58b]{background:#dbeafe;color:#1d4ed8}.cs-pill-success[data-v-ee00d58b]{background:#dcfce7;color:#15803d}.cs-pill-amber[data-v-ee00d58b]{background:#fef3c7;color:#b45309}.cs-pill-danger[data-v-ee00d58b]{background:#fee2e2;color:#b91c1c}.cs-pill-muted[data-v-ee00d58b]{background:var(--be-color-bg-tertiary);color:var(--be-color-text-secondary)}.cs-alert[data-v-ee00d58b]{display:flex;align-items:flex-start;gap:8px;padding:9px 10px;border-radius:var(--be-radius-md);font-size:11.5px;line-height:1.5}.cs-alert-danger[data-v-ee00d58b]{background:#fef2f2;border:1px solid #fecaca;color:#991b1b}.cs-alert-actionable[data-v-ee00d58b]{align-items:center;justify-content:space-between}.cs-alert-body[data-v-ee00d58b]{display:flex;align-items:flex-start;gap:6px;min-width:0}.cs-alert-icon[data-v-ee00d58b]{display:inline-flex;flex-shrink:0;margin-top:1px;color:#dc2626}.cs-empty-inline[data-v-ee00d58b]{font-size:11.5px;color:var(--be-color-text-muted);text-align:center;padding:8px 4px}.cs-empty-card[data-v-ee00d58b]{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:20px 12px;border-radius:var(--be-radius-md);border:1px dashed var(--be-color-border);background:var(--be-color-bg-secondary);text-align:center;font-size:12px;color:var(--be-color-text-secondary)}.cs-empty-title[data-v-ee00d58b]{font-weight:500;color:var(--be-color-text)}.cs-empty-sub[data-v-ee00d58b]{font-size:11px;color:var(--be-color-text-muted)}.cs-spinner[data-v-ee00d58b]{width:13px;height:13px;border:2px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:50%;animation:cs-spin-ee00d58b .65s linear infinite;display:inline-block;flex-shrink:0}.cs-spinner-dark[data-v-ee00d58b]{border-color:#3b82f640;border-top-color:var(--be-color-primary)}.spinning[data-v-ee00d58b]{animation:cs-spin-ee00d58b .8s linear infinite}@keyframes cs-spin-ee00d58b{to{transform:rotate(360deg)}}@keyframes cs-pulse-ee00d58b{0%,to{opacity:1;transform:scale(1)}50%{opacity:.45;transform:scale(.85)}}:root{--be-color-primary: #3b82f6;--be-color-primary-hover: #2563eb;--be-color-primary-active: #1d4ed8;--be-color-success: #10b981;--be-color-success-hover: #059669;--be-color-danger: #ef4444;--be-color-danger-hover: #dc2626;--be-color-warning: #f59e0b;--be-color-info: #3b82f6;--be-color-gray-50: #f8fafc;--be-color-gray-100: #f3f4f6;--be-color-gray-200: #e5e7eb;--be-color-gray-300: #d1d5db;--be-color-gray-400: #9ca3af;--be-color-gray-500: #6b7280;--be-color-gray-600: #4b5563;--be-color-gray-700: #374151;--be-color-gray-800: #1f2937;--be-color-gray-900: #111827;--be-color-text: #374151;--be-color-text-secondary: #6b7280;--be-color-text-muted: #9ca3af;--be-color-text-inverse: #ffffff;--be-color-bg: #ffffff;--be-color-bg-secondary: #f8fafc;--be-color-bg-tertiary: #f3f4f6;--be-color-bg-hover: #f9fafb;--be-color-bg-active: #f3f4f6;--be-color-border: #e5e7eb;--be-color-border-hover: #d1d5db;--be-color-border-light: #f3f4f6;--be-shadow-sm: 0 1px 2px rgba(0, 0, 0, .05);--be-shadow-md: 0 4px 6px rgba(0, 0, 0, .1);--be-shadow-lg: 0 10px 15px rgba(0, 0, 0, .1);--be-shadow-xl: 0 20px 25px rgba(0, 0, 0, .15);--be-space-xs: 4px;--be-space-sm: 8px;--be-space-md: 16px;--be-space-lg: 24px;--be-space-xl: 32px;--be-radius-sm: 4px;--be-radius: 6px;--be-radius-md: 8px;--be-radius-lg: 12px;--be-radius-xl: 16px;--be-radius-full: 9999px;--be-font-size-xs: 10px;--be-font-size-sm: 11px;--be-font-size-base: 12px;--be-font-size-md: 13px;--be-font-size-lg: 14px;--be-font-size-xl: 16px;--be-font-size-2xl: 18px;--be-transition-fast: .1s ease;--be-transition-normal: .15s ease;--be-transition-slow: .3s ease;--be-z-dropdown: 1000;--be-z-modal: 1500;--be-z-toast: 2000;--be-z-tooltip: 2500}.booth-enhancer-sidebar *{box-sizing:border-box}.booth-enhancer-sidebar input,.booth-enhancer-sidebar textarea,.booth-enhancer-sidebar select,.booth-enhancer-sidebar button{font-family:inherit}.booth-btn{display:inline-flex;align-items:center;justify-content:center;border:none;border-radius:6px;font-weight:500;cursor:pointer;transition:all .15s ease;text-decoration:none;white-space:nowrap;-webkit-user-select:none;user-select:none;position:relative;overflow:hidden;font-family:inherit;background:#f3f4f6;color:#374151;border:1px solid #d1d5db}.booth-btn:hover:not(:disabled){background:#e5e7eb;border-color:#9ca3af;transform:translateY(-1px)}.booth-btn:active:not(:disabled){background:#d1d5db;transform:translateY(1px)}.booth-btn:disabled{background:#f3f4f6;color:#9ca3af;cursor:not-allowed;box-shadow:none;opacity:.6}.booth-btn:disabled:hover{background:#f3f4f6;color:#9ca3af;box-shadow:none;transform:none}.booth-btn-sm{padding:4px 8px;font-size:11px;min-height:24px}.booth-btn-md{padding:6px 12px;font-size:12px;min-height:32px}.booth-btn-lg{padding:8px 16px;font-size:14px;min-height:40px}.booth-btn-primary{background:#3b82f6;color:#fff;box-shadow:0 1px 3px #3b82f64d;border:1px solid transparent}.booth-btn-primary:hover:not(:disabled){background:#2563eb;box-shadow:0 2px 4px #3b82f666}.booth-btn-primary:active:not(:disabled){background:#1d4ed8;transform:translateY(1px)}.booth-btn-secondary{background:#f3f4f6;color:#374151;border:1px solid #d1d5db}.booth-btn-secondary:hover:not(:disabled){background:#e5e7eb;border-color:#9ca3af}.booth-btn-secondary:active:not(:disabled){background:#d1d5db;transform:translateY(1px)}.booth-btn-success{background:#10b981;color:#fff;box-shadow:0 1px 3px #10b9814d;border:1px solid transparent}.booth-btn-success:hover:not(:disabled){background:#059669;box-shadow:0 2px 4px #10b98166}.booth-btn-success:active:not(:disabled){background:#047857;transform:translateY(1px)}.booth-btn-danger{background:#ef4444;color:#fff;box-shadow:0 1px 3px #ef44444d;border:1px solid transparent}.booth-btn-danger:hover:not(:disabled){background:#dc2626;box-shadow:0 2px 4px #ef444466}.booth-btn-danger:active:not(:disabled){background:#b91c1c;transform:translateY(1px)}.booth-btn-ghost{background:transparent;color:#64748b;border:1px solid transparent}.booth-btn-ghost:hover:not(:disabled){background:#f1f5f9;color:#475569;border-color:#e2e8f0}.booth-btn-ghost:active:not(:disabled){background:#e2e8f0;transform:translateY(1px)}.booth-btn-icon{padding:6px;min-width:32px;min-height:32px}.booth-btn-icon.booth-btn-sm{padding:4px;min-width:24px;min-height:24px}.booth-btn-icon.booth-btn-lg{padding:8px;min-width:40px;min-height:40px}.booth-btn:focus{outline:none;box-shadow:0 0 0 3px #3b82f633}.booth-btn:focus:not(:focus-visible){box-shadow:none}.booth-btn-primary:focus{box-shadow:0 1px 3px #3b82f64d,0 0 0 3px #3b82f633}.booth-btn-success:focus{box-shadow:0 1px 3px #10b9814d,0 0 0 3px #10b98133}.booth-btn-danger:focus{box-shadow:0 1px 3px #ef44444d,0 0 0 3px #ef444433}.booth-btn-group{display:inline-flex;border-radius:6px;overflow:hidden;box-shadow:0 1px 2px #0000000d}.booth-btn-group .booth-btn{border-radius:0;border-right:1px solid rgba(255,255,255,.2)}.booth-btn-group .booth-btn:first-child{border-top-left-radius:6px;border-bottom-left-radius:6px}.booth-btn-group .booth-btn:last-child{border-top-right-radius:6px;border-bottom-right-radius:6px;border-right:none}.booth-btn-loading{position:relative;color:transparent}.booth-btn-loading:after{content:"";position:absolute;top:50%;left:50%;width:16px;height:16px;margin:-8px 0 0 -8px;border:2px solid transparent;border-top-color:currentColor;border-radius:50%;animation:booth-btn-spin .6s linear infinite}@keyframes booth-btn-spin{to{transform:rotate(360deg)}}.booth-toggle{display:flex;align-items:center;gap:12px;cursor:pointer;position:relative}.booth-toggle input[type=checkbox]{position:absolute;opacity:0;width:0;height:0}.booth-toggle .toggle-slider{position:relative;width:36px;height:20px;background:#d1d5db;border-radius:10px;transition:all .15s ease}.booth-toggle .toggle-slider:before{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;background:#fff;border-radius:50%;transition:transform .3s;box-shadow:0 2px 4px #0003}.booth-toggle input[type=checkbox]:checked+.toggle-slider{background:#3b82f6}.booth-toggle input[type=checkbox]:checked+.toggle-slider:before{transform:translate(16px)}.booth-toggle .toggle-label{font-size:14px;color:#374151;font-weight:400}.booth-toggle:hover .toggle-slider{background:#9ca3af;transform:translateY(-1px)}.booth-toggle:hover .toggle-label{color:#1f2937}.booth-toggle input[type=checkbox]:active+.toggle-slider{transform:translateY(1px)}.booth-toggle input[type=checkbox]:active+.toggle-slider:before{transform:translate(2px)}.booth-toggle input[type=checkbox]:checked:active+.toggle-slider:before{transform:translate(16px)}.booth-toggle input[type=checkbox]:focus+.toggle-slider{box-shadow:0 0 0 3px #3b82f633}.booth-toggle input[type=checkbox]:focus:not(:focus-visible)+.toggle-slider{box-shadow:0 2px 4px #0003}.booth-toggle input[type=checkbox]:checked:focus+.toggle-slider{box-shadow:0 0 0 3px #3b82f64d}.booth-toggle-sm .toggle-slider{width:36px;height:20px}.booth-toggle-sm .toggle-slider:before{width:16px;height:16px}.booth-toggle-sm input[type=checkbox]:checked+.toggle-slider:before{transform:translate(16px)}.booth-toggle-lg .toggle-slider{width:52px;height:28px}.booth-toggle-lg .toggle-slider:before{width:24px;height:24px}.booth-toggle-lg input[type=checkbox]:checked+.toggle-slider:before{transform:translate(24px)}.booth-enhancer-sidebar input:not([type=checkbox]):not([type=radio]),.booth-enhancer-sidebar textarea,.booth-enhancer-sidebar select{width:100%;padding:6px 12px;margin:0;border:1px solid #d1d5db;border-radius:6px;font-size:12px;color:#374151;background:#fff;box-shadow:0 1px 2px #0000000d;outline:none;transition:all .15s ease;box-sizing:border-box;display:block;line-height:1.5;-webkit-appearance:none;-moz-appearance:none;appearance:none}.booth-enhancer-sidebar select{padding-right:32px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 8px center;background-size:16px 16px}.booth-enhancer-sidebar input:not([type=checkbox]):not([type=radio]):hover,.booth-enhancer-sidebar textarea:hover,.booth-enhancer-sidebar select:hover{border-color:#9ca3af}.booth-enhancer-sidebar input:not([type=checkbox]):not([type=radio]):focus,.booth-enhancer-sidebar textarea:focus,.booth-enhancer-sidebar select:focus{border-color:#3b82f6;box-shadow:0 0 0 3px #3b82f633}.booth-enhancer-sidebar input::placeholder,.booth-enhancer-sidebar textarea::placeholder{color:#9ca3af}.booth-enhancer-sidebar textarea{min-height:1.25em;resize:vertical}.modal-content{display:flex;flex-direction:column;gap:var(--be-space-sm)}.modal-content p{margin:0;line-height:1.6;color:#6b7280}.form-group{margin-bottom:var(--be-space-sm)}.form-group:last-child{margin-bottom:0}.form-group label{display:block;margin-bottom:4px;font-size:12px;font-weight:500;color:#374151}.form-group .required{color:#ef4444;margin-left:4px}.label-hint{font-size:var(--be-font-size-xs);color:var(--be-color-text-muted);font-weight:400;font-style:italic}.form-hint{margin:2px 0 0;font-size:var(--be-font-size-xs);color:var(--be-color-text-secondary)}.empty-hint{padding:var(--be-space-md);text-align:center;color:var(--be-color-text-secondary);font-size:var(--be-font-size-md);background:var(--be-color-bg-secondary);border-radius:var(--be-radius)}.hint-text{font-size:var(--be-font-size-base);color:var(--be-color-text-secondary)}.tab-nav{display:flex;gap:var(--be-space-xs);border-bottom:1px solid var(--be-color-border);margin-bottom:var(--be-space-sm)}.tab-btn{padding:var(--be-space-xs) var(--be-space-sm);font-size:var(--be-font-size-base);font-weight:500;color:var(--be-color-text-secondary);background:transparent;border:none;border-bottom:2px solid transparent;cursor:pointer;transition:var(--be-transition-normal)}.tab-btn:hover{color:var(--be-color-text);background:var(--be-color-bg-secondary)}.tab-btn.active{color:var(--be-color-primary);border-bottom-color:var(--be-color-primary)}.tab-content{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:var(--be-space-sm)}.form-group input,.form-group textarea,.form-group select{width:100%;padding:6px 12px;border:1px solid #d1d5db;border-radius:6px;font-size:12px;color:#374151;background:#fff;box-shadow:0 1px 2px #0000000d;outline:none;box-sizing:border-box;line-height:1.5;transition:all .15s ease;-webkit-appearance:none;-moz-appearance:none;appearance:none}.form-group select{padding-right:32px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 8px center;background-size:16px 16px}.form-group input:hover,.form-group textarea:hover,.form-group select:hover{border-color:#9ca3af}.form-group input:focus,.form-group textarea:focus,.form-group select:focus{border-color:#3b82f6;box-shadow:0 0 0 3px #3b82f633}.form-group textarea{min-height:1.25em;resize:vertical}.booth-enhancer-sidebar ::-webkit-scrollbar{width:6px;height:6px}.booth-enhancer-sidebar ::-webkit-scrollbar-track{background:#f5f5f5;border-radius:3px}.booth-enhancer-sidebar ::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:3px}.booth-enhancer-sidebar ::-webkit-scrollbar-thumb:hover{background:#94a3b8}.be-m-0{margin:0!important}.be-mt-0{margin-top:0!important}.be-mr-0{margin-right:0!important}.be-mb-0{margin-bottom:0!important}.be-ml-0{margin-left:0!important}.be-m-xs{margin:var(--be-space-xs)!important}.be-m-sm{margin:var(--be-space-sm)!important}.be-m-md{margin:var(--be-space-md)!important}.be-m-lg{margin:var(--be-space-lg)!important}.be-p-0{padding:0!important}.be-pt-0{padding-top:0!important}.be-pr-0{padding-right:0!important}.be-pb-0{padding-bottom:0!important}.be-pl-0{padding-left:0!important}.be-p-xs{padding:var(--be-space-xs)!important}.be-p-sm{padding:var(--be-space-sm)!important}.be-p-md{padding:var(--be-space-md)!important}.be-p-lg{padding:var(--be-space-lg)!important}.be-px-xs{padding-left:var(--be-space-xs)!important;padding-right:var(--be-space-xs)!important}.be-px-sm{padding-left:var(--be-space-sm)!important;padding-right:var(--be-space-sm)!important}.be-px-md{padding-left:var(--be-space-md)!important;padding-right:var(--be-space-md)!important}.be-px-lg{padding-left:var(--be-space-lg)!important;padding-right:var(--be-space-lg)!important}.be-pt-xs{padding-top:var(--be-space-xs)!important}.be-pt-sm{padding-top:var(--be-space-sm)!important}.be-pt-md{padding-top:var(--be-space-md)!important}.be-pt-lg{padding-top:var(--be-space-lg)!important}.be-pb-xs{padding-bottom:var(--be-space-xs)!important}.be-pb-sm{padding-bottom:var(--be-space-sm)!important}.be-pb-md{padding-bottom:var(--be-space-md)!important}.be-pb-lg{padding-bottom:var(--be-space-lg)!important}.be-mb-xs{margin-bottom:var(--be-space-xs)!important}.be-mb-sm{margin-bottom:var(--be-space-sm)!important}.be-mb-md{margin-bottom:var(--be-space-md)!important}.be-mb-lg{margin-bottom:var(--be-space-lg)!important}.be-flex{display:flex!important}.be-flex-column{flex-direction:column!important}.be-flex-row{flex-direction:row!important}.be-justify-start{justify-content:flex-start!important}.be-justify-center{justify-content:center!important}.be-justify-end{justify-content:flex-end!important}.be-justify-between{justify-content:space-between!important}.be-align-start{align-items:flex-start!important}.be-align-center{align-items:center!important}.be-align-end{align-items:flex-end!important}.be-flex-1{flex:1!important}.be-flex-grow{flex-grow:1!important}.be-flex-shrink-0{flex-shrink:0!important}.be-min-w-0{min-width:0!important}.be-gap-xs{gap:var(--be-space-xs)!important}.be-gap-sm{gap:var(--be-space-sm)!important}.be-gap-md{gap:var(--be-space-md)!important}.be-gap-lg{gap:var(--be-space-lg)!important}.be-text-left{text-align:left!important}.be-text-center{text-align:center!important}.be-text-right{text-align:right!important}.be-text-xs{font-size:var(--be-font-size-xs)!important}.be-text-sm{font-size:var(--be-font-size-sm)!important}.be-text-md{font-size:var(--be-font-size-md)!important}.be-text-lg{font-size:var(--be-font-size-lg)!important}.be-font-normal{font-weight:400!important}.be-font-medium{font-weight:500!important}.be-font-bold{font-weight:600!important}.be-text-primary{color:var(--be-color-text)!important}.be-text-secondary{color:var(--be-color-text-secondary)!important}.be-text-muted{color:var(--be-color-text-muted)!important}.be-text-danger{color:var(--be-color-danger)!important}.be-text-success{color:var(--be-color-success)!important}.be-hidden{display:none!important}.be-visible{visibility:visible!important}.be-invisible{visibility:hidden!important}.be-block{display:block!important}.be-inline{display:inline!important}.be-inline-block{display:inline-block!important}.be-w-full{width:100%!important}.be-w-auto{width:auto!important}.be-h-full{height:100%!important}.be-grid{display:grid!important}.be-grid-cols-2{grid-template-columns:repeat(2,1fr)!important}.be-grid-cols-3{grid-template-columns:repeat(3,1fr)!important}.be-grid-cols-4{grid-template-columns:repeat(4,1fr)!important}.be-border{border:1px solid var(--be-color-border)!important}.be-border-0{border:none!important}.be-border-t{border-top:1px solid var(--be-color-border)!important}.be-border-r{border-right:1px solid var(--be-color-border)!important}.be-border-b{border-bottom:1px solid var(--be-color-border)!important}.be-border-l{border-left:1px solid var(--be-color-border)!important}.be-rounded-sm{border-radius:var(--be-radius-sm)!important}.be-rounded-md{border-radius:var(--be-radius-md)!important}.be-rounded-lg{border-radius:var(--be-radius-lg)!important}.be-rounded-full{border-radius:9999px!important}.be-bg{background:var(--be-color-bg)!important}.be-bg-secondary{background:var(--be-color-bg-secondary)!important}.be-bg-tertiary{background:var(--be-color-bg-tertiary)!important}.be-shadow-sm{box-shadow:var(--be-shadow-sm)!important}.be-shadow-md{box-shadow:var(--be-shadow-md)!important}.be-shadow-lg{box-shadow:var(--be-shadow-lg)!important}.be-shadow-none{box-shadow:none!important}.be-cursor-pointer{cursor:pointer!important}.be-cursor-default{cursor:default!important}.be-cursor-not-allowed{cursor:not-allowed!important}.be-overflow-hidden{overflow:hidden!important}.be-overflow-auto{overflow:auto!important}.be-overflow-scroll{overflow:scroll!important}.be-whitespace-nowrap{white-space:nowrap!important}.be-text-ellipsis{text-overflow:ellipsis!important;overflow:hidden!important}.be-relative{position:relative!important}.be-absolute{position:absolute!important}.be-fixed{position:fixed!important}.be-sticky{position:sticky!important}.be-transition{transition:all var(--be-transition-normal)!important}.be-transition-fast{transition:all var(--be-transition-fast)!important}.be-transition-slow{transition:all var(--be-transition-slow)!important}@media (max-width: 768px){.booth-btn-md{padding:5px 10px;font-size:11px;min-height:28px}.booth-btn-lg{padding:7px 14px;font-size:13px;min-height:36px}.booth-toggle .toggle-label{font-size:12px}.form-group label{font-size:11px}.booth-enhancer-sidebar input:not([type=checkbox]):not([type=radio]),.booth-enhancer-sidebar textarea,.booth-enhancer-sidebar select{font-size:11px}}@media (max-width: 480px){:root{--be-space-md: 12px;--be-space-lg: 16px}.booth-btn-sm{padding:3px 6px;font-size:10px;min-height:20px}.booth-btn-md{padding:4px 8px;font-size:10px;min-height:24px}.booth-btn-lg{padding:6px 12px;font-size:12px;min-height:32px}.booth-toggle .toggle-slider{width:36px;height:20px}.booth-toggle .toggle-slider:before{width:16px;height:16px}.booth-toggle input[type=checkbox]:checked+.toggle-slider:before{transform:translate(16px)}.booth-toggle .toggle-label{font-size:11px}}.booth-enhancer-sidebar[data-v-39e23631]{position:relative;width:100%;height:100%;display:flex;flex-direction:column;background:#fffffffa;border:1px solid var(--be-color-border);border-radius:var(--be-radius-lg) 0 0 var(--be-radius-lg);box-shadow:-6px 0 24px #0f172a14;font-size:var(--be-font-size-base);color:var(--be-color-text);overflow:hidden}.sidebar-content[data-v-39e23631]{flex:1;overflow:hidden;display:flex;flex-direction:column;background:#fff;min-height:0;position:relative}.tab-slide-enter-active[data-v-39e23631]{transition:opacity .2s ease-out,transform .2s ease-out}.tab-slide-leave-active[data-v-39e23631]{transition:opacity .15s ease-in,transform .15s ease-in}.tab-slide-enter-from[data-v-39e23631]{opacity:0;transform:translate(15px)}.tab-slide-leave-to[data-v-39e23631]{opacity:0;transform:translate(-10px)}.tab-slide-enter-to[data-v-39e23631],.tab-slide-leave-from[data-v-39e23631]{opacity:1;transform:translate(0)}.sidebar-content[data-v-39e23631]>*{width:100%;height:100%}.cloud-sync-btn[data-v-39e23631]{position:relative;width:30px;height:30px;padding:0;display:inline-flex;align-items:center;justify-content:center;border:1px solid transparent;background:transparent;color:var(--be-color-text-secondary);border-radius:var(--be-radius);cursor:pointer;transition:background var(--be-transition-normal),color var(--be-transition-normal),border-color var(--be-transition-normal),transform var(--be-transition-fast)}.cloud-sync-btn[data-v-39e23631]:hover{background:var(--be-color-bg-tertiary);color:var(--be-color-text);border-color:var(--be-color-border);transform:translateY(-1px)}.cloud-sync-btn[data-v-39e23631]:active{transform:translateY(0)}.cloud-sync-btn[data-v-39e23631]:focus{outline:none}.cloud-sync-btn[data-v-39e23631]:focus-visible{box-shadow:0 0 0 3px #3b82f633}.cloud-sync-btn.status-connected[data-v-39e23631]{color:#059669}.cloud-sync-btn.status-syncing[data-v-39e23631]{color:var(--be-color-primary)}.cloud-sync-btn.status-error[data-v-39e23631]{color:var(--be-color-danger)}.cloud-sync-icon[data-v-39e23631]{display:inline-flex;align-items:center;justify-content:center}.cloud-sync-icon[data-v-39e23631] svg{width:16px;height:16px;stroke-width:2}.cloud-sync-dot[data-v-39e23631]{position:absolute;right:3px;bottom:3px;width:7px;height:7px;border-radius:50%;border:1.5px solid #ffffff;background:var(--be-color-gray-400);pointer-events:none}.cloud-sync-btn.status-connected .cloud-sync-dot[data-v-39e23631]{background:var(--be-color-success)}.cloud-sync-btn.status-syncing .cloud-sync-dot[data-v-39e23631]{background:var(--be-color-primary);animation:cloud-dot-pulse-39e23631 1.2s ease-in-out infinite}.cloud-sync-btn.status-error .cloud-sync-dot[data-v-39e23631]{background:var(--be-color-danger)}.cloud-sync-badge[data-v-39e23631]{position:absolute;top:1px;right:1px;min-width:14px;height:14px;padding:0 3px;border-radius:var(--be-radius-full);background:var(--be-color-primary);color:#fff;border:1.5px solid #ffffff;font-size:9px;font-weight:700;line-height:1;display:inline-flex;align-items:center;justify-content:center;pointer-events:none}@keyframes cloud-dot-pulse-39e23631{0%,to{opacity:1;transform:scale(1)}50%{opacity:.45;transform:scale(.8)}}.collab-banner[data-v-39e23631]{display:flex;align-items:center;gap:8px;padding:7px 12px;background:#fffbeb;border-bottom:1px solid #fde68a;color:#92400e;font-size:11.5px;line-height:1.4;flex-shrink:0}.collab-banner-dots[data-v-39e23631]{display:inline-flex;align-items:center;flex-shrink:0}.collab-peer-dot[data-v-39e23631]{width:8px;height:8px;border-radius:50%;border:1.5px solid #fffbeb;box-shadow:0 0 0 1px #92400e29}.collab-peer-dot+.collab-peer-dot[data-v-39e23631]{margin-left:-3px}.collab-banner-text[data-v-39e23631]{flex:1;min-width:0;font-weight:500;line-height:1.35;word-break:break-word}.collab-banner-detail[data-v-39e23631]{border:none;background:#f59e0b29;color:#92400e;font-size:11px;font-weight:600;padding:2px 7px;border-radius:var(--be-radius-sm);cursor:pointer;flex-shrink:0;transition:background var(--be-transition-normal),color var(--be-transition-normal)}.collab-banner-detail[data-v-39e23631]:hover{background:#f59e0b47;color:#78350f}.collab-banner-close[data-v-39e23631]{width:20px;height:20px;padding:0;border:none;border-radius:var(--be-radius-sm);background:transparent;color:#b45309;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;transition:background var(--be-transition-normal),color var(--be-transition-normal)}.collab-banner-close[data-v-39e23631]:hover{background:#f59e0b33;color:#78350f}.collab-banner-enter-active[data-v-39e23631],.collab-banner-leave-active[data-v-39e23631]{transition:opacity .2s ease,transform .2s ease}.collab-banner-enter-from[data-v-39e23631],.collab-banner-leave-to[data-v-39e23631]{opacity:0;transform:translateY(-6px)}.probe-tags-body[data-v-30043135]{display:flex;flex-direction:column;gap:8px}.btn-icon[data-v-30043135]{display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}.btn-icon.is-spinning[data-v-30043135]{animation:probe-spin-30043135 .9s linear infinite}.probe-controls[data-v-30043135]{display:flex;flex-direction:column;gap:6px;padding:8px;background:var(--be-color-bg-secondary);border:1px solid var(--be-color-border-light);border-radius:var(--be-radius)}.probe-query-row[data-v-30043135]{display:flex;align-items:center;gap:6px}.probe-tags-body input.probe-query-input[type=text][data-v-30043135]{flex:1;min-width:0;height:30px;padding:4px 10px;font-size:12px}.probe-submit-btn[data-v-30043135]{height:30px;padding:0 10px;gap:4px;font-size:12px;flex-shrink:0}.probe-submit-btn[data-v-30043135]:hover:not(:disabled),.probe-submit-btn[data-v-30043135]:active:not(:disabled){transform:none}.probe-options-row[data-v-30043135]{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}.probe-options-left[data-v-30043135]{display:inline-flex;align-items:center;gap:10px;flex-wrap:wrap}.quick-queries-row[data-v-30043135]{display:flex;align-items:center;gap:6px;min-width:0}.quick-queries-pills[data-v-30043135]{display:flex;align-items:center;gap:4px;flex:1;min-width:0;overflow-x:auto;scrollbar-width:none;padding:1px 0}.quick-queries-pills[data-v-30043135]::-webkit-scrollbar{display:none}.quick-query-pill[data-v-30043135]{display:inline-flex;align-items:center;gap:4px;height:22px;max-width:140px;padding:0 7px;border-radius:var(--be-radius-full);border:1px solid var(--be-color-border);background:var(--be-color-bg);color:var(--be-color-text-secondary);font-size:11px;font-weight:500;line-height:1;white-space:nowrap;flex-shrink:0;cursor:pointer;transition:background .12s ease,border-color .12s ease,color .12s ease}.quick-query-pill[data-v-30043135]:hover:not(:disabled){background:var(--be-color-gray-100);border-color:var(--be-color-border-hover);color:var(--be-color-text)}.quick-query-pill.is-unmatched[data-v-30043135]{border-color:#fde68a;background:#fffbeb;color:#92400e}.quick-query-pill.is-unmatched[data-v-30043135]:hover:not(:disabled){background:#fef3c7;border-color:#fcd34d;color:#78350f}.quick-query-pill.is-active[data-v-30043135]{background:#eff6ff;border-color:#93c5fd;color:#1d4ed8;font-weight:600}.quick-query-pill.is-active.is-unmatched[data-v-30043135]{background:#eff6ff;border-color:#60a5fa;color:#1d4ed8}.quick-query-pill[data-v-30043135]:disabled{opacity:.55;cursor:not-allowed}.quick-query-dot[data-v-30043135]{width:5px;height:5px;border-radius:50%;background:#f59e0b;flex-shrink:0}.quick-query-label[data-v-30043135]{overflow:hidden;text-overflow:ellipsis}.crowded-filter-toggle[data-v-30043135],.save-preset-row[data-v-30043135]{position:relative;display:inline-flex;align-items:center;gap:5px;font-size:11px;color:var(--be-color-text-secondary);cursor:pointer;-webkit-user-select:none;user-select:none;line-height:1.3}.crowded-filter-toggle[data-v-30043135]:hover:not(.is-disabled),.save-preset-row[data-v-30043135]:hover:not(.is-disabled){color:var(--be-color-text)}.crowded-filter-toggle.is-disabled[data-v-30043135],.save-preset-row.is-disabled[data-v-30043135]{opacity:.55;cursor:not-allowed}.inline-check-input[data-v-30043135]{position:absolute;opacity:0;width:1px;height:1px;margin:0;pointer-events:none}.inline-check-box[data-v-30043135]{display:inline-flex;align-items:center;justify-content:center;width:13px;height:13px;border-radius:3px;border:1.5px solid var(--be-color-gray-300);background:var(--be-color-bg);color:#fff;flex-shrink:0;transition:background .12s ease,border-color .12s ease}.inline-check-input:checked+.inline-check-box[data-v-30043135]{background:var(--be-color-primary);border-color:var(--be-color-primary)}.inline-check-input:focus-visible+.inline-check-box[data-v-30043135]{border-color:var(--be-color-primary);box-shadow:0 0 0 2px #3b82f640}.inline-check-mark[data-v-30043135]{display:inline-flex;align-items:center;justify-content:center}.official-quick-btn[data-v-30043135]{margin-top:4px;height:26px;padding:0 10px;font-size:11px}.sample-control[data-v-30043135]{display:inline-flex;align-items:center;gap:6px}.option-label[data-v-30043135]{font-size:11px;color:var(--be-color-text-secondary);white-space:nowrap}.sample-segmented[data-v-30043135]{display:inline-flex;align-items:center;border:1px solid var(--be-color-gray-300);border-radius:var(--be-radius);background:var(--be-color-bg);overflow:hidden}.sample-segmented .segment-btn[data-v-30043135]{min-width:30px;min-height:22px;height:22px;padding:0 7px;border:none;border-right:1px solid var(--be-color-border);border-radius:0;background:transparent;color:var(--be-color-gray-600);font-size:11px;font-weight:500;font-variant-numeric:tabular-nums;line-height:1}.sample-segmented .segment-btn[data-v-30043135]:last-child{border-right:none}.sample-segmented .segment-btn[data-v-30043135]:hover:not(:disabled){background:var(--be-color-gray-100);color:var(--be-color-gray-800);transform:none}.sample-segmented .segment-btn[data-v-30043135]:active:not(:disabled){transform:none}.sample-segmented .segment-btn.is-active[data-v-30043135]{background:#eff6ff;color:#2563eb;font-weight:600}.sample-segmented .segment-btn.is-active[data-v-30043135]:hover:not(:disabled){background:#dbeafe;color:#1d4ed8}.force-probe-btn[data-v-30043135]{height:24px;padding:0 8px;gap:4px;font-size:11px;flex-shrink:0}.force-probe-btn[data-v-30043135]:hover:not(:disabled),.force-probe-btn[data-v-30043135]:active:not(:disabled){transform:none}.probe-status-card[data-v-30043135]{display:flex;flex-direction:column;gap:8px;padding:12px 10px;background:var(--be-color-bg-secondary);border:1px solid var(--be-color-border);border-radius:var(--be-radius)}.status-card-top[data-v-30043135]{display:flex;align-items:center;justify-content:space-between;gap:8px}.status-card-left[data-v-30043135]{display:flex;align-items:center;gap:6px;min-width:0;flex:1}.progress-pill[data-v-30043135]{display:inline-flex;align-items:center;height:18px;padding:0 6px;border-radius:var(--be-radius-full);background:#eff6ff;border:1px solid #bfdbfe;color:#2563eb;font-size:10px;font-weight:600;font-variant-numeric:tabular-nums;line-height:1;flex-shrink:0}.status-msg[data-v-30043135]{font-size:11.5px;color:var(--be-color-text-secondary);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}.cancel-btn[data-v-30043135]{height:24px;padding:0 8px;font-size:11px;flex-shrink:0}.cancel-btn[data-v-30043135]:hover:not(:disabled),.cancel-btn[data-v-30043135]:active:not(:disabled){transform:none}.progress-track[data-v-30043135]{position:relative;width:100%;height:3px;border-radius:var(--be-radius-full);background:#dbeafe;overflow:hidden}.progress-fill[data-v-30043135]{display:block;height:100%;background:#3b82f6;border-radius:var(--be-radius-full);transition:width .2s ease}.progress-fill.is-indeterminate[data-v-30043135]{width:35%;animation:probe-indeterminate-30043135 1.2s ease-in-out infinite}.probe-error-card[data-v-30043135]{display:flex;align-items:center;gap:8px;padding:10px 12px;background:#fef2f2;border:1px solid #fecaca;border-radius:var(--be-radius);color:#991b1b}.error-icon[data-v-30043135]{display:inline-flex;align-items:center;justify-content:center;color:#dc2626;flex-shrink:0}.error-body[data-v-30043135]{flex:1;min-width:0}.error-title[data-v-30043135]{font-size:12px;font-weight:600;line-height:1.35}.error-desc[data-v-30043135]{font-size:11px;color:#b91c1c;line-height:1.4;margin-top:2px;word-break:break-word}.retry-btn[data-v-30043135]{height:26px;padding:0 10px;font-size:11px;flex-shrink:0}.retry-btn[data-v-30043135]:hover:not(:disabled),.retry-btn[data-v-30043135]:active:not(:disabled){transform:none}.probe-placeholder[data-v-30043135]{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:6px;padding:28px 16px;background:var(--be-color-bg-secondary);border:1px dashed var(--be-color-border-hover);border-radius:var(--be-radius)}.placeholder-icon[data-v-30043135]{display:inline-flex;align-items:center;justify-content:center;width:42px;height:42px;border-radius:50%;background:#3b82f614;color:var(--be-color-primary);margin-bottom:2px}.placeholder-icon.is-muted[data-v-30043135]{background:var(--be-color-gray-100);color:var(--be-color-text-muted)}.placeholder-title[data-v-30043135]{font-size:13px;font-weight:600;color:var(--be-color-text)}.placeholder-desc[data-v-30043135]{margin:0;max-width:310px;font-size:11.5px;line-height:1.5;color:var(--be-color-text-secondary)}.result-meta-block[data-v-30043135]{display:flex;flex-direction:column;gap:4px}.result-meta-row[data-v-30043135]{display:flex;align-items:center;justify-content:space-between;gap:8px}.result-meta-left[data-v-30043135]{display:flex;align-items:center;flex-wrap:wrap;gap:5px;min-width:0;flex:1;font-size:11px;color:var(--be-color-text-secondary);font-variant-numeric:tabular-nums}.meta-msg[data-v-30043135]{min-width:0;line-height:1.4}.meta-msg strong[data-v-30043135]{font-weight:600;color:var(--be-color-text)}.cache-pill[data-v-30043135]{display:inline-flex;align-items:center;height:17px;padding:0 6px;border-radius:var(--be-radius-full);background:var(--be-color-gray-100);border:1px solid var(--be-color-border);color:var(--be-color-text-secondary);font-size:10px;line-height:1;white-space:nowrap}.fallback-pill[data-v-30043135]{display:inline-flex;align-items:center;height:17px;padding:0 6px;border-radius:var(--be-radius-full);background:#fffbeb;border:1px solid #fde68a;color:#b45309;font-size:10px;line-height:1;white-space:nowrap}.heat-query-btn[data-v-30043135]{height:24px;padding:0 8px;gap:4px;font-size:11px;flex-shrink:0}.heat-query-btn[data-v-30043135]:hover:not(:disabled),.heat-query-btn[data-v-30043135]:active:not(:disabled){transform:none}.heat-query-btn.is-refreshing[data-v-30043135]{background:#eff6ff;border-color:#bfdbfe;color:#2563eb}.tier-toolbar[data-v-30043135]{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}.tier-tabs[data-v-30043135]{display:inline-flex;align-items:center;gap:2px;padding:2px;background:var(--be-color-gray-100);border:1px solid var(--be-color-border-light);border-radius:var(--be-radius)}.tier-tab[data-v-30043135]{display:inline-flex;align-items:center;gap:3px;height:22px;padding:0 7px;border:1px solid transparent;border-radius:var(--be-radius-sm);background:transparent;color:var(--be-color-text-secondary);font-size:11px;font-weight:500;line-height:1;cursor:pointer;white-space:nowrap;transition:background .12s ease,color .12s ease,border-color .12s ease}.tier-tab[data-v-30043135]:hover{color:var(--be-color-text)}.tier-tab.is-active[data-v-30043135]{background:var(--be-color-bg);border-color:var(--be-color-border);color:#2563eb;font-weight:600;box-shadow:var(--be-shadow-sm)}.tier-tab[data-v-30043135]:focus{outline:none}.tier-tab[data-v-30043135]:focus-visible{box-shadow:0 0 0 2px #3b82f640}.tier-tab-count[data-v-30043135]{font-size:10px;color:var(--be-color-text-muted);font-variant-numeric:tabular-nums}.tier-tab.is-active .tier-tab-count[data-v-30043135]{color:#60a5fa}.quick-actions[data-v-30043135]{display:inline-flex;align-items:center;gap:3px;margin-left:auto}.quick-core-btn[data-v-30043135]{height:24px;padding:0 8px;font-size:11px;background:#eff6ff;border-color:#bfdbfe;color:#2563eb}.quick-core-btn[data-v-30043135]:hover:not(:disabled){background:#dbeafe;border-color:#93c5fd;color:#1d4ed8;transform:none}.quick-core-btn[data-v-30043135]:active:not(:disabled){background:#bfdbfe;transform:none}.bulk-btn[data-v-30043135]{height:24px;padding:0 7px;font-size:11px}.bulk-btn[data-v-30043135]:hover:not(:disabled),.bulk-btn[data-v-30043135]:active:not(:disabled){transform:none}.probe-tags-list[data-v-30043135]{display:flex;flex-direction:column;gap:3px;max-height:clamp(160px,36vh,300px);overflow-y:auto;padding:3px;border:1px solid var(--be-color-border-light);border-radius:var(--be-radius);background:var(--be-color-bg-secondary)}.tier-group-header[data-v-30043135]{display:flex;align-items:center;justify-content:space-between;gap:6px;width:100%;padding:4px 6px;margin-top:2px;border:none;border-radius:var(--be-radius-sm);background:transparent;font-family:inherit;font-size:11px;color:var(--be-color-text-secondary);text-align:left}.tier-group-header[data-v-30043135]:first-child{margin-top:0}.tier-group-header.is-collapsible[data-v-30043135]{cursor:pointer;background:var(--be-color-gray-100);border:1px solid var(--be-color-border-light);transition:background .12s ease,border-color .12s ease}.tier-group-header.is-collapsible[data-v-30043135]:hover{background:var(--be-color-gray-200);border-color:var(--be-color-border)}.tier-group-header.is-collapsible[data-v-30043135]:focus{outline:none}.tier-group-header.is-collapsible[data-v-30043135]:focus-visible{box-shadow:0 0 0 2px #3b82f640}.tier-group-left[data-v-30043135]{display:inline-flex;align-items:center;gap:5px;min-width:0}.tier-chevron[data-v-30043135]{display:inline-flex;align-items:center;justify-content:center;color:var(--be-color-text-secondary)}.tier-dot[data-v-30043135]{width:6px;height:6px;border-radius:50%;flex-shrink:0}.tier-dot[data-tier=core][data-v-30043135]{background:#2563eb}.tier-dot[data-tier=common][data-v-30043135]{background:#60a5fa}.tier-dot[data-tier=longtail][data-v-30043135]{background:#94a3b8}.tier-group-title[data-v-30043135]{font-weight:600;color:var(--be-color-text)}.tier-group-range[data-v-30043135]{font-size:10px;color:var(--be-color-text-muted);font-variant-numeric:tabular-nums}.tier-group-count[data-v-30043135]{display:inline-flex;align-items:center;height:15px;padding:0 5px;border-radius:var(--be-radius-full);background:var(--be-color-bg);border:1px solid var(--be-color-border);color:var(--be-color-text-secondary);font-size:10px;font-variant-numeric:tabular-nums;line-height:1}.tier-selected-pill[data-v-30043135]{display:inline-flex;align-items:center;height:15px;padding:0 5px;border-radius:var(--be-radius-full);background:#eff6ff;border:1px solid #bfdbfe;color:#2563eb;font-size:9.5px;font-weight:600;font-variant-numeric:tabular-nums;line-height:1}.tier-toggle-hint[data-v-30043135]{font-size:10px;color:var(--be-color-text-muted);flex-shrink:0}.tier-empty-hint[data-v-30043135]{padding:14px 8px;text-align:center;font-size:11.5px;color:var(--be-color-text-muted)}.probe-tag-row[data-v-30043135]{position:relative;display:flex;align-items:center;gap:8px;min-height:32px;padding:4px 8px;background:var(--be-color-bg);border:1px solid var(--be-color-border-light);border-radius:var(--be-radius-sm);cursor:pointer;-webkit-user-select:none;user-select:none;transition:background .12s ease,border-color .12s ease}.probe-tag-row[data-v-30043135]:hover:not(.is-existing){background:var(--be-color-bg-hover);border-color:var(--be-color-border)}.probe-tag-row.is-selected[data-v-30043135]{background:#eff6ff;border-color:#bfdbfe}.probe-tag-row.is-selected[data-v-30043135]:hover{background:#dbeafe;border-color:#93c5fd}.probe-tag-row.is-existing[data-v-30043135]{background:var(--be-color-bg-secondary);border-color:var(--be-color-border-light);cursor:default;opacity:.65}.probe-tag-row.is-suspected-other[data-v-30043135]{background:#fafafa;border-color:var(--be-color-border-light);opacity:.72}.probe-tag-row.is-suspected-other[data-v-30043135]:hover{opacity:.95;background:#fffbeb;border-color:#fde68a}.probe-tag-row.is-suspected-other.is-selected[data-v-30043135]{opacity:1;background:#fffbeb;border-color:#fcd34d}.probe-tag-row.is-suspected-other.is-selected[data-v-30043135]:hover{background:#fef3c7;border-color:#f59e0b}.probe-tag-row.is-suspected-other.is-selected .row-checkbox[data-v-30043135]{background:#d97706;border-color:#d97706}.probe-tag-row.is-suspected-other.is-selected .row-tag-text[data-v-30043135]{color:#92400e}.row-checkbox-input[data-v-30043135]{position:absolute;opacity:0;width:1px;height:1px;margin:0;pointer-events:none}.row-checkbox[data-v-30043135]{display:inline-flex;align-items:center;justify-content:center;width:15px;height:15px;border-radius:4px;border:1.5px solid var(--be-color-gray-300);background:var(--be-color-bg);color:#fff;flex-shrink:0;transition:background .12s ease,border-color .12s ease,box-shadow .12s ease}.probe-tag-row:hover:not(.is-existing) .row-checkbox[data-v-30043135]{border-color:var(--be-color-gray-400)}.probe-tag-row.is-selected .row-checkbox[data-v-30043135]{background:var(--be-color-primary);border-color:var(--be-color-primary)}.probe-tag-row.is-existing .row-checkbox[data-v-30043135]{background:var(--be-color-gray-100);border-color:var(--be-color-gray-300)}.row-checkbox-input:focus-visible+.row-checkbox[data-v-30043135]{border-color:var(--be-color-primary);box-shadow:0 0 0 3px #3b82f633}.row-checkbox-check[data-v-30043135]{display:inline-flex;align-items:center;justify-content:center}.row-main[data-v-30043135]{display:flex;align-items:center;gap:5px;flex:1;min-width:0}.row-tag-text[data-v-30043135]{font-size:12px;color:var(--be-color-text);line-height:1.35;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}.probe-tag-row.is-selected .row-tag-text[data-v-30043135]{color:#1e3a8a;font-weight:500}.tag-pill[data-v-30043135]{display:inline-flex;align-items:center;flex-shrink:0;height:16px;padding:0 5px;border-radius:var(--be-radius-full);font-size:9.5px;font-weight:500;line-height:1;white-space:nowrap}.tag-pill--query[data-v-30043135]{background:#eff6ff;border:1px solid #bfdbfe;color:#2563eb}.tag-pill--official[data-v-30043135]{background:#ecfdf5;border:1px solid #a7f3d0;color:#047857}.tag-pill--other-model[data-v-30043135]{max-width:148px;overflow:hidden;text-overflow:ellipsis;background:#fffbeb;border:1px solid #fde68a;color:#b45309}.tag-pill--existing[data-v-30043135]{background:#f1f5f9;border:1px solid #cbd5e1;color:#64748b}.row-freq[data-v-30043135]{display:flex;flex-direction:column;align-items:flex-end;gap:2px;width:44px;flex-shrink:0}.row-freq-text[data-v-30043135]{font-size:10px;font-weight:600;color:var(--be-color-text-secondary);font-variant-numeric:tabular-nums;line-height:1.1}.row-freq-track[data-v-30043135]{width:100%;height:3px;border-radius:var(--be-radius-full);background:var(--be-color-gray-200);overflow:hidden}.row-freq-fill[data-v-30043135]{display:block;height:100%;border-radius:var(--be-radius-full)}.row-freq-fill[data-tier=core][data-v-30043135]{background:#2563eb}.row-freq-fill[data-tier=common][data-v-30043135]{background:#60a5fa}.row-freq-fill[data-tier=longtail][data-v-30043135]{background:#94a3b8}.tag-heat[data-v-30043135]{display:inline-flex;align-items:center;justify-content:center;gap:3px;flex-shrink:0;min-width:52px;height:16px;padding:0 5px;border-radius:5px;font-size:10px;font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:-.01em;line-height:1;background:#dbeafe;color:#1d4ed8;animation:tag-heat-in-30043135 .18s ease-out}.tag-heat[data-level=hot][data-v-30043135]{background:#2563eb;color:#fff}.tag-heat[data-level=warm][data-v-30043135]{background:#dbeafe;color:#1d4ed8}.tag-heat[data-level=cold][data-v-30043135]{background:#e2e8f0;color:#475569;font-weight:500}.tag-heat[data-level=none][data-v-30043135]{background:#f3f4f6;border:1px dashed #cbd5e1;color:#6b7280;font-weight:500}.tag-heat[data-level=unknown][data-v-30043135]{background:transparent;border:1px dashed #d1d5db;color:#9ca3af;font-weight:500}.tag-heat[data-stale][data-v-30043135]{opacity:.65}.tag-heat[data-stale][data-v-30043135]:before{content:"";width:4px;height:4px;border-radius:50%;background:currentColor;opacity:.7;flex-shrink:0}.probe-modal-footer[data-v-30043135]{width:100%;display:flex;flex-direction:column;gap:8px}.tag-capacity[data-v-30043135]{display:flex;flex-direction:column;gap:5px;padding:6px 8px;background:var(--be-color-bg);border:1px solid var(--be-color-border);border-radius:var(--be-radius-sm);transition:background .15s ease,border-color .15s ease}.tag-capacity.is-overflow[data-v-30043135]{background:#fffbeb;border-color:#fde68a}.tag-capacity-row[data-v-30043135]{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}.tag-capacity-metrics[data-v-30043135]{display:flex;align-items:center;flex-wrap:wrap;gap:4px;font-size:11px;line-height:1.4;color:var(--be-color-text-secondary);font-variant-numeric:tabular-nums}.capacity-metric[data-v-30043135]{display:inline-flex;align-items:center;gap:3px;white-space:nowrap}.capacity-metric strong[data-v-30043135]{font-weight:600;color:var(--be-color-text)}.capacity-sep[data-v-30043135]{color:var(--be-color-gray-300)}.tag-capacity.is-overflow .capacity-sep[data-v-30043135]{color:#d97706;opacity:.45}.capacity-dot[data-v-30043135]{width:6px;height:6px;border-radius:50%;flex-shrink:0}.capacity-dot--existing[data-v-30043135]{background:#94a3b8}.capacity-dot--add[data-v-30043135]{background:#3b82f6}.tag-capacity.is-overflow .capacity-dot--add[data-v-30043135]{background:#f59e0b}.capacity-overflow-pill[data-v-30043135]{display:inline-flex;align-items:center;height:16px;padding:0 6px;border-radius:var(--be-radius-full);background:#fef3c7;border:1px solid #fcd34d;color:#b45309;font-size:10px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;flex-shrink:0}.tag-capacity-bar[data-v-30043135]{display:flex;width:100%;height:4px;border-radius:var(--be-radius-full);background:#e5e7eb;overflow:hidden}.tag-capacity.is-overflow .tag-capacity-bar[data-v-30043135]{background:#fde68a}.tag-capacity-segment[data-v-30043135]{height:100%;transition:width .2s ease}.tag-capacity-segment--existing[data-v-30043135]{background:#94a3b8}.tag-capacity-segment--existing+.tag-capacity-segment--add[data-v-30043135]{box-shadow:inset 1px 0 #fff}.tag-capacity-segment--add[data-v-30043135]{background:#3b82f6}.tag-capacity.is-overflow .tag-capacity-segment--add[data-v-30043135]{background:#f59e0b}.tag-capacity-warning[data-v-30043135]{display:flex;align-items:flex-start;gap:5px;padding-top:2px;font-size:10.5px;line-height:1.45;color:#92400e}.warning-icon[data-v-30043135]{display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:2px;color:#d97706}.save-preset-row[data-v-30043135]{display:flex;width:100%;padding:5px 8px;background:var(--be-color-bg);border:1px solid var(--be-color-border-light);border-radius:var(--be-radius-sm);font-size:11px;color:var(--be-color-text);min-width:0}.save-preset-text[data-v-30043135]{font-weight:500;flex-shrink:0}.save-preset-name[data-v-30043135]{color:var(--be-color-text-secondary);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}.footer-action-row[data-v-30043135]{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.footer-hint[data-v-30043135]{display:inline-flex;align-items:flex-start;gap:4px;flex:1 1 130px;min-width:0;font-size:10.5px;line-height:1.35;color:var(--be-color-text-secondary)}.footer-hint.is-warning[data-v-30043135]{color:#b45309}.footer-hint.is-warning .footer-hint-icon[data-v-30043135]{color:#d97706}.footer-hint-icon[data-v-30043135]{display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;color:var(--be-color-text-muted)}.footer-actions[data-v-30043135]{display:inline-flex;align-items:center;gap:8px;margin-left:auto;flex-shrink:0}@keyframes probe-spin-30043135{to{transform:rotate(360deg)}}@keyframes probe-indeterminate-30043135{0%{transform:translate(-100%)}to{transform:translate(300%)}}@keyframes tag-heat-in-30043135{0%{opacity:0}to{opacity:1}}@media (prefers-reduced-motion: reduce){.btn-icon.is-spinning[data-v-30043135],.progress-fill.is-indeterminate[data-v-30043135],.tag-heat[data-v-30043135]{animation:none}.probe-tag-row[data-v-30043135],.row-checkbox[data-v-30043135],.tier-tab[data-v-30043135],.tier-group-header.is-collapsible[data-v-30043135],.tag-capacity[data-v-30043135],.tag-capacity-segment[data-v-30043135],.progress-fill[data-v-30043135]{transition:none}}.tag-preset-tab[data-v-be342240]{height:100%;display:flex;flex-direction:column;background:#fff}.tag-health-banner[data-v-be342240]{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 10px;background:#fffbeb;border-bottom:1px solid #fde68a;flex-shrink:0}.tag-health-left[data-v-be342240]{display:flex;align-items:center;gap:5px;min-width:0;flex:1}.tag-health-icon[data-v-be342240]{display:inline-flex;align-items:center;justify-content:center;color:#d97706;flex-shrink:0}.tag-health-text[data-v-be342240]{font-size:11px;line-height:1.4;color:#92400e;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tag-health-text strong[data-v-be342240]{font-weight:600;font-variant-numeric:tabular-nums}.tag-health-clean-btn[data-v-be342240]{display:inline-flex;align-items:center;gap:3px;height:22px;padding:0 7px;border-radius:var(--be-radius-sm);border:1px solid #fcd34d;background:#fff;color:#b45309;font-size:10.5px;font-weight:600;white-space:nowrap;flex-shrink:0;cursor:pointer;transition:background .15s ease,border-color .15s ease,color .15s ease}.tag-health-clean-btn[data-v-be342240]:hover{background:#fef3c7;border-color:#f59e0b;color:#92400e}.toolbar[data-v-be342240]{flex-shrink:0;background:#fff;border-bottom:1px solid #e0e0e0}.tree-container[data-v-be342240]{flex:1;overflow-y:auto;padding:4px;min-height:0;scrollbar-width:thin;scrollbar-color:#cbd5e1 #f5f5f5}.tree-container[data-v-be342240]::-webkit-scrollbar{width:6px}.tree-container[data-v-be342240]::-webkit-scrollbar-track{background:#f5f5f5;border-radius:3px}.tree-container[data-v-be342240]::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:3px}.tree-container[data-v-be342240]::-webkit-scrollbar-thumb:hover{background:#94a3b8}.folder-content[data-v-be342240]{display:flex;align-items:center;width:100%;padding:6px 8px}.folder-content .icon[data-v-be342240]{color:#fbbf24;display:flex;align-items:center;justify-content:center;margin-right:8px;flex-shrink:0}.folder-content .name[data-v-be342240]{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;color:#334155}.folder-content .count[data-v-be342240]{font-size:12px;color:#94a3b8;margin-left:4px}.tag-custom-content[data-v-be342240]{width:100%}.tag-badges-wrapper[data-v-be342240]{display:flex;flex-wrap:wrap;gap:4px}.tag-badge[data-v-be342240]{display:inline-flex;align-items:center;gap:4px;max-width:100%;padding:2px 4px 2px 6px;background:#eff6ff;border:1px solid #bfdbfe;border-radius:8px;font-size:10px;color:#2563eb;line-height:14px;white-space:nowrap;transition:background .15s ease,border-color .15s ease,color .15s ease}.tag-badge.has-heat[data-v-be342240]{padding:2px 3px 2px 6px}.tag-badge[data-v-be342240]:hover{background:#dbeafe;border-color:#93c5fd}.tag-text[data-v-be342240]{min-width:0;overflow:hidden;text-overflow:ellipsis}.tag-heat[data-v-be342240]{display:inline-flex;align-items:center;gap:3px;flex-shrink:0;height:14px;padding:0 4px;border-radius:5px;font-size:9.5px;font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:-.01em;line-height:1;background:#dbeafe;color:#1d4ed8}.tag-badge[data-level=hot][data-v-be342240]{background:#eff6ff;border-color:#93c5fd;color:#1d4ed8}.tag-badge[data-level=hot][data-v-be342240]:hover{background:#dbeafe;border-color:#60a5fa}.tag-badge[data-level=hot] .tag-heat[data-v-be342240]{background:#2563eb;color:#fff}.tag-badge[data-level=warm][data-v-be342240]{background:#eff6ff;border-color:#bfdbfe;color:#2563eb}.tag-badge[data-level=warm]:hover .tag-heat[data-v-be342240]{background:#bfdbfe}.tag-badge[data-level=cold][data-v-be342240]{background:#f8fafc;border-color:#cbd5e1;color:#3b82f6}.tag-badge[data-level=cold][data-v-be342240]:hover{background:#f1f5f9;border-color:#94a3b8}.tag-badge[data-level=cold] .tag-heat[data-v-be342240]{background:#e2e8f0;color:#475569;font-weight:500}.tag-badge[data-level=none][data-v-be342240]{background:#f9fafb;border-style:dashed;border-color:#cbd5e1;color:#6b7280}.tag-badge[data-level=none][data-v-be342240]:hover{background:#f3f4f6;border-color:#9ca3af}.tag-badge[data-level=none] .tag-heat[data-v-be342240]{background:#f3f4f6;color:#6b7280;font-weight:500}.tag-heat[data-stale][data-v-be342240]{opacity:.65}.tag-heat[data-stale][data-v-be342240]:before{content:"";width:4px;height:4px;border-radius:50%;background:currentColor;opacity:.7;flex-shrink:0}.tag-delete-btn[data-v-be342240]{flex-shrink:0;width:14px;height:14px;padding:0;display:flex;align-items:center;justify-content:center;background:transparent;border:none;border-radius:50%;color:currentColor;cursor:pointer;transition:all .15s ease;opacity:.55}.tag-badge:hover .tag-delete-btn[data-v-be342240]{opacity:.8}.tag-delete-btn[data-v-be342240]:hover{opacity:1!important;background:#3b82f6;color:#fff}.tag-badge[data-level=none] .tag-delete-btn[data-v-be342240]:hover,.tag-badge[data-level=cold] .tag-delete-btn[data-v-be342240]:hover{background:#64748b;color:#fff}.modal-message[data-v-be342240]{color:#6b7280;font-size:13px;line-height:1.6;margin:0;white-space:pre-line}.modal-message-with-margin[data-v-be342240]{color:#6b7280;font-size:13px;line-height:1.6;margin:0 0 12px}.modal-textarea-code[data-v-be342240]{font-family:Consolas,Monaco,monospace;line-height:1.5}.modal-textarea-code-small[data-v-be342240]{font-family:Consolas,Monaco,monospace;line-height:1.5;font-size:11px}.form-hint-small[data-v-be342240]{display:block;margin-top:6px;color:#6b7280;font-size:11px}.btn-icon[data-v-be342240]{display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}.tag-node-probe-btn[data-v-be342240]{position:relative;z-index:2;min-height:20px;height:20px;padding:0 6px;gap:3px;font-size:10px;color:#64748b;opacity:.78}.tag-node-probe-btn[data-v-be342240]:hover:not(:disabled){opacity:1;background:#eff6ff;border-color:#bfdbfe;color:#2563eb;transform:none}.tag-node-probe-btn[data-v-be342240]:active:not(:disabled){transform:none}.tag-empty-row[data-v-be342240]{display:flex;align-items:center;gap:6px;font-size:10.5px;color:#9ca3af}.tag-empty-probe-link[data-v-be342240]{position:relative;z-index:2;display:inline-flex;align-items:center;gap:3px;padding:1px 6px;border:1px solid #bfdbfe;border-radius:6px;background:#eff6ff;color:#2563eb;font-size:10px;font-weight:500;line-height:1.35;cursor:pointer;transition:background .15s ease,border-color .15s ease,color .15s ease}.tag-empty-probe-link[data-v-be342240]:hover{background:#dbeafe;border-color:#93c5fd;color:#1d4ed8}.form-label-row[data-v-be342240]{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px}.form-label-row label[data-v-be342240]{margin-bottom:0}.modal-probe-btn[data-v-be342240]{min-height:22px;height:22px;padding:0 7px;gap:4px;font-size:11px;color:#2563eb;background:#eff6ff;border-color:#bfdbfe}.modal-probe-btn[data-v-be342240]:hover:not(:disabled){background:#dbeafe;border-color:#93c5fd;color:#1d4ed8;transform:none}.modal-probe-btn[data-v-be342240]:active:not(:disabled){transform:none}.item-data-tab[data-v-d2c5748b]{height:100%;display:flex;flex-direction:column;background:#fff}.btn-icon[data-v-d2c5748b]{display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}.btn-icon.is-spinning[data-v-d2c5748b]{animation:item-spin-d2c5748b .9s linear infinite}.item-node-probe-btn[data-v-d2c5748b]{position:relative;z-index:2;min-height:20px;height:20px;padding:0 6px;gap:3px;font-size:10px;color:#64748b;opacity:.78}.item-node-probe-btn[data-v-d2c5748b]:hover:not(:disabled){opacity:1;background:#eff6ff;border-color:#bfdbfe;color:#2563eb;transform:none}.item-node-probe-btn[data-v-d2c5748b]:active:not(:disabled){transform:none}.item-custom-block[data-v-d2c5748b]{display:flex;flex-direction:column;gap:4px;width:100%}.item-custom-content[data-v-d2c5748b]{display:flex;align-items:center;gap:6px;font-size:11px;color:#94a3b8;line-height:1.4}.item-field[data-v-d2c5748b]{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.item-separator[data-v-d2c5748b]{flex-shrink:0}.item-tag-status-row[data-v-d2c5748b]{display:flex;align-items:center;flex-wrap:wrap;gap:4px}.item-tag-pill[data-v-d2c5748b]{display:inline-flex;align-items:center;gap:3px;padding:1px 6px;border-radius:6px;font-size:10px;line-height:1.35;white-space:nowrap}.item-tag-pill--explicit[data-v-d2c5748b]{background:#eff6ff;border:1px solid #bfdbfe;color:#1d4ed8;font-weight:500}.item-tag-pill--auto[data-v-d2c5748b]{background:#f8fafc;border:1px dashed #cbd5e1;color:#475569}.item-empty-probe-link[data-v-d2c5748b]{position:relative;z-index:2;display:inline-flex;align-items:center;gap:3px;padding:1px 6px;border:1px solid #bfdbfe;border-radius:6px;background:#eff6ff;color:#2563eb;font-size:10px;font-weight:500;line-height:1.35;cursor:pointer;transition:background .15s ease,border-color .15s ease,color .15s ease}.item-empty-probe-link[data-v-d2c5748b]:hover{background:#dbeafe;border-color:#93c5fd;color:#1d4ed8}.item-edit-form[data-v-d2c5748b]{display:flex;flex-direction:column;gap:2px}.url-fetch-row[data-v-d2c5748b]{display:flex;align-items:center;gap:6px}.url-fetch-row input[data-v-d2c5748b]{flex:1;min-width:0}.url-fetch-btn[data-v-d2c5748b]{height:30px;padding:0 9px;gap:4px;font-size:11px;flex-shrink:0;white-space:nowrap}.url-fetch-btn[data-v-d2c5748b]:hover:not(:disabled),.url-fetch-btn[data-v-d2c5748b]:active:not(:disabled){transform:none}.fetch-meta-error[data-v-d2c5748b]{margin-top:5px;padding:5px 8px;border-radius:var(--be-radius-sm);background:#fef2f2;border:1px solid #fecaca;color:#b91c1c;font-size:11px;line-height:1.4}.fetched-tags-card[data-v-d2c5748b]{display:flex;flex-direction:column;gap:6px;margin-top:6px;padding:7px 8px;border-radius:var(--be-radius-sm);background:#f8fafc;border:1px solid #dbeafe}.fetched-tags-header[data-v-d2c5748b]{display:flex;align-items:center;justify-content:space-between}.fetched-tags-title[data-v-d2c5748b]{font-size:11px;font-weight:600;color:#1e40af}.fetched-tags-preview[data-v-d2c5748b]{display:flex;flex-wrap:wrap;gap:4px}.fetched-tag-chip[data-v-d2c5748b]{padding:1px 6px;border-radius:6px;background:#eff6ff;border:1px solid #bfdbfe;color:#2563eb;font-size:10px;line-height:1.35}.fetched-tag-more[data-v-d2c5748b]{padding:1px 5px;border-radius:6px;background:#e2e8f0;color:#475569;font-size:10px;line-height:1.35}.sync-tags-checkbox[data-v-d2c5748b]{position:relative;display:inline-flex;align-items:center;gap:5px;font-size:11px;color:#334155;cursor:pointer;-webkit-user-select:none;user-select:none}.inline-check-input[data-v-d2c5748b]{position:absolute;opacity:0;width:1px;height:1px;margin:0;pointer-events:none}.inline-check-box[data-v-d2c5748b],.picker-check-box[data-v-d2c5748b]{display:inline-flex;align-items:center;justify-content:center;width:13px;height:13px;border-radius:3px;border:1.5px solid #cbd5e1;background:#fff;color:#fff;flex-shrink:0;transition:background .12s ease,border-color .12s ease}.inline-check-input:checked+.inline-check-box[data-v-d2c5748b],.tag-picker-option.is-selected .picker-check-box[data-v-d2c5748b]{background:#3b82f6;border-color:#3b82f6}.inline-check-mark[data-v-d2c5748b]{display:inline-flex;align-items:center;justify-content:center}.form-label-row[data-v-d2c5748b]{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:5px}.form-label-row label[data-v-d2c5748b]{margin-bottom:0}.picker-toggle-btn[data-v-d2c5748b]{min-height:22px;height:22px;padding:0 7px;gap:3px;font-size:11px;color:#2563eb}.linked-presets-list[data-v-d2c5748b]{display:flex;flex-wrap:wrap;gap:5px}.linked-preset-pill[data-v-d2c5748b]{display:inline-flex;align-items:center;gap:4px;max-width:100%;padding:2px 4px 2px 7px;border-radius:8px;background:#eff6ff;border:1px solid #bfdbfe;color:#1d4ed8;font-size:11px;line-height:1.3}.linked-preset-name[data-v-d2c5748b]{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:160px}.linked-preset-count[data-v-d2c5748b]{padding:0 4px;border-radius:4px;background:#dbeafe;color:#1d4ed8;font-size:9.5px;font-weight:600;font-variant-numeric:tabular-nums}.linked-preset-remove[data-v-d2c5748b]{display:inline-flex;align-items:center;justify-content:center;width:14px;height:14px;padding:0;border:none;border-radius:50%;background:transparent;color:#3b82f6;cursor:pointer}.linked-preset-remove[data-v-d2c5748b]:hover{background:#3b82f6;color:#fff}.linked-presets-empty[data-v-d2c5748b]{font-size:11px;color:#94a3b8;line-height:1.45}.tag-picker-panel[data-v-d2c5748b]{display:flex;flex-direction:column;gap:6px;margin-top:6px;padding:6px;border-radius:var(--be-radius-sm);background:#f8fafc;border:1px solid #e2e8f0}.tag-picker-search[data-v-d2c5748b]{height:26px!important;padding:2px 8px!important;font-size:11px!important}.tag-picker-list[data-v-d2c5748b]{display:flex;flex-direction:column;gap:2px;max-height:132px;overflow-y:auto}.tag-picker-option[data-v-d2c5748b]{display:flex;align-items:center;gap:6px;width:100%;padding:4px 6px;border:1px solid transparent;border-radius:var(--be-radius-sm);background:transparent;color:#334155;font-size:11px;text-align:left;cursor:pointer;transition:background .12s ease,border-color .12s ease}.tag-picker-option[data-v-d2c5748b]:hover{background:#fff;border-color:#e2e8f0}.tag-picker-option.is-selected[data-v-d2c5748b]{background:#eff6ff;border-color:#bfdbfe;color:#1e3a8a}.picker-option-name[data-v-d2c5748b]{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.picker-option-count[data-v-d2c5748b]{flex-shrink:0;font-size:10px;color:#94a3b8;font-variant-numeric:tabular-nums}.tag-picker-empty[data-v-d2c5748b]{padding:10px 6px;text-align:center;font-size:11px;color:#94a3b8}.modal-message[data-v-d2c5748b]{color:#6b7280;font-size:13px;line-height:1.6;margin:0}.modal-message-with-margin[data-v-d2c5748b]{color:#6b7280;font-size:13px;line-height:1.6;margin:0 0 12px}.modal-textarea-code[data-v-d2c5748b]{font-family:Consolas,Monaco,monospace;line-height:1.5}@keyframes item-spin-d2c5748b{to{transform:rotate(360deg)}}@media (prefers-reduced-motion: reduce){.btn-icon.is-spinning[data-v-d2c5748b]{animation:none}}.period-active-badge[data-v-2b10b38e]{display:inline-flex;align-items:center;padding:2px 6px;border-radius:8px;background:#10b9811f;color:var(--be-color-success);font-size:10px;font-weight:600;white-space:nowrap;flex-shrink:0}.item-select-list[data-v-9c42d516]{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;max-height:400px;overflow-y:auto;padding:2px}.item-select-card[data-v-9c42d516]{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;padding:8px 10px;min-height:0;text-align:left;background:transparent;border:1px solid var(--be-color-border);border-radius:var(--be-radius);cursor:pointer;font-family:inherit;transition:background var(--be-transition-normal),border-color var(--be-transition-normal);width:100%}.item-select-card[data-v-9c42d516]:hover{background:var(--be-color-bg-hover);border-color:var(--be-color-border-hover)}.item-select-card[data-v-9c42d516]:focus{outline:none}.item-select-card[data-v-9c42d516]:focus-visible{border-color:var(--be-color-primary);box-shadow:0 0 0 3px #3b82f633}.item-select-card.is-selected[data-v-9c42d516]{background:#3b82f614;border-color:#3b82f666}.item-select-card.is-selected[data-v-9c42d516]:hover{background:#3b82f61f}.item-select-card__name[data-v-9c42d516]{font-size:var(--be-font-size-md);font-weight:500;color:var(--be-color-text);line-height:1.4;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;width:100%}.item-select-card__author[data-v-9c42d516]{font-size:var(--be-font-size-xs);color:var(--be-color-text-secondary);line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;width:100%}.empty-hint[data-v-9c42d516]{padding:40px 20px;text-align:center;color:#9ca3af;font-size:13px}.template-grid[data-v-70ec8f42]{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;max-height:300px;overflow-y:auto;padding:8px;border:1px solid var(--be-color-border);border-radius:var(--be-radius-sm)}.template-item[data-v-70ec8f42]{padding:8px;transition:all .15s ease}.template-item[data-v-70ec8f42]:hover{transform:translateY(-1px)}.empty-hint[data-v-40a62b51]{padding:var(--be-space-md);text-align:center;color:var(--be-color-text-secondary);font-size:var(--be-font-size-md);background:var(--be-color-bg-secondary);border-radius:var(--be-radius)}.clean-tags-body[data-v-ef7ab996]{display:flex;flex-direction:column;gap:8px}.quick-toolbar[data-v-ef7ab996]{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;padding:6px 8px;background:var(--be-color-bg-secondary);border:1px solid var(--be-color-border-light);border-radius:var(--be-radius)}.quick-free-group[data-v-ef7ab996]{display:flex;align-items:center;gap:5px;flex-wrap:wrap}.quick-label[data-v-ef7ab996]{font-size:11px;color:var(--be-color-text-secondary);white-space:nowrap}.quick-stepper[data-v-ef7ab996]{display:inline-flex;align-items:center;border:1px solid var(--be-color-gray-300);border-radius:var(--be-radius);background:var(--be-color-bg);overflow:hidden}.quick-stepper .stepper-btn[data-v-ef7ab996]{min-width:22px;width:22px;min-height:24px;height:24px;padding:0;border:none;border-radius:0;background:transparent;color:var(--be-color-gray-700);font-size:12px;font-weight:600;line-height:1}.quick-stepper .stepper-btn[data-v-ef7ab996]:hover:not(:disabled){background:var(--be-color-gray-100);transform:none}.quick-stepper .stepper-btn[data-v-ef7ab996]:active:not(:disabled){background:var(--be-color-gray-200);transform:none}.quick-stepper .stepper-btn[data-v-ef7ab996]:disabled{background:transparent;opacity:.4}.clean-tags-body .quick-stepper input.stepper-input[type=number][data-v-ef7ab996]{width:38px;height:24px;padding:0 3px;border:none;border-left:1px solid var(--be-color-border);border-right:1px solid var(--be-color-border);border-radius:0;box-shadow:none;background:var(--be-color-bg);color:var(--be-color-text);font-size:11px;font-weight:600;font-variant-numeric:tabular-nums;text-align:center;line-height:24px;-moz-appearance:textfield}.clean-tags-body .quick-stepper input.stepper-input[type=number][data-v-ef7ab996]::-webkit-inner-spin-button,.clean-tags-body .quick-stepper input.stepper-input[type=number][data-v-ef7ab996]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}.clean-tags-body .quick-stepper input.stepper-input[type=number][data-v-ef7ab996]:focus{border-color:var(--be-color-primary);box-shadow:none}.clean-tags-body .quick-stepper input.stepper-input[type=number][data-v-ef7ab996]:disabled{background:var(--be-color-bg-secondary);color:var(--be-color-text-muted)}.quick-apply-btn[data-v-ef7ab996]{height:26px;padding:0 8px;font-size:11px;background:#eff6ff;border-color:#bfdbfe;color:#2563eb}.quick-apply-btn[data-v-ef7ab996]:hover:not(:disabled){background:#dbeafe;border-color:#93c5fd;color:#1d4ed8;transform:none}.quick-apply-btn[data-v-ef7ab996]:active:not(:disabled){background:#bfdbfe;transform:none}.quick-bulk-actions[data-v-ef7ab996]{display:inline-flex;align-items:center;gap:2px;margin-left:auto}.bulk-btn[data-v-ef7ab996]{height:24px;padding:0 7px;font-size:11px}.bulk-btn[data-v-ef7ab996]:hover:not(:disabled),.bulk-btn[data-v-ef7ab996]:active:not(:disabled){transform:none}.heat-status-block[data-v-ef7ab996]{display:flex;flex-direction:column;gap:4px}.heat-status-row[data-v-ef7ab996]{display:flex;align-items:center;justify-content:space-between;gap:8px}.heat-status-text[data-v-ef7ab996]{display:flex;align-items:center;gap:6px;min-width:0;flex:1;font-size:11px;color:var(--be-color-text-secondary);font-variant-numeric:tabular-nums}.heat-status-msg[data-v-ef7ab996]{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.heat-status-msg strong[data-v-ef7ab996]{font-weight:600;color:var(--be-color-text)}.heat-status-msg.is-muted[data-v-ef7ab996]{color:var(--be-color-text-muted);white-space:normal;line-height:1.35}.refresh-progress-pill[data-v-ef7ab996]{display:inline-flex;align-items:center;height:18px;padding:0 6px;border-radius:var(--be-radius-full);background:#eff6ff;border:1px solid #bfdbfe;color:#2563eb;font-size:10px;font-weight:600;font-variant-numeric:tabular-nums;line-height:1;flex-shrink:0}.heat-refresh-btn[data-v-ef7ab996]{height:24px;padding:0 8px;gap:4px;font-size:11px;flex-shrink:0}.heat-refresh-btn[data-v-ef7ab996]:hover:not(:disabled),.heat-refresh-btn[data-v-ef7ab996]:active:not(:disabled){transform:none}.heat-refresh-btn.is-refreshing[data-v-ef7ab996]:disabled{background:#eff6ff;border-color:#bfdbfe;color:#2563eb;opacity:.9}.btn-icon[data-v-ef7ab996]{display:inline-flex;align-items:center;justify-content:center}.btn-icon.is-spinning[data-v-ef7ab996]{animation:tag-heat-spin-ef7ab996 .9s linear infinite}.refresh-progress-track[data-v-ef7ab996]{width:100%;height:2px;border-radius:var(--be-radius-full);background:#dbeafe;overflow:hidden}.refresh-progress-fill[data-v-ef7ab996]{display:block;height:100%;background:#3b82f6;transition:width .2s ease}.clean-tags-list[data-v-ef7ab996]{display:flex;flex-direction:column;gap:3px;max-height:clamp(160px,38vh,300px);overflow-y:auto;padding:2px;border:1px solid var(--be-color-border-light);border-radius:var(--be-radius);background:var(--be-color-bg-secondary)}.clean-tag-row[data-v-ef7ab996]{position:relative;display:flex;align-items:center;gap:8px;min-height:30px;padding:4px 8px;background:var(--be-color-bg);border:1px solid var(--be-color-border-light);border-radius:var(--be-radius-sm);cursor:pointer;-webkit-user-select:none;user-select:none;transition:background .12s ease,border-color .12s ease}.clean-tag-row[data-v-ef7ab996]:hover{background:var(--be-color-bg-hover);border-color:var(--be-color-border)}.clean-tag-row.is-selected[data-v-ef7ab996]{background:#fef2f2;border-color:#fecaca}.clean-tag-row.is-selected[data-v-ef7ab996]:hover{background:#fee2e2;border-color:#fca5a5}.clean-tag-row.is-disabled[data-v-ef7ab996]{cursor:not-allowed;opacity:.7}.row-checkbox-input[data-v-ef7ab996]{position:absolute;opacity:0;width:1px;height:1px;margin:0;pointer-events:none}.row-checkbox[data-v-ef7ab996]{display:inline-flex;align-items:center;justify-content:center;width:15px;height:15px;border-radius:4px;border:1.5px solid var(--be-color-gray-300);background:var(--be-color-bg);color:#fff;flex-shrink:0;transition:background .12s ease,border-color .12s ease,box-shadow .12s ease}.clean-tag-row:hover .row-checkbox[data-v-ef7ab996]{border-color:var(--be-color-gray-400)}.clean-tag-row.is-selected .row-checkbox[data-v-ef7ab996]{background:var(--be-color-danger);border-color:var(--be-color-danger)}.row-checkbox-input:focus-visible+.row-checkbox[data-v-ef7ab996]{border-color:var(--be-color-primary);box-shadow:0 0 0 3px #3b82f633}.row-checkbox-check[data-v-ef7ab996]{display:inline-flex;align-items:center;justify-content:center}.row-main[data-v-ef7ab996]{display:flex;align-items:center;gap:6px;flex:1;min-width:0}.row-tag-text[data-v-ef7ab996]{font-size:12px;color:var(--be-color-text);line-height:1.35;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}.clean-tag-row.is-selected .row-tag-text[data-v-ef7ab996]{color:#991b1b}.tag-protected-pill[data-v-ef7ab996]{display:inline-flex;align-items:center;flex-shrink:0;height:16px;padding:0 5px;border-radius:var(--be-radius-full);background:#eff6ff;border:1px solid #bfdbfe;color:#2563eb;font-size:9.5px;font-weight:500;line-height:1;white-space:nowrap}.tag-heat[data-v-ef7ab996]{display:inline-flex;align-items:center;gap:3px;flex-shrink:0;height:16px;padding:0 5px;border-radius:5px;font-size:10px;font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:-.01em;line-height:1;background:#dbeafe;color:#1d4ed8;animation:tag-heat-in-ef7ab996 .18s ease-out}.tag-heat[data-level=hot][data-v-ef7ab996]{background:#2563eb;color:#fff}.tag-heat[data-level=warm][data-v-ef7ab996]{background:#dbeafe;color:#1d4ed8}.tag-heat[data-level=cold][data-v-ef7ab996]{background:#e2e8f0;color:#475569;font-weight:500}.tag-heat[data-level=none][data-v-ef7ab996]{background:#f3f4f6;border:1px dashed #cbd5e1;color:#6b7280;font-weight:500}.tag-heat[data-level=unknown][data-v-ef7ab996]{background:transparent;border:1px dashed #d1d5db;color:#9ca3af;font-weight:500}.tag-heat[data-stale][data-v-ef7ab996]{opacity:.65}.tag-heat[data-stale][data-v-ef7ab996]:before{content:"";width:4px;height:4px;border-radius:50%;background:currentColor;opacity:.7;flex-shrink:0}.tag-capacity[data-v-ef7ab996]{display:flex;flex-direction:column;gap:5px;padding:6px 8px;background:var(--be-color-bg);border:1px solid var(--be-color-border);border-radius:var(--be-radius-sm);transition:background .15s ease,border-color .15s ease}.tag-capacity.is-overflow[data-v-ef7ab996]{background:#fffbeb;border-color:#fde68a}.tag-capacity-row[data-v-ef7ab996]{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}.tag-capacity-metrics[data-v-ef7ab996]{display:flex;align-items:center;flex-wrap:wrap;gap:4px;font-size:11px;line-height:1.4;color:var(--be-color-text-secondary);font-variant-numeric:tabular-nums}.capacity-metric[data-v-ef7ab996]{display:inline-flex;align-items:center;gap:3px;white-space:nowrap}.capacity-metric strong[data-v-ef7ab996]{font-weight:600;color:var(--be-color-text)}.capacity-sep[data-v-ef7ab996]{color:var(--be-color-gray-300)}.tag-capacity.is-overflow .capacity-sep[data-v-ef7ab996]{color:#d97706;opacity:.45}.capacity-dot[data-v-ef7ab996]{width:6px;height:6px;border-radius:50%;flex-shrink:0}.capacity-dot--existing[data-v-ef7ab996]{background:#94a3b8}.tag-capacity.is-overflow .capacity-dot--existing[data-v-ef7ab996]{background:#f59e0b}.capacity-dot--removing[data-v-ef7ab996]{background:#ef4444}.capacity-warning-pill[data-v-ef7ab996]{display:inline-flex;align-items:center;height:16px;padding:0 6px;border-radius:var(--be-radius-full);background:#fef3c7;border:1px solid #fcd34d;color:#b45309;font-size:10px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;flex-shrink:0}.tag-capacity-bar[data-v-ef7ab996]{display:flex;width:100%;height:4px;border-radius:var(--be-radius-full);background:#e5e7eb;overflow:hidden}.tag-capacity.is-overflow .tag-capacity-bar[data-v-ef7ab996]{background:#fde68a}.tag-capacity-segment[data-v-ef7ab996]{height:100%;transition:width .2s ease}.tag-capacity-segment--existing[data-v-ef7ab996]{background:#94a3b8}.tag-capacity.is-overflow .tag-capacity-segment--existing[data-v-ef7ab996]{background:#f59e0b}.tag-capacity-segment--existing+.tag-capacity-segment--removing[data-v-ef7ab996]{box-shadow:inset 1px 0 #fff}.tag-capacity-segment--removing[data-v-ef7ab996]{background:#fca5a5}.clean-modal-footer[data-v-ef7ab996]{width:100%;display:flex;flex-direction:column;gap:8px}.footer-action-row[data-v-ef7ab996]{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.footer-hint[data-v-ef7ab996]{display:inline-flex;align-items:flex-start;gap:4px;flex:1 1 140px;min-width:0;font-size:10.5px;line-height:1.35;color:var(--be-color-text-secondary)}.footer-hint-icon[data-v-ef7ab996]{display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;color:var(--be-color-text-muted)}.footer-actions[data-v-ef7ab996]{display:inline-flex;align-items:center;gap:8px;margin-left:auto;flex-shrink:0}@keyframes tag-heat-spin-ef7ab996{to{transform:rotate(360deg)}}@keyframes tag-heat-in-ef7ab996{0%{opacity:0}to{opacity:1}}@media (prefers-reduced-motion: reduce){.btn-icon.is-spinning[data-v-ef7ab996],.tag-heat[data-v-ef7ab996]{animation:none}.clean-tag-row[data-v-ef7ab996],.row-checkbox[data-v-ef7ab996],.tag-capacity[data-v-ef7ab996],.tag-capacity-segment[data-v-ef7ab996],.refresh-progress-fill[data-v-ef7ab996]{transition:none}}.tag-modal-toolbar[data-v-d65fddb8]{display:flex;align-items:center;gap:6px}.heat-sort-btn[data-v-d65fddb8]{height:32px;padding:0 10px;gap:5px;font-size:11px;font-weight:500;background:var(--be-color-bg);color:var(--be-color-gray-600);border:1px solid var(--be-color-gray-300)}.heat-sort-btn[data-v-d65fddb8]:hover:not(:disabled){background:var(--be-color-bg-secondary);border-color:var(--be-color-gray-400);color:var(--be-color-gray-800);transform:none}.heat-sort-btn[data-v-d65fddb8]:active:not(:disabled){background:var(--be-color-gray-100);transform:none}.heat-sort-btn.is-active[data-v-d65fddb8]{background:#eff6ff;color:#2563eb;border-color:#93c5fd;font-weight:600}.heat-sort-btn.is-active[data-v-d65fddb8]:hover:not(:disabled){background:#dbeafe;border-color:#60a5fa;color:#1d4ed8}.sort-icon[data-v-d65fddb8]{display:inline-flex;flex-direction:column;justify-content:center;gap:2px;width:11px;height:11px;flex-shrink:0}.sort-icon>span[data-v-d65fddb8]{display:block;height:1.5px;border-radius:1px;background:currentColor}.sort-icon>span[data-v-d65fddb8]:nth-child(1){width:11px}.sort-icon>span[data-v-d65fddb8]:nth-child(2){width:7.5px}.sort-icon>span[data-v-d65fddb8]:nth-child(3){width:4px}.tag-modal-meta[data-v-d65fddb8]{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11px;color:var(--be-color-text-secondary);font-variant-numeric:tabular-nums}.tag-modal-meta strong[data-v-d65fddb8]{color:var(--be-color-text);font-weight:600}.tag-modal-count[data-v-d65fddb8]{flex-shrink:0;color:var(--be-color-text-muted)}.tag-select-list[data-v-d65fddb8]{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;max-height:400px;overflow-y:auto;padding:2px}.tag-select-card[data-v-d65fddb8]{display:flex;flex-direction:column;align-items:flex-start;gap:5px;width:100%;min-width:0;padding:8px 9px;text-align:left;background:var(--be-color-bg);border:1px solid var(--be-color-border);border-radius:var(--be-radius);cursor:pointer;font-family:inherit;transition:background var(--be-transition-normal),border-color var(--be-transition-normal)}.tag-select-card[data-v-d65fddb8]:hover{background:var(--be-color-bg-hover);border-color:var(--be-color-border-hover)}.tag-select-card[data-v-d65fddb8]:focus{outline:none}.tag-select-card[data-v-d65fddb8]:focus-visible{border-color:var(--be-color-primary);box-shadow:0 0 0 3px #3b82f633}.tag-select-card.is-selected[data-v-d65fddb8]{background:#3b82f614;border-color:#3b82f673}.tag-select-card.is-selected[data-v-d65fddb8]:hover{background:#3b82f61f}.tag-select-card__header[data-v-d65fddb8]{display:flex;align-items:center;justify-content:space-between;gap:6px;width:100%;min-width:0}.tag-select-card__name[data-v-d65fddb8]{font-size:12px;font-weight:600;color:var(--be-color-text);line-height:1.35;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}.tag-select-card__check[data-v-d65fddb8]{display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;color:#2563eb}.tag-select-card__tags[data-v-d65fddb8]{display:flex;flex-wrap:wrap;gap:3px 4px;width:100%}.empty-hint[data-v-d65fddb8]{padding:40px 20px;text-align:center;color:#9ca3af;font-size:13px}.tag-badge-preview[data-v-d65fddb8]{display:inline-flex;align-items:center;gap:4px;max-width:100%;padding:2px 6px;background:#eff6ff;border:1px solid #bfdbfe;border-radius:8px;font-size:10px;color:#2563eb;line-height:14px;white-space:nowrap;transition:background .15s ease,border-color .15s ease,color .15s ease}.tag-badge-preview.has-heat[data-v-d65fddb8]{padding:2px 3px 2px 6px}.tag-text[data-v-d65fddb8]{min-width:0;overflow:hidden;text-overflow:ellipsis}.tag-heat[data-v-d65fddb8]{display:inline-flex;align-items:center;gap:3px;flex-shrink:0;height:14px;padding:0 4px;border-radius:5px;font-size:9.5px;font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:-.01em;line-height:1;background:#dbeafe;color:#1d4ed8;animation:tag-heat-in-d65fddb8 .18s ease-out}.tag-badge-preview[data-level=hot][data-v-d65fddb8]{background:#eff6ff;border-color:#93c5fd;color:#1d4ed8}.tag-badge-preview[data-level=hot] .tag-heat[data-v-d65fddb8]{background:#2563eb;color:#fff}.tag-badge-preview[data-level=warm][data-v-d65fddb8]{background:#eff6ff;border-color:#bfdbfe;color:#2563eb}.tag-badge-preview[data-level=cold][data-v-d65fddb8]{background:#f8fafc;border-color:#cbd5e1;color:#3b82f6}.tag-badge-preview[data-level=cold] .tag-heat[data-v-d65fddb8]{background:#e2e8f0;color:#475569;font-weight:500}.tag-badge-preview[data-level=none][data-v-d65fddb8]{background:#f9fafb;border-style:dashed;border-color:#cbd5e1;color:#6b7280}.tag-badge-preview[data-level=none] .tag-heat[data-v-d65fddb8]{background:#f3f4f6;color:#6b7280;font-weight:500}.tag-heat[data-stale][data-v-d65fddb8]{opacity:.65}.tag-heat[data-stale][data-v-d65fddb8]:before{content:"";width:4px;height:4px;border-radius:50%;background:currentColor;opacity:.7;flex-shrink:0}@keyframes tag-heat-in-d65fddb8{0%{opacity:0}to{opacity:1}}@media (prefers-reduced-motion: reduce){.tag-heat[data-v-d65fddb8]{animation:none}.tag-select-card[data-v-d65fddb8],.tag-badge-preview[data-v-d65fddb8]{transition:none}}.btn-icon[data-v-891738da]{display:inline-flex;align-items:center;justify-content:center}.refresh-progress[data-v-891738da]{display:inline-flex;align-items:center;height:20px;padding:0 6px;border-radius:var(--be-radius-full);background:#eff6ff;border:1px solid #bfdbfe;color:#2563eb;font-size:10px;font-weight:600;font-variant-numeric:tabular-nums;line-height:1;white-space:nowrap}.more-actions-btn[data-v-891738da]{position:relative}.more-attention-dot[data-v-891738da]{position:absolute;top:4px;right:4px;width:5px;height:5px;border-radius:50%;background:#f59e0b;box-shadow:0 0 0 1.5px #fff}.unmatched-models-strip[data-v-891738da]{display:flex;flex-direction:column;gap:5px;margin-top:6px;padding:6px 8px;background:#fffbeb;border:1px solid #fde68a;border-radius:var(--be-radius-sm)}.unmatched-models-label[data-v-891738da]{display:flex;align-items:center;gap:5px;font-size:10.5px;color:#92400e;line-height:1.4}.unmatched-models-label strong[data-v-891738da]{font-weight:600;font-variant-numeric:tabular-nums}.unmatched-dot[data-v-891738da]{width:6px;height:6px;border-radius:50%;background:#f59e0b;flex-shrink:0}.unmatched-models-pills[data-v-891738da]{display:flex;flex-wrap:wrap;align-items:center;gap:4px}.unmatched-model-pill[data-v-891738da]{display:inline-flex;align-items:center;gap:3px;max-width:150px;padding:2px 7px;border-radius:var(--be-radius-full);border:1px solid #fcd34d;background:#fff;color:#b45309;font-size:10px;font-weight:500;line-height:1.3;cursor:pointer;transition:background .15s ease,border-color .15s ease,color .15s ease}.unmatched-model-pill[data-v-891738da]:hover:not(:disabled){background:#fef3c7;border-color:#f59e0b;color:#92400e}.unmatched-model-pill[data-v-891738da]:disabled{opacity:.55;cursor:not-allowed}.unmatched-model-pill--more[data-v-891738da]{padding:2px 6px;font-weight:600;font-variant-numeric:tabular-nums}.unmatched-model-name[data-v-891738da]{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tags-empty-state[data-v-891738da]{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;font-size:11.5px;line-height:1.5}.empty-probe-link[data-v-891738da]{display:inline-flex;align-items:center;gap:3px;padding:1px 6px;border-radius:var(--be-radius-sm);border:1px solid #bfdbfe;background:#eff6ff;color:#2563eb;font-size:10.5px;font-weight:500;line-height:1.35;white-space:nowrap;cursor:pointer;transition:background .15s ease,border-color .15s ease,color .15s ease}.empty-probe-link[data-v-891738da]:hover:not(:disabled){background:#dbeafe;border-color:#93c5fd;color:#1d4ed8}.empty-probe-link[data-v-891738da]:disabled{opacity:.55;cursor:not-allowed}.empty-probe-link[data-v-891738da]:focus{outline:none}.empty-probe-link[data-v-891738da]:focus-visible{box-shadow:0 0 0 2px #3b82f64d}.tag-badges-wrapper[data-v-891738da]{display:flex;flex-wrap:wrap;gap:4px}.tag-badge[data-v-891738da]{display:inline-flex;align-items:center;gap:4px;max-width:100%;padding:2px 6px;background:#eff6ff;border:1px solid #bfdbfe;border-radius:8px;font-size:10px;color:#2563eb;line-height:14px;white-space:nowrap;transition:background .15s ease,border-color .15s ease,color .15s ease}.tag-badge.has-heat[data-v-891738da]{padding:2px 3px 2px 6px}.tag-badge[data-v-891738da]:hover{background:#dbeafe;border-color:#93c5fd}.tag-text[data-v-891738da]{min-width:0;overflow:hidden;text-overflow:ellipsis}.tag-heat[data-v-891738da]{display:inline-flex;align-items:center;gap:3px;flex-shrink:0;height:14px;padding:0 4px;border-radius:5px;font-size:9.5px;font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:-.01em;line-height:1;background:#dbeafe;color:#1d4ed8;animation:tag-heat-in-891738da .18s ease-out}.tag-badge[data-level=hot][data-v-891738da]{background:#eff6ff;border-color:#93c5fd;color:#1d4ed8}.tag-badge[data-level=hot][data-v-891738da]:hover{background:#dbeafe;border-color:#60a5fa}.tag-badge[data-level=hot] .tag-heat[data-v-891738da]{background:#2563eb;color:#fff}.tag-badge[data-level=warm][data-v-891738da]{background:#eff6ff;border-color:#bfdbfe;color:#2563eb}.tag-badge[data-level=warm]:hover .tag-heat[data-v-891738da]{background:#bfdbfe}.tag-badge[data-level=cold][data-v-891738da]{background:#f8fafc;border-color:#cbd5e1;color:#3b82f6}.tag-badge[data-level=cold][data-v-891738da]:hover{background:#f1f5f9;border-color:#94a3b8}.tag-badge[data-level=cold] .tag-heat[data-v-891738da]{background:#e2e8f0;color:#475569;font-weight:500}.tag-badge[data-level=none][data-v-891738da]{background:#f9fafb;border-style:dashed;border-color:#cbd5e1;color:#6b7280}.tag-badge[data-level=none][data-v-891738da]:hover{background:#f3f4f6;border-color:#9ca3af}.tag-badge[data-level=none] .tag-heat[data-v-891738da]{background:#f3f4f6;color:#6b7280;font-weight:500}.tag-heat[data-stale][data-v-891738da]{opacity:.65}.tag-heat[data-stale][data-v-891738da]:before{content:"";width:4px;height:4px;border-radius:50%;background:currentColor;opacity:.7;flex-shrink:0}.tag-capacity[data-v-891738da]{display:flex;flex-direction:column;gap:5px;margin-top:6px;padding:6px 8px;background:var(--be-color-bg-secondary);border:1px solid var(--be-color-border-light);border-radius:var(--be-radius-sm);transition:background .15s ease,border-color .15s ease}.tag-capacity.is-overflow[data-v-891738da],.tag-capacity.is-near-limit[data-v-891738da]{background:#fffbeb;border-color:#fde68a}.tag-capacity-row[data-v-891738da]{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}.tag-capacity-metrics[data-v-891738da]{display:flex;align-items:center;flex-wrap:wrap;gap:4px;font-size:11px;line-height:1.4;color:var(--be-color-text-secondary);font-variant-numeric:tabular-nums}.capacity-metric[data-v-891738da]{display:inline-flex;align-items:center;gap:3px;white-space:nowrap}.capacity-metric strong[data-v-891738da]{font-weight:600;color:var(--be-color-text)}.capacity-sep[data-v-891738da]{color:var(--be-color-gray-300)}.tag-capacity.is-overflow .capacity-sep[data-v-891738da]{color:#d97706;opacity:.45}.capacity-dot[data-v-891738da]{width:6px;height:6px;border-radius:50%;flex-shrink:0}.capacity-dot--existing[data-v-891738da]{background:#94a3b8}.capacity-dot--add[data-v-891738da]{background:#3b82f6}.tag-capacity.is-overflow .capacity-dot--add[data-v-891738da]{background:#f59e0b}.capacity-overflow-pill[data-v-891738da]{display:inline-flex;align-items:center;height:16px;padding:0 6px;border-radius:var(--be-radius-full);background:#fef3c7;border:1px solid #fcd34d;color:#b45309;font-size:10px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;flex-shrink:0}.tag-capacity-bar[data-v-891738da]{display:flex;width:100%;height:4px;border-radius:var(--be-radius-full);background:#e5e7eb;overflow:hidden}.tag-capacity.is-overflow .tag-capacity-bar[data-v-891738da]{background:#fde68a}.tag-capacity-segment[data-v-891738da]{height:100%;transition:width .2s ease}.tag-capacity-segment--existing[data-v-891738da]{background:#94a3b8}.tag-capacity-segment--existing+.tag-capacity-segment--add[data-v-891738da]{box-shadow:inset 1px 0 #fff}.tag-capacity-segment--add[data-v-891738da]{background:#3b82f6}.tag-capacity.is-overflow .tag-capacity-segment--add[data-v-891738da]{background:#f59e0b}.tag-capacity-warning[data-v-891738da]{display:flex;align-items:flex-start;gap:5px;padding-top:2px;font-size:10.5px;line-height:1.5;color:#92400e}.warning-icon[data-v-891738da]{display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:2px;color:#d97706}.warning-body[data-v-891738da]{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;flex:1;min-width:0}.capacity-clean-link[data-v-891738da]{display:inline-flex;align-items:center;gap:3px;padding:1px 6px;border-radius:var(--be-radius-sm);border:1px solid #fcd34d;background:#fff;color:#b45309;font-size:10px;font-weight:600;line-height:1.35;white-space:nowrap;cursor:pointer;transition:background .15s ease,border-color .15s ease,color .15s ease}.capacity-clean-link[data-v-891738da]:hover{background:#fef3c7;border-color:#f59e0b;color:#92400e}.capacity-clean-link[data-v-891738da]:focus{outline:none}.capacity-clean-link[data-v-891738da]:focus-visible{box-shadow:0 0 0 2px #f59e0b59}@keyframes tag-heat-spin-891738da{to{transform:rotate(360deg)}}@keyframes tag-heat-in-891738da{0%{opacity:0}to{opacity:1}}@media (prefers-reduced-motion: reduce){.btn-icon.is-spinning[data-v-891738da],.tag-heat[data-v-891738da]{animation:none}.tag-badge[data-v-891738da],.tag-capacity[data-v-891738da],.tag-capacity-segment[data-v-891738da],.capacity-clean-link[data-v-891738da],.empty-probe-link[data-v-891738da]{transition:none}}.empty-hint[data-v-dc0a1c56]{padding:var(--be-space-md);text-align:center;color:var(--be-color-text-secondary);font-size:var(--be-font-size-md);background:var(--be-color-bg-secondary);border-radius:var(--be-radius)}.item-cards-grid[data-v-dc0a1c56]{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:4px}.item-cards-grid.single-item[data-v-dc0a1c56]{grid-template-columns:1fr}.item-card[data-v-dc0a1c56]{display:flex;flex-direction:column;background:var(--be-color-bg);border:1px solid var(--be-color-border);border-radius:var(--be-radius-md);overflow:hidden}.item-card-header[data-v-dc0a1c56]{display:flex;align-items:center;justify-content:space-between;padding:6px 8px;background:var(--be-color-bg-secondary);border-bottom:1px solid var(--be-color-border);gap:4px}.item-card-title[data-v-dc0a1c56]{flex:1;font-size:11px;font-weight:600;color:var(--be-color-text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.item-card-title.is-missing[data-v-dc0a1c56]{color:var(--be-color-danger, #ef4444);font-style:italic;font-weight:500}.item-card-delete-btn[data-v-dc0a1c56]{flex-shrink:0;width:16px;height:16px;padding:0;display:flex;align-items:center;justify-content:center;background:transparent;border:none;border-radius:50%;color:var(--be-color-text-secondary);cursor:pointer;opacity:.6}.item-card-delete-btn[data-v-dc0a1c56]:hover{opacity:1;background:var(--be-color-bg-hover)}.item-card-delete-btn[data-v-dc0a1c56]:focus{outline:none;box-shadow:0 0 0 3px #6b728033}.item-card-delete-btn[data-v-dc0a1c56]:focus:not(:focus-visible){box-shadow:none}.item-card-content[data-v-dc0a1c56]{padding:6px 8px}.item-list-container[data-v-dc0a1c56]{display:flex;flex-wrap:wrap;gap:4px;align-items:center}.item-tag[data-v-dc0a1c56]{display:inline-flex;align-items:center;gap:var(--be-space-xs);padding:4px 8px;background:var(--be-color-bg-secondary);border:1px solid var(--be-color-border);border-radius:var(--be-radius-sm);font-size:var(--be-font-size-xs);color:var(--be-color-text);font-weight:500;transition:var(--be-transition-normal)}.item-tag-text[data-v-dc0a1c56]{max-width:100px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.item-tag-remove[data-v-dc0a1c56]{flex-shrink:0;width:16px;height:16px;padding:0;display:flex;align-items:center;justify-content:center;background:transparent;border:none;border-radius:50%;color:var(--be-color-text-secondary);cursor:pointer;transition:var(--be-transition-normal)}.item-tag-remove[data-v-dc0a1c56]:hover{background:var(--be-color-danger);color:#fff}.item-tag-remove[data-v-dc0a1c56]:focus{outline:none;box-shadow:0 0 0 2px #3b82f64d}.item-tag-remove[data-v-dc0a1c56]:focus:not(:focus-visible){box-shadow:none}.item-add-btn[data-v-dc0a1c56]{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;padding:0;background:var(--be-color-bg);border:1px dashed var(--be-color-border);border-radius:var(--be-radius-sm);color:var(--be-color-text-secondary);cursor:pointer;transition:var(--be-transition-normal)}.item-add-btn[data-v-dc0a1c56]:hover{border-style:solid;border-color:var(--be-color-primary);color:var(--be-color-primary);background:var(--be-color-bg-secondary)}.item-add-btn[data-v-dc0a1c56]:focus{outline:none;box-shadow:0 0 0 3px #3b82f633}.item-add-btn[data-v-dc0a1c56]:focus:not(:focus-visible){box-shadow:none}.item-add-text[data-v-dc0a1c56]{white-space:nowrap}.common-file-tag[data-v-dc0a1c56]{display:inline-flex;align-items:center;gap:4px;padding:2px 4px 2px 6px;background:var(--be-color-bg);border:1px solid var(--be-color-border);border-radius:4px;font-size:var(--be-font-size-xs);line-height:1.2;transition:var(--be-transition-normal)}.common-file-tag.is-missing[data-v-dc0a1c56]{background:#ef444414;border-color:#ef444459;color:var(--be-color-danger, #ef4444);font-style:italic}.common-file-tag-text[data-v-dc0a1c56]{max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.common-file-remove[data-v-dc0a1c56]{flex-shrink:0;width:14px;height:14px;padding:0;display:flex;align-items:center;justify-content:center;background:transparent;border:none;border-radius:50%;color:inherit;cursor:pointer;opacity:.6;transition:var(--be-transition-normal)}.common-file-remove[data-v-dc0a1c56]:hover{opacity:1;background:#ef444426}.common-file-remove[data-v-dc0a1c56]:focus{outline:none;box-shadow:0 0 0 2px #3b82f64d}.common-file-remove[data-v-dc0a1c56]:focus:not(:focus-visible){box-shadow:none}.booth-enhancer-lock-icon{position:absolute;right:8px;top:50%;transform:translateY(-50%);color:#999;cursor:help;z-index:10}.booth-enhancer-lock-icon svg{display:block}.empty-state[data-v-ad3172a3]{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;padding:var(--be-space-xl);text-align:center;gap:var(--be-space-md)}.empty-icon-wrap[data-v-ad3172a3]{display:inline-flex;align-items:center;justify-content:center;width:72px;height:72px;border-radius:50%;margin-bottom:var(--be-space-xs)}.empty-icon-wrap--primary[data-v-ad3172a3]{background:#3b82f614;color:var(--be-color-primary);box-shadow:0 0 0 6px #3b82f60a}.empty-icon-wrap--warning[data-v-ad3172a3]{background:#f59e0b1a;color:var(--be-color-warning);box-shadow:0 0 0 6px #f59e0b0d}.empty-title[data-v-ad3172a3]{font-size:var(--be-font-size-xl);font-weight:600;color:var(--be-color-text);letter-spacing:-.01em}.empty-subtitle[data-v-ad3172a3]{margin:0;font-size:var(--be-font-size-md);line-height:1.55;color:var(--be-color-text-secondary);max-width:360px}.empty-cta[data-v-ad3172a3]{margin-top:var(--be-space-xs);gap:6px}.edit-tab[data-v-ad3172a3]{display:flex;flex-direction:column;height:100%;position:relative}.edit-tab-toolbar[data-v-ad3172a3]{display:flex;align-items:center;gap:8px;padding:8px 12px;background:#f8fafc;border-bottom:1px solid #e5e7eb;flex-shrink:0}.edit-tab-toolbar .booth-btn[data-v-ad3172a3]{gap:4px}.toolbar-badge[data-v-ad3172a3]{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:var(--be-color-primary);color:#fff;font-size:11px;font-weight:600;line-height:1}.toolbar-badge--sale[data-v-ad3172a3]{background:var(--be-color-success)}.edit-tab-scrollable[data-v-ad3172a3]{flex:1;overflow-y:auto;display:flex;flex-direction:column}.item-select-list[data-v-ad3172a3]{max-height:400px;overflow-y:auto}.item-select-btn[data-v-ad3172a3]{width:100%;justify-content:flex-start;padding:var(--be-space-sm)}.item-select-btn[data-v-ad3172a3]:hover{background:var(--be-color-bg-hover)}.modal-message[data-v-ad3172a3]{color:var(--be-color-text-secondary);font-size:13px;line-height:1.6;margin:0;white-space:pre-line} `);
 
 System.addImportMap({ imports: {"vue":"user:vue"} });
 System.set("user:vue", (()=>{const _=Vue;('default' in _)||(_.default=_);return _})());
 
-System.register("./__entry.js", ['./__monkey.entry-BcEXPNTs.js'], (function (exports, module) {
+System.register("./__entry.js", ['./__monkey.entry-Dv-ECtls.js'], (function (exports, module) {
 	'use strict';
 	return {
 		setters: [null],
@@ -44,9 +44,9 @@ System.register("./__entry.js", ['./__monkey.entry-BcEXPNTs.js'], (function (exp
 	};
 }));
 
-System.register("./__monkey.entry-BcEXPNTs.js", ['vue'], (function (exports, module) {
+System.register("./__monkey.entry-Dv-ECtls.js", ['vue'], (function (exports, module) {
   'use strict';
-  var ref, createApp, watch, defineComponent, reactive, defineAsyncComponent, computed, onMounted, onUnmounted, createElementBlock, openBlock, createVNode, createElementVNode, unref, withCtx, normalizeClass, createCommentVNode, toDisplayString, Transition, Fragment, renderList, normalizeStyle, createTextVNode, createBlock, resolveDynamicComponent, readonly, toRefs, renderSlot, Teleport, createSlots, withDirectives, vModelText, vModelCheckbox, withKeys, vModelSelect, nextTick;
+  var ref, createApp, watch, defineComponent, reactive, defineAsyncComponent, computed, onMounted, onUnmounted, createElementBlock, openBlock, createVNode, createElementVNode, unref, withCtx, normalizeClass, createCommentVNode, toDisplayString, Transition, Fragment, renderList, normalizeStyle, createTextVNode, createBlock, resolveDynamicComponent, readonly, toRefs, renderSlot, Teleport, nextTick, createSlots, withDirectives, vModelText, withKeys, vModelCheckbox, vModelSelect;
   return {
     setters: [module => {
       ref = module.ref;
@@ -78,13 +78,13 @@ System.register("./__monkey.entry-BcEXPNTs.js", ['vue'], (function (exports, mod
       toRefs = module.toRefs;
       renderSlot = module.renderSlot;
       Teleport = module.Teleport;
+      nextTick = module.nextTick;
       createSlots = module.createSlots;
       withDirectives = module.withDirectives;
       vModelText = module.vModelText;
-      vModelCheckbox = module.vModelCheckbox;
       withKeys = module.withKeys;
+      vModelCheckbox = module.vModelCheckbox;
       vModelSelect = module.vModelSelect;
-      nextTick = module.nextTick;
     }],
     execute: (function () {
 
@@ -2066,11 +2066,16 @@ System.register("./__monkey.entry-BcEXPNTs.js", ['vue'], (function (exports, mod
           const binary = atob(encoded.replace(/-/g, "+").replace(/_/g, "/"));
           const bytes = Uint8Array.from(binary, (char) => char.charCodeAt(0));
           const data = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes));
-          if (!data || data.v !== 1 || typeof data.serverUrl !== "string" || typeof data.roomId !== "string" || !/^[A-Za-z0-9_-]{8,64}$/.test(data.roomId) || typeof data.roomName !== "string" || !data.roomName.trim() || typeof data.token !== "string" || !data.token.trim() || typeof data.memberName !== "string" || !data.memberName.trim()) return null;
-          const { serverUrl, roomId, roomName, token, memberName } = data;
+          if (!data || data.v !== 1 || typeof data.serverUrl !== "string" || typeof data.roomId !== "string" || !/^[A-Za-z0-9_-]{8,64}$/.test(data.roomId) || typeof data.roomName !== "string" || !data.roomName.trim()) return null;
+          const { serverUrl, roomId, roomName } = data;
           if (!/^https?:\/\//i.test(serverUrl)) return null;
           normalizeServerUrl(serverUrl);
-          return { v: 1, serverUrl, roomId, roomName, token, memberName };
+          if (data.kind === "invite") {
+            if (typeof data.inviteToken !== "string" || !data.inviteToken.trim()) return null;
+            return { v: 1, kind: "invite", serverUrl, roomId, roomName, inviteToken: data.inviteToken };
+          }
+          if (data.kind !== void 0 && data.kind !== "member" || typeof data.token !== "string" || !data.token.trim() || typeof data.memberName !== "string" || !data.memberName.trim()) return null;
+          return { v: 1, kind: "member", serverUrl, roomId, roomName, token: data.token, memberName: data.memberName };
         } catch {
           return null;
         }
@@ -2100,17 +2105,21 @@ System.register("./__monkey.entry-BcEXPNTs.js", ['vue'], (function (exports, mod
           this.name = "CloudSyncError";
         }
       }
-      function httpError(status, response) {
+      function httpError(status, response, hasMemberToken) {
         const error = response;
         const detail = typeof (error == null ? void 0 : error.error) === "string" ? error.error : void 0;
         const messages = {
-          401: invalidTokenMessage,
+          401: hasMemberToken ? invalidTokenMessage : detail || invalidTokenMessage,
           403: detail || "没有执行此操作的权限，请检查房主权限或管理员密钥。",
           404: detail || "找不到同步房间或记录，请检查服务器地址和房间 ID。",
           409: "云端记录已更新，请重新同步后再试。",
           413: "云端记录不能超过 2 MB，请缩小记录后重试。"
         };
         return new CloudSyncError(status, messages[status] ?? detail ?? `同步请求失败（HTTP ${status}）。`);
+      }
+      function roomApiPath(roomId) {
+        if (!/^[A-Za-z0-9_-]{8,64}$/.test(roomId)) throw new Error("房间 ID 无效。");
+        return `/api/rooms/${roomId}`;
       }
       function networkError(url, timedOut = false) {
         const host = new URL(url).hostname;
@@ -2152,7 +2161,7 @@ System.register("./__monkey.entry-BcEXPNTs.js", ['vue'], (function (exports, mod
                 } else if (status >= 200 && status < 300) {
                   resolve(response);
                 } else {
-                  reject(httpError(status, response));
+                  reject(httpError(status, response, options.token !== void 0));
                 }
               },
               ontimeout: () => reject(networkError(url, true)),
@@ -2171,10 +2180,10 @@ System.register("./__monkey.entry-BcEXPNTs.js", ['vue'], (function (exports, mod
           __publicField(this, "roomUrl");
           __publicField(this, "token");
           __publicField(this, "roomName", "");
-          if (!/^[A-Za-z0-9_-]{8,64}$/.test(roomId)) throw new Error("房间 ID 无效。");
+          const path = roomApiPath(roomId);
           this.serverUrl = normalizeServerUrl(serverUrl);
           this.roomId = roomId;
-          this.roomUrl = `${this.serverUrl}/api/rooms/${roomId}`;
+          this.roomUrl = `${this.serverUrl}${path}`;
           this.token = token;
         }
         static async checkHealth(serverUrl) {
@@ -2192,6 +2201,16 @@ System.register("./__monkey.entry-BcEXPNTs.js", ['vue'], (function (exports, mod
         }
         static getSummaryFor(serverUrl, roomId, token) {
           return new CloudSyncClient({ serverUrl, roomId, token }).getSummary();
+        }
+        static previewInvite(serverUrl, roomId, inviteToken) {
+          return request(`${normalizeServerUrl(serverUrl)}${roomApiPath(roomId)}/invite-preview`, "POST", {
+            body: { inviteToken }
+          });
+        }
+        static joinWithInvite(serverUrl, roomId, inviteToken, memberName) {
+          return request(`${normalizeServerUrl(serverUrl)}${roomApiPath(roomId)}/join`, "POST", {
+            body: { inviteToken, memberName }
+          });
         }
         request(path, method = "GET", body, acceptConflict = false) {
           return request(`${this.roomUrl}${path}`, method, { token: this.token, body, acceptConflict });
@@ -2253,11 +2272,36 @@ System.register("./__monkey.entry-BcEXPNTs.js", ['vue'], (function (exports, mod
           const { members } = await this.request("/members");
           return members;
         }
+        async listInvites() {
+          const { invites } = await this.request("/invites");
+          return invites;
+        }
+        async createRoomInvite(rotate) {
+          const roomName = this.roomName || (await this.getSummary()).room.roomName;
+          const { invite, inviteToken } = await this.request(
+            "/invites",
+            "POST",
+            { rotate }
+          );
+          const inviteCode = encodeInviteCode({
+            v: 1,
+            kind: "invite",
+            serverUrl: this.serverUrl,
+            roomId: this.roomId,
+            roomName,
+            inviteToken
+          });
+          return { invite, inviteToken, inviteCode };
+        }
+        async revokeInvite(inviteId) {
+          await this.request(`/invites/${encodeURIComponent(inviteId)}`, "DELETE");
+        }
         async inviteMember(name) {
           const roomName = this.roomName || (await this.getSummary()).room.roomName;
           const { member, token } = await this.request("/members", "POST", { name });
           const inviteCode = encodeInviteCode({
             v: 1,
+            kind: "member",
             serverUrl: this.serverUrl,
             roomId: this.roomId,
             roomName,
@@ -3681,6 +3725,17 @@ System.register("./__monkey.entry-BcEXPNTs.js", ['vue'], (function (exports, mod
             localStats: this.storage.getLocalDataStats()
           };
         }
+        async inspectInvite({ serverUrl, roomId, inviteToken }) {
+          const preview = await CloudSyncClient.previewInvite(serverUrl, roomId, inviteToken);
+          return { ...preview, localStats: this.storage.getLocalDataStats() };
+        }
+        async joinWithInviteAndConnect(params, strategy) {
+          const generation = this.generation;
+          const { serverUrl, roomId, inviteToken, memberName, autoSync } = params;
+          const { token } = await CloudSyncClient.joinWithInvite(serverUrl, roomId, inviteToken, memberName);
+          this.ensureGeneration(generation);
+          await this.connectWithStrategy({ serverUrl, roomId, token, autoSync }, strategy);
+        }
         createRoomAndConnect(params) {
           const generation = this.generation;
           return this.enqueue(async () => {
@@ -3708,7 +3763,7 @@ System.register("./__monkey.entry-BcEXPNTs.js", ['vue'], (function (exports, mod
               }
             }
             this.ensureSession(session);
-            return { inviteCode: result.inviteCode };
+            return { inviteCode: result.inviteCode, ownerCode: result.ownerCode };
           });
         }
         connectWithStrategy(params, strategy) {
@@ -4102,6 +4157,15 @@ System.register("./__monkey.entry-BcEXPNTs.js", ['vue'], (function (exports, mod
             return result;
           });
         }
+        listInvites() {
+          return this.useClient((session) => session.client.listInvites());
+        }
+        createRoomInvite(rotate) {
+          return this.useClient((session) => session.client.createRoomInvite(rotate));
+        }
+        revokeInvite(inviteId) {
+          return this.useClient((session) => session.client.revokeInvite(inviteId));
+        }
         revokeMember(memberId) {
           return this.useClient(async (session) => {
             await session.client.revokeMember(memberId);
@@ -4170,7 +4234,7 @@ System.register("./__monkey.entry-BcEXPNTs.js", ['vue'], (function (exports, mod
           const config = (_a = this.session) == null ? void 0 : _a.config;
           if (!(config == null ? void 0 : config.enabled) || config.role !== "owner" || ((_b = this.session) == null ? void 0 : _b.revoked)) return null;
           const { serverUrl, roomId, roomName, token, memberName } = config;
-          return encodeInviteCode({ v: 1, serverUrl, roomId, roomName, token, memberName });
+          return encodeInviteCode({ v: 1, kind: "member", serverUrl, roomId, roomName, token, memberName });
         }
       };
       __publicField(_CloudSyncManager, "instance");
@@ -4187,12 +4251,17 @@ System.register("./__monkey.entry-BcEXPNTs.js", ['vue'], (function (exports, mod
           updateActivity: (activeItemId, activeTab) => manager.updateActivity(activeItemId, activeTab),
           checkHealth: (serverUrl) => CloudSyncClient.checkHealth(serverUrl),
           inspectRoom: (params) => manager.inspectRoom(params),
+          inspectInvite: (params) => manager.inspectInvite(params),
+          joinWithInviteAndConnect: (params, strategy) => manager.joinWithInviteAndConnect(params, strategy),
           createRoomAndConnect: (params) => manager.createRoomAndConnect(params),
           connectWithStrategy: (params, strategy) => manager.connectWithStrategy(params, strategy),
           syncNow: () => manager.syncNow(),
           getPeersOnItem: (itemId) => manager.getPeersOnItem(itemId),
           getOtherOnlinePeers: () => manager.getOtherOnlinePeers(),
           inviteMember: (name) => manager.inviteMember(name),
+          listInvites: () => manager.listInvites(),
+          createRoomInvite: (rotate) => manager.createRoomInvite(rotate),
+          revokeInvite: (inviteId) => manager.revokeInvite(inviteId),
           revokeMember: (memberId) => manager.revokeMember(memberId),
           renameRoom: (name) => manager.renameRoom(name),
           listRevisions: (key) => manager.listRevisions(key),
@@ -5001,385 +5070,476 @@ System.register("./__monkey.entry-BcEXPNTs.js", ['vue'], (function (exports, mod
       const _hoisted_4$1 = { class: "cs-success-title" };
       const _hoisted_5$1 = { class: "cs-invite-box cs-invite-box-emerald" };
       const _hoisted_6$1 = { class: "cs-invite-box-head" };
-      const _hoisted_7$1 = ["innerHTML"];
-      const _hoisted_8$1 = { class: "cs-code-preview" };
-      const _hoisted_9$1 = ["innerHTML"];
-      const _hoisted_10$1 = { class: "cs-action-pair" };
-      const _hoisted_11$1 = ["innerHTML"];
-      const _hoisted_12$1 = { class: "cs-stage-intro" };
-      const _hoisted_13$1 = { class: "cs-identity-chip" };
-      const _hoisted_14 = { class: "cs-compare-grid" };
-      const _hoisted_15 = { class: "cs-compare-card" };
-      const _hoisted_16 = { class: "cs-stat-line" };
-      const _hoisted_17 = { class: "cs-stat-line" };
-      const _hoisted_18 = { class: "cs-stat-line" };
-      const _hoisted_19 = {
+      const _hoisted_7$1 = { class: "cs-invite-box-title-group" };
+      const _hoisted_8$1 = ["innerHTML"];
+      const _hoisted_9$1 = { class: "cs-code-preview" };
+      const _hoisted_10$1 = ["innerHTML"];
+      const _hoisted_11$1 = { class: "cs-owner-backup-details" };
+      const _hoisted_12$1 = { class: "cs-owner-backup-summary" };
+      const _hoisted_13$1 = { class: "cs-owner-backup-title" };
+      const _hoisted_14 = ["innerHTML"];
+      const _hoisted_15 = { class: "cs-owner-backup-right" };
+      const _hoisted_16 = ["innerHTML"];
+      const _hoisted_17 = { class: "cs-owner-backup-body" };
+      const _hoisted_18 = { class: "cs-inline-warn" };
+      const _hoisted_19 = ["innerHTML"];
+      const _hoisted_20 = { class: "cs-code-preview cs-code-preview-neutral" };
+      const _hoisted_21 = ["innerHTML"];
+      const _hoisted_22 = { class: "cs-action-pair" };
+      const _hoisted_23 = ["innerHTML"];
+      const _hoisted_24 = { class: "cs-stage-intro" };
+      const _hoisted_25 = { class: "cs-identity-chip cs-identity-chip-invite" };
+      const _hoisted_26 = ["innerHTML"];
+      const _hoisted_27 = { class: "cs-identity-chip" };
+      const _hoisted_28 = { class: "cs-compare-grid" };
+      const _hoisted_29 = { class: "cs-compare-card" };
+      const _hoisted_30 = { class: "cs-stat-line" };
+      const _hoisted_31 = { class: "cs-stat-line" };
+      const _hoisted_32 = { class: "cs-stat-line" };
+      const _hoisted_33 = {
         key: 1,
         class: "cs-compare-empty"
       };
-      const _hoisted_20 = { class: "cs-compare-card cs-compare-card-cloud" };
-      const _hoisted_21 = { class: "cs-stat-line" };
-      const _hoisted_22 = { class: "cs-stat-line" };
-      const _hoisted_23 = { class: "cs-stat-line" };
-      const _hoisted_24 = {
-        key: 1,
-        class: "cs-compare-empty"
+      const _hoisted_34 = { class: "cs-compare-card cs-compare-card-cloud" };
+      const _hoisted_35 = { class: "cs-stat-line" };
+      const _hoisted_36 = { class: "cs-stat-line" };
+      const _hoisted_37 = {
+        key: 0,
+        class: "cs-stat-line"
       };
-      const _hoisted_25 = { class: "cs-strategy-list" };
-      const _hoisted_26 = ["onClick"];
-      const _hoisted_27 = ["innerHTML"];
-      const _hoisted_28 = { class: "cs-strategy-body" };
-      const _hoisted_29 = { class: "cs-strategy-head" };
-      const _hoisted_30 = { class: "cs-strategy-name" };
-      const _hoisted_31 = {
+      const _hoisted_38 = {
+        key: 1,
+        class: "cs-stat-line"
+      };
+      const _hoisted_39 = {
+        key: 0,
+        class: "cs-stat-line"
+      };
+      const _hoisted_40 = { class: "cs-strategy-list" };
+      const _hoisted_41 = ["onClick"];
+      const _hoisted_42 = ["innerHTML"];
+      const _hoisted_43 = { class: "cs-strategy-body" };
+      const _hoisted_44 = { class: "cs-strategy-head" };
+      const _hoisted_45 = { class: "cs-strategy-name" };
+      const _hoisted_46 = {
         key: 0,
         class: "cs-pill cs-pill-primary"
       };
-      const _hoisted_32 = { class: "cs-strategy-desc" };
-      const _hoisted_33 = {
+      const _hoisted_47 = {
+        key: 1,
+        class: "cs-pill cs-pill-amber"
+      };
+      const _hoisted_48 = { class: "cs-strategy-desc" };
+      const _hoisted_49 = {
         key: 0,
         class: "cs-alert cs-alert-danger"
       };
-      const _hoisted_34 = ["innerHTML"];
-      const _hoisted_35 = {
+      const _hoisted_50 = ["innerHTML"];
+      const _hoisted_51 = {
         class: "cs-segmented",
         role: "tablist"
       };
-      const _hoisted_36 = ["aria-selected"];
-      const _hoisted_37 = ["aria-selected"];
-      const _hoisted_38 = {
+      const _hoisted_52 = ["aria-selected"];
+      const _hoisted_53 = ["aria-selected"];
+      const _hoisted_54 = {
         key: 0,
         class: "cs-section-stack"
       };
-      const _hoisted_39 = { class: "form-group" };
-      const _hoisted_40 = { class: "cs-label-row" };
-      const _hoisted_41 = {
-        key: 0,
-        class: "cs-parsed-card"
-      };
-      const _hoisted_42 = { class: "cs-parsed-head" };
-      const _hoisted_43 = ["innerHTML"];
-      const _hoisted_44 = { class: "cs-parsed-grid" };
-      const _hoisted_45 = { class: "cs-parsed-row" };
-      const _hoisted_46 = { class: "cs-parsed-val" };
-      const _hoisted_47 = { class: "cs-parsed-row" };
-      const _hoisted_48 = { class: "cs-parsed-val" };
-      const _hoisted_49 = { class: "cs-parsed-row" };
-      const _hoisted_50 = { class: "cs-parsed-val cs-mono-text" };
-      const _hoisted_51 = {
+      const _hoisted_55 = { class: "form-group" };
+      const _hoisted_56 = { class: "cs-label-row" };
+      const _hoisted_57 = { class: "cs-parsed-card" };
+      const _hoisted_58 = { class: "cs-parsed-head" };
+      const _hoisted_59 = { class: "cs-parsed-head-left" };
+      const _hoisted_60 = ["innerHTML"];
+      const _hoisted_61 = { class: "cs-parsed-grid" };
+      const _hoisted_62 = { class: "cs-parsed-row" };
+      const _hoisted_63 = { class: "cs-parsed-val" };
+      const _hoisted_64 = { class: "cs-parsed-row" };
+      const _hoisted_65 = { class: "cs-parsed-val cs-mono-text" };
+      const _hoisted_66 = { class: "cs-nickname-card" };
+      const _hoisted_67 = { class: "form-group cs-mb-0" };
+      const _hoisted_68 = {
         key: 1,
+        class: "cs-parsed-card cs-parsed-card-member"
+      };
+      const _hoisted_69 = { class: "cs-parsed-head" };
+      const _hoisted_70 = { class: "cs-parsed-head-left" };
+      const _hoisted_71 = ["innerHTML"];
+      const _hoisted_72 = { class: "cs-parsed-grid" };
+      const _hoisted_73 = { class: "cs-parsed-row" };
+      const _hoisted_74 = { class: "cs-parsed-val" };
+      const _hoisted_75 = { class: "cs-parsed-row" };
+      const _hoisted_76 = { class: "cs-parsed-val" };
+      const _hoisted_77 = { class: "cs-parsed-row" };
+      const _hoisted_78 = { class: "cs-parsed-val cs-mono-text" };
+      const _hoisted_79 = { class: "cs-inline-warn" };
+      const _hoisted_80 = ["innerHTML"];
+      const _hoisted_81 = {
+        key: 2,
         class: "cs-inline-warn"
       };
-      const _hoisted_52 = ["innerHTML"];
-      const _hoisted_53 = { class: "cs-collapse-block" };
-      const _hoisted_54 = ["innerHTML"];
-      const _hoisted_55 = {
+      const _hoisted_82 = ["innerHTML"];
+      const _hoisted_83 = { class: "cs-collapse-block" };
+      const _hoisted_84 = ["innerHTML"];
+      const _hoisted_85 = {
         key: 0,
         class: "cs-collapse-body"
       };
-      const _hoisted_56 = { class: "form-group" };
-      const _hoisted_57 = { class: "form-group" };
-      const _hoisted_58 = { class: "form-group" };
-      const _hoisted_59 = {
-        key: 2,
+      const _hoisted_86 = { class: "form-group" };
+      const _hoisted_87 = { class: "form-group" };
+      const _hoisted_88 = { class: "form-group" };
+      const _hoisted_89 = {
+        key: 3,
         class: "cs-alert cs-alert-danger"
       };
-      const _hoisted_60 = ["innerHTML"];
-      const _hoisted_61 = ["disabled"];
-      const _hoisted_62 = {
+      const _hoisted_90 = ["innerHTML"];
+      const _hoisted_91 = ["disabled"];
+      const _hoisted_92 = {
         key: 0,
         class: "cs-spinner"
       };
-      const _hoisted_63 = {
+      const _hoisted_93 = { key: 1 };
+      const _hoisted_94 = { key: 2 };
+      const _hoisted_95 = {
         key: 1,
         class: "cs-section-stack"
       };
-      const _hoisted_64 = { class: "form-group" };
-      const _hoisted_65 = { class: "cs-input-row" };
-      const _hoisted_66 = { class: "cs-input-grow" };
-      const _hoisted_67 = ["disabled"];
-      const _hoisted_68 = {
+      const _hoisted_96 = { class: "form-group" };
+      const _hoisted_97 = { class: "cs-input-row" };
+      const _hoisted_98 = { class: "cs-input-grow" };
+      const _hoisted_99 = ["disabled"];
+      const _hoisted_100 = {
         key: 0,
         class: "cs-spinner cs-spinner-dark"
       };
-      const _hoisted_69 = {
+      const _hoisted_101 = {
         key: 0,
         class: "cs-health-row"
       };
-      const _hoisted_70 = { class: "cs-pill cs-pill-success" };
-      const _hoisted_71 = ["innerHTML"];
-      const _hoisted_72 = {
+      const _hoisted_102 = { class: "cs-pill cs-pill-success" };
+      const _hoisted_103 = ["innerHTML"];
+      const _hoisted_104 = {
         key: 1,
         class: "cs-field-error"
       };
-      const _hoisted_73 = { class: "cs-two-col-fields" };
-      const _hoisted_74 = { class: "form-group" };
-      const _hoisted_75 = { class: "form-group" };
-      const _hoisted_76 = { for: "cs-create-secret" };
-      const _hoisted_77 = {
+      const _hoisted_105 = { class: "cs-two-col-fields" };
+      const _hoisted_106 = { class: "form-group" };
+      const _hoisted_107 = { class: "form-group" };
+      const _hoisted_108 = { for: "cs-create-secret" };
+      const _hoisted_109 = {
         key: 0,
         class: "required"
       };
-      const _hoisted_78 = {
+      const _hoisted_110 = {
         key: 1,
         class: "label-hint"
       };
-      const _hoisted_79 = ["placeholder"];
-      const _hoisted_80 = { class: "cs-checkbox-content" };
-      const _hoisted_81 = { class: "cs-checkbox-sub" };
-      const _hoisted_82 = {
+      const _hoisted_111 = ["placeholder"];
+      const _hoisted_112 = { class: "cs-checkbox-content" };
+      const _hoisted_113 = { class: "cs-checkbox-sub" };
+      const _hoisted_114 = {
         key: 0,
         class: "cs-alert cs-alert-danger"
       };
-      const _hoisted_83 = ["innerHTML"];
-      const _hoisted_84 = ["disabled"];
-      const _hoisted_85 = {
+      const _hoisted_115 = ["innerHTML"];
+      const _hoisted_116 = ["disabled"];
+      const _hoisted_117 = {
         key: 0,
         class: "cs-spinner"
       };
-      const _hoisted_86 = { class: "cs-deploy-guide" };
-      const _hoisted_87 = { class: "cs-deploy-summary" };
-      const _hoisted_88 = ["innerHTML"];
-      const _hoisted_89 = { class: "cs-header-strip" };
-      const _hoisted_90 = { class: "cs-header-main" };
-      const _hoisted_91 = {
+      const _hoisted_118 = { class: "cs-deploy-guide" };
+      const _hoisted_119 = { class: "cs-deploy-summary" };
+      const _hoisted_120 = ["innerHTML"];
+      const _hoisted_121 = { class: "cs-header-strip" };
+      const _hoisted_122 = { class: "cs-header-main" };
+      const _hoisted_123 = {
         key: 0,
         class: "cs-room-title-row"
       };
-      const _hoisted_92 = ["title"];
-      const _hoisted_93 = ["innerHTML"];
-      const _hoisted_94 = {
+      const _hoisted_124 = ["title"];
+      const _hoisted_125 = ["innerHTML"];
+      const _hoisted_126 = {
         key: 1,
         class: "cs-rename-row"
       };
-      const _hoisted_95 = { class: "cs-input-grow" };
-      const _hoisted_96 = ["disabled"];
-      const _hoisted_97 = ["innerHTML"];
-      const _hoisted_98 = ["disabled"];
-      const _hoisted_99 = ["innerHTML"];
-      const _hoisted_100 = { class: "cs-status-meta-row" };
-      const _hoisted_101 = { class: "cs-last-sync" };
-      const _hoisted_102 = ["disabled"];
-      const _hoisted_103 = ["innerHTML"];
-      const _hoisted_104 = {
+      const _hoisted_127 = { class: "cs-input-grow" };
+      const _hoisted_128 = ["disabled"];
+      const _hoisted_129 = ["innerHTML"];
+      const _hoisted_130 = ["disabled"];
+      const _hoisted_131 = ["innerHTML"];
+      const _hoisted_132 = { class: "cs-status-meta-row" };
+      const _hoisted_133 = { class: "cs-last-sync" };
+      const _hoisted_134 = ["disabled"];
+      const _hoisted_135 = ["innerHTML"];
+      const _hoisted_136 = {
         key: 0,
         class: "cs-alert cs-alert-danger cs-alert-actionable"
       };
-      const _hoisted_105 = { class: "cs-alert-body" };
-      const _hoisted_106 = ["innerHTML"];
-      const _hoisted_107 = ["disabled"];
-      const _hoisted_108 = {
+      const _hoisted_137 = { class: "cs-alert-body" };
+      const _hoisted_138 = ["innerHTML"];
+      const _hoisted_139 = ["disabled"];
+      const _hoisted_140 = {
         class: "cs-dash-tabs",
         role: "tablist"
       };
-      const _hoisted_109 = ["innerHTML"];
-      const _hoisted_110 = ["innerHTML"];
-      const _hoisted_111 = {
+      const _hoisted_141 = ["innerHTML"];
+      const _hoisted_142 = ["innerHTML"];
+      const _hoisted_143 = {
         key: 0,
         class: "cs-tab-count"
       };
-      const _hoisted_112 = ["innerHTML"];
-      const _hoisted_113 = {
+      const _hoisted_144 = ["innerHTML"];
+      const _hoisted_145 = {
         key: 1,
         class: "cs-section-stack"
       };
-      const _hoisted_114 = { class: "cs-card" };
-      const _hoisted_115 = { class: "cs-card-head" };
-      const _hoisted_116 = { class: "cs-card-meta" };
-      const _hoisted_117 = {
+      const _hoisted_146 = { class: "cs-card" };
+      const _hoisted_147 = { class: "cs-card-head" };
+      const _hoisted_148 = { class: "cs-card-meta" };
+      const _hoisted_149 = {
         key: 0,
         class: "cs-list"
       };
-      const _hoisted_118 = { class: "cs-peer-info" };
-      const _hoisted_119 = { class: "cs-peer-name-row" };
-      const _hoisted_120 = { class: "cs-peer-name" };
-      const _hoisted_121 = {
+      const _hoisted_150 = { class: "cs-peer-info" };
+      const _hoisted_151 = { class: "cs-peer-name-row" };
+      const _hoisted_152 = { class: "cs-peer-name" };
+      const _hoisted_153 = {
         key: 0,
         class: "cs-pill cs-pill-primary"
       };
-      const _hoisted_122 = { class: "cs-transport-tag" };
-      const _hoisted_123 = { class: "cs-peer-activity-row" };
-      const _hoisted_124 = {
+      const _hoisted_154 = { class: "cs-transport-tag" };
+      const _hoisted_155 = { class: "cs-peer-activity-row" };
+      const _hoisted_156 = {
         key: 1,
         class: "cs-activity-pill"
       };
-      const _hoisted_125 = {
+      const _hoisted_157 = {
         key: 1,
         class: "cs-empty-inline"
       };
-      const _hoisted_126 = { class: "cs-card" };
-      const _hoisted_127 = { class: "cs-slice-list" };
-      const _hoisted_128 = ["onClick"];
-      const _hoisted_129 = { class: "cs-slice-left" };
-      const _hoisted_130 = { class: "cs-slice-name" };
-      const _hoisted_131 = { class: "cs-slice-sub" };
-      const _hoisted_132 = { class: "cs-slice-right" };
-      const _hoisted_133 = ["innerHTML"];
-      const _hoisted_134 = { class: "cs-slice-left" };
-      const _hoisted_135 = { class: "cs-slice-name" };
-      const _hoisted_136 = { class: "cs-slice-sub" };
-      const _hoisted_137 = { class: "cs-slice-right" };
-      const _hoisted_138 = ["innerHTML"];
-      const _hoisted_139 = { class: "cs-slice-left" };
-      const _hoisted_140 = { class: "cs-slice-sub" };
-      const _hoisted_141 = { class: "cs-slice-right" };
-      const _hoisted_142 = { class: "cs-ver-badge" };
-      const _hoisted_143 = ["innerHTML"];
-      const _hoisted_144 = { class: "cs-card" };
-      const _hoisted_145 = { class: "cs-setting-row" };
-      const _hoisted_146 = {
+      const _hoisted_158 = { class: "cs-card" };
+      const _hoisted_159 = { class: "cs-slice-list" };
+      const _hoisted_160 = ["onClick"];
+      const _hoisted_161 = { class: "cs-slice-left" };
+      const _hoisted_162 = { class: "cs-slice-name" };
+      const _hoisted_163 = { class: "cs-slice-sub" };
+      const _hoisted_164 = { class: "cs-slice-right" };
+      const _hoisted_165 = ["innerHTML"];
+      const _hoisted_166 = { class: "cs-slice-left" };
+      const _hoisted_167 = { class: "cs-slice-name" };
+      const _hoisted_168 = { class: "cs-slice-sub" };
+      const _hoisted_169 = { class: "cs-slice-right" };
+      const _hoisted_170 = ["innerHTML"];
+      const _hoisted_171 = { class: "cs-slice-left" };
+      const _hoisted_172 = { class: "cs-slice-sub" };
+      const _hoisted_173 = { class: "cs-slice-right" };
+      const _hoisted_174 = { class: "cs-ver-badge" };
+      const _hoisted_175 = ["innerHTML"];
+      const _hoisted_176 = { class: "cs-card" };
+      const _hoisted_177 = { class: "cs-setting-row" };
+      const _hoisted_178 = {
         class: "booth-toggle booth-toggle-sm",
         "aria-label": "自动同步开关"
       };
-      const _hoisted_147 = ["checked"];
-      const _hoisted_148 = { class: "cs-quick-actions" };
-      const _hoisted_149 = ["innerHTML"];
-      const _hoisted_150 = ["innerHTML"];
-      const _hoisted_151 = {
-        key: 0,
-        class: "cs-inline-confirm"
-      };
-      const _hoisted_152 = { class: "cs-confirm-btns" };
-      const _hoisted_153 = {
-        key: 2,
-        class: "cs-section-stack"
-      };
-      const _hoisted_154 = {
-        key: 0,
-        class: "cs-card"
-      };
-      const _hoisted_155 = { class: "cs-input-row" };
-      const _hoisted_156 = { class: "cs-input-grow" };
-      const _hoisted_157 = ["disabled"];
-      const _hoisted_158 = {
+      const _hoisted_179 = ["checked"];
+      const _hoisted_180 = { class: "cs-quick-actions-wrap" };
+      const _hoisted_181 = ["disabled"];
+      const _hoisted_182 = {
         key: 0,
         class: "cs-spinner"
       };
-      const _hoisted_159 = {
+      const _hoisted_183 = ["innerHTML"];
+      const _hoisted_184 = { class: "cs-quick-actions-row" };
+      const _hoisted_185 = ["innerHTML"];
+      const _hoisted_186 = ["innerHTML"];
+      const _hoisted_187 = {
+        key: 1,
+        class: "cs-device-code-hint"
+      };
+      const _hoisted_188 = {
         key: 0,
+        class: "cs-inline-confirm"
+      };
+      const _hoisted_189 = { class: "cs-confirm-btns" };
+      const _hoisted_190 = {
+        key: 2,
+        class: "cs-section-stack"
+      };
+      const _hoisted_191 = {
+        key: 0,
+        class: "cs-card"
+      };
+      const _hoisted_192 = { class: "cs-card-head" };
+      const _hoisted_193 = {
+        key: 0,
+        class: "cs-pill cs-pill-success"
+      };
+      const _hoisted_194 = {
+        key: 0,
+        class: "cs-invite-box cs-invite-box-emerald"
+      };
+      const _hoisted_195 = { class: "cs-invite-box-head" };
+      const _hoisted_196 = { class: "cs-invite-box-title-group" };
+      const _hoisted_197 = ["innerHTML"];
+      const _hoisted_198 = { class: "cs-code-preview" };
+      const _hoisted_199 = { class: "cs-action-pair" };
+      const _hoisted_200 = ["innerHTML"];
+      const _hoisted_201 = ["disabled"];
+      const _hoisted_202 = {
+        key: 0,
+        class: "cs-spinner cs-spinner-dark"
+      };
+      const _hoisted_203 = ["innerHTML"];
+      const _hoisted_204 = {
+        key: 1,
+        class: "cs-invite-action-stack"
+      };
+      const _hoisted_205 = ["disabled"];
+      const _hoisted_206 = {
+        key: 0,
+        class: "cs-spinner"
+      };
+      const _hoisted_207 = ["innerHTML"];
+      const _hoisted_208 = ["disabled"];
+      const _hoisted_209 = {
+        key: 0,
+        class: "cs-spinner cs-spinner-dark"
+      };
+      const _hoisted_210 = ["innerHTML"];
+      const _hoisted_211 = {
+        key: 2,
         class: "cs-field-error"
       };
-      const _hoisted_160 = {
-        key: 1,
-        class: "cs-invite-box cs-invite-box-emerald cs-mt-sm"
+      const _hoisted_212 = {
+        key: 3,
+        class: "cs-invites-meta-wrap"
       };
-      const _hoisted_161 = { class: "cs-invite-box-head" };
-      const _hoisted_162 = { class: "cs-invite-box-title" };
-      const _hoisted_163 = ["innerHTML"];
-      const _hoisted_164 = { class: "cs-code-preview" };
-      const _hoisted_165 = ["innerHTML"];
-      const _hoisted_166 = {
+      const _hoisted_213 = { class: "cs-invites-meta-bar" };
+      const _hoisted_214 = { class: "cs-invites-meta-text" };
+      const _hoisted_215 = {
+        key: 0,
+        class: "cs-inline-confirm cs-inline-confirm-compact"
+      };
+      const _hoisted_216 = { class: "cs-confirm-text" };
+      const _hoisted_217 = { class: "cs-confirm-btns" };
+      const _hoisted_218 = ["disabled"];
+      const _hoisted_219 = ["disabled"];
+      const _hoisted_220 = {
+        key: 4,
+        class: "cs-invites-meta-muted"
+      };
+      const _hoisted_221 = {
         key: 1,
         class: "cs-info-strip"
       };
-      const _hoisted_167 = ["innerHTML"];
-      const _hoisted_168 = { class: "cs-card" };
-      const _hoisted_169 = { class: "cs-card-head" };
-      const _hoisted_170 = { class: "cs-card-meta" };
-      const _hoisted_171 = {
+      const _hoisted_222 = ["innerHTML"];
+      const _hoisted_223 = { class: "cs-card" };
+      const _hoisted_224 = { class: "cs-card-head" };
+      const _hoisted_225 = { class: "cs-card-meta" };
+      const _hoisted_226 = {
         key: 0,
         class: "cs-list"
       };
-      const _hoisted_172 = { class: "cs-member-top" };
-      const _hoisted_173 = { class: "cs-member-info" };
-      const _hoisted_174 = { class: "cs-peer-name-row" };
-      const _hoisted_175 = { class: "cs-peer-name" };
-      const _hoisted_176 = {
+      const _hoisted_227 = { class: "cs-member-top" };
+      const _hoisted_228 = { class: "cs-member-info" };
+      const _hoisted_229 = { class: "cs-peer-name-row" };
+      const _hoisted_230 = { class: "cs-peer-name" };
+      const _hoisted_231 = {
         key: 0,
         class: "cs-pill cs-pill-primary"
       };
-      const _hoisted_177 = {
+      const _hoisted_232 = {
         key: 1,
         class: "cs-pill cs-pill-danger"
       };
-      const _hoisted_178 = { class: "cs-member-sub" };
-      const _hoisted_179 = {
+      const _hoisted_233 = { class: "cs-member-sub" };
+      const _hoisted_234 = {
         key: 0,
         class: "cs-online-indicator"
       };
-      const _hoisted_180 = {
+      const _hoisted_235 = {
         key: 0,
         class: "cs-shrink-0"
       };
-      const _hoisted_181 = ["onClick"];
-      const _hoisted_182 = {
+      const _hoisted_236 = ["onClick"];
+      const _hoisted_237 = {
         key: 0,
         class: "cs-inline-confirm cs-inline-confirm-compact"
       };
-      const _hoisted_183 = { class: "cs-confirm-text" };
-      const _hoisted_184 = { class: "cs-confirm-btns" };
-      const _hoisted_185 = ["disabled"];
-      const _hoisted_186 = ["disabled", "onClick"];
-      const _hoisted_187 = {
+      const _hoisted_238 = { class: "cs-confirm-text" };
+      const _hoisted_239 = { class: "cs-confirm-btns" };
+      const _hoisted_240 = ["disabled"];
+      const _hoisted_241 = ["disabled", "onClick"];
+      const _hoisted_242 = {
         key: 1,
         class: "cs-empty-inline"
       };
-      const _hoisted_188 = {
+      const _hoisted_243 = {
         key: 3,
         class: "cs-section-stack"
       };
-      const _hoisted_189 = { class: "cs-history-toolbar" };
-      const _hoisted_190 = { class: "cs-input-grow" };
-      const _hoisted_191 = ["value"];
-      const _hoisted_192 = ["disabled"];
-      const _hoisted_193 = ["innerHTML"];
-      const _hoisted_194 = {
+      const _hoisted_244 = { class: "cs-history-toolbar" };
+      const _hoisted_245 = { class: "cs-input-grow" };
+      const _hoisted_246 = ["value"];
+      const _hoisted_247 = ["disabled"];
+      const _hoisted_248 = ["innerHTML"];
+      const _hoisted_249 = {
         key: 0,
         class: "cs-empty-card"
       };
-      const _hoisted_195 = {
+      const _hoisted_250 = {
         key: 1,
         class: "cs-alert cs-alert-danger cs-alert-actionable"
       };
-      const _hoisted_196 = { class: "cs-alert-body" };
-      const _hoisted_197 = ["innerHTML"];
-      const _hoisted_198 = {
+      const _hoisted_251 = { class: "cs-alert-body" };
+      const _hoisted_252 = ["innerHTML"];
+      const _hoisted_253 = {
         key: 2,
         class: "cs-empty-card"
       };
-      const _hoisted_199 = {
+      const _hoisted_254 = {
         key: 3,
         class: "cs-rev-list"
       };
-      const _hoisted_200 = { class: "cs-rev-top" };
-      const _hoisted_201 = { class: "cs-rev-meta" };
-      const _hoisted_202 = { class: "cs-ver-badge" };
-      const _hoisted_203 = { class: "cs-rev-author" };
-      const _hoisted_204 = { class: "cs-rev-time" };
-      const _hoisted_205 = { class: "cs-rev-size" };
-      const _hoisted_206 = { class: "cs-rev-actions" };
-      const _hoisted_207 = ["onClick"];
-      const _hoisted_208 = ["onClick"];
-      const _hoisted_209 = {
+      const _hoisted_255 = { class: "cs-rev-top" };
+      const _hoisted_256 = { class: "cs-rev-meta" };
+      const _hoisted_257 = { class: "cs-ver-badge" };
+      const _hoisted_258 = { class: "cs-rev-author" };
+      const _hoisted_259 = { class: "cs-rev-time" };
+      const _hoisted_260 = { class: "cs-rev-size" };
+      const _hoisted_261 = { class: "cs-rev-actions" };
+      const _hoisted_262 = ["onClick"];
+      const _hoisted_263 = ["onClick"];
+      const _hoisted_264 = {
         key: 0,
         class: "cs-rev-summary"
       };
-      const _hoisted_210 = {
+      const _hoisted_265 = {
         key: 0,
         class: "cs-rev-summary-loading"
       };
-      const _hoisted_211 = {
+      const _hoisted_266 = {
         key: 1,
         class: "cs-field-error"
       };
-      const _hoisted_212 = { class: "cs-summary-headline" };
-      const _hoisted_213 = { class: "cs-summary-metrics" };
-      const _hoisted_214 = { class: "cs-summary-chip-label" };
-      const _hoisted_215 = {
+      const _hoisted_267 = { class: "cs-summary-headline" };
+      const _hoisted_268 = { class: "cs-summary-metrics" };
+      const _hoisted_269 = { class: "cs-summary-chip-label" };
+      const _hoisted_270 = {
         key: 0,
         class: "cs-summary-samples"
       };
-      const _hoisted_216 = {
+      const _hoisted_271 = {
         key: 1,
         class: "cs-inline-confirm cs-inline-confirm-compact"
       };
-      const _hoisted_217 = { class: "cs-confirm-text" };
-      const _hoisted_218 = { class: "cs-confirm-btns" };
-      const _hoisted_219 = ["disabled"];
-      const _hoisted_220 = ["disabled", "onClick"];
-      const _hoisted_221 = ["disabled"];
-      const _hoisted_222 = ["disabled"];
-      const _hoisted_223 = {
+      const _hoisted_272 = { class: "cs-confirm-text" };
+      const _hoisted_273 = { class: "cs-confirm-btns" };
+      const _hoisted_274 = ["disabled"];
+      const _hoisted_275 = ["disabled", "onClick"];
+      const _hoisted_276 = ["disabled"];
+      const _hoisted_277 = ["disabled"];
+      const _hoisted_278 = {
         key: 0,
         class: "cs-spinner"
       };
@@ -5492,6 +5652,8 @@ System.register("./__monkey.entry-BcEXPNTs.js", ['vue'], (function (exports, mod
           }
           const onboardingMode = ref("join");
           const inviteCodeInput = ref("");
+          const joinMemberName = ref("");
+          const joinMemberNameInput = ref(null);
           const showManualEntry = ref(false);
           const manualForm = reactive({
             serverUrl: "",
@@ -5510,7 +5672,12 @@ System.register("./__monkey.entry-BcEXPNTs.js", ['vue'], (function (exports, mod
           });
           const canInspect = computed(() => {
             if (inspecting.value) return false;
-            if (parsedInvite.value) return true;
+            if (parsedInvite.value) {
+              if (parsedInvite.value.kind === "invite") {
+                return Boolean(joinMemberName.value.trim());
+              }
+              return true;
+            }
             if (showManualEntry.value) {
               return Boolean(
                 manualForm.serverUrl.trim() && manualForm.roomId.trim() && manualForm.token.trim()
@@ -5530,8 +5697,8 @@ System.register("./__monkey.entry-BcEXPNTs.js", ['vue'], (function (exports, mod
           const healthError = ref(null);
           const creating = ref(false);
           const createError = ref(null);
-          const createdInviteCode = ref(null);
-          const createdRoomName = ref("");
+          const createdRoom = ref(null);
+          const activeShareInvite = ref(null);
           watch(() => createForm.serverUrl, () => {
             healthInfo.value = null;
             healthError.value = null;
@@ -5565,12 +5732,13 @@ System.register("./__monkey.entry-BcEXPNTs.js", ['vue'], (function (exports, mod
             }
           }
           async function handleCreateRoom() {
+            var _a;
             if (!canCreateRoom.value) return;
             creating.value = true;
             createError.value = null;
             try {
               const roomName = createForm.roomName.trim();
-              const { inviteCode } = await cloudSync.createRoomAndConnect({
+              const { inviteCode, ownerCode } = await cloudSync.createRoomAndConnect({
                 serverUrl: createForm.serverUrl.trim(),
                 roomName,
                 ownerName: createForm.ownerName.trim(),
@@ -5578,8 +5746,10 @@ System.register("./__monkey.entry-BcEXPNTs.js", ['vue'], (function (exports, mod
                 pushLocal: createForm.pushLocal,
                 autoSync: true
               });
-              createdRoomName.value = roomName;
-              createdInviteCode.value = inviteCode;
+              createdRoom.value = { roomName, inviteCode, ownerCode };
+              if ((_a = state.config) == null ? void 0 : _a.roomId) {
+                activeShareInvite.value = { roomId: state.config.roomId, code: inviteCode };
+              }
               createForm.adminSecret = "";
               toast.success("房间创建成功，已开启云端同步");
             } catch (error) {
@@ -5589,43 +5759,69 @@ System.register("./__monkey.entry-BcEXPNTs.js", ['vue'], (function (exports, mod
             }
           }
           function finishCreateOnboarding(targetTab) {
-            createdInviteCode.value = null;
+            createdRoom.value = null;
             dashboardTab.value = targetTab;
           }
-          const pendingInspect = ref(null);
-          const pendingConnectParams = ref(null);
+          const pendingStageB = ref(null);
           const selectedStrategy = ref("merge");
           const connecting = ref(false);
           const strategyError = ref(null);
+          const stageBLocalStats = computed(() => {
+            const pending = pendingStageB.value;
+            if (!pending) return null;
+            return pending.mode === "invite" ? pending.preview.localStats : pending.inspect.localStats;
+          });
+          const stageBRemoteStats = computed(() => {
+            const pending = pendingStageB.value;
+            if (!pending) return null;
+            return pending.mode === "invite" ? pending.preview.remoteStats : pending.inspect.remoteStats;
+          });
+          const isJoiningAsEditor = computed(() => {
+            const pending = pendingStageB.value;
+            if (!pending) return false;
+            if (pending.mode === "invite") return true;
+            return pending.inspect.summary.me.role !== "owner";
+          });
           const recommendedStrategy = computed(() => {
-            const inspect = pendingInspect.value;
-            if (!inspect) return "merge";
-            const hasLocal = inspect.localStats.hasData;
-            const hasRemote = inspect.remoteStats.totalRecords > 0;
+            const pending = pendingStageB.value;
+            const local = stageBLocalStats.value;
+            const remote = stageBRemoteStats.value;
+            if (!pending || !local || !remote) return "merge";
+            const hasLocal = local.hasData;
+            const hasRemote = remote.totalRecords > 0;
+            if (pending.mode === "invite" || isJoiningAsEditor.value) {
+              return !hasLocal ? "pull" : "merge";
+            }
             if (!hasLocal && hasRemote) return "pull";
             if (hasLocal && !hasRemote) return "push";
             return "merge";
           });
-          const strategyOptions = computed(() => [
-            {
-              id: "merge",
-              title: "智能合并",
-              desc: "按节点与商品 ID 合并两边数据，双方改动都保留（执行前自动留本地备份）。"
-            },
-            {
-              id: "pull",
-              title: "以云端为准（拉取覆盖）",
-              desc: "拉取云端完整数据覆盖本机，适合新设备或协作者首次加入（覆盖前自动留本地备份）。"
-            },
-            {
-              id: "push",
-              title: "用本机覆盖云端",
-              desc: "将本机数据推送到云端；云端已有同名记录将被本机版本替换。"
+          const strategyOptions = computed(() => {
+            const pending = pendingStageB.value;
+            const options = [
+              {
+                id: "merge",
+                title: "智能合并",
+                desc: "按节点与商品 ID 合并两边数据，双方改动都保留（执行前自动留本地备份）。"
+              },
+              {
+                id: "pull",
+                title: "以云端为准（拉取覆盖）",
+                desc: "拉取云端完整数据覆盖本机，适合新设备或协作者首次加入（覆盖前自动留本地备份）。"
+              }
+            ];
+            if ((pending == null ? void 0 : pending.mode) !== "invite") {
+              options.push({
+                id: "push",
+                title: "用本机覆盖云端",
+                desc: isJoiningAsEditor.value ? "将本机数据直接覆盖云端同名记录，可能导致其他协作者的云端修改被替换，请谨慎使用。" : "将本机数据推送到云端；云端已有同名记录将被本机版本替换。",
+                caution: isJoiningAsEditor.value ? "慎用" : void 0
+              });
             }
-          ]);
+            return options;
+          });
           const remoteSharedLabels = computed(() => {
-            var _a;
-            const stats = (_a = pendingInspect.value) == null ? void 0 : _a.remoteStats;
+            const stats = stageBRemoteStats.value;
             if (!stats) return [];
             const list = [];
             if (stats.hasTagTree) list.push("标签库");
@@ -5634,10 +5830,30 @@ System.register("./__monkey.entry-BcEXPNTs.js", ['vue'], (function (exports, mod
             return list;
           });
           async function handleInspectRoom() {
+            var _a;
             if (!canInspect.value) return;
             inspecting.value = true;
             joinError.value = null;
             try {
+              if (((_a = parsedInvite.value) == null ? void 0 : _a.kind) === "invite") {
+                const memberName = joinMemberName.value.trim();
+                const inviteParams = {
+                  serverUrl: parsedInvite.value.serverUrl,
+                  roomId: parsedInvite.value.roomId,
+                  inviteToken: parsedInvite.value.inviteToken,
+                  memberName,
+                  autoSync: true
+                };
+                const preview = await cloudSync.inspectInvite({
+                  serverUrl: inviteParams.serverUrl,
+                  roomId: inviteParams.roomId,
+                  inviteToken: inviteParams.inviteToken
+                });
+                pendingStageB.value = { mode: "invite", params: inviteParams, preview };
+                strategyError.value = null;
+                selectedStrategy.value = !preview.localStats.hasData ? "pull" : "merge";
+                return;
+              }
               const params = parsedInvite.value ? {
                 serverUrl: parsedInvite.value.serverUrl,
                 roomId: parsedInvite.value.roomId,
@@ -5650,10 +5866,11 @@ System.register("./__monkey.entry-BcEXPNTs.js", ['vue'], (function (exports, mod
                 autoSync: true
               };
               const result = await cloudSync.inspectRoom(params);
-              pendingConnectParams.value = params;
-              pendingInspect.value = result;
+              pendingStageB.value = { mode: "member", params, inspect: result };
               strategyError.value = null;
-              if (!result.localStats.hasData && result.remoteStats.totalRecords > 0) {
+              if (result.summary.me.role !== "owner") {
+                selectedStrategy.value = !result.localStats.hasData ? "pull" : "merge";
+              } else if (!result.localStats.hasData && result.remoteStats.totalRecords > 0) {
                 selectedStrategy.value = "pull";
               } else if (result.localStats.hasData && result.remoteStats.totalRecords === 0) {
                 selectedStrategy.value = "push";
@@ -5667,22 +5884,27 @@ System.register("./__monkey.entry-BcEXPNTs.js", ['vue'], (function (exports, mod
             }
           }
           function handleBackToOnboarding() {
-            pendingInspect.value = null;
-            pendingConnectParams.value = null;
+            pendingStageB.value = null;
             strategyError.value = null;
           }
           async function handleConfirmConnect() {
-            if (!pendingConnectParams.value || connecting.value) return;
+            const pending = pendingStageB.value;
+            if (!pending || connecting.value) return;
             connecting.value = true;
             strategyError.value = null;
             try {
-              await cloudSync.connectWithStrategy(pendingConnectParams.value, selectedStrategy.value);
-              pendingInspect.value = null;
-              pendingConnectParams.value = null;
+              if (pending.mode === "invite") {
+                await cloudSync.joinWithInviteAndConnect(pending.params, selectedStrategy.value);
+                toast.success(`已以「${pending.params.memberName}」身份加入协作房间`);
+              } else {
+                await cloudSync.connectWithStrategy(pending.params, selectedStrategy.value);
+                toast.success("已连接云端协作房间");
+              }
+              pendingStageB.value = null;
               inviteCodeInput.value = "";
+              joinMemberName.value = "";
               manualForm.token = "";
               dashboardTab.value = "status";
-              toast.success("已连接云端协作房间");
             } catch (error) {
               strategyError.value = getFriendlyError(error, "同步连接失败，请重试");
             } finally {
@@ -5773,20 +5995,81 @@ System.register("./__monkey.entry-BcEXPNTs.js", ['vue'], (function (exports, mod
             cloudSync.setAutoSync(checked);
             toast.info(checked ? "已开启自动同步" : "已暂停自动同步，可随时手动点击立即同步");
           }
-          const ownerInviteCode = computed(() => cloudSync.getCurrentOwnerInviteCode());
-          function handleCopyOwnerCode() {
-            const code = cloudSync.getCurrentOwnerInviteCode();
-            if (!code) {
-              toast.warning("当前连接无法生成房主连接码");
+          const activeShareInviteCode = computed(() => {
+            var _a;
+            const cached = activeShareInvite.value;
+            if (!cached || cached.roomId !== ((_a = state.config) == null ? void 0 : _a.roomId)) return null;
+            return cached.code;
+          });
+          const personalDeviceCode = computed(() => {
+            var _a;
+            if (isOwner.value) {
+              return cloudSync.getCurrentOwnerInviteCode();
+            }
+            const config = state.config;
+            if (!(config == null ? void 0 : config.enabled) || isTokenRevokedError.value) return null;
+            return encodeInviteCode({
+              v: 1,
+              kind: "member",
+              serverUrl: config.serverUrl,
+              roomId: config.roomId,
+              roomName: config.roomName,
+              token: config.token,
+              memberName: ((_a = state.me) == null ? void 0 : _a.name) || config.memberName
+            });
+          });
+          const quickCopyingInvite = ref(false);
+          async function handleCopyCollaboratorInvite() {
+            var _a;
+            if (!isOwner.value || quickCopyingInvite.value) return;
+            if (activeShareInviteCode.value) {
+              await copyText(
+                activeShareInviteCode.value,
+                "quick-share-invite",
+                "已复制协作者邀请码，对方粘贴后自填昵称即可加入"
+              );
               return;
             }
-            void copyText(code, "owner-code", "已复制房主连接码，可用于在其他电脑登录此房间");
+            quickCopyingInvite.value = true;
+            try {
+              const result = await cloudSync.createRoomInvite(false);
+              if ((_a = state.config) == null ? void 0 : _a.roomId) {
+                activeShareInvite.value = { roomId: state.config.roomId, code: result.inviteCode };
+              }
+              invites.value = [result.invite, ...invites.value.filter((item) => item.inviteId !== result.invite.inviteId)];
+              invitesLoaded.value = true;
+              await copyText(
+                result.inviteCode,
+                "quick-share-invite",
+                "已生成并复制协作者邀请码，对方粘贴后自填昵称即可加入"
+              );
+            } catch (error) {
+              toast.error(getFriendlyError(error, "生成协作者邀请码失败，请稍后重试"));
+            } finally {
+              quickCopyingInvite.value = false;
+            }
+          }
+          function handleCopyPersonalDeviceCode() {
+            const code = personalDeviceCode.value;
+            if (!code) {
+              toast.warning("当前连接无法生成本人设备码");
+              return;
+            }
+            void copyText(
+              code,
+              "personal-device-code",
+              "已复制本人设备码（仅限自己换电脑使用，请勿发给他人）"
+            );
           }
           const confirmDisconnect = ref(false);
           function handleConfirmDisconnect() {
             confirmDisconnect.value = false;
             editingRoomName.value = false;
-            generatedInvite.value = null;
+            activeShareInvite.value = null;
+            invites.value = [];
+            invitesLoaded.value = false;
+            inviteActionError.value = null;
+            confirmRevokeAllInvites.value = false;
             confirmRevokeId.value = null;
             cloudSync.disconnect();
             refreshLocalStats();
@@ -5829,12 +6112,19 @@ System.register("./__monkey.entry-BcEXPNTs.js", ['vue'], (function (exports, mod
             selectedHistoryKey.value = key;
             dashboardTab.value = "history";
           }
-          const inviteName = ref("");
-          const inviting = ref(false);
-          const inviteError = ref(null);
-          const generatedInvite = ref(null);
+          const invites = ref([]);
+          const invitesLoading = ref(false);
+          const invitesLoaded = ref(false);
+          const inviteActionLoading = ref(null);
+          const inviteActionError = ref(null);
+          const confirmRevokeAllInvites = ref(false);
+          const revokingInvites = ref(false);
           const confirmRevokeId = ref(null);
           const revokingId = ref(null);
+          const activeInvites = computed(() => invites.value.filter((invite) => !invite.revoked));
+          const totalInviteUses = computed(
+            () => activeInvites.value.reduce((sum, invite) => sum + invite.useCount, 0)
+          );
           const onlineMemberIdSet = computed(() => new Set(state.presence.map((peer) => peer.memberId)));
           const activeMemberCount = computed(() => state.members.filter((m) => !m.revoked).length);
           const sortedMembers = computed(() => {
@@ -5847,20 +6137,80 @@ System.register("./__monkey.entry-BcEXPNTs.js", ['vue'], (function (exports, mod
               return b.lastSeen - a.lastSeen;
             });
           });
-          async function handleInviteMember() {
-            const name = inviteName.value.trim();
-            if (!name || inviting.value) return;
-            inviting.value = true;
-            inviteError.value = null;
+          async function loadInvites() {
+            var _a, _b, _c, _d;
+            if (!state.configured || !isOwner.value) return;
+            const roomId = (_a = state.config) == null ? void 0 : _a.roomId;
+            invitesLoading.value = true;
+            inviteActionError.value = null;
             try {
-              const result = await cloudSync.inviteMember(name);
-              generatedInvite.value = result;
-              inviteName.value = "";
-              toast.success(`已为「${result.member.name}」生成邀请码`);
+              const list = await cloudSync.listInvites();
+              if (((_b = state.config) == null ? void 0 : _b.roomId) === roomId) {
+                invites.value = list;
+                invitesLoaded.value = true;
+                if (list.every((item) => item.revoked)) {
+                  activeShareInvite.value = null;
+                }
+              }
             } catch (error) {
-              inviteError.value = getFriendlyError(error, "生成邀请码失败，请稍后重试");
+              if (((_c = state.config) == null ? void 0 : _c.roomId) === roomId) {
+                inviteActionError.value = getFriendlyError(error, "读取邀请码状态失败");
+              }
             } finally {
-              inviting.value = false;
+              if (((_d = state.config) == null ? void 0 : _d.roomId) === roomId) {
+                invitesLoading.value = false;
+              }
+            }
+          }
+          async function handleGenerateShareInvite(rotate) {
+            var _a;
+            if (!isOwner.value || inviteActionLoading.value) return;
+            inviteActionLoading.value = rotate ? "rotate" : "create";
+            inviteActionError.value = null;
+            confirmRevokeAllInvites.value = false;
+            try {
+              const result = await cloudSync.createRoomInvite(rotate);
+              if ((_a = state.config) == null ? void 0 : _a.roomId) {
+                activeShareInvite.value = { roomId: state.config.roomId, code: result.inviteCode };
+              }
+              if (rotate) {
+                invites.value = [
+                  result.invite,
+                  ...invites.value.filter((item) => item.inviteId !== result.invite.inviteId).map((item) => ({ ...item, revoked: true }))
+                ];
+              } else {
+                invites.value = [
+                  result.invite,
+                  ...invites.value.filter((item) => item.inviteId !== result.invite.inviteId)
+                ];
+              }
+              invitesLoaded.value = true;
+              await copyText(
+                result.inviteCode,
+                "tab-share-invite",
+                rotate ? "已重新生成并复制协作者邀请码，旧邀请码已失效" : "已生成并复制协作者邀请码，对方粘贴后自填昵称即可加入"
+              );
+            } catch (error) {
+              inviteActionError.value = getFriendlyError(error, "生成协作者邀请码失败，请稍后重试");
+            } finally {
+              inviteActionLoading.value = null;
+            }
+          }
+          async function handleRevokeAllInvites() {
+            const targets = activeInvites.value;
+            if (!isOwner.value || revokingInvites.value || targets.length === 0) return;
+            revokingInvites.value = true;
+            inviteActionError.value = null;
+            try {
+              await Promise.all(targets.map((invite) => cloudSync.revokeInvite(invite.inviteId)));
+              activeShareInvite.value = null;
+              confirmRevokeAllInvites.value = false;
+              toast.success("已作废全部有效邀请码");
+              await loadInvites();
+            } catch (error) {
+              inviteActionError.value = getFriendlyError(error, "作废邀请码失败，请稍后重试");
+            } finally {
+              revokingInvites.value = false;
             }
           }
           async function handleRevokeMember(member) {
@@ -6077,8 +6427,8 @@ System.register("./__monkey.entry-BcEXPNTs.js", ['vue'], (function (exports, mod
             }
           }
           const activeStage = computed(() => {
-            if (createdInviteCode.value) return "created";
-            if (pendingInspect.value) return "strategy";
+            if (createdRoom.value) return "created";
+            if (pendingStageB.value) return "strategy";
             if (!state.configured) return "onboarding";
             return "dashboard";
           });
@@ -6099,16 +6449,21 @@ System.register("./__monkey.entry-BcEXPNTs.js", ['vue'], (function (exports, mod
                 startTick();
                 refreshLocalStats();
                 confirmDisconnect.value = false;
+                confirmRevokeAllInvites.value = false;
                 confirmRevokeId.value = null;
                 confirmRestoreRevId.value = null;
                 if (state.configured && dashboardTab.value === "history") {
                   void loadRevisions();
                 }
+                if (state.configured && isOwner.value && dashboardTab.value === "members") {
+                  void loadInvites();
+                }
               } else {
                 stopTick();
-                createdInviteCode.value = null;
+                createdRoom.value = null;
                 editingRoomName.value = false;
                 confirmDisconnect.value = false;
+                confirmRevokeAllInvites.value = false;
                 confirmRevokeId.value = null;
                 confirmRestoreRevId.value = null;
               }
@@ -6123,6 +6478,28 @@ System.register("./__monkey.entry-BcEXPNTs.js", ['vue'], (function (exports, mod
               }
             }
           );
+          watch(
+            [dashboardTab, () => state.configured, isOwner],
+            ([tab, configured, owner]) => {
+              if (props.show && configured && owner && tab === "members") {
+                void loadInvites();
+              }
+            }
+          );
+          watch(
+            () => {
+              var _a;
+              return (_a = state.config) == null ? void 0 : _a.roomId;
+            },
+            (roomId) => {
+              invites.value = [];
+              invitesLoaded.value = false;
+              confirmRevokeAllInvites.value = false;
+              if (activeShareInvite.value && activeShareInvite.value.roomId !== roomId) {
+                activeShareInvite.value = null;
+              }
+            }
+          );
           const isBusy = computed(() => inspecting.value || creating.value || connecting.value);
           const isTokenRevokedError = computed(() => {
             const err = state.error || "";
@@ -6132,6 +6509,12 @@ System.register("./__monkey.entry-BcEXPNTs.js", ['vue'], (function (exports, mod
             if (val) {
               showManualEntry.value = false;
               joinError.value = null;
+              if (val.kind === "invite" && !joinMemberName.value.trim()) {
+                void nextTick(() => {
+                  var _a;
+                  (_a = joinMemberNameInput.value) == null ? void 0 : _a.focus();
+                });
+              }
             }
           });
           function handleReconnectWithNewInvite() {
@@ -6155,113 +6538,180 @@ System.register("./__monkey.entry-BcEXPNTs.js", ['vue'], (function (exports, mod
               onClose: handleClose
             }, createSlots({
               default: withCtx(() => {
-                var _a, _b, _c, _d;
+                var _a, _b, _c, _d, _e, _f;
                 return [
                   createElementVNode("div", _hoisted_1$1, [
-                    activeStage.value === "created" ? (openBlock(), createElementBlock(Fragment, { key: 0 }, [
+                    activeStage.value === "created" && createdRoom.value ? (openBlock(), createElementBlock(Fragment, { key: 0 }, [
                       createElementVNode("div", _hoisted_2$1, [
                         createElementVNode("div", {
                           class: "cs-success-badge",
                           innerHTML: unref(withSize)(unref(icons).check, 22, 2.5)
                         }, null, 8, _hoisted_3$1),
-                        createElementVNode("div", _hoisted_4$1, "「" + toDisplayString(createdRoomName.value) + "」已就绪", 1),
-                        _cache[30] || (_cache[30] = createElementVNode("p", { class: "cs-success-desc" }, [
-                          createTextVNode(" 已自动连接并开启云端同步。下方是你专属的"),
-                          createElementVNode("strong", null, "房主备份连接码"),
-                          createTextVNode("，可用于在你的其他电脑上直接登录此房间。 ")
+                        createElementVNode("div", _hoisted_4$1, "「" + toDisplayString(createdRoom.value.roomName) + "」已就绪", 1),
+                        _cache[35] || (_cache[35] = createElementVNode("p", { class: "cs-success-desc" }, [
+                          createTextVNode(" 已自动连接并开启云端同步。把下方的"),
+                          createElementVNode("strong", null, "协作者邀请码"),
+                          createTextVNode("发给队友即可一起编辑。 ")
                         ], -1))
                       ]),
                       createElementVNode("div", _hoisted_5$1, [
                         createElementVNode("div", _hoisted_6$1, [
-                          createElementVNode("span", {
-                            class: "cs-inline-icon",
-                            innerHTML: unref(withSize)(unref(icons).key, 14)
-                          }, null, 8, _hoisted_7$1),
-                          _cache[31] || (_cache[31] = createElementVNode("span", null, "房主备份连接码", -1))
+                          createElementVNode("span", _hoisted_7$1, [
+                            createElementVNode("span", {
+                              class: "cs-inline-icon",
+                              innerHTML: unref(withSize)(unref(icons).users, 14)
+                            }, null, 8, _hoisted_8$1),
+                            _cache[36] || (_cache[36] = createElementVNode("span", null, "协作者邀请码（发给队友）", -1))
+                          ]),
+                          _cache[37] || (_cache[37] = createElementVNode("span", { class: "cs-pill cs-pill-success" }, "可分享", -1))
                         ]),
-                        createElementVNode("div", _hoisted_8$1, toDisplayString(createdInviteCode.value), 1),
+                        createElementVNode("div", _hoisted_9$1, toDisplayString(createdRoom.value.inviteCode), 1),
                         createElementVNode("button", {
                           type: "button",
                           class: "booth-btn booth-btn-md booth-btn-success cs-full-btn",
-                          onClick: _cache[0] || (_cache[0] = ($event) => copyText(createdInviteCode.value, "created-owner-code", "已复制房主连接码"))
+                          onClick: _cache[0] || (_cache[0] = ($event) => copyText(createdRoom.value.inviteCode, "created-share-invite", "已复制协作者邀请码，发给队友即可加入"))
                         }, [
                           createElementVNode("span", {
                             class: "cs-btn-icon",
-                            innerHTML: unref(withSize)(copiedKey.value === "created-owner-code" ? unref(icons).check : unref(icons).copy, 14)
-                          }, null, 8, _hoisted_9$1),
-                          createElementVNode("span", null, toDisplayString(copiedKey.value === "created-owner-code" ? "已复制到剪贴板" : "复制房主连接码"), 1)
+                            innerHTML: unref(withSize)(copiedKey.value === "created-share-invite" ? unref(icons).check : unref(icons).copy, 14)
+                          }, null, 8, _hoisted_10$1),
+                          createElementVNode("span", null, toDisplayString(copiedKey.value === "created-share-invite" ? "已复制到剪贴板" : "复制邀请码"), 1)
                         ]),
-                        _cache[32] || (_cache[32] = createElementVNode("p", { class: "cs-tip-text" }, " 此连接码包含房主管理权限，请勿发给协作者；邀请他人请使用下方「去邀请协作者」生成独立邀请码。 ", -1))
+                        _cache[38] || (_cache[38] = createElementVNode("p", { class: "cs-tip-text" }, " 发给协作者，对方粘贴后输入自己的昵称即可作为独立成员加入。 ", -1))
                       ]),
-                      createElementVNode("div", _hoisted_10$1, [
+                      createElementVNode("details", _hoisted_11$1, [
+                        createElementVNode("summary", _hoisted_12$1, [
+                          createElementVNode("span", _hoisted_13$1, [
+                            createElementVNode("span", {
+                              class: "cs-inline-icon",
+                              innerHTML: unref(withSize)(unref(icons).key, 13)
+                            }, null, 8, _hoisted_14),
+                            _cache[39] || (_cache[39] = createElementVNode("span", null, "房主设备备份码（仅限本人换电脑用）", -1))
+                          ]),
+                          createElementVNode("span", _hoisted_15, [
+                            _cache[40] || (_cache[40] = createElementVNode("span", { class: "cs-pill cs-pill-amber" }, "私密", -1)),
+                            createElementVNode("span", {
+                              class: "cs-details-chevron",
+                              innerHTML: unref(withSize)(unref(icons).chevronDown, 13)
+                            }, null, 8, _hoisted_16)
+                          ])
+                        ]),
+                        createElementVNode("div", _hoisted_17, [
+                          createElementVNode("div", _hoisted_18, [
+                            createElementVNode("span", {
+                              class: "cs-inline-icon",
+                              innerHTML: unref(withSize)(unref(icons).alertCircle, 14)
+                            }, null, 8, _hoisted_19),
+                            _cache[41] || (_cache[41] = createElementVNode("span", null, [
+                              createTextVNode("含房主完整权限，"),
+                              createElementVNode("strong", null, "请勿发给他人"),
+                              createTextVNode("；仅用于在你的另一台电脑上同步登录。")
+                            ], -1))
+                          ]),
+                          createElementVNode("div", _hoisted_20, toDisplayString(createdRoom.value.ownerCode), 1),
+                          createElementVNode("button", {
+                            type: "button",
+                            class: "booth-btn booth-btn-sm booth-btn-secondary cs-full-btn",
+                            onClick: _cache[1] || (_cache[1] = ($event) => copyText(createdRoom.value.ownerCode, "created-owner-code", "已复制房主设备码（仅限本人换电脑使用，请勿发给他人）"))
+                          }, [
+                            createElementVNode("span", {
+                              class: "cs-btn-icon",
+                              innerHTML: unref(withSize)(copiedKey.value === "created-owner-code" ? unref(icons).check : unref(icons).copy, 13)
+                            }, null, 8, _hoisted_21),
+                            createElementVNode("span", null, toDisplayString(copiedKey.value === "created-owner-code" ? "已复制设备码" : "复制设备码"), 1)
+                          ])
+                        ])
+                      ]),
+                      createElementVNode("div", _hoisted_22, [
                         createElementVNode("button", {
                           type: "button",
                           class: "booth-btn booth-btn-md booth-btn-primary cs-flex-1",
-                          onClick: _cache[1] || (_cache[1] = ($event) => finishCreateOnboarding("members"))
+                          onClick: _cache[2] || (_cache[2] = ($event) => finishCreateOnboarding("status"))
+                        }, _cache[42] || (_cache[42] = [
+                          createElementVNode("span", null, "进入同步面板", -1)
+                        ])),
+                        createElementVNode("button", {
+                          type: "button",
+                          class: "booth-btn booth-btn-md booth-btn-secondary cs-flex-1",
+                          onClick: _cache[3] || (_cache[3] = ($event) => finishCreateOnboarding("members"))
                         }, [
                           createElementVNode("span", {
                             class: "cs-btn-icon",
                             innerHTML: unref(withSize)(unref(icons).users, 14)
-                          }, null, 8, _hoisted_11$1),
-                          _cache[33] || (_cache[33] = createElementVNode("span", null, "去邀请协作者", -1))
-                        ]),
-                        createElementVNode("button", {
-                          type: "button",
-                          class: "booth-btn booth-btn-md booth-btn-secondary cs-flex-1",
-                          onClick: _cache[2] || (_cache[2] = ($event) => finishCreateOnboarding("status"))
-                        }, _cache[34] || (_cache[34] = [
-                          createElementVNode("span", null, "进入同步面板", -1)
-                        ]))
-                      ])
-                    ], 64)) : activeStage.value === "strategy" && pendingInspect.value ? (openBlock(), createElementBlock(Fragment, { key: 1 }, [
-                      createElementVNode("div", _hoisted_12$1, [
-                        _cache[35] || (_cache[35] = createTextVNode(" 已识别房间 ", -1)),
-                        createElementVNode("strong", null, toDisplayString(pendingInspect.value.summary.room.roomName), 1),
-                        createElementVNode("span", _hoisted_13$1, [
-                          createElementVNode("span", {
-                            class: "cs-dot",
-                            style: normalizeStyle({ backgroundColor: pendingInspect.value.summary.me.color })
-                          }, null, 4),
-                          createTextVNode(" " + toDisplayString(pendingInspect.value.summary.me.name) + " （" + toDisplayString(pendingInspect.value.summary.me.role === "owner" ? "房主" : "协作者") + "） ", 1)
+                          }, null, 8, _hoisted_23),
+                          _cache[43] || (_cache[43] = createElementVNode("span", null, "管理成员", -1))
                         ])
+                      ])
+                    ], 64)) : activeStage.value === "strategy" && pendingStageB.value && stageBLocalStats.value && stageBRemoteStats.value ? (openBlock(), createElementBlock(Fragment, { key: 1 }, [
+                      createElementVNode("div", _hoisted_24, [
+                        pendingStageB.value.mode === "invite" ? (openBlock(), createElementBlock(Fragment, { key: 0 }, [
+                          _cache[44] || (_cache[44] = createTextVNode(" 准备加入房间 ", -1)),
+                          createElementVNode("strong", null, toDisplayString(pendingStageB.value.preview.room.roomName), 1),
+                          createElementVNode("span", _hoisted_25, [
+                            createElementVNode("span", {
+                              class: "cs-inline-icon",
+                              innerHTML: unref(withSize)(unref(icons).users, 11)
+                            }, null, 8, _hoisted_26),
+                            createTextVNode(" 将以新协作者「" + toDisplayString(pendingStageB.value.params.memberName) + "」身份加入 ", 1)
+                          ])
+                        ], 64)) : (openBlock(), createElementBlock(Fragment, { key: 1 }, [
+                          _cache[45] || (_cache[45] = createTextVNode(" 已识别房间 ", -1)),
+                          createElementVNode("strong", null, toDisplayString(pendingStageB.value.inspect.summary.room.roomName), 1),
+                          createElementVNode("span", _hoisted_27, [
+                            createElementVNode("span", {
+                              class: "cs-dot",
+                              style: normalizeStyle({ backgroundColor: pendingStageB.value.inspect.summary.me.color })
+                            }, null, 4),
+                            createTextVNode(" " + toDisplayString(pendingStageB.value.inspect.summary.me.name) + " （" + toDisplayString(pendingStageB.value.inspect.summary.me.role === "owner" ? "房主" : "协作者") + "） ", 1)
+                          ])
+                        ], 64))
                       ]),
-                      createElementVNode("div", _hoisted_14, [
-                        createElementVNode("div", _hoisted_15, [
-                          _cache[39] || (_cache[39] = createElementVNode("div", { class: "cs-compare-title" }, "本机数据", -1)),
-                          pendingInspect.value.localStats.hasData ? (openBlock(), createElementBlock(Fragment, { key: 0 }, [
-                            createElementVNode("div", _hoisted_16, [
-                              _cache[36] || (_cache[36] = createElementVNode("span", null, "标签预设", -1)),
-                              createElementVNode("strong", null, toDisplayString(pendingInspect.value.localStats.tagPresetCount), 1)
+                      createElementVNode("div", _hoisted_28, [
+                        createElementVNode("div", _hoisted_29, [
+                          _cache[49] || (_cache[49] = createElementVNode("div", { class: "cs-compare-title" }, "本机数据", -1)),
+                          stageBLocalStats.value.hasData ? (openBlock(), createElementBlock(Fragment, { key: 0 }, [
+                            createElementVNode("div", _hoisted_30, [
+                              _cache[46] || (_cache[46] = createElementVNode("span", null, "标签预设", -1)),
+                              createElementVNode("strong", null, toDisplayString(stageBLocalStats.value.tagPresetCount), 1)
                             ]),
-                            createElementVNode("div", _hoisted_17, [
-                              _cache[37] || (_cache[37] = createElementVNode("span", null, "商品模型", -1)),
-                              createElementVNode("strong", null, toDisplayString(pendingInspect.value.localStats.itemCount), 1)
+                            createElementVNode("div", _hoisted_31, [
+                              _cache[47] || (_cache[47] = createElementVNode("span", null, "商品模型", -1)),
+                              createElementVNode("strong", null, toDisplayString(stageBLocalStats.value.itemCount), 1)
                             ]),
-                            createElementVNode("div", _hoisted_18, [
-                              _cache[38] || (_cache[38] = createElementVNode("span", null, "商品配置", -1)),
-                              createElementVNode("strong", null, toDisplayString(pendingInspect.value.localStats.itemConfigCount), 1)
+                            createElementVNode("div", _hoisted_32, [
+                              _cache[48] || (_cache[48] = createElementVNode("span", null, "商品配置", -1)),
+                              createElementVNode("strong", null, toDisplayString(stageBLocalStats.value.itemConfigCount), 1)
                             ])
-                          ], 64)) : (openBlock(), createElementBlock("div", _hoisted_19, "本机暂无数据"))
+                          ], 64)) : (openBlock(), createElementBlock("div", _hoisted_33, "本机暂无数据"))
                         ]),
-                        createElementVNode("div", _hoisted_20, [
-                          _cache[43] || (_cache[43] = createElementVNode("div", { class: "cs-compare-title" }, "云端房间", -1)),
-                          pendingInspect.value.remoteStats.totalRecords > 0 ? (openBlock(), createElementBlock(Fragment, { key: 0 }, [
-                            createElementVNode("div", _hoisted_21, [
-                              _cache[40] || (_cache[40] = createElementVNode("span", null, "共享数据", -1)),
+                        createElementVNode("div", _hoisted_34, [
+                          _cache[56] || (_cache[56] = createElementVNode("div", { class: "cs-compare-title" }, "云端房间", -1)),
+                          stageBRemoteStats.value.totalRecords > 0 ? (openBlock(), createElementBlock(Fragment, { key: 0 }, [
+                            createElementVNode("div", _hoisted_35, [
+                              _cache[50] || (_cache[50] = createElementVNode("span", null, "共享数据", -1)),
                               createElementVNode("strong", null, toDisplayString(remoteSharedLabels.value.length ? remoteSharedLabels.value.join(" · ") : "暂无"), 1)
                             ]),
-                            createElementVNode("div", _hoisted_22, [
-                              _cache[41] || (_cache[41] = createElementVNode("span", null, "商品配置", -1)),
-                              createElementVNode("strong", null, toDisplayString(pendingInspect.value.remoteStats.itemConfigCount) + " 个", 1)
+                            createElementVNode("div", _hoisted_36, [
+                              _cache[51] || (_cache[51] = createElementVNode("span", null, "商品配置", -1)),
+                              createElementVNode("strong", null, toDisplayString(stageBRemoteStats.value.itemConfigCount) + " 个", 1)
                             ]),
-                            createElementVNode("div", _hoisted_23, [
-                              _cache[42] || (_cache[42] = createElementVNode("span", null, "当前在线", -1)),
-                              createElementVNode("strong", null, toDisplayString(pendingInspect.value.summary.presence.length) + " 人", 1)
-                            ])
-                          ], 64)) : (openBlock(), createElementBlock("div", _hoisted_24, "云端房间为空"))
+                            pendingStageB.value.mode === "invite" ? (openBlock(), createElementBlock("div", _hoisted_37, [
+                              _cache[52] || (_cache[52] = createElementVNode("span", null, "房间成员", -1)),
+                              createElementVNode("strong", null, toDisplayString(pendingStageB.value.preview.activeMemberCount) + " 人", 1)
+                            ])) : (openBlock(), createElementBlock("div", _hoisted_38, [
+                              _cache[53] || (_cache[53] = createElementVNode("span", null, "当前在线", -1)),
+                              createElementVNode("strong", null, toDisplayString(pendingStageB.value.inspect.summary.presence.length) + " 人", 1)
+                            ]))
+                          ], 64)) : (openBlock(), createElementBlock(Fragment, { key: 1 }, [
+                            _cache[55] || (_cache[55] = createElementVNode("div", { class: "cs-compare-empty" }, "云端房间为空", -1)),
+                            pendingStageB.value.mode === "invite" ? (openBlock(), createElementBlock("div", _hoisted_39, [
+                              _cache[54] || (_cache[54] = createElementVNode("span", null, "房间成员", -1)),
+                              createElementVNode("strong", null, toDisplayString(pendingStageB.value.preview.activeMemberCount) + " 人", 1)
+                            ])) : createCommentVNode("", true)
+                          ], 64))
                         ])
                       ]),
-                      createElementVNode("div", _hoisted_25, [
+                      createElementVNode("div", _hoisted_40, [
                         (openBlock(true), createElementBlock(Fragment, null, renderList(strategyOptions.value, (opt) => {
                           return openBlock(), createElementBlock("button", {
                             key: opt.id,
@@ -6275,57 +6725,58 @@ System.register("./__monkey.entry-BcEXPNTs.js", ['vue'], (function (exports, mod
                               selectedStrategy.value === opt.id ? (openBlock(), createElementBlock("span", {
                                 key: 0,
                                 innerHTML: unref(withSize)(unref(icons).check, 11, 2.8)
-                              }, null, 8, _hoisted_27)) : createCommentVNode("", true)
+                              }, null, 8, _hoisted_42)) : createCommentVNode("", true)
                             ], 2),
-                            createElementVNode("span", _hoisted_28, [
-                              createElementVNode("span", _hoisted_29, [
-                                createElementVNode("span", _hoisted_30, toDisplayString(opt.title), 1),
-                                recommendedStrategy.value === opt.id ? (openBlock(), createElementBlock("span", _hoisted_31, "推荐")) : createCommentVNode("", true)
+                            createElementVNode("span", _hoisted_43, [
+                              createElementVNode("span", _hoisted_44, [
+                                createElementVNode("span", _hoisted_45, toDisplayString(opt.title), 1),
+                                recommendedStrategy.value === opt.id ? (openBlock(), createElementBlock("span", _hoisted_46, "推荐")) : createCommentVNode("", true),
+                                opt.caution ? (openBlock(), createElementBlock("span", _hoisted_47, toDisplayString(opt.caution), 1)) : createCommentVNode("", true)
                               ]),
-                              createElementVNode("span", _hoisted_32, toDisplayString(opt.desc), 1)
+                              createElementVNode("span", _hoisted_48, toDisplayString(opt.desc), 1)
                             ])
-                          ], 10, _hoisted_26);
+                          ], 10, _hoisted_41);
                         }), 128))
                       ]),
-                      strategyError.value ? (openBlock(), createElementBlock("div", _hoisted_33, [
+                      strategyError.value ? (openBlock(), createElementBlock("div", _hoisted_49, [
                         createElementVNode("span", {
                           class: "cs-alert-icon",
                           innerHTML: unref(withSize)(unref(icons).alertCircle, 15)
-                        }, null, 8, _hoisted_34),
+                        }, null, 8, _hoisted_50),
                         createElementVNode("span", null, toDisplayString(strategyError.value), 1)
                       ])) : createCommentVNode("", true)
                     ], 64)) : activeStage.value === "onboarding" ? (openBlock(), createElementBlock(Fragment, { key: 2 }, [
-                      createElementVNode("div", _hoisted_35, [
+                      createElementVNode("div", _hoisted_51, [
                         createElementVNode("button", {
                           type: "button",
                           role: "tab",
                           class: normalizeClass(["cs-seg-btn", { active: onboardingMode.value === "join" }]),
                           "aria-selected": onboardingMode.value === "join",
-                          onClick: _cache[3] || (_cache[3] = ($event) => {
+                          onClick: _cache[4] || (_cache[4] = ($event) => {
                             onboardingMode.value = "join";
                             joinError.value = null;
                           })
-                        }, " 加入协作房间 ", 10, _hoisted_36),
+                        }, " 加入协作房间 ", 10, _hoisted_52),
                         createElementVNode("button", {
                           type: "button",
                           role: "tab",
                           class: normalizeClass(["cs-seg-btn", { active: onboardingMode.value === "create" }]),
                           "aria-selected": onboardingMode.value === "create",
-                          onClick: _cache[4] || (_cache[4] = ($event) => {
+                          onClick: _cache[5] || (_cache[5] = ($event) => {
                             onboardingMode.value = "create";
                             createError.value = null;
                           })
-                        }, " 创建新房间 ", 10, _hoisted_37)
+                        }, " 创建新房间 ", 10, _hoisted_53)
                       ]),
-                      onboardingMode.value === "join" ? (openBlock(), createElementBlock("div", _hoisted_38, [
-                        createElementVNode("div", _hoisted_39, [
-                          createElementVNode("div", _hoisted_40, [
-                            _cache[44] || (_cache[44] = createElementVNode("label", { for: "cs-invite-code" }, "协作邀请码", -1)),
+                      onboardingMode.value === "join" ? (openBlock(), createElementBlock("div", _hoisted_54, [
+                        createElementVNode("div", _hoisted_55, [
+                          createElementVNode("div", _hoisted_56, [
+                            _cache[57] || (_cache[57] = createElementVNode("label", { for: "cs-invite-code" }, "协作邀请码", -1)),
                             inviteCodeInput.value.trim() ? (openBlock(), createElementBlock("button", {
                               key: 0,
                               type: "button",
                               class: "cs-link-btn",
-                              onClick: _cache[5] || (_cache[5] = ($event) => {
+                              onClick: _cache[6] || (_cache[6] = ($event) => {
                                 inviteCodeInput.value = "";
                                 joinError.value = null;
                               })
@@ -6333,7 +6784,7 @@ System.register("./__monkey.entry-BcEXPNTs.js", ['vue'], (function (exports, mod
                           ]),
                           withDirectives(createElementVNode("textarea", {
                             id: "cs-invite-code",
-                            "onUpdate:modelValue": _cache[6] || (_cache[6] = ($event) => inviteCodeInput.value = $event),
+                            "onUpdate:modelValue": _cache[7] || (_cache[7] = ($event) => inviteCodeInput.value = $event),
                             rows: "3",
                             class: "cs-mono-input",
                             placeholder: "粘贴房主发给你的 be-sync://v1/... 邀请码",
@@ -6342,68 +6793,121 @@ System.register("./__monkey.entry-BcEXPNTs.js", ['vue'], (function (exports, mod
                             [vModelText, inviteCodeInput.value]
                           ])
                         ]),
-                        parsedInvite.value ? (openBlock(), createElementBlock("div", _hoisted_41, [
-                          createElementVNode("div", _hoisted_42, [
-                            createElementVNode("span", {
-                              class: "cs-parsed-icon",
-                              innerHTML: unref(withSize)(unref(icons).shield, 14)
-                            }, null, 8, _hoisted_43),
-                            _cache[45] || (_cache[45] = createElementVNode("span", null, "已识别有效邀请码", -1))
+                        ((_a = parsedInvite.value) == null ? void 0 : _a.kind) === "invite" ? (openBlock(), createElementBlock(Fragment, { key: 0 }, [
+                          createElementVNode("div", _hoisted_57, [
+                            createElementVNode("div", _hoisted_58, [
+                              createElementVNode("span", _hoisted_59, [
+                                createElementVNode("span", {
+                                  class: "cs-parsed-icon",
+                                  innerHTML: unref(withSize)(unref(icons).shield, 14)
+                                }, null, 8, _hoisted_60),
+                                _cache[58] || (_cache[58] = createElementVNode("span", null, "已识别有效邀请码", -1))
+                              ]),
+                              _cache[59] || (_cache[59] = createElementVNode("span", { class: "cs-pill cs-pill-success" }, "协作者邀请码", -1))
+                            ]),
+                            createElementVNode("div", _hoisted_61, [
+                              createElementVNode("div", _hoisted_62, [
+                                _cache[60] || (_cache[60] = createElementVNode("span", { class: "cs-parsed-label" }, "房间名称", -1)),
+                                createElementVNode("strong", _hoisted_63, toDisplayString(parsedInvite.value.roomName), 1)
+                              ]),
+                              createElementVNode("div", _hoisted_64, [
+                                _cache[61] || (_cache[61] = createElementVNode("span", { class: "cs-parsed-label" }, "服务器", -1)),
+                                createElementVNode("span", _hoisted_65, toDisplayString(extractHost(parsedInvite.value.serverUrl)), 1)
+                              ])
+                            ])
                           ]),
-                          createElementVNode("div", _hoisted_44, [
-                            createElementVNode("div", _hoisted_45, [
-                              _cache[46] || (_cache[46] = createElementVNode("span", { class: "cs-parsed-label" }, "房间名称", -1)),
-                              createElementVNode("strong", _hoisted_46, toDisplayString(parsedInvite.value.roomName), 1)
-                            ]),
-                            createElementVNode("div", _hoisted_47, [
-                              _cache[47] || (_cache[47] = createElementVNode("span", { class: "cs-parsed-label" }, "你的昵称", -1)),
-                              createElementVNode("strong", _hoisted_48, toDisplayString(parsedInvite.value.memberName), 1)
-                            ]),
-                            createElementVNode("div", _hoisted_49, [
-                              _cache[48] || (_cache[48] = createElementVNode("span", { class: "cs-parsed-label" }, "服务器", -1)),
-                              createElementVNode("span", _hoisted_50, toDisplayString(extractHost(parsedInvite.value.serverUrl)), 1)
+                          createElementVNode("div", _hoisted_66, [
+                            createElementVNode("div", _hoisted_67, [
+                              _cache[62] || (_cache[62] = createElementVNode("label", { for: "cs-join-member-name" }, [
+                                createTextVNode(" 你的昵称 "),
+                                createElementVNode("span", { class: "required" }, "*")
+                              ], -1)),
+                              withDirectives(createElementVNode("input", {
+                                id: "cs-join-member-name",
+                                ref_key: "joinMemberNameInput",
+                                ref: joinMemberNameInput,
+                                "onUpdate:modelValue": _cache[8] || (_cache[8] = ($event) => joinMemberName.value = $event),
+                                type: "text",
+                                maxlength: "32",
+                                placeholder: "输入你的昵称（如：小明），用于区分协作者与防撞车提醒",
+                                onKeyup: withKeys(handleInspectRoom, ["enter"])
+                              }, null, 544), [
+                                [vModelText, joinMemberName.value]
+                              ])
                             ])
                           ])
-                        ])) : hasInvalidInviteInput.value ? (openBlock(), createElementBlock("div", _hoisted_51, [
+                        ], 64)) : parsedInvite.value ? (openBlock(), createElementBlock("div", _hoisted_68, [
+                          createElementVNode("div", _hoisted_69, [
+                            createElementVNode("span", _hoisted_70, [
+                              createElementVNode("span", {
+                                class: "cs-parsed-icon",
+                                innerHTML: unref(withSize)(unref(icons).key, 14)
+                              }, null, 8, _hoisted_71),
+                              _cache[63] || (_cache[63] = createElementVNode("span", null, "已识别个人设备迁移码", -1))
+                            ]),
+                            _cache[64] || (_cache[64] = createElementVNode("span", { class: "cs-pill cs-pill-amber" }, "个人设备码", -1))
+                          ]),
+                          createElementVNode("div", _hoisted_72, [
+                            createElementVNode("div", _hoisted_73, [
+                              _cache[65] || (_cache[65] = createElementVNode("span", { class: "cs-parsed-label" }, "房间名称", -1)),
+                              createElementVNode("strong", _hoisted_74, toDisplayString(parsedInvite.value.roomName), 1)
+                            ]),
+                            createElementVNode("div", _hoisted_75, [
+                              _cache[66] || (_cache[66] = createElementVNode("span", { class: "cs-parsed-label" }, "将登录身份", -1)),
+                              createElementVNode("strong", _hoisted_76, toDisplayString(parsedInvite.value.memberName), 1)
+                            ]),
+                            createElementVNode("div", _hoisted_77, [
+                              _cache[67] || (_cache[67] = createElementVNode("span", { class: "cs-parsed-label" }, "服务器", -1)),
+                              createElementVNode("span", _hoisted_78, toDisplayString(extractHost(parsedInvite.value.serverUrl)), 1)
+                            ])
+                          ]),
+                          createElementVNode("div", _hoisted_79, [
+                            createElementVNode("span", {
+                              class: "cs-inline-icon",
+                              innerHTML: unref(withSize)(unref(icons).alertCircle, 14)
+                            }, null, 8, _hoisted_80),
+                            createElementVNode("span", null, " 这是「" + toDisplayString(parsedInvite.value.memberName) + "」的个人设备凭证（仅用于本人在其他电脑同步）。如果你是新协作者，请让房主发送「协作者邀请码」。 ", 1)
+                          ])
+                        ])) : hasInvalidInviteInput.value ? (openBlock(), createElementBlock("div", _hoisted_81, [
                           createElementVNode("span", {
                             class: "cs-inline-icon",
                             innerHTML: unref(withSize)(unref(icons).alertCircle, 14)
-                          }, null, 8, _hoisted_52),
-                          _cache[49] || (_cache[49] = createElementVNode("span", null, [
+                          }, null, 8, _hoisted_82),
+                          _cache[68] || (_cache[68] = createElementVNode("span", null, [
                             createTextVNode("未能识别该邀请码，请确认完整粘贴了 "),
                             createElementVNode("code", null, "be-sync://v1/..."),
                             createTextVNode(" 开头的内容。")
                           ], -1))
                         ])) : createCommentVNode("", true),
-                        createElementVNode("div", _hoisted_53, [
+                        createElementVNode("div", _hoisted_83, [
                           createElementVNode("button", {
                             type: "button",
                             class: "cs-collapse-trigger",
-                            onClick: _cache[7] || (_cache[7] = ($event) => showManualEntry.value = !showManualEntry.value)
+                            onClick: _cache[9] || (_cache[9] = ($event) => showManualEntry.value = !showManualEntry.value)
                           }, [
-                            _cache[50] || (_cache[50] = createElementVNode("span", null, "或手动输入服务器 / 房间 ID / 令牌", -1)),
+                            _cache[69] || (_cache[69] = createElementVNode("span", null, "或手动输入服务器 / 房间 ID / 令牌", -1)),
                             createElementVNode("span", {
                               class: normalizeClass(["cs-chevron", { open: showManualEntry.value }]),
                               innerHTML: unref(withSize)(unref(icons).chevronDown, 14)
-                            }, null, 10, _hoisted_54)
+                            }, null, 10, _hoisted_84)
                           ]),
-                          showManualEntry.value ? (openBlock(), createElementBlock("div", _hoisted_55, [
-                            createElementVNode("div", _hoisted_56, [
-                              _cache[51] || (_cache[51] = createElementVNode("label", { for: "cs-manual-url" }, "服务器地址", -1)),
+                          showManualEntry.value ? (openBlock(), createElementBlock("div", _hoisted_85, [
+                            createElementVNode("div", _hoisted_86, [
+                              _cache[70] || (_cache[70] = createElementVNode("label", { for: "cs-manual-url" }, "服务器地址", -1)),
                               withDirectives(createElementVNode("input", {
                                 id: "cs-manual-url",
-                                "onUpdate:modelValue": _cache[8] || (_cache[8] = ($event) => manualForm.serverUrl = $event),
+                                "onUpdate:modelValue": _cache[10] || (_cache[10] = ($event) => manualForm.serverUrl = $event),
                                 type: "url",
                                 placeholder: "https://booth-sync.你的域名.com"
                               }, null, 512), [
                                 [vModelText, manualForm.serverUrl]
                               ])
                             ]),
-                            createElementVNode("div", _hoisted_57, [
-                              _cache[52] || (_cache[52] = createElementVNode("label", { for: "cs-manual-room" }, "房间 ID", -1)),
+                            createElementVNode("div", _hoisted_87, [
+                              _cache[71] || (_cache[71] = createElementVNode("label", { for: "cs-manual-room" }, "房间 ID", -1)),
                               withDirectives(createElementVNode("input", {
                                 id: "cs-manual-room",
-                                "onUpdate:modelValue": _cache[9] || (_cache[9] = ($event) => manualForm.roomId = $event),
+                                "onUpdate:modelValue": _cache[11] || (_cache[11] = ($event) => manualForm.roomId = $event),
                                 type: "text",
                                 placeholder: "输入房间 ID",
                                 spellcheck: "false"
@@ -6411,11 +6915,11 @@ System.register("./__monkey.entry-BcEXPNTs.js", ['vue'], (function (exports, mod
                                 [vModelText, manualForm.roomId]
                               ])
                             ]),
-                            createElementVNode("div", _hoisted_58, [
-                              _cache[53] || (_cache[53] = createElementVNode("label", { for: "cs-manual-token" }, "成员令牌", -1)),
+                            createElementVNode("div", _hoisted_88, [
+                              _cache[72] || (_cache[72] = createElementVNode("label", { for: "cs-manual-token" }, "成员令牌", -1)),
                               withDirectives(createElementVNode("input", {
                                 id: "cs-manual-token",
-                                "onUpdate:modelValue": _cache[10] || (_cache[10] = ($event) => manualForm.token = $event),
+                                "onUpdate:modelValue": _cache[12] || (_cache[12] = ($event) => manualForm.token = $event),
                                 type: "password",
                                 placeholder: "输入成员访问令牌",
                                 autocomplete: "off"
@@ -6425,11 +6929,11 @@ System.register("./__monkey.entry-BcEXPNTs.js", ['vue'], (function (exports, mod
                             ])
                           ])) : createCommentVNode("", true)
                         ]),
-                        joinError.value ? (openBlock(), createElementBlock("div", _hoisted_59, [
+                        joinError.value ? (openBlock(), createElementBlock("div", _hoisted_89, [
                           createElementVNode("span", {
                             class: "cs-alert-icon",
                             innerHTML: unref(withSize)(unref(icons).alertCircle, 15)
-                          }, null, 8, _hoisted_60),
+                          }, null, 8, _hoisted_90),
                           createElementVNode("span", null, toDisplayString(joinError.value), 1)
                         ])) : createCommentVNode("", true),
                         createElementVNode("button", {
@@ -6438,20 +6942,20 @@ System.register("./__monkey.entry-BcEXPNTs.js", ['vue'], (function (exports, mod
                           disabled: !canInspect.value,
                           onClick: handleInspectRoom
                         }, [
-                          inspecting.value ? (openBlock(), createElementBlock("span", _hoisted_62)) : createCommentVNode("", true),
-                          createElementVNode("span", null, toDisplayString(inspecting.value ? "正在连接并检查房间..." : "连接并检查数据"), 1)
-                        ], 8, _hoisted_61)
-                      ])) : (openBlock(), createElementBlock("div", _hoisted_63, [
-                        createElementVNode("div", _hoisted_64, [
-                          _cache[54] || (_cache[54] = createElementVNode("label", { for: "cs-create-url" }, [
+                          inspecting.value ? (openBlock(), createElementBlock("span", _hoisted_92)) : createCommentVNode("", true),
+                          ((_b = parsedInvite.value) == null ? void 0 : _b.kind) === "invite" ? (openBlock(), createElementBlock("span", _hoisted_93, toDisplayString(inspecting.value ? "正在检查云端房间..." : "加入并检查数据"), 1)) : (openBlock(), createElementBlock("span", _hoisted_94, toDisplayString(inspecting.value ? "正在连接并检查房间..." : "连接并检查数据"), 1))
+                        ], 8, _hoisted_91)
+                      ])) : (openBlock(), createElementBlock("div", _hoisted_95, [
+                        createElementVNode("div", _hoisted_96, [
+                          _cache[73] || (_cache[73] = createElementVNode("label", { for: "cs-create-url" }, [
                             createTextVNode("Worker 服务器地址 "),
                             createElementVNode("span", { class: "required" }, "*")
                           ], -1)),
-                          createElementVNode("div", _hoisted_65, [
-                            createElementVNode("div", _hoisted_66, [
+                          createElementVNode("div", _hoisted_97, [
+                            createElementVNode("div", _hoisted_98, [
                               withDirectives(createElementVNode("input", {
                                 id: "cs-create-url",
-                                "onUpdate:modelValue": _cache[11] || (_cache[11] = ($event) => createForm.serverUrl = $event),
+                                "onUpdate:modelValue": _cache[13] || (_cache[13] = ($event) => createForm.serverUrl = $event),
                                 type: "url",
                                 placeholder: "https://booth-sync.你的域名.com"
                               }, null, 512), [
@@ -6464,46 +6968,46 @@ System.register("./__monkey.entry-BcEXPNTs.js", ['vue'], (function (exports, mod
                               disabled: healthChecking.value || !createForm.serverUrl.trim(),
                               onClick: handleCheckHealth
                             }, [
-                              healthChecking.value ? (openBlock(), createElementBlock("span", _hoisted_68)) : createCommentVNode("", true),
+                              healthChecking.value ? (openBlock(), createElementBlock("span", _hoisted_100)) : createCommentVNode("", true),
                               createElementVNode("span", null, toDisplayString(healthChecking.value ? "测试中" : "测试连接"), 1)
-                            ], 8, _hoisted_67)
+                            ], 8, _hoisted_99)
                           ]),
-                          healthInfo.value ? (openBlock(), createElementBlock("div", _hoisted_69, [
-                            createElementVNode("span", _hoisted_70, [
+                          healthInfo.value ? (openBlock(), createElementBlock("div", _hoisted_101, [
+                            createElementVNode("span", _hoisted_102, [
                               createElementVNode("span", {
                                 class: "cs-inline-icon",
                                 innerHTML: unref(withSize)(unref(icons).check, 11, 2.6)
-                              }, null, 8, _hoisted_71),
+                              }, null, 8, _hoisted_103),
                               createTextVNode(" 服务正常 v" + toDisplayString(healthInfo.value.version), 1)
                             ]),
                             createElementVNode("span", {
                               class: normalizeClass(["cs-pill", healthInfo.value.adminSecretRequired ? "cs-pill-amber" : "cs-pill-muted"])
                             }, toDisplayString(healthInfo.value.adminSecretRequired ? "需要管理员密钥" : "未设管理员密钥"), 3)
-                          ])) : healthError.value ? (openBlock(), createElementBlock("div", _hoisted_72, toDisplayString(healthError.value), 1)) : createCommentVNode("", true)
+                          ])) : healthError.value ? (openBlock(), createElementBlock("div", _hoisted_104, toDisplayString(healthError.value), 1)) : createCommentVNode("", true)
                         ]),
-                        createElementVNode("div", _hoisted_73, [
-                          createElementVNode("div", _hoisted_74, [
-                            _cache[55] || (_cache[55] = createElementVNode("label", { for: "cs-create-room-name" }, [
+                        createElementVNode("div", _hoisted_105, [
+                          createElementVNode("div", _hoisted_106, [
+                            _cache[74] || (_cache[74] = createElementVNode("label", { for: "cs-create-room-name" }, [
                               createTextVNode("房间名称 "),
                               createElementVNode("span", { class: "required" }, "*")
                             ], -1)),
                             withDirectives(createElementVNode("input", {
                               id: "cs-create-room-name",
-                              "onUpdate:modelValue": _cache[12] || (_cache[12] = ($event) => createForm.roomName = $event),
+                              "onUpdate:modelValue": _cache[14] || (_cache[14] = ($event) => createForm.roomName = $event),
                               type: "text",
                               placeholder: "例如：我的 BOOTH 店铺"
                             }, null, 512), [
                               [vModelText, createForm.roomName]
                             ])
                           ]),
-                          createElementVNode("div", _hoisted_75, [
-                            _cache[56] || (_cache[56] = createElementVNode("label", { for: "cs-create-owner-name" }, [
+                          createElementVNode("div", _hoisted_107, [
+                            _cache[75] || (_cache[75] = createElementVNode("label", { for: "cs-create-owner-name" }, [
                               createTextVNode("我的昵称 "),
                               createElementVNode("span", { class: "required" }, "*")
                             ], -1)),
                             withDirectives(createElementVNode("input", {
                               id: "cs-create-owner-name",
-                              "onUpdate:modelValue": _cache[13] || (_cache[13] = ($event) => createForm.ownerName = $event),
+                              "onUpdate:modelValue": _cache[15] || (_cache[15] = ($event) => createForm.ownerName = $event),
                               type: "text",
                               placeholder: "例如：Yueby"
                             }, null, 512), [
@@ -6512,19 +7016,19 @@ System.register("./__monkey.entry-BcEXPNTs.js", ['vue'], (function (exports, mod
                           ])
                         ]),
                         createElementVNode("div", {
-                          class: normalizeClass(["form-group", { "cs-secret-highlight": (_a = healthInfo.value) == null ? void 0 : _a.adminSecretRequired }])
+                          class: normalizeClass(["form-group", { "cs-secret-highlight": (_c = healthInfo.value) == null ? void 0 : _c.adminSecretRequired }])
                         }, [
-                          createElementVNode("label", _hoisted_76, [
-                            _cache[57] || (_cache[57] = createTextVNode(" 管理员密钥 ", -1)),
-                            ((_b = healthInfo.value) == null ? void 0 : _b.adminSecretRequired) ? (openBlock(), createElementBlock("span", _hoisted_77, "*")) : (openBlock(), createElementBlock("span", _hoisted_78, "（服务端设置 ADMIN_SECRET 时填写）"))
+                          createElementVNode("label", _hoisted_108, [
+                            _cache[76] || (_cache[76] = createTextVNode(" 管理员密钥 ", -1)),
+                            ((_d = healthInfo.value) == null ? void 0 : _d.adminSecretRequired) ? (openBlock(), createElementBlock("span", _hoisted_109, "*")) : (openBlock(), createElementBlock("span", _hoisted_110, "（服务端设置 ADMIN_SECRET 时填写）"))
                           ]),
                           withDirectives(createElementVNode("input", {
                             id: "cs-create-secret",
-                            "onUpdate:modelValue": _cache[14] || (_cache[14] = ($event) => createForm.adminSecret = $event),
+                            "onUpdate:modelValue": _cache[16] || (_cache[16] = ($event) => createForm.adminSecret = $event),
                             type: "password",
-                            placeholder: ((_c = healthInfo.value) == null ? void 0 : _c.adminSecretRequired) ? "请输入服务端配置的 ADMIN_SECRET" : "未设置可留空",
+                            placeholder: ((_e = healthInfo.value) == null ? void 0 : _e.adminSecretRequired) ? "请输入服务端配置的 ADMIN_SECRET" : "未设置可留空",
                             autocomplete: "off"
-                          }, null, 8, _hoisted_79), [
+                          }, null, 8, _hoisted_111), [
                             [vModelText, createForm.adminSecret]
                           ])
                         ], 2),
@@ -6532,14 +7036,14 @@ System.register("./__monkey.entry-BcEXPNTs.js", ['vue'], (function (exports, mod
                           class: normalizeClass(["cs-checkbox-card", { checked: createForm.pushLocal }])
                         }, [
                           withDirectives(createElementVNode("input", {
-                            "onUpdate:modelValue": _cache[15] || (_cache[15] = ($event) => createForm.pushLocal = $event),
+                            "onUpdate:modelValue": _cache[17] || (_cache[17] = ($event) => createForm.pushLocal = $event),
                             type: "checkbox"
                           }, null, 512), [
                             [vModelCheckbox, createForm.pushLocal]
                           ]),
-                          createElementVNode("div", _hoisted_80, [
-                            _cache[58] || (_cache[58] = createElementVNode("div", { class: "cs-checkbox-title" }, "创建后立即将本地数据上传到云端", -1)),
-                            createElementVNode("div", _hoisted_81, [
+                          createElementVNode("div", _hoisted_112, [
+                            _cache[77] || (_cache[77] = createElementVNode("div", { class: "cs-checkbox-title" }, "创建后立即将本地数据上传到云端", -1)),
+                            createElementVNode("div", _hoisted_113, [
                               localStats.value.hasData ? (openBlock(), createElementBlock(Fragment, { key: 0 }, [
                                 createTextVNode(" 本机现有：标签预设 " + toDisplayString(localStats.value.tagPresetCount) + " · 模型 " + toDisplayString(localStats.value.itemCount) + " · 商品配置 " + toDisplayString(localStats.value.itemConfigCount), 1)
                               ], 64)) : (openBlock(), createElementBlock(Fragment, { key: 1 }, [
@@ -6548,11 +7052,11 @@ System.register("./__monkey.entry-BcEXPNTs.js", ['vue'], (function (exports, mod
                             ])
                           ])
                         ], 2),
-                        createError.value ? (openBlock(), createElementBlock("div", _hoisted_82, [
+                        createError.value ? (openBlock(), createElementBlock("div", _hoisted_114, [
                           createElementVNode("span", {
                             class: "cs-alert-icon",
                             innerHTML: unref(withSize)(unref(icons).alertCircle, 15)
-                          }, null, 8, _hoisted_83),
+                          }, null, 8, _hoisted_115),
                           createElementVNode("span", null, toDisplayString(createError.value), 1)
                         ])) : createCommentVNode("", true),
                         createElementVNode("button", {
@@ -6561,18 +7065,18 @@ System.register("./__monkey.entry-BcEXPNTs.js", ['vue'], (function (exports, mod
                           disabled: !canCreateRoom.value,
                           onClick: handleCreateRoom
                         }, [
-                          creating.value ? (openBlock(), createElementBlock("span", _hoisted_85)) : createCommentVNode("", true),
+                          creating.value ? (openBlock(), createElementBlock("span", _hoisted_117)) : createCommentVNode("", true),
                           createElementVNode("span", null, toDisplayString(creating.value ? "正在创建并同步..." : "创建并开启同步"), 1)
-                        ], 8, _hoisted_84),
-                        createElementVNode("details", _hoisted_86, [
-                          createElementVNode("summary", _hoisted_87, [
+                        ], 8, _hoisted_116),
+                        createElementVNode("details", _hoisted_118, [
+                          createElementVNode("summary", _hoisted_119, [
                             createElementVNode("span", {
                               class: "cs-inline-icon",
                               innerHTML: unref(withSize)(unref(icons).info, 14)
-                            }, null, 8, _hoisted_88),
-                            _cache[59] || (_cache[59] = createElementVNode("span", null, "如何免费自部署 Cloudflare 同步服务？", -1))
+                            }, null, 8, _hoisted_120),
+                            _cache[78] || (_cache[78] = createElementVNode("span", null, "如何免费自部署 Cloudflare 同步服务？", -1))
                           ]),
-                          _cache[60] || (_cache[60] = createElementVNode("ol", { class: "cs-deploy-steps" }, [
+                          _cache[79] || (_cache[79] = createElementVNode("ol", { class: "cs-deploy-steps" }, [
                             createElementVNode("li", null, [
                               createElementVNode("strong", null, "零配置免费部署"),
                               createTextVNode("：进入仓库 "),
@@ -6597,13 +7101,13 @@ System.register("./__monkey.entry-BcEXPNTs.js", ['vue'], (function (exports, mod
                         ])
                       ]))
                     ], 64)) : (openBlock(), createElementBlock(Fragment, { key: 3 }, [
-                      createElementVNode("div", _hoisted_89, [
-                        createElementVNode("div", _hoisted_90, [
-                          !editingRoomName.value ? (openBlock(), createElementBlock("div", _hoisted_91, [
+                      createElementVNode("div", _hoisted_121, [
+                        createElementVNode("div", _hoisted_122, [
+                          !editingRoomName.value ? (openBlock(), createElementBlock("div", _hoisted_123, [
                             createElementVNode("span", {
                               class: "cs-room-name",
                               title: roomDisplayName.value
-                            }, toDisplayString(roomDisplayName.value), 9, _hoisted_92),
+                            }, toDisplayString(roomDisplayName.value), 9, _hoisted_124),
                             isOwner.value ? (openBlock(), createElementBlock("button", {
                               key: 0,
                               type: "button",
@@ -6613,12 +7117,12 @@ System.register("./__monkey.entry-BcEXPNTs.js", ['vue'], (function (exports, mod
                             }, [
                               createElementVNode("span", {
                                 innerHTML: unref(withSize)(unref(icons).edit, 13)
-                              }, null, 8, _hoisted_93)
+                              }, null, 8, _hoisted_125)
                             ])) : createCommentVNode("", true)
-                          ])) : (openBlock(), createElementBlock("div", _hoisted_94, [
-                            createElementVNode("div", _hoisted_95, [
+                          ])) : (openBlock(), createElementBlock("div", _hoisted_126, [
+                            createElementVNode("div", _hoisted_127, [
                               withDirectives(createElementVNode("input", {
-                                "onUpdate:modelValue": _cache[16] || (_cache[16] = ($event) => roomNameDraft.value = $event),
+                                "onUpdate:modelValue": _cache[18] || (_cache[18] = ($event) => roomNameDraft.value = $event),
                                 type: "text",
                                 placeholder: "输入新的房间名称",
                                 onKeyup: [
@@ -6638,8 +7142,8 @@ System.register("./__monkey.entry-BcEXPNTs.js", ['vue'], (function (exports, mod
                             }, [
                               createElementVNode("span", {
                                 innerHTML: unref(withSize)(unref(icons).check, 13)
-                              }, null, 8, _hoisted_97)
-                            ], 8, _hoisted_96),
+                              }, null, 8, _hoisted_129)
+                            ], 8, _hoisted_128),
                             createElementVNode("button", {
                               type: "button",
                               class: "booth-btn booth-btn-sm booth-btn-secondary cs-shrink-0",
@@ -6649,17 +7153,17 @@ System.register("./__monkey.entry-BcEXPNTs.js", ['vue'], (function (exports, mod
                             }, [
                               createElementVNode("span", {
                                 innerHTML: unref(withSize)(unref(icons).close, 13)
-                              }, null, 8, _hoisted_99)
-                            ], 8, _hoisted_98)
+                              }, null, 8, _hoisted_131)
+                            ], 8, _hoisted_130)
                           ])),
-                          createElementVNode("div", _hoisted_100, [
+                          createElementVNode("div", _hoisted_132, [
                             createElementVNode("span", {
                               class: normalizeClass(["cs-status-pill", [`tone-${statusMeta.value.tone}`, { pulse: statusMeta.value.pulse }]])
                             }, [
-                              _cache[61] || (_cache[61] = createElementVNode("span", { class: "cs-status-dot" }, null, -1)),
+                              _cache[80] || (_cache[80] = createElementVNode("span", { class: "cs-status-dot" }, null, -1)),
                               createElementVNode("span", null, toDisplayString(statusMeta.value.label), 1)
                             ], 2),
-                            createElementVNode("span", _hoisted_101, toDisplayString(unref(state).status === "syncing" ? "正在同步数据..." : `上次同步：${formatRelativeTime(unref(state).lastSyncAt)}`), 1)
+                            createElementVNode("span", _hoisted_133, toDisplayString(unref(state).status === "syncing" ? "正在同步数据..." : `上次同步：${formatRelativeTime(unref(state).lastSyncAt)}`), 1)
                           ])
                         ]),
                         createElementVNode("button", {
@@ -6671,16 +7175,16 @@ System.register("./__monkey.entry-BcEXPNTs.js", ['vue'], (function (exports, mod
                           createElementVNode("span", {
                             class: normalizeClass(["cs-btn-icon", { spinning: manualSyncing.value || unref(state).status === "syncing" }]),
                             innerHTML: unref(withSize)(unref(icons).refresh, 13)
-                          }, null, 10, _hoisted_103),
-                          _cache[62] || (_cache[62] = createElementVNode("span", null, "立即同步", -1))
-                        ], 8, _hoisted_102)
+                          }, null, 10, _hoisted_135),
+                          _cache[81] || (_cache[81] = createElementVNode("span", null, "立即同步", -1))
+                        ], 8, _hoisted_134)
                       ]),
-                      unref(state).error ? (openBlock(), createElementBlock("div", _hoisted_104, [
-                        createElementVNode("div", _hoisted_105, [
+                      unref(state).error ? (openBlock(), createElementBlock("div", _hoisted_136, [
+                        createElementVNode("div", _hoisted_137, [
                           createElementVNode("span", {
                             class: "cs-alert-icon",
                             innerHTML: unref(withSize)(unref(icons).alertCircle, 15)
-                          }, null, 8, _hoisted_106),
+                          }, null, 8, _hoisted_138),
                           createElementVNode("span", null, toDisplayString(unref(state).error), 1)
                         ]),
                         isTokenRevokedError.value ? (openBlock(), createElementBlock("button", {
@@ -6694,54 +7198,54 @@ System.register("./__monkey.entry-BcEXPNTs.js", ['vue'], (function (exports, mod
                           class: "booth-btn booth-btn-sm booth-btn-secondary cs-shrink-0",
                           disabled: manualSyncing.value,
                           onClick: handleSyncNow
-                        }, " 重试连接 ", 8, _hoisted_107))
+                        }, " 重试连接 ", 8, _hoisted_139))
                       ])) : createCommentVNode("", true),
-                      createElementVNode("div", _hoisted_108, [
+                      createElementVNode("div", _hoisted_140, [
                         createElementVNode("button", {
                           type: "button",
                           role: "tab",
                           class: normalizeClass(["cs-dash-tab", { active: dashboardTab.value === "status" }]),
-                          onClick: _cache[17] || (_cache[17] = ($event) => dashboardTab.value = "status")
+                          onClick: _cache[19] || (_cache[19] = ($event) => dashboardTab.value = "status")
                         }, [
                           createElementVNode("span", {
                             class: "cs-tab-svg",
                             innerHTML: unref(withSize)(unref(icons).cloud, 14)
-                          }, null, 8, _hoisted_109),
-                          _cache[63] || (_cache[63] = createElementVNode("span", null, "状态", -1))
+                          }, null, 8, _hoisted_141),
+                          _cache[82] || (_cache[82] = createElementVNode("span", null, "状态", -1))
                         ], 2),
                         createElementVNode("button", {
                           type: "button",
                           role: "tab",
                           class: normalizeClass(["cs-dash-tab", { active: dashboardTab.value === "members" }]),
-                          onClick: _cache[18] || (_cache[18] = ($event) => dashboardTab.value = "members")
+                          onClick: _cache[20] || (_cache[20] = ($event) => dashboardTab.value = "members")
                         }, [
                           createElementVNode("span", {
                             class: "cs-tab-svg",
                             innerHTML: unref(withSize)(unref(icons).users, 14)
-                          }, null, 8, _hoisted_110),
-                          _cache[64] || (_cache[64] = createElementVNode("span", null, "成员", -1)),
-                          activeMemberCount.value > 0 ? (openBlock(), createElementBlock("span", _hoisted_111, toDisplayString(activeMemberCount.value), 1)) : createCommentVNode("", true)
+                          }, null, 8, _hoisted_142),
+                          _cache[83] || (_cache[83] = createElementVNode("span", null, "成员", -1)),
+                          activeMemberCount.value > 0 ? (openBlock(), createElementBlock("span", _hoisted_143, toDisplayString(activeMemberCount.value), 1)) : createCommentVNode("", true)
                         ], 2),
                         createElementVNode("button", {
                           type: "button",
                           role: "tab",
                           class: normalizeClass(["cs-dash-tab", { active: dashboardTab.value === "history" }]),
-                          onClick: _cache[19] || (_cache[19] = ($event) => dashboardTab.value = "history")
+                          onClick: _cache[21] || (_cache[21] = ($event) => dashboardTab.value = "history")
                         }, [
                           createElementVNode("span", {
                             class: "cs-tab-svg",
                             innerHTML: unref(withSize)(unref(icons).history, 14)
-                          }, null, 8, _hoisted_112),
-                          _cache[65] || (_cache[65] = createElementVNode("span", null, "历史", -1))
+                          }, null, 8, _hoisted_144),
+                          _cache[84] || (_cache[84] = createElementVNode("span", null, "历史", -1))
                         ], 2)
                       ]),
-                      dashboardTab.value === "status" ? (openBlock(), createElementBlock("div", _hoisted_113, [
-                        createElementVNode("section", _hoisted_114, [
-                          createElementVNode("div", _hoisted_115, [
-                            _cache[66] || (_cache[66] = createElementVNode("span", { class: "cs-card-title" }, "在线协作者", -1)),
-                            createElementVNode("span", _hoisted_116, toDisplayString(sortedPresence.value.length) + " 人在线", 1)
+                      dashboardTab.value === "status" ? (openBlock(), createElementBlock("div", _hoisted_145, [
+                        createElementVNode("section", _hoisted_146, [
+                          createElementVNode("div", _hoisted_147, [
+                            _cache[85] || (_cache[85] = createElementVNode("span", { class: "cs-card-title" }, "在线协作者", -1)),
+                            createElementVNode("span", _hoisted_148, toDisplayString(sortedPresence.value.length) + " 人在线", 1)
                           ]),
-                          sortedPresence.value.length > 0 ? (openBlock(), createElementBlock("div", _hoisted_117, [
+                          sortedPresence.value.length > 0 ? (openBlock(), createElementBlock("div", _hoisted_149, [
                             (openBlock(true), createElementBlock(Fragment, null, renderList(sortedPresence.value, (peer) => {
                               return openBlock(), createElementBlock("div", {
                                 key: `${peer.memberId}-${peer.transport}`,
@@ -6751,31 +7255,31 @@ System.register("./__monkey.entry-BcEXPNTs.js", ['vue'], (function (exports, mod
                                   class: "cs-avatar-dot",
                                   style: normalizeStyle({ backgroundColor: peer.color })
                                 }, null, 4),
-                                createElementVNode("div", _hoisted_118, [
-                                  createElementVNode("div", _hoisted_119, [
-                                    createElementVNode("span", _hoisted_120, toDisplayString(peer.name), 1),
-                                    peer.memberId === myMemberId.value ? (openBlock(), createElementBlock("span", _hoisted_121, "我")) : createCommentVNode("", true),
-                                    createElementVNode("span", _hoisted_122, toDisplayString(peer.transport === "ws" ? "实时" : "轮询"), 1)
+                                createElementVNode("div", _hoisted_150, [
+                                  createElementVNode("div", _hoisted_151, [
+                                    createElementVNode("span", _hoisted_152, toDisplayString(peer.name), 1),
+                                    peer.memberId === myMemberId.value ? (openBlock(), createElementBlock("span", _hoisted_153, "我")) : createCommentVNode("", true),
+                                    createElementVNode("span", _hoisted_154, toDisplayString(peer.transport === "ws" ? "实时" : "轮询"), 1)
                                   ]),
-                                  createElementVNode("div", _hoisted_123, [
+                                  createElementVNode("div", _hoisted_155, [
                                     peer.activeItemId ? (openBlock(), createElementBlock("span", {
                                       key: 0,
                                       class: normalizeClass(["cs-activity-pill", {
                                         warn: peer.activeItemId === _ctx.currentItemId && peer.memberId !== myMemberId.value
                                       }])
-                                    }, toDisplayString(peer.activeItemId === _ctx.currentItemId && peer.memberId !== myMemberId.value ? `正在编辑当前商品 #${peer.activeItemId}` : `正在编辑 #${peer.activeItemId}`), 3)) : (openBlock(), createElementBlock("span", _hoisted_124, toDisplayString(getTabActivityLabel(peer.activeTab)), 1))
+                                    }, toDisplayString(peer.activeItemId === _ctx.currentItemId && peer.memberId !== myMemberId.value ? `正在编辑当前商品 #${peer.activeItemId}` : `正在编辑 #${peer.activeItemId}`), 3)) : (openBlock(), createElementBlock("span", _hoisted_156, toDisplayString(getTabActivityLabel(peer.activeTab)), 1))
                                   ])
                                 ])
                               ]);
                             }), 128))
-                          ])) : (openBlock(), createElementBlock("div", _hoisted_125, " 当前暂无其他协作者在线 "))
+                          ])) : (openBlock(), createElementBlock("div", _hoisted_157, " 当前暂无其他协作者在线 "))
                         ]),
-                        createElementVNode("section", _hoisted_126, [
-                          _cache[68] || (_cache[68] = createElementVNode("div", { class: "cs-card-head" }, [
+                        createElementVNode("section", _hoisted_158, [
+                          _cache[87] || (_cache[87] = createElementVNode("div", { class: "cs-card-head" }, [
                             createElementVNode("span", { class: "cs-card-title" }, "云端数据分片"),
                             createElementVNode("span", { class: "cs-card-meta" }, "点击查看历史")
                           ], -1)),
-                          createElementVNode("div", _hoisted_127, [
+                          createElementVNode("div", _hoisted_159, [
                             (openBlock(true), createElementBlock(Fragment, null, renderList(sharedSlices.value, (slice) => {
                               return openBlock(), createElementBlock("button", {
                                 key: slice.key,
@@ -6783,9 +7287,9 @@ System.register("./__monkey.entry-BcEXPNTs.js", ['vue'], (function (exports, mod
                                 class: "cs-slice-row",
                                 onClick: ($event) => openHistoryForKey(slice.key)
                               }, [
-                                createElementVNode("div", _hoisted_129, [
-                                  createElementVNode("span", _hoisted_130, toDisplayString(slice.label), 1),
-                                  createElementVNode("span", _hoisted_131, [
+                                createElementVNode("div", _hoisted_161, [
+                                  createElementVNode("span", _hoisted_162, toDisplayString(slice.label), 1),
+                                  createElementVNode("span", _hoisted_163, [
                                     slice.meta ? (openBlock(), createElementBlock(Fragment, { key: 0 }, [
                                       createTextVNode(toDisplayString(slice.meta.updatedByName) + " · " + toDisplayString(formatRelativeTime(slice.meta.updatedAt)), 1)
                                     ], 64)) : (openBlock(), createElementBlock(Fragment, { key: 1 }, [
@@ -6793,26 +7297,26 @@ System.register("./__monkey.entry-BcEXPNTs.js", ['vue'], (function (exports, mod
                                     ], 64))
                                   ])
                                 ]),
-                                createElementVNode("div", _hoisted_132, [
+                                createElementVNode("div", _hoisted_164, [
                                   createElementVNode("span", {
                                     class: normalizeClass(["cs-ver-badge", { empty: !slice.meta }])
                                   }, toDisplayString(slice.meta ? `v${slice.meta.version}` : "空"), 3),
                                   createElementVNode("span", {
                                     class: "cs-row-arrow",
                                     innerHTML: unref(withSize)(unref(icons).chevronRight, 13)
-                                  }, null, 8, _hoisted_133)
+                                  }, null, 8, _hoisted_165)
                                 ])
-                              ], 8, _hoisted_128);
+                              ], 8, _hoisted_160);
                             }), 128)),
                             _ctx.currentItemId ? (openBlock(), createElementBlock("button", {
                               key: 0,
                               type: "button",
                               class: "cs-slice-row",
-                              onClick: _cache[20] || (_cache[20] = ($event) => openHistoryForKey(currentItemRecordKey.value))
+                              onClick: _cache[22] || (_cache[22] = ($event) => openHistoryForKey(currentItemRecordKey.value))
                             }, [
-                              createElementVNode("div", _hoisted_134, [
-                                createElementVNode("span", _hoisted_135, "当前商品 (#" + toDisplayString(_ctx.currentItemId) + ")", 1),
-                                createElementVNode("span", _hoisted_136, [
+                              createElementVNode("div", _hoisted_166, [
+                                createElementVNode("span", _hoisted_167, "当前商品 (#" + toDisplayString(_ctx.currentItemId) + ")", 1),
+                                createElementVNode("span", _hoisted_168, [
                                   currentItemMeta.value ? (openBlock(), createElementBlock(Fragment, { key: 0 }, [
                                     createTextVNode(toDisplayString(currentItemMeta.value.updatedByName) + " · " + toDisplayString(formatRelativeTime(currentItemMeta.value.updatedAt)), 1)
                                   ], 64)) : (openBlock(), createElementBlock(Fragment, { key: 1 }, [
@@ -6820,27 +7324,27 @@ System.register("./__monkey.entry-BcEXPNTs.js", ['vue'], (function (exports, mod
                                   ], 64))
                                 ])
                               ]),
-                              createElementVNode("div", _hoisted_137, [
+                              createElementVNode("div", _hoisted_169, [
                                 createElementVNode("span", {
                                   class: normalizeClass(["cs-ver-badge", { empty: !currentItemMeta.value }])
                                 }, toDisplayString(currentItemMeta.value ? `v${currentItemMeta.value.version}` : "未上传"), 3),
                                 createElementVNode("span", {
                                   class: "cs-row-arrow",
                                   innerHTML: unref(withSize)(unref(icons).chevronRight, 13)
-                                }, null, 8, _hoisted_138)
+                                }, null, 8, _hoisted_170)
                               ])
                             ])) : createCommentVNode("", true),
                             createElementVNode("button", {
                               type: "button",
                               class: "cs-slice-row",
-                              onClick: _cache[21] || (_cache[21] = ($event) => {
+                              onClick: _cache[23] || (_cache[23] = ($event) => {
                                 var _a2;
                                 return openHistoryForKey(((_a2 = itemRemoteRecords.value[0]) == null ? void 0 : _a2.key) || currentItemRecordKey.value || "tagTree");
                               })
                             }, [
-                              createElementVNode("div", _hoisted_139, [
-                                _cache[67] || (_cache[67] = createElementVNode("span", { class: "cs-slice-name" }, "商品配置", -1)),
-                                createElementVNode("span", _hoisted_140, [
+                              createElementVNode("div", _hoisted_171, [
+                                _cache[86] || (_cache[86] = createElementVNode("span", { class: "cs-slice-name" }, "商品配置", -1)),
+                                createElementVNode("span", _hoisted_172, [
                                   itemRemoteRecords.value.length > 0 ? (openBlock(), createElementBlock(Fragment, { key: 0 }, [
                                     createTextVNode(" 最近更新：" + toDisplayString(itemRemoteRecords.value[0].updatedByName) + " · " + toDisplayString(formatRelativeTime(itemRemoteRecords.value[0].updatedAt)), 1)
                                   ], 64)) : (openBlock(), createElementBlock(Fragment, { key: 1 }, [
@@ -6848,67 +7352,85 @@ System.register("./__monkey.entry-BcEXPNTs.js", ['vue'], (function (exports, mod
                                   ], 64))
                                 ])
                               ]),
-                              createElementVNode("div", _hoisted_141, [
-                                createElementVNode("span", _hoisted_142, toDisplayString(itemRemoteRecords.value.length) + " 个", 1),
+                              createElementVNode("div", _hoisted_173, [
+                                createElementVNode("span", _hoisted_174, toDisplayString(itemRemoteRecords.value.length) + " 个", 1),
                                 createElementVNode("span", {
                                   class: "cs-row-arrow",
                                   innerHTML: unref(withSize)(unref(icons).chevronRight, 13)
-                                }, null, 8, _hoisted_143)
+                                }, null, 8, _hoisted_175)
                               ])
                             ])
                           ])
                         ]),
-                        createElementVNode("section", _hoisted_144, [
-                          createElementVNode("div", _hoisted_145, [
-                            _cache[70] || (_cache[70] = createElementVNode("div", { class: "cs-setting-info" }, [
+                        createElementVNode("section", _hoisted_176, [
+                          createElementVNode("div", _hoisted_177, [
+                            _cache[89] || (_cache[89] = createElementVNode("div", { class: "cs-setting-info" }, [
                               createElementVNode("div", { class: "cs-setting-title" }, "自动同步"),
                               createElementVNode("div", { class: "cs-setting-desc" }, "本地修改保存后自动推送到云端")
                             ], -1)),
-                            createElementVNode("label", _hoisted_146, [
+                            createElementVNode("label", _hoisted_178, [
                               createElementVNode("input", {
                                 type: "checkbox",
-                                checked: ((_d = unref(state).config) == null ? void 0 : _d.autoSync) ?? true,
+                                checked: ((_f = unref(state).config) == null ? void 0 : _f.autoSync) ?? true,
                                 onChange: handleAutoSyncToggle
-                              }, null, 40, _hoisted_147),
-                              _cache[69] || (_cache[69] = createElementVNode("span", { class: "toggle-slider" }, null, -1))
+                              }, null, 40, _hoisted_179),
+                              _cache[88] || (_cache[88] = createElementVNode("span", { class: "toggle-slider" }, null, -1))
                             ])
                           ]),
-                          createElementVNode("div", _hoisted_148, [
-                            isOwner.value && ownerInviteCode.value ? (openBlock(), createElementBlock("button", {
+                          createElementVNode("div", _hoisted_180, [
+                            isOwner.value ? (openBlock(), createElementBlock("button", {
                               key: 0,
                               type: "button",
-                              class: "booth-btn booth-btn-sm booth-btn-secondary cs-flex-1",
-                              onClick: handleCopyOwnerCode
+                              class: "booth-btn booth-btn-sm booth-btn-success cs-full-btn",
+                              disabled: quickCopyingInvite.value,
+                              onClick: handleCopyCollaboratorInvite
                             }, [
-                              createElementVNode("span", {
+                              quickCopyingInvite.value ? (openBlock(), createElementBlock("span", _hoisted_182)) : (openBlock(), createElementBlock("span", {
+                                key: 1,
                                 class: "cs-btn-icon",
-                                innerHTML: unref(withSize)(copiedKey.value === "owner-code" ? unref(icons).check : unref(icons).key, 13)
-                              }, null, 8, _hoisted_149),
-                              createElementVNode("span", null, toDisplayString(copiedKey.value === "owner-code" ? "已复制连接码" : "复制我的连接码"), 1)
-                            ])) : createCommentVNode("", true),
-                            createElementVNode("button", {
-                              type: "button",
-                              class: normalizeClass(["booth-btn booth-btn-sm cs-danger-outline-btn", { "cs-flex-1": !(isOwner.value && ownerInviteCode.value) }]),
-                              onClick: _cache[22] || (_cache[22] = ($event) => confirmDisconnect.value = !confirmDisconnect.value)
-                            }, [
-                              createElementVNode("span", {
-                                class: "cs-btn-icon",
-                                innerHTML: unref(withSize)(unref(icons).logOut, 13)
-                              }, null, 8, _hoisted_150),
-                              _cache[71] || (_cache[71] = createElementVNode("span", null, "退出协作房间", -1))
-                            ], 2)
+                                innerHTML: unref(withSize)(copiedKey.value === "quick-share-invite" ? unref(icons).check : unref(icons).users, 13)
+                              }, null, 8, _hoisted_183)),
+                              createElementVNode("span", null, toDisplayString(quickCopyingInvite.value ? "正在生成协作者邀请码..." : copiedKey.value === "quick-share-invite" ? "已复制协作者邀请码" : "复制协作者邀请码"), 1)
+                            ], 8, _hoisted_181)) : createCommentVNode("", true),
+                            createElementVNode("div", _hoisted_184, [
+                              personalDeviceCode.value ? (openBlock(), createElementBlock("button", {
+                                key: 0,
+                                type: "button",
+                                class: "booth-btn booth-btn-sm booth-btn-secondary cs-flex-1",
+                                title: "仅限本人在其他电脑换设备同步用，含个人凭证请勿发给他人",
+                                onClick: handleCopyPersonalDeviceCode
+                              }, [
+                                createElementVNode("span", {
+                                  class: "cs-btn-icon",
+                                  innerHTML: unref(withSize)(copiedKey.value === "personal-device-code" ? unref(icons).check : unref(icons).key, 13)
+                                }, null, 8, _hoisted_185),
+                                createElementVNode("span", null, toDisplayString(copiedKey.value === "personal-device-code" ? "已复制本人设备码" : "复制本人设备码"), 1)
+                              ])) : createCommentVNode("", true),
+                              createElementVNode("button", {
+                                type: "button",
+                                class: normalizeClass(["booth-btn booth-btn-sm cs-danger-outline-btn", { "cs-flex-1": !personalDeviceCode.value }]),
+                                onClick: _cache[24] || (_cache[24] = ($event) => confirmDisconnect.value = !confirmDisconnect.value)
+                              }, [
+                                createElementVNode("span", {
+                                  class: "cs-btn-icon",
+                                  innerHTML: unref(withSize)(unref(icons).logOut, 13)
+                                }, null, 8, _hoisted_186),
+                                _cache[90] || (_cache[90] = createElementVNode("span", null, "退出协作房间", -1))
+                              ], 2)
+                            ]),
+                            !isOwner.value && personalDeviceCode.value ? (openBlock(), createElementBlock("div", _hoisted_187, " 「本人设备码」仅限自己在其他电脑换设备同步使用，请勿发给他人。 ")) : createCommentVNode("", true)
                           ]),
-                          confirmDisconnect.value ? (openBlock(), createElementBlock("div", _hoisted_151, [
-                            _cache[72] || (_cache[72] = createElementVNode("p", { class: "cs-confirm-text" }, [
+                          confirmDisconnect.value ? (openBlock(), createElementBlock("div", _hoisted_188, [
+                            _cache[91] || (_cache[91] = createElementVNode("p", { class: "cs-confirm-text" }, [
                               createTextVNode(" 退出后将断开云端同步连接，"),
                               createElementVNode("strong", null, "本机已有数据会完整保留"),
                               createTextVNode("，可随时通过邀请码重新加入。 ")
                             ], -1)),
-                            createElementVNode("div", _hoisted_152, [
+                            createElementVNode("div", _hoisted_189, [
                               createElementVNode("button", {
                                 type: "button",
                                 class: "booth-btn booth-btn-sm booth-btn-secondary",
-                                onClick: _cache[23] || (_cache[23] = ($event) => confirmDisconnect.value = false)
+                                onClick: _cache[25] || (_cache[25] = ($event) => confirmDisconnect.value = false)
                               }, " 取消 "),
                               createElementVNode("button", {
                                 type: "button",
@@ -6918,140 +7440,189 @@ System.register("./__monkey.entry-BcEXPNTs.js", ['vue'], (function (exports, mod
                             ])
                           ])) : createCommentVNode("", true)
                         ])
-                      ])) : dashboardTab.value === "members" ? (openBlock(), createElementBlock("div", _hoisted_153, [
-                        isOwner.value ? (openBlock(), createElementBlock("section", _hoisted_154, [
-                          _cache[74] || (_cache[74] = createElementVNode("div", { class: "cs-card-head" }, [
-                            createElementVNode("span", { class: "cs-card-title" }, "邀请新协作者")
-                          ], -1)),
-                          createElementVNode("div", _hoisted_155, [
-                            createElementVNode("div", _hoisted_156, [
-                              withDirectives(createElementVNode("input", {
-                                "onUpdate:modelValue": _cache[24] || (_cache[24] = ($event) => inviteName.value = $event),
-                                type: "text",
-                                placeholder: "输入协作者昵称，如：小明",
-                                onKeyup: withKeys(handleInviteMember, ["enter"])
-                              }, null, 544), [
-                                [vModelText, inviteName.value]
-                              ])
-                            ]),
-                            createElementVNode("button", {
-                              type: "button",
-                              class: "booth-btn booth-btn-md booth-btn-primary cs-shrink-0",
-                              disabled: inviting.value || !inviteName.value.trim(),
-                              onClick: handleInviteMember
-                            }, [
-                              inviting.value ? (openBlock(), createElementBlock("span", _hoisted_158)) : createCommentVNode("", true),
-                              createElementVNode("span", null, toDisplayString(inviting.value ? "生成中" : "生成邀请码"), 1)
-                            ], 8, _hoisted_157)
+                      ])) : dashboardTab.value === "members" ? (openBlock(), createElementBlock("div", _hoisted_190, [
+                        isOwner.value ? (openBlock(), createElementBlock("section", _hoisted_191, [
+                          createElementVNode("div", _hoisted_192, [
+                            _cache[92] || (_cache[92] = createElementVNode("span", { class: "cs-card-title" }, "邀请协作者加入", -1)),
+                            activeInvites.value.length > 0 ? (openBlock(), createElementBlock("span", _hoisted_193, " 有效 " + toDisplayString(activeInvites.value.length), 1)) : createCommentVNode("", true)
                           ]),
-                          inviteError.value ? (openBlock(), createElementBlock("div", _hoisted_159, toDisplayString(inviteError.value), 1)) : createCommentVNode("", true),
-                          generatedInvite.value ? (openBlock(), createElementBlock("div", _hoisted_160, [
-                            createElementVNode("div", _hoisted_161, [
-                              createElementVNode("span", _hoisted_162, " 已为「" + toDisplayString(generatedInvite.value.member.name) + "」生成邀请码 ", 1),
+                          _cache[96] || (_cache[96] = createElementVNode("p", { class: "cs-card-desc" }, " 无需提前填写队友姓名。生成协作者邀请码发给对方，对方粘贴后输入自己的昵称即可作为独立成员加入。 ", -1)),
+                          activeShareInviteCode.value ? (openBlock(), createElementBlock("div", _hoisted_194, [
+                            createElementVNode("div", _hoisted_195, [
+                              createElementVNode("span", _hoisted_196, [
+                                createElementVNode("span", {
+                                  class: "cs-inline-icon",
+                                  innerHTML: unref(withSize)(unref(icons).users, 13)
+                                }, null, 8, _hoisted_197),
+                                _cache[93] || (_cache[93] = createElementVNode("span", { class: "cs-invite-box-title" }, "协作者邀请码", -1))
+                              ]),
+                              _cache[94] || (_cache[94] = createElementVNode("span", { class: "cs-pill cs-pill-success" }, "可分享", -1))
+                            ]),
+                            createElementVNode("div", _hoisted_198, toDisplayString(activeShareInviteCode.value), 1),
+                            createElementVNode("div", _hoisted_199, [
                               createElementVNode("button", {
                                 type: "button",
-                                class: "cs-icon-mini",
-                                title: "收起",
-                                onClick: _cache[25] || (_cache[25] = ($event) => generatedInvite.value = null)
+                                class: "booth-btn booth-btn-sm booth-btn-success cs-flex-1",
+                                onClick: _cache[26] || (_cache[26] = ($event) => copyText(activeShareInviteCode.value, "tab-share-invite", "已复制协作者邀请码，发给队友即可加入"))
                               }, [
                                 createElementVNode("span", {
-                                  innerHTML: unref(withSize)(unref(icons).close, 13)
-                                }, null, 8, _hoisted_163)
-                              ])
+                                  class: "cs-btn-icon",
+                                  innerHTML: unref(withSize)(copiedKey.value === "tab-share-invite" ? unref(icons).check : unref(icons).copy, 13)
+                                }, null, 8, _hoisted_200),
+                                createElementVNode("span", null, toDisplayString(copiedKey.value === "tab-share-invite" ? "已复制邀请码" : "复制邀请码"), 1)
+                              ]),
+                              createElementVNode("button", {
+                                type: "button",
+                                class: "booth-btn booth-btn-sm booth-btn-secondary cs-shrink-0",
+                                disabled: inviteActionLoading.value !== null,
+                                onClick: _cache[27] || (_cache[27] = ($event) => handleGenerateShareInvite(true))
+                              }, [
+                                inviteActionLoading.value === "rotate" ? (openBlock(), createElementBlock("span", _hoisted_202)) : (openBlock(), createElementBlock("span", {
+                                  key: 1,
+                                  class: "cs-btn-icon",
+                                  innerHTML: unref(withSize)(unref(icons).refresh, 12)
+                                }, null, 8, _hoisted_203)),
+                                createElementVNode("span", null, toDisplayString(inviteActionLoading.value === "rotate" ? "重新生成中..." : "重新生成（使旧码失效）"), 1)
+                              ], 8, _hoisted_201)
                             ]),
-                            createElementVNode("div", _hoisted_164, toDisplayString(generatedInvite.value.inviteCode), 1),
+                            _cache[95] || (_cache[95] = createElementVNode("p", { class: "cs-tip-text" }, " 发给协作者，对方粘贴后自己输入昵称即可加入；可随时重新生成使旧邀请码失效。 ", -1))
+                          ])) : (openBlock(), createElementBlock("div", _hoisted_204, [
                             createElementVNode("button", {
                               type: "button",
-                              class: "booth-btn booth-btn-sm booth-btn-success cs-full-btn",
-                              onClick: _cache[26] || (_cache[26] = ($event) => copyText(generatedInvite.value.inviteCode, "member-invite", "已复制邀请码，发给协作者即可加入"))
+                              class: "booth-btn booth-btn-md booth-btn-success cs-full-btn",
+                              disabled: inviteActionLoading.value !== null,
+                              onClick: _cache[28] || (_cache[28] = ($event) => handleGenerateShareInvite(false))
                             }, [
-                              createElementVNode("span", {
+                              inviteActionLoading.value === "create" ? (openBlock(), createElementBlock("span", _hoisted_206)) : (openBlock(), createElementBlock("span", {
+                                key: 1,
                                 class: "cs-btn-icon",
-                                innerHTML: unref(withSize)(copiedKey.value === "member-invite" ? unref(icons).check : unref(icons).copy, 13)
-                              }, null, 8, _hoisted_165),
-                              createElementVNode("span", null, toDisplayString(copiedKey.value === "member-invite" ? "已复制邀请码" : "复制邀请码"), 1)
+                                innerHTML: unref(withSize)(unref(icons).copy, 14)
+                              }, null, 8, _hoisted_207)),
+                              createElementVNode("span", null, toDisplayString(inviteActionLoading.value === "create" ? "正在生成邀请码..." : "生成并复制协作者邀请码"), 1)
+                            ], 8, _hoisted_205),
+                            activeInvites.value.length > 0 ? (openBlock(), createElementBlock("button", {
+                              key: 0,
+                              type: "button",
+                              class: "booth-btn booth-btn-sm booth-btn-secondary cs-full-btn",
+                              disabled: inviteActionLoading.value !== null,
+                              onClick: _cache[29] || (_cache[29] = ($event) => handleGenerateShareInvite(true))
+                            }, [
+                              inviteActionLoading.value === "rotate" ? (openBlock(), createElementBlock("span", _hoisted_209)) : (openBlock(), createElementBlock("span", {
+                                key: 1,
+                                class: "cs-btn-icon",
+                                innerHTML: unref(withSize)(unref(icons).refresh, 13)
+                              }, null, 8, _hoisted_210)),
+                              createElementVNode("span", null, toDisplayString(inviteActionLoading.value === "rotate" ? "正在作废旧码并生成..." : "重新生成（使旧码失效）"), 1)
+                            ], 8, _hoisted_208)) : createCommentVNode("", true)
+                          ])),
+                          inviteActionError.value ? (openBlock(), createElementBlock("div", _hoisted_211, toDisplayString(inviteActionError.value), 1)) : createCommentVNode("", true),
+                          activeInvites.value.length > 0 ? (openBlock(), createElementBlock("div", _hoisted_212, [
+                            createElementVNode("div", _hoisted_213, [
+                              createElementVNode("span", _hoisted_214, " 当前有效邀请码：" + toDisplayString(activeInvites.value.length) + " 个（累计加入 " + toDisplayString(totalInviteUses.value) + " 人） ", 1),
+                              !confirmRevokeAllInvites.value ? (openBlock(), createElementBlock("button", {
+                                key: 0,
+                                type: "button",
+                                class: "cs-link-danger-btn",
+                                onClick: _cache[30] || (_cache[30] = ($event) => confirmRevokeAllInvites.value = true)
+                              }, " 全部作废 ")) : createCommentVNode("", true)
                             ]),
-                            _cache[73] || (_cache[73] = createElementVNode("p", { class: "cs-tip-text" }, "令牌仅显示一次，发给协作者粘贴即可加入。", -1))
-                          ])) : createCommentVNode("", true)
-                        ])) : (openBlock(), createElementBlock("div", _hoisted_166, [
+                            confirmRevokeAllInvites.value ? (openBlock(), createElementBlock("div", _hoisted_215, [
+                              createElementVNode("span", _hoisted_216, " 确认作废全部 " + toDisplayString(activeInvites.value.length) + " 个有效邀请码？作废后旧码无法再用于加入，已加入成员不受影响。 ", 1),
+                              createElementVNode("div", _hoisted_217, [
+                                createElementVNode("button", {
+                                  type: "button",
+                                  class: "booth-btn booth-btn-sm booth-btn-secondary",
+                                  disabled: revokingInvites.value,
+                                  onClick: _cache[31] || (_cache[31] = ($event) => confirmRevokeAllInvites.value = false)
+                                }, " 取消 ", 8, _hoisted_218),
+                                createElementVNode("button", {
+                                  type: "button",
+                                  class: "booth-btn booth-btn-sm booth-btn-danger",
+                                  disabled: revokingInvites.value,
+                                  onClick: handleRevokeAllInvites
+                                }, toDisplayString(revokingInvites.value ? "作废中..." : "确认作废"), 9, _hoisted_219)
+                              ])
+                            ])) : createCommentVNode("", true)
+                          ])) : invitesLoading.value && !invitesLoaded.value ? (openBlock(), createElementBlock("div", _hoisted_220, " 正在读取邀请码状态... ")) : createCommentVNode("", true)
+                        ])) : (openBlock(), createElementBlock("div", _hoisted_221, [
                           createElementVNode("span", {
                             class: "cs-inline-icon",
                             innerHTML: unref(withSize)(unref(icons).info, 14)
-                          }, null, 8, _hoisted_167),
-                          _cache[75] || (_cache[75] = createElementVNode("span", null, "仅房主可生成邀请码或撤销成员权限。", -1))
+                          }, null, 8, _hoisted_222),
+                          _cache[97] || (_cache[97] = createElementVNode("span", null, "仅房主可生成协作者邀请码或撤销成员权限。", -1))
                         ])),
-                        createElementVNode("section", _hoisted_168, [
-                          createElementVNode("div", _hoisted_169, [
-                            _cache[76] || (_cache[76] = createElementVNode("span", { class: "cs-card-title" }, "房间成员", -1)),
-                            createElementVNode("span", _hoisted_170, "共 " + toDisplayString(unref(state).members.length) + " 位（有效 " + toDisplayString(activeMemberCount.value) + "）", 1)
+                        createElementVNode("section", _hoisted_223, [
+                          createElementVNode("div", _hoisted_224, [
+                            _cache[98] || (_cache[98] = createElementVNode("span", { class: "cs-card-title" }, "房间成员", -1)),
+                            createElementVNode("span", _hoisted_225, "共 " + toDisplayString(unref(state).members.length) + " 位（有效 " + toDisplayString(activeMemberCount.value) + "）", 1)
                           ]),
-                          sortedMembers.value.length > 0 ? (openBlock(), createElementBlock("div", _hoisted_171, [
+                          sortedMembers.value.length > 0 ? (openBlock(), createElementBlock("div", _hoisted_226, [
                             (openBlock(true), createElementBlock(Fragment, null, renderList(sortedMembers.value, (member) => {
                               return openBlock(), createElementBlock("div", {
                                 key: member.memberId,
                                 class: normalizeClass(["cs-member-item", { revoked: member.revoked }])
                               }, [
-                                createElementVNode("div", _hoisted_172, [
+                                createElementVNode("div", _hoisted_227, [
                                   createElementVNode("span", {
                                     class: "cs-avatar-dot",
                                     style: normalizeStyle({ backgroundColor: member.revoked ? "#9ca3af" : member.color })
                                   }, null, 4),
-                                  createElementVNode("div", _hoisted_173, [
-                                    createElementVNode("div", _hoisted_174, [
-                                      createElementVNode("span", _hoisted_175, toDisplayString(member.name), 1),
-                                      member.memberId === myMemberId.value ? (openBlock(), createElementBlock("span", _hoisted_176, "我")) : createCommentVNode("", true),
+                                  createElementVNode("div", _hoisted_228, [
+                                    createElementVNode("div", _hoisted_229, [
+                                      createElementVNode("span", _hoisted_230, toDisplayString(member.name), 1),
+                                      member.memberId === myMemberId.value ? (openBlock(), createElementBlock("span", _hoisted_231, "我")) : createCommentVNode("", true),
                                       createElementVNode("span", {
                                         class: normalizeClass(["cs-pill", member.role === "owner" ? "cs-pill-amber" : "cs-pill-muted"])
                                       }, toDisplayString(member.role === "owner" ? "房主" : "协作者"), 3),
-                                      member.revoked ? (openBlock(), createElementBlock("span", _hoisted_177, "已撤销")) : createCommentVNode("", true)
+                                      member.revoked ? (openBlock(), createElementBlock("span", _hoisted_232, "已撤销")) : createCommentVNode("", true)
                                     ]),
-                                    createElementVNode("div", _hoisted_178, [
-                                      !member.revoked && onlineMemberIdSet.value.has(member.memberId) ? (openBlock(), createElementBlock("span", _hoisted_179, "● 当前在线")) : (openBlock(), createElementBlock(Fragment, { key: 1 }, [
+                                    createElementVNode("div", _hoisted_233, [
+                                      !member.revoked && onlineMemberIdSet.value.has(member.memberId) ? (openBlock(), createElementBlock("span", _hoisted_234, "● 当前在线")) : (openBlock(), createElementBlock(Fragment, { key: 1 }, [
                                         createTextVNode(" 上次活跃：" + toDisplayString(member.lastSeen ? formatRelativeTime(member.lastSeen) : "尚未上线"), 1)
                                       ], 64))
                                     ])
                                   ]),
-                                  isOwner.value && !member.revoked && member.role !== "owner" && confirmRevokeId.value !== member.memberId ? (openBlock(), createElementBlock("div", _hoisted_180, [
+                                  isOwner.value && !member.revoked && member.role !== "owner" && confirmRevokeId.value !== member.memberId ? (openBlock(), createElementBlock("div", _hoisted_235, [
                                     createElementVNode("button", {
                                       type: "button",
                                       class: "booth-btn booth-btn-sm booth-btn-ghost cs-revoke-trigger",
                                       onClick: ($event) => confirmRevokeId.value = member.memberId
-                                    }, " 撤销权限 ", 8, _hoisted_181)
+                                    }, " 撤销权限 ", 8, _hoisted_236)
                                   ])) : createCommentVNode("", true)
                                 ]),
-                                confirmRevokeId.value === member.memberId ? (openBlock(), createElementBlock("div", _hoisted_182, [
-                                  createElementVNode("span", _hoisted_183, "确认撤销「" + toDisplayString(member.name) + "」的访问权限？", 1),
-                                  createElementVNode("div", _hoisted_184, [
+                                confirmRevokeId.value === member.memberId ? (openBlock(), createElementBlock("div", _hoisted_237, [
+                                  createElementVNode("span", _hoisted_238, "确认撤销「" + toDisplayString(member.name) + "」的访问权限？", 1),
+                                  createElementVNode("div", _hoisted_239, [
                                     createElementVNode("button", {
                                       type: "button",
                                       class: "booth-btn booth-btn-sm booth-btn-secondary",
                                       disabled: revokingId.value === member.memberId,
-                                      onClick: _cache[27] || (_cache[27] = ($event) => confirmRevokeId.value = null)
-                                    }, " 取消 ", 8, _hoisted_185),
+                                      onClick: _cache[32] || (_cache[32] = ($event) => confirmRevokeId.value = null)
+                                    }, " 取消 ", 8, _hoisted_240),
                                     createElementVNode("button", {
                                       type: "button",
                                       class: "booth-btn booth-btn-sm booth-btn-danger",
                                       disabled: revokingId.value === member.memberId,
                                       onClick: ($event) => handleRevokeMember(member)
-                                    }, toDisplayString(revokingId.value === member.memberId ? "处理中..." : "确认撤销"), 9, _hoisted_186)
+                                    }, toDisplayString(revokingId.value === member.memberId ? "处理中..." : "确认撤销"), 9, _hoisted_241)
                                   ])
                                 ])) : createCommentVNode("", true)
                               ], 2);
                             }), 128))
-                          ])) : (openBlock(), createElementBlock("div", _hoisted_187, "暂无成员记录"))
+                          ])) : (openBlock(), createElementBlock("div", _hoisted_242, "暂无成员记录"))
                         ])
-                      ])) : (openBlock(), createElementBlock("div", _hoisted_188, [
-                        createElementVNode("div", _hoisted_189, [
-                          createElementVNode("div", _hoisted_190, [
+                      ])) : (openBlock(), createElementBlock("div", _hoisted_243, [
+                        createElementVNode("div", _hoisted_244, [
+                          createElementVNode("div", _hoisted_245, [
                             withDirectives(createElementVNode("select", {
-                              "onUpdate:modelValue": _cache[28] || (_cache[28] = ($event) => selectedHistoryKey.value = $event),
+                              "onUpdate:modelValue": _cache[33] || (_cache[33] = ($event) => selectedHistoryKey.value = $event),
                               "aria-label": "选择数据分片"
                             }, [
                               (openBlock(true), createElementBlock(Fragment, null, renderList(historyKeyOptions.value, (opt) => {
                                 return openBlock(), createElementBlock("option", {
                                   key: opt.value,
                                   value: opt.value
-                                }, toDisplayString(opt.label), 9, _hoisted_191);
+                                }, toDisplayString(opt.label), 9, _hoisted_246);
                               }), 128))
                             ], 512), [
                               [vModelSelect, selectedHistoryKey.value]
@@ -7067,18 +7638,18 @@ System.register("./__monkey.entry-BcEXPNTs.js", ['vue'], (function (exports, mod
                             createElementVNode("span", {
                               class: normalizeClass(["cs-btn-icon", { spinning: revisionsLoading.value }]),
                               innerHTML: unref(withSize)(unref(icons).refresh, 14)
-                            }, null, 10, _hoisted_193)
-                          ], 8, _hoisted_192)
+                            }, null, 10, _hoisted_248)
+                          ], 8, _hoisted_247)
                         ]),
-                        revisionsLoading.value ? (openBlock(), createElementBlock("div", _hoisted_194, _cache[77] || (_cache[77] = [
+                        revisionsLoading.value ? (openBlock(), createElementBlock("div", _hoisted_249, _cache[99] || (_cache[99] = [
                           createElementVNode("span", { class: "cs-spinner cs-spinner-dark" }, null, -1),
                           createElementVNode("span", null, "正在加载历史版本...", -1)
-                        ]))) : revisionsError.value ? (openBlock(), createElementBlock("div", _hoisted_195, [
-                          createElementVNode("div", _hoisted_196, [
+                        ]))) : revisionsError.value ? (openBlock(), createElementBlock("div", _hoisted_250, [
+                          createElementVNode("div", _hoisted_251, [
                             createElementVNode("span", {
                               class: "cs-alert-icon",
                               innerHTML: unref(withSize)(unref(icons).alertCircle, 15)
-                            }, null, 8, _hoisted_197),
+                            }, null, 8, _hoisted_252),
                             createElementVNode("span", null, toDisplayString(revisionsError.value), 1)
                           ]),
                           createElementVNode("button", {
@@ -7086,29 +7657,29 @@ System.register("./__monkey.entry-BcEXPNTs.js", ['vue'], (function (exports, mod
                             class: "booth-btn booth-btn-sm booth-btn-secondary cs-shrink-0",
                             onClick: loadRevisions
                           }, " 重试 ")
-                        ])) : revisions.value.length === 0 ? (openBlock(), createElementBlock("div", _hoisted_198, _cache[78] || (_cache[78] = [
+                        ])) : revisions.value.length === 0 ? (openBlock(), createElementBlock("div", _hoisted_253, _cache[100] || (_cache[100] = [
                           createElementVNode("span", { class: "cs-empty-title" }, "该分片暂无历史版本", -1),
                           createElementVNode("span", { class: "cs-empty-sub" }, "每次云端更新前都会自动保留历史快照，方便随时回滚。", -1)
-                        ]))) : (openBlock(), createElementBlock("div", _hoisted_199, [
+                        ]))) : (openBlock(), createElementBlock("div", _hoisted_254, [
                           (openBlock(true), createElementBlock(Fragment, null, renderList(revisions.value, (rev) => {
                             return openBlock(), createElementBlock("div", {
                               key: rev.id,
                               class: "cs-rev-card"
                             }, [
-                              createElementVNode("div", _hoisted_200, [
-                                createElementVNode("div", _hoisted_201, [
-                                  createElementVNode("span", _hoisted_202, "v" + toDisplayString(rev.version), 1),
-                                  createElementVNode("span", _hoisted_203, toDisplayString(rev.updatedByName), 1),
-                                  _cache[79] || (_cache[79] = createElementVNode("span", { class: "cs-rev-dot" }, "·", -1)),
-                                  createElementVNode("span", _hoisted_204, toDisplayString(formatRelativeTime(rev.updatedAt)), 1),
-                                  createElementVNode("span", _hoisted_205, toDisplayString(formatBytes(rev.size)), 1)
+                              createElementVNode("div", _hoisted_255, [
+                                createElementVNode("div", _hoisted_256, [
+                                  createElementVNode("span", _hoisted_257, "v" + toDisplayString(rev.version), 1),
+                                  createElementVNode("span", _hoisted_258, toDisplayString(rev.updatedByName), 1),
+                                  _cache[101] || (_cache[101] = createElementVNode("span", { class: "cs-rev-dot" }, "·", -1)),
+                                  createElementVNode("span", _hoisted_259, toDisplayString(formatRelativeTime(rev.updatedAt)), 1),
+                                  createElementVNode("span", _hoisted_260, toDisplayString(formatBytes(rev.size)), 1)
                                 ]),
-                                createElementVNode("div", _hoisted_206, [
+                                createElementVNode("div", _hoisted_261, [
                                   createElementVNode("button", {
                                     type: "button",
                                     class: normalizeClass(["booth-btn booth-btn-sm booth-btn-ghost", { "cs-btn-active": expandedRevId.value === rev.id }]),
                                     onClick: ($event) => toggleRevisionSummary(rev)
-                                  }, toDisplayString(expandedRevId.value === rev.id ? "收起" : "摘要"), 11, _hoisted_207),
+                                  }, toDisplayString(expandedRevId.value === rev.id ? "收起" : "摘要"), 11, _hoisted_262),
                                   createElementVNode("button", {
                                     type: "button",
                                     class: "booth-btn booth-btn-sm booth-btn-secondary",
@@ -7116,48 +7687,48 @@ System.register("./__monkey.entry-BcEXPNTs.js", ['vue'], (function (exports, mod
                                       confirmRestoreRevId.value = confirmRestoreRevId.value === rev.id ? null : rev.id;
                                       expandedRevId.value = null;
                                     }
-                                  }, " 恢复 ", 8, _hoisted_208)
+                                  }, " 恢复 ", 8, _hoisted_263)
                                 ])
                               ]),
-                              expandedRevId.value === rev.id ? (openBlock(), createElementBlock("div", _hoisted_209, [
-                                loadingRevDetailId.value === rev.id ? (openBlock(), createElementBlock("div", _hoisted_210, _cache[80] || (_cache[80] = [
+                              expandedRevId.value === rev.id ? (openBlock(), createElementBlock("div", _hoisted_264, [
+                                loadingRevDetailId.value === rev.id ? (openBlock(), createElementBlock("div", _hoisted_265, _cache[102] || (_cache[102] = [
                                   createElementVNode("span", { class: "cs-spinner cs-spinner-dark" }, null, -1),
                                   createElementVNode("span", null, "正在读取版本内容...", -1)
-                                ]))) : revisionDetailError.value ? (openBlock(), createElementBlock("div", _hoisted_211, toDisplayString(revisionDetailError.value), 1)) : getRevisionSummary(selectedHistoryKey.value, rev.id) ? (openBlock(), createElementBlock(Fragment, { key: 2 }, [
-                                  createElementVNode("div", _hoisted_212, toDisplayString(getRevisionSummary(selectedHistoryKey.value, rev.id).headline), 1),
-                                  createElementVNode("div", _hoisted_213, [
+                                ]))) : revisionDetailError.value ? (openBlock(), createElementBlock("div", _hoisted_266, toDisplayString(revisionDetailError.value), 1)) : getRevisionSummary(selectedHistoryKey.value, rev.id) ? (openBlock(), createElementBlock(Fragment, { key: 2 }, [
+                                  createElementVNode("div", _hoisted_267, toDisplayString(getRevisionSummary(selectedHistoryKey.value, rev.id).headline), 1),
+                                  createElementVNode("div", _hoisted_268, [
                                     (openBlock(true), createElementBlock(Fragment, null, renderList(getRevisionSummary(selectedHistoryKey.value, rev.id).metrics, (metric) => {
                                       return openBlock(), createElementBlock("div", {
                                         key: metric.label,
                                         class: "cs-summary-chip"
                                       }, [
-                                        createElementVNode("span", _hoisted_214, toDisplayString(metric.label), 1),
+                                        createElementVNode("span", _hoisted_269, toDisplayString(metric.label), 1),
                                         createElementVNode("strong", null, toDisplayString(metric.value), 1)
                                       ]);
                                     }), 128))
                                   ]),
-                                  getRevisionSummary(selectedHistoryKey.value, rev.id).samples.length > 0 ? (openBlock(), createElementBlock("div", _hoisted_215, " 包含：" + toDisplayString(getRevisionSummary(selectedHistoryKey.value, rev.id).samples.join("、")), 1)) : createCommentVNode("", true)
+                                  getRevisionSummary(selectedHistoryKey.value, rev.id).samples.length > 0 ? (openBlock(), createElementBlock("div", _hoisted_270, " 包含：" + toDisplayString(getRevisionSummary(selectedHistoryKey.value, rev.id).samples.join("、")), 1)) : createCommentVNode("", true)
                                 ], 64)) : createCommentVNode("", true)
                               ])) : createCommentVNode("", true),
-                              confirmRestoreRevId.value === rev.id ? (openBlock(), createElementBlock("div", _hoisted_216, [
-                                createElementVNode("span", _hoisted_217, [
-                                  _cache[81] || (_cache[81] = createTextVNode(" 恢复到 ", -1)),
+                              confirmRestoreRevId.value === rev.id ? (openBlock(), createElementBlock("div", _hoisted_271, [
+                                createElementVNode("span", _hoisted_272, [
+                                  _cache[103] || (_cache[103] = createTextVNode(" 恢复到 ", -1)),
                                   createElementVNode("strong", null, "v" + toDisplayString(rev.version), 1),
-                                  _cache[82] || (_cache[82] = createTextVNode(" 后将生成新版本，不会丢失当前记录。 ", -1))
+                                  _cache[104] || (_cache[104] = createTextVNode(" 后将生成新版本，不会丢失当前记录。 ", -1))
                                 ]),
-                                createElementVNode("div", _hoisted_218, [
+                                createElementVNode("div", _hoisted_273, [
                                   createElementVNode("button", {
                                     type: "button",
                                     class: "booth-btn booth-btn-sm booth-btn-secondary",
                                     disabled: restoringRevId.value === rev.id,
-                                    onClick: _cache[29] || (_cache[29] = ($event) => confirmRestoreRevId.value = null)
-                                  }, " 取消 ", 8, _hoisted_219),
+                                    onClick: _cache[34] || (_cache[34] = ($event) => confirmRestoreRevId.value = null)
+                                  }, " 取消 ", 8, _hoisted_274),
                                   createElementVNode("button", {
                                     type: "button",
                                     class: "booth-btn booth-btn-sm booth-btn-primary",
                                     disabled: restoringRevId.value === rev.id,
                                     onClick: ($event) => handleRestoreRevision(rev)
-                                  }, toDisplayString(restoringRevId.value === rev.id ? "恢复中..." : "确认恢复"), 9, _hoisted_220)
+                                  }, toDisplayString(restoringRevId.value === rev.id ? "恢复中..." : "确认恢复"), 9, _hoisted_275)
                                 ])
                               ])) : createCommentVNode("", true)
                             ]);
@@ -7178,16 +7749,16 @@ System.register("./__monkey.entry-BcEXPNTs.js", ['vue'], (function (exports, mod
                     class: "booth-btn booth-btn-md booth-btn-secondary",
                     disabled: connecting.value,
                     onClick: handleBackToOnboarding
-                  }, " 返回修改 ", 8, _hoisted_221),
+                  }, " 返回修改 ", 8, _hoisted_276),
                   createElementVNode("button", {
                     type: "button",
                     class: "booth-btn booth-btn-md booth-btn-primary",
                     disabled: connecting.value,
                     onClick: handleConfirmConnect
                   }, [
-                    connecting.value ? (openBlock(), createElementBlock("span", _hoisted_223)) : createCommentVNode("", true),
+                    connecting.value ? (openBlock(), createElementBlock("span", _hoisted_278)) : createCommentVNode("", true),
                     createElementVNode("span", null, toDisplayString(connecting.value ? "正在同步..." : "确认并开始同步"), 1)
-                  ], 8, _hoisted_222)
+                  ], 8, _hoisted_277)
                 ]),
                 key: "0"
               } : void 0
@@ -7195,7 +7766,7 @@ System.register("./__monkey.entry-BcEXPNTs.js", ['vue'], (function (exports, mod
           };
         }
       });
-      const CloudSyncModal = /* @__PURE__ */ _export_sfc(_sfc_main$1, [["__scopeId", "data-v-08c66935"]]);
+      const CloudSyncModal = /* @__PURE__ */ _export_sfc(_sfc_main$1, [["__scopeId", "data-v-ee00d58b"]]);
       function cleanMissingFileIds(itemConfig, availableFileIds) {
         let commonRemoved = 0;
         let variationRemoved = 0;
@@ -7323,9 +7894,9 @@ System.register("./__monkey.entry-BcEXPNTs.js", ['vue'], (function (exports, mod
         },
         setup(__props) {
           const props = __props;
-          const TagTab = defineAsyncComponent(() => __vitePreload(() => module.import('./TagTab-DlqqYlk8-D9EUcdzJ.js'), void 0 ));
-          const ItemTab = defineAsyncComponent(() => __vitePreload(() => module.import('./ItemTab-DLjYGnDV-Bi9FFgDZ.js'), void 0 ));
-          const EditTab = defineAsyncComponent(() => __vitePreload(() => module.import('./EditTab-D-f9EJkD-BzSUg_0P.js'), void 0 ));
+          const TagTab = defineAsyncComponent(() => __vitePreload(() => module.import('./TagTab-P4l0APIR-C7ie8-KW.js'), void 0 ));
+          const ItemTab = defineAsyncComponent(() => __vitePreload(() => module.import('./ItemTab-CiP_9Jgi-CM7RkN9u.js'), void 0 ));
+          const EditTab = defineAsyncComponent(() => __vitePreload(() => module.import('./EditTab-D97vr2Bo-BGoxarlm.js'), void 0 ));
           const {
             storage,
             data,
@@ -10474,7 +11045,7 @@ ${errorText}`);
   };
 }));
 
-System.register("./TagTab-DlqqYlk8-D9EUcdzJ.js", ['vue', './__monkey.entry-BcEXPNTs.js', './Tree-CJeCeP3C-BZuSAznt.js', './ProbeTagsModal-_ggwbA71-DdxWIHOG.js'], (function (exports, module) {
+System.register("./TagTab-P4l0APIR-C7ie8-KW.js", ['vue', './__monkey.entry-Dv-ECtls.js', './Tree-Dwxk-osP-COgxS1qY.js', './ProbeTagsModal-ozRP2IBE-DsHP5Ywo.js'], (function (exports, module) {
   'use strict';
   var defineComponent, computed, ref, onUnmounted, createElementBlock, openBlock, createCommentVNode, createVNode, createElementVNode, unref, createTextVNode, toDisplayString, withCtx, Fragment, renderList, normalizeClass, withModifiers, withDirectives, withKeys, vModelText, _export_sfc, useStorage, tagHeatVersion, getTagHeat, heatLevel, withSize, icons, Modal, toast, uniqueTags, refreshTagHeat, compareTagHeat, getTagHeatTitle, formatHeat, normalizeTag, useTreeTab, Tree, tagSearchFilter, buildKnownModelsFromTrees, ProbeTagsModal, buildTagGroupsForNodes, applyTagsToPage, formatApplyTagsToast;
   return {
@@ -11310,7 +11881,7 @@ ${preview}${overflow}
   };
 }));
 
-System.register("./ItemTab-DLjYGnDV-Bi9FFgDZ.js", ['vue', './__monkey.entry-BcEXPNTs.js', './ProbeTagsModal-_ggwbA71-DdxWIHOG.js', './Tree-CJeCeP3C-BZuSAznt.js'], (function (exports, module) {
+System.register("./ItemTab-CiP_9Jgi-CM7RkN9u.js", ['vue', './__monkey.entry-Dv-ECtls.js', './ProbeTagsModal-ozRP2IBE-DsHP5Ywo.js', './Tree-Dwxk-osP-COgxS1qY.js'], (function (exports, module) {
   'use strict';
   var defineComponent, ref, computed, watch, onUnmounted, createElementBlock, openBlock, createVNode, unref, withCtx, createCommentVNode, createElementVNode, toDisplayString, Fragment, renderList, createTextVNode, withModifiers, withDirectives, withKeys, vModelText, normalizeClass, vModelCheckbox, _export_sfc, useStorage, normalizeTag, uniqueTags, withSize, icons, Modal, toast, extractBoothItemId, buildKnownModelsFromTrees, resolveTagNodeIdsForItem, ProbeTagsModal, extractNameTokens, fetchBoothItemMeta, useTreeTab, Tree, itemDataSearchFilter;
   return {
@@ -12178,7 +12749,7 @@ System.register("./ItemTab-DLjYGnDV-Bi9FFgDZ.js", ['vue', './__monkey.entry-BcEX
   };
 }));
 
-System.register("./Tree-CJeCeP3C-BZuSAznt.js", ['vue', './ProbeTagsModal-_ggwbA71-DdxWIHOG.js', './__monkey.entry-BcEXPNTs.js'], (function (exports, module) {
+System.register("./Tree-Dwxk-osP-COgxS1qY.js", ['vue', './ProbeTagsModal-ozRP2IBE-DsHP5Ywo.js', './__monkey.entry-Dv-ECtls.js'], (function (exports, module) {
   'use strict';
   var ref, computed, defineComponent, onMounted, onUnmounted, createElementBlock, openBlock, createCommentVNode, createVNode, withDirectives, createElementVNode, vModelText, renderSlot, Fragment, renderList, createBlock, createSlots, withCtx, mergeProps, withModifiers, normalizeClass, watch, resolveComponent, normalizeStyle, unref, toDisplayString, nextTick, useModal, _export_sfc, useStorage, ConfigStorage, ContextMenu, icons, withSize;
   return {
@@ -13136,7 +13707,7 @@ System.register("./Tree-CJeCeP3C-BZuSAznt.js", ['vue', './ProbeTagsModal-_ggwbA7
   };
 }));
 
-System.register("./EditTab-D-f9EJkD-BzSUg_0P.js", ['vue', './__monkey.entry-BcEXPNTs.js', './ProbeTagsModal-_ggwbA71-DdxWIHOG.js'], (function (exports, module) {
+System.register("./EditTab-D97vr2Bo-BGoxarlm.js", ['vue', './__monkey.entry-Dv-ECtls.js', './ProbeTagsModal-ozRP2IBE-DsHP5Ywo.js'], (function (exports, module) {
   'use strict';
   var defineComponent, computed, ref, watch, onMounted, createElementBlock, openBlock, Fragment, createVNode, createCommentVNode, unref, withCtx, createElementVNode, withDirectives, createTextVNode, withKeys, vModelText, vModelSelect, toDisplayString, normalizeClass, createBlock, shallowRef, onUnmounted, renderSlot, withModifiers, renderList, normalizeStyle, vModelCheckbox, useSlots, vShow, TransitionGroup, _export_sfc, useStorage, getSelectedDiscountIndicatorTemplate, getSelectedDescriptionTemplate, getSelectedDiscountTemplate, toast, Modal, withSize, icons, createDefaultItemConfig, getSelectedNameTemplate, uniqueTags, getTagHeat, getTagHeatTitle, heatLevel, formatHeat, TAG_LIMIT, refreshTagHeat, ContextMenu, cleanMissingFileIds, getStableKey, ConfigStorage, Simulate, compareTagHeat, normalizeTag, tagHeatVersion, useModal, buildTagGroupsForNodes, collectAdaptedItemNodes, findUnmatchedAdaptedItems, buildKnownModelsFromTrees, planGroupedTags, ProbeTagsModal, extractNameTokens, resolveTagNodeIdsForItem, applyTagsToPage, formatApplyTagsToast, findBestMatchItem;
   return {
@@ -19794,7 +20365,7 @@ ${fileNames}
   };
 }));
 
-System.register("./ProbeTagsModal-_ggwbA71-DdxWIHOG.js", ['vue', './__monkey.entry-BcEXPNTs.js'], (function (exports, module) {
+System.register("./ProbeTagsModal-ozRP2IBE-DsHP5Ywo.js", ['vue', './__monkey.entry-Dv-ECtls.js'], (function (exports, module) {
   'use strict';
   var defineComponent, ref, computed, watch, onUnmounted, createBlock, openBlock, withCtx, createElementVNode, createElementBlock, createCommentVNode, Fragment, renderList, normalizeClass, toDisplayString, withDirectives, withKeys, withModifiers, vModelText, unref, vModelCheckbox, createTextVNode, normalizeStyle, _export_sfc, refreshTagHeat, TAG_LIMIT, normalizeTag, uniqueTags, tagHeatVersion, getTagHeat, getTagHeatTitle, heatLevel, formatHeat, Modal, withSize, icons, pickTagsWithinLimit, toast, enqueueTagRequest, pickTagsWithinLimitByGroups, _GM_getValue, recordTagHeat, parseTagCount, _GM_xmlhttpRequest, _GM_setValue;
   return {

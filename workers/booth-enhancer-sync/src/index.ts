@@ -19,18 +19,24 @@ async function createRoom(request: Request, url: URL, env: Env): Promise<Respons
   if (!roomName || !ownerName) return errorResponse('请输入有效的房间名称和房主名称', 400);
 
   const roomId = randomRoomId();
-  const token = randomToken();
+  const ownerToken = randomToken();
+  const initialInviteToken = randomToken();
   const stub = env.SYNC_ROOM.get(env.SYNC_ROOM.idFromName(roomId));
   const response = await stub.fetch(new URL('/internal/init', url), {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ roomId, roomName, ownerName, token }),
+    body: JSON.stringify({ roomId, roomName, ownerName, token: ownerToken, initialInviteToken }),
   });
   if (!response.ok) return response;
 
   const { member } = await response.json<{ member: SyncMember }>();
-  const inviteCode = encodeInviteCode({ v: 1, serverUrl: url.origin, roomId, roomName, token, memberName: ownerName });
-  return jsonResponse({ roomId, roomName, token, member, inviteCode }, 201);
+  const ownerCode = encodeInviteCode({
+    v: 1, kind: 'member', serverUrl: url.origin, roomId, roomName, token: ownerToken, memberName: ownerName,
+  });
+  const inviteCode = encodeInviteCode({
+    v: 1, kind: 'invite', serverUrl: url.origin, roomId, roomName, inviteToken: initialInviteToken,
+  });
+  return jsonResponse({ roomId, roomName, token: ownerToken, member, ownerCode, inviteCode, inviteToken: initialInviteToken }, 201);
 }
 
 export default {

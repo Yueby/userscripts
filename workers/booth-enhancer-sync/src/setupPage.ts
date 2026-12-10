@@ -29,15 +29,16 @@ export function setupPage(adminSecretRequired: boolean): string {
     </form>
     <p id="status" role="status"></p>
     <div id="result" hidden>
-      <label>房主连接码 <textarea id="invite" rows="3" readonly></textarea></label>
-      <button id="copy" type="button">复制连接码</button>
-      <p>在 Booth Enhancer 中粘贴此连接码。进入房间后，可为协作者生成单独的邀请码。</p>
+      <label>协作者邀请码（发给队友，对方自填昵称加入） <textarea id="invite" rows="3" readonly></textarea></label>
+      <button id="copy-invite" type="button">复制协作者邀请码</button>
+      <label>房主设备码（仅限本人导入到自己的浏览器） <textarea id="owner" rows="3" readonly></textarea></label>
+      <button id="copy-owner" type="button">复制房主设备码</button>
     </div>
     <h2>自行部署</h2>
     <ol>
       <li>进入 <code>workers/booth-enhancer-sync</code>，运行 <code>npm install</code> 和 <code>npx wrangler login</code>。</li>
       <li>运行 <code>npx wrangler deploy</code>。建议用 <code>npx wrangler secret put ADMIN_SECRET</code> 限制房间创建，并绑定自定义域名。</li>
-      <li>打开部署地址创建房间，在 Booth Enhancer 中粘贴连接码。</li>
+      <li>打开部署地址创建房间，在 Booth Enhancer 中粘贴房主设备码。</li>
     </ol>
   </main>
   <script>
@@ -46,12 +47,14 @@ export function setupPage(adminSecretRequired: boolean): string {
     const status = document.querySelector('#status');
     const result = document.querySelector('#result');
     const invite = document.querySelector('#invite');
+    const owner = document.querySelector('#owner');
     form.addEventListener('submit', async (event) => {
       event.preventDefault();
       submit.disabled = true;
       status.textContent = '正在创建房间…';
       result.hidden = true;
       invite.value = '';
+      owner.value = '';
       try {
         const response = await fetch('/api/rooms', {
           method: 'POST',
@@ -61,6 +64,7 @@ export function setupPage(adminSecretRequired: boolean): string {
         const data = await response.json();
         if (!response.ok) throw new Error(data.error || '创建房间失败');
         invite.value = data.inviteCode;
+        owner.value = data.ownerCode;
         result.hidden = false;
         form.reset();
         status.textContent = '房间已创建。';
@@ -70,16 +74,18 @@ export function setupPage(adminSecretRequired: boolean): string {
         submit.disabled = false;
       }
     });
-    document.querySelector('#copy').addEventListener('click', async () => {
+    async function copyCode(field) {
       try {
-        await navigator.clipboard.writeText(invite.value);
+        await navigator.clipboard.writeText(field.value);
         status.textContent = '连接码已复制。';
       } catch {
-        invite.focus();
-        invite.select();
+        field.focus();
+        field.select();
         status.textContent = '请手动复制已选中的连接码。';
       }
-    });
+    }
+    document.querySelector('#copy-invite').addEventListener('click', () => copyCode(invite));
+    document.querySelector('#copy-owner').addEventListener('click', () => copyCode(owner));
   </script>
 </body>
 </html>`;

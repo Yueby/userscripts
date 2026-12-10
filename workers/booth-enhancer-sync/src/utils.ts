@@ -4,14 +4,26 @@ const memberColors = [
   '#0f766e', '#a16207', '#4338ca', '#b91c1c', '#0369a1',
 ];
 
-interface InviteData {
+export interface RoomInvitePayload {
   v: 1;
+  kind: 'invite';
+  serverUrl: string;
+  roomId: string;
+  roomName: string;
+  inviteToken: string;
+}
+
+export interface MemberBackupPayload {
+  v: 1;
+  kind?: 'member';
   serverUrl: string;
   roomId: string;
   roomName: string;
   token: string;
   memberName: string;
 }
+
+export type InvitePayload = RoomInvitePayload | MemberBackupPayload;
 
 function base64Url(bytes: Uint8Array): string {
   let binary = '';
@@ -58,11 +70,11 @@ export function isValidRoomId(id: string): boolean {
   return /^[A-Za-z0-9_-]{8,64}$/.test(id);
 }
 
-export function encodeInviteCode(data: InviteData): string {
+export function encodeInviteCode(data: InvitePayload): string {
   return invitePrefix + base64Url(new TextEncoder().encode(JSON.stringify(data)));
 }
 
-export function decodeInviteCode(code: string): InviteData | null {
+export function decodeInviteCode(code: string): InvitePayload | null {
   if (!code.startsWith(invitePrefix)) return null;
   const encoded = code.slice(invitePrefix.length);
   if (!/^[A-Za-z0-9_-]+$/.test(encoded)) return null;
@@ -70,24 +82,23 @@ export function decodeInviteCode(code: string): InviteData | null {
   try {
     const binary = atob(encoded.replace(/-/g, '+').replace(/_/g, '/'));
     const bytes = Uint8Array.from(binary, (char) => char.charCodeAt(0));
-    const data: Partial<InviteData> | null = JSON.parse(
+    const data: Record<string, unknown> | null = JSON.parse(
       new TextDecoder('utf-8', { fatal: true, ignoreBOM: false }).decode(bytes),
     );
     if (!data || data.v !== 1 || typeof data.serverUrl !== 'string'
       || typeof data.roomId !== 'string' || !isValidRoomId(data.roomId)
-      || typeof data.roomName !== 'string' || !data.roomName.trim()
-      || typeof data.token !== 'string' || !data.token
-      || typeof data.memberName !== 'string' || !data.memberName.trim()) return null;
+      || typeof data.roomName !== 'string' || !data.roomName.trim()) return null;
     const url = new URL(data.serverUrl);
     if (url.protocol !== 'https:' && url.protocol !== 'http:') return null;
-    return {
-      v: 1,
-      serverUrl: data.serverUrl,
-      roomId: data.roomId,
-      roomName: data.roomName,
-      token: data.token,
-      memberName: data.memberName,
-    };
+    const { serverUrl, roomId, roomName } = data;
+    if (data.kind === 'invite') {
+      if (typeof data.inviteToken !== 'string' || !data.inviteToken.trim()) return null;
+      return { v: 1, kind: 'invite', serverUrl, roomId, roomName, inviteToken: data.inviteToken };
+    }
+    if ((data.kind !== undefined && data.kind !== 'member')
+      || typeof data.token !== 'string' || !data.token
+      || typeof data.memberName !== 'string' || !data.memberName.trim()) return null;
+    return { v: 1, kind: 'member', serverUrl, roomId, roomName, token: data.token, memberName: data.memberName };
   } catch {
     return null;
   }

@@ -6,9 +6,10 @@ import { mergeItemConfig, mergeNodeTree, mergeTemplates } from '../configMerge';
 import { CloudSyncClient, CloudSyncError, invalidTokenMessage } from './CloudSyncClient';
 import {
   encodeInviteCode, isItemRecordKey, normalizeServerUrl, sharedRecordKeys,
-  type CloudBaseStore, type ConnectRoomParams, type CreateAndConnectParams,
-  type InitialSyncStrategy, type PresencePeer, type RecordMeta, type RemoteRecord,
-  type RoomInspectResult, type RoomSummary, type SyncConfig, type SyncMember, type SyncState,
+  type CloudBaseStore, type ConnectRoomParams, type CreateAndConnectParams, type CreateRoomInviteResult,
+  type InitialSyncStrategy, type InspectInviteParams, type InvitePreviewResult, type JoinWithInviteParams,
+  type PresencePeer, type RecordMeta, type RemoteRecord, type RoomInspectResult, type RoomInviteInfo,
+  type RoomSummary, type SyncConfig, type SyncMember, type SyncState,
   type WsClientMessage, type WsServerEvent
 } from './types';
 
@@ -292,7 +293,20 @@ export class CloudSyncManager {
     };
   }
 
-  createRoomAndConnect(params: CreateAndConnectParams): Promise<{ inviteCode: string }> {
+  async inspectInvite({ serverUrl, roomId, inviteToken }: InspectInviteParams): Promise<InvitePreviewResult> {
+    const preview = await CloudSyncClient.previewInvite(serverUrl, roomId, inviteToken);
+    return { ...preview, localStats: this.storage.getLocalDataStats() };
+  }
+
+  async joinWithInviteAndConnect(params: JoinWithInviteParams, strategy: InitialSyncStrategy): Promise<void> {
+    const generation = this.generation;
+    const { serverUrl, roomId, inviteToken, memberName, autoSync } = params;
+    const { token } = await CloudSyncClient.joinWithInvite(serverUrl, roomId, inviteToken, memberName);
+    this.ensureGeneration(generation);
+    await this.connectWithStrategy({ serverUrl, roomId, token, autoSync }, strategy);
+  }
+
+  createRoomAndConnect(params: CreateAndConnectParams): Promise<{ inviteCode: string; ownerCode: string }> {
     const generation = this.generation;
     return this.enqueue(async () => {
       this.ensureGeneration(generation);
@@ -319,7 +333,7 @@ export class CloudSyncManager {
         }
       }
       this.ensureSession(session);
-      return { inviteCode: result.inviteCode };
+      return { inviteCode: result.inviteCode, ownerCode: result.ownerCode };
     });
   }
 
@@ -748,6 +762,18 @@ export class CloudSyncManager {
     });
   }
 
+  listInvites(): Promise<RoomInviteInfo[]> {
+    return this.useClient(session => session.client.listInvites());
+  }
+
+  createRoomInvite(rotate?: boolean): Promise<CreateRoomInviteResult> {
+    return this.useClient(session => session.client.createRoomInvite(rotate));
+  }
+
+  revokeInvite(inviteId: string): Promise<void> {
+    return this.useClient(session => session.client.revokeInvite(inviteId));
+  }
+
   revokeMember(memberId: string): Promise<void> {
     return this.useClient(async session => {
       await session.client.revokeMember(memberId);
@@ -823,6 +849,6 @@ export class CloudSyncManager {
     const config = this.session?.config;
     if (!config?.enabled || config.role !== 'owner' || this.session?.revoked) return null;
     const { serverUrl, roomId, roomName, token, memberName } = config;
-    return encodeInviteCode({ v: 1, serverUrl, roomId, roomName, token, memberName });
+    return encodeInviteCode({ v: 1, kind: 'member', serverUrl, roomId, roomName, token, memberName });
   }
 }

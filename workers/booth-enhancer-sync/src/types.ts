@@ -15,6 +15,13 @@ export interface SyncMember {
   revoked: boolean;
 }
 
+export interface RoomInviteInfo {
+  inviteId: string;
+  createdAt: number;
+  useCount: number;
+  revoked: boolean;
+}
+
 export interface RecordMeta {
   key: string;
   version: number;
