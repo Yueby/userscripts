@@ -3,10 +3,11 @@
  * 规则统一为：本页相对 base 改过的条目以本页为准，没改过的条目取 remote（含 remote 的新增/删除）。
  * 这样多个标签页同时改同一份共享数据（标签树/商品树/模板）时，各改各的互不覆盖。
  */
-import type { GlobalTemplateConfig, Node, NodeTree } from '../config-types';
+import type { GlobalTemplateConfig, Node, NodeTree, SingleItemConfig, VariationData } from '../config-types';
+import { createDefaultSingleItemConfig } from '../config-types';
 
 const same = (a: unknown, b: unknown): boolean => JSON.stringify(a) === JSON.stringify(b);
-const clone = <T>(v: T): T => JSON.parse(JSON.stringify(v));
+const clone = <T>(v: T): T => v === undefined ? v : JSON.parse(JSON.stringify(v));
 
 /** 按 id 合并数组（用于各类模板列表） */
 export function mergeById<T extends { id: string }>(
@@ -15,7 +16,7 @@ export function mergeById<T extends { id: string }>(
   remote: T[]
 ): T[] {
   // 有元素没有 id 时无法按条目合并，退回以本页为准
-  if (![...local, ...remote].every(x => x && typeof x.id === 'string')) return local;
+  if (![...(base ?? []), ...local, ...remote].every(x => x && typeof x.id === 'string')) return local;
 
   const baseMap = new Map((base || []).map(x => [x.id, x]));
   const remoteMap = new Map(remote.map(x => [x.id, x]));
@@ -35,6 +36,93 @@ export function mergeById<T extends { id: string }>(
     if (!localIds.has(item.id) && !baseMap.has(item.id)) out.push(item); // remote 新增
   }
   return out;
+}
+
+export function mergeStringSet(base: string[] | undefined, local: string[], remote: string[]): string[] {
+  const baseSet = new Set(base);
+  const remoteSet = new Set(remote);
+  return [...new Set([
+    ...local.filter(value => !baseSet.has(value) || remoteSet.has(value)),
+    ...remote.filter(value => !baseSet.has(value))
+  ])];
+}
+
+export function mergeVariations(
+  base: VariationData[] | undefined,
+  local: VariationData[],
+  remote: VariationData[]
+): VariationData[] {
+  const withIds = (variations: VariationData[]) => {
+    const counts = new Map<string, number>();
+    return variations.map(value => {
+      const name = (value.name || '').trim().toLowerCase();
+      const key = `${value.isFullset ? 'fullset' : 'normal'}:${name}`;
+      const count = (counts.get(key) ?? 0) + 1;
+      counts.set(key, count);
+      // Escape literal # so a name ending in #2 stays distinct from a duplicate.
+      const id = key.replace(/#/g, '##');
+      return { id: count === 1 ? id : `${id}#${count}`, value };
+    });
+  };
+  return mergeById(base && withIds(base), withIds(local), withIds(remote))
+    .map(({ value }) => clone(value));
+}
+
+export function mergeItemConfig(
+  base: SingleItemConfig | undefined,
+  local: SingleItemConfig,
+  remote: SingleItemConfig
+): SingleItemConfig {
+  const itemId = local.itemId || remote.itemId;
+  const defaults = createDefaultSingleItemConfig(itemId);
+  const pick = <T>(previous: T | undefined, current: T | undefined, incoming: T | undefined, fallback: T): T => {
+    if (base) return clone((same(current, previous) ? incoming : current) ?? fallback);
+    const nonEmpty = current != null && (typeof current !== 'string' || !!current.trim());
+    return clone(nonEmpty && !same(current, fallback) ? current : incoming ?? current ?? fallback);
+  };
+  const pickField = <K extends keyof SingleItemConfig>(key: K) =>
+    pick(base?.[key], local[key], remote[key], defaults[key]);
+  const pickTemplate = (key: keyof SingleItemConfig['selectedTemplates']) => pick(
+    base?.selectedTemplates?.[key],
+    local.selectedTemplates?.[key],
+    remote.selectedTemplates?.[key],
+    defaults.selectedTemplates[key]
+  );
+  const pickPrice = (key: keyof SingleItemConfig['pricing']) => pick(
+    base?.pricing?.[key],
+    local.pricing?.[key],
+    remote.pricing?.[key],
+    defaults.pricing[key]
+  );
+  const commonFiles = local.commonFiles || remote.commonFiles
+    ? mergeStringSet(base?.commonFiles, local.commonFiles ?? [], remote.commonFiles ?? [])
+    : undefined;
+  return {
+    itemId,
+    itemName: pickField('itemName'),
+    itemType: pickField('itemType'),
+    itemTypeName: pickField('itemTypeName'),
+    useSmartLogic: pickField('useSmartLogic'),
+    customDescription: pickField('customDescription'),
+    selectedTemplates: {
+      nameTemplateId: pickTemplate('nameTemplateId'),
+      descriptionTemplateId: pickTemplate('descriptionTemplateId'),
+      discountTemplateId: pickTemplate('discountTemplateId'),
+      discountIndicatorTemplateId: pickTemplate('discountIndicatorTemplateId')
+    },
+    discount: {
+      enabled: pick(base?.discount?.enabled, local.discount?.enabled, remote.discount?.enabled, false),
+      periods: clone(mergeById(base?.discount?.periods, local.discount?.periods ?? [], remote.discount?.periods ?? []))
+    },
+    pricing: {
+      normalVariationPrice: pickPrice('normalVariationPrice'),
+      fullsetPrice: pickPrice('fullsetPrice')
+    },
+    sections: clone(mergeById(base?.sections, local.sections ?? [], remote.sections ?? [])),
+    variations: mergeVariations(base?.variations, local.variations ?? [], remote.variations ?? []),
+    commonFiles,
+    tagNodeIds: mergeStringSet(base?.tagNodeIds, local.tagNodeIds ?? [], remote.tagNodeIds ?? [])
+  };
 }
 
 /** 合并全局模板：每类模板列表各自按 id 合并 */
@@ -66,11 +154,13 @@ export function mergeNodeTree<T>(
     ...Object.keys(baseNodes)
   ]);
 
-  const nodes: Record<string, Node<T>> = {};
+  const nodes: Record<string, Node<T>> = Object.create(null);
+  const getNode = (source: Record<string, Node<T>>, id: string) =>
+    Object.prototype.hasOwnProperty.call(source, id) ? source[id] : undefined;
   ids.forEach(id => {
-    const l = local.nodes[id];
-    const r = remote.nodes[id];
-    const b = baseNodes[id];
+    const l = getNode(local.nodes, id);
+    const r = getNode(remote.nodes, id);
+    const b = getNode(baseNodes, id);
     if (!same(l, b)) {
       if (l) nodes[id] = clone(l); // 本页新增/改过；本页删除则不保留
     } else if (r) {

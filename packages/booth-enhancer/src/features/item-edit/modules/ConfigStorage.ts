@@ -8,12 +8,15 @@ import {
   Node,
   NodeTree,
   type GlobalTemplateConfig,
+  type ItemData,
   type ItemsData,
   type SingleItemConfig,
+  type TagData,
   type TagsData,
   type TemplatesData
 } from '../config-types';
 import { mergeNodeTree, mergeTemplates } from './configMerge';
+import { isItemRecordKey, sharedRecordKeys } from './sync/types';
 
 // 旧版（单个大 JSON）的存储 key：只用于迁移和备份，迁移后保持原样不删除
 const STORAGE_KEY = 'booth-enhancer-config-v4';
@@ -28,8 +31,9 @@ const SAVE_DEBOUNCE = 200;
 const CURRENT_SCHEMA_VERSION = 2;
 
 // 共享数据块（所有标签页都会改，写入时做三方合并）；商品配置按商品 id 单独存；ui 只写不同步
-const SECTION_KEYS = ['tagTree', 'itemTree', 'globalTemplates'] as const;
+const SECTION_KEYS = sharedRecordKeys;
 type SectionKey = (typeof SECTION_KEYS)[number];
+const DEFAULT_DATA = createDefaultData();
 
 const sectionKey = (key: SectionKey) => `${KEY_PREFIX}${key}`;
 const itemKey = (id: string) => `${ITEM_KEY_PREFIX}${id}`;
@@ -54,6 +58,7 @@ export class ConfigStorage {
   private static instance: ConfigStorage;
   private _data: Ref<AppData>;
   private _saveTimer: number | null = null;
+  private _saveListeners = new Set<(changedKeys: string[]) => void>();
   /** 上次与存储同步时本页数据的快照，用于判断本页改动了哪些部分 */
   private _base: ConfigSnapshot = { sections: {}, items: {}, ui: '' };
   /** 加载失败时原始数据被备份到的 key（有值表示本次加载发生过恢复） */
@@ -174,7 +179,7 @@ export class ConfigStorage {
         d.periods = [];
         if (d.discountPercent > 0) {
           d.periods.push({
-            id: crypto.randomUUID(),
+            id: 'legacy-discount',
             discountPercent: d.discountPercent,
             startDate: d.startDate,
             endDate: d.endDate
@@ -198,7 +203,7 @@ export class ConfigStorage {
 
     if (!data.tagTree || typeof data.tagTree.nodes !== 'object') data.tagTree = defaults.tagTree;
     if (!data.itemTree || typeof data.itemTree.nodes !== 'object') data.itemTree = defaults.itemTree;
-    if (!data.itemConfigs || typeof data.itemConfigs !== 'object') data.itemConfigs = {};
+    data.itemConfigs = Object.assign(Object.create(null), data.itemConfigs);
     data.ui = { ...defaults.ui, ...(data.ui || {}) };
 
     data.globalTemplates = this.normalizeGlobalTemplates(data.globalTemplates);
@@ -265,7 +270,7 @@ export class ConfigStorage {
       raw[key] = this.readPart(sectionKey(key));
     });
     raw.ui = this.readPart(UI_KEY);
-    raw.itemConfigs = {};
+    raw.itemConfigs = Object.create(null);
     keys
       .filter(k => k.startsWith(ITEM_KEY_PREFIX))
       .forEach(k => {
@@ -338,7 +343,7 @@ export class ConfigStorage {
     SECTION_KEYS.forEach(key => {
       sections[key] = JSON.stringify(data[key]);
     });
-    const items: Record<string, string> = {};
+    const items: Record<string, string> = Object.create(null);
     Object.entries(data.itemConfigs).forEach(([id, config]) => {
       items[id] = JSON.stringify(config);
     });
@@ -354,6 +359,7 @@ export class ConfigStorage {
 
   private save(): void {
     const local = this._data.value;
+    const changedSyncKeys: string[] = [];
 
     SECTION_KEYS.forEach(key => {
       try {
@@ -369,6 +375,7 @@ export class ConfigStorage {
         }
         GM_setValue(sectionKey(key), localStr);
         this._base.sections[key] = localStr;
+        changedSyncKeys.push(key);
       } catch (e) {
         console.error(`Failed to save ${key}:`, e);
       }
@@ -387,6 +394,7 @@ export class ConfigStorage {
           GM_deleteValue(itemKey(id));
           delete this._base.items[id];
         }
+        changedSyncKeys.push(`item:${id}`);
       } catch (e) {
         console.error(`Failed to save item ${id}:`, e);
       }
@@ -401,6 +409,16 @@ export class ConfigStorage {
     } catch (e) {
       console.error('Failed to save ui:', e);
     }
+
+    if (changedSyncKeys.length > 0) {
+      for (const listener of this._saveListeners) {
+        try {
+          listener(changedSyncKeys);
+        } catch (e) {
+          console.error('Failed to notify config save listener:', e);
+        }
+      }
+    }
   }
 
   /**
@@ -408,11 +426,12 @@ export class ConfigStorage {
    * 本页也改过就三方合并，合并结果随后由 watch 触发保存写回。
    */
   private applyRemoteSection(key: SectionKey, newValue: unknown): void {
-    if (typeof newValue !== 'string' || newValue === this._base.sections[key]) return;
+    const stored = typeof newValue === 'string' ? newValue : JSON.stringify(DEFAULT_DATA[key]);
+    if (stored === this._base.sections[key]) return;
 
     let remote: any;
     try {
-      remote = JSON.parse(newValue);
+      remote = JSON.parse(stored);
     } catch (e) {
       console.error(`Ignoring unreadable remote ${key}:`, e);
       return;
@@ -458,9 +477,11 @@ export class ConfigStorage {
   private refreshFromStorage(): void {
     try {
       SECTION_KEYS.forEach(key => this.applyRemoteSection(key, GM_getValue(sectionKey(key), null)));
-      GM_listValues()
-        .filter(k => k.startsWith(ITEM_KEY_PREFIX))
-        .forEach(k => this.applyRemoteItem(k.slice(ITEM_KEY_PREFIX.length), GM_getValue(k, null)));
+      const storedItems = new Set(GM_listValues().filter(k => k.startsWith(ITEM_KEY_PREFIX)));
+      storedItems.forEach(k => this.applyRemoteItem(k.slice(ITEM_KEY_PREFIX.length), GM_getValue(k, null)));
+      Object.keys(this._base.items).forEach(id => {
+        if (!storedItems.has(itemKey(id))) this.applyRemoteItem(id, null);
+      });
     } catch (e) {
       console.error('Failed to refresh from storage:', e);
     }
@@ -475,12 +496,122 @@ export class ConfigStorage {
   }
 
   /** 页面关闭/切走时把尚未写入的改动立即写入（防抖窗口内关闭页面不丢数据） */
-  private flushPendingSave(): void {
+  private flushPendingSave(force = false): void {
     if (this._saveTimer) {
       window.clearTimeout(this._saveTimer);
       this._saveTimer = null;
       this.save();
+    } else if (force) {
+      this.save();
     }
+  }
+
+  onLocalSave(listener: (changedKeys: string[]) => void): () => void {
+    this._saveListeners.add(listener);
+    return () => this._saveListeners.delete(listener);
+  }
+
+  flushNow(): void {
+    this.refreshFromStorage();
+    this.flushPendingSave(true);
+  }
+
+  listSyncableKeys(): string[] {
+    this.refreshFromStorage();
+    return [...SECTION_KEYS, ...Object.keys(this._data.value.itemConfigs).map(id => `item:${id}`).filter(isItemRecordKey)];
+  }
+
+  getSyncableRecord(key: string): AppData[SectionKey] | SingleItemConfig | undefined {
+    const data = this._data.value;
+    if (key === 'tagTree' || key === 'itemTree' || key === 'globalTemplates') return data[key];
+    if (isItemRecordKey(key)) {
+      const id = key.slice(5);
+      return Object.prototype.hasOwnProperty.call(data.itemConfigs, id) ? data.itemConfigs[id] : undefined;
+    }
+  }
+
+  hasSyncableData(key: string): boolean {
+    const record = this.getSyncableRecord(key);
+    if (key === 'tagTree' || key === 'itemTree' || key === 'globalTemplates') {
+      return JSON.stringify(record) !== JSON.stringify(DEFAULT_DATA[key]);
+    }
+    return record !== undefined;
+  }
+
+  getLocalDataStats() {
+    this.refreshFromStorage();
+    const { tagTree, itemTree, globalTemplates, itemConfigs } = this._data.value;
+    const tagPresetCount = Object.values(tagTree.nodes).filter(node => Array.isArray(node?.data?.tags)).length;
+    const itemCount = Object.values(itemTree.nodes).filter(node => node?.data).length;
+    const templateCount = Object.values(globalTemplates).reduce((sum, templates) => sum + templates.length, 0);
+    const itemConfigCount = Object.keys(itemConfigs).length;
+    return {
+      tagPresetCount, itemCount, templateCount, itemConfigCount,
+      hasData: itemConfigCount > 0 || SECTION_KEYS.some(key => this.hasSyncableData(key))
+    };
+  }
+
+  normalizeCloudRecord(key: string, payload: unknown): AppData[SectionKey] | SingleItemConfig {
+    if (!payload || typeof payload !== 'object' || Array.isArray(payload)) {
+      throw new Error(`无效的云端记录：${key}`);
+    }
+    const record = JSON.parse(JSON.stringify(payload));
+    if (isItemRecordKey(key)) return this.normalizeItemConfig({ ...record, itemId: key.slice(5) });
+    if (key === 'globalTemplates') return this.normalizeGlobalTemplates(record);
+    if (key === 'tagTree' || key === 'itemTree') {
+      const isIdList = (value: unknown): value is string[] =>
+        Array.isArray(value) && value.every(id => typeof id === 'string');
+      if (!record.nodes || typeof record.nodes !== 'object' || Array.isArray(record.nodes)
+        || !isIdList(record.rootIds) || !Object.entries(record.nodes).every(([id, value]) => {
+          const node = value as Partial<Node> | null;
+          return node && node.id === id && (node.parentId === null || typeof node.parentId === 'string')
+            && typeof node.name === 'string' && isIdList(node.children);
+        })) {
+        throw new Error(`无效的云端节点树：${key}`);
+      }
+      return record;
+    }
+    throw new Error(`无效的云端记录键：${key}`);
+  }
+
+  applyCloudRecord(key: string, payload: unknown): void {
+    const record = this.normalizeCloudRecord(key, payload);
+    const raw = JSON.stringify(record);
+    const data = this._data.value;
+    // Update the baseline before mutating reactive data so the debounced save has nothing to write.
+    if (isItemRecordKey(key)) {
+      const id = key.slice(5);
+      GM_setValue(itemKey(id), raw);
+      this._base.items[id] = raw;
+      data.itemConfigs[id] = record as SingleItemConfig;
+    } else if (key === 'tagTree' || key === 'itemTree' || key === 'globalTemplates') {
+      GM_setValue(sectionKey(key), raw);
+      this._base.sections[key] = raw;
+      if (key === 'tagTree') data.tagTree = record as NodeTree<TagData>;
+      else if (key === 'itemTree') data.itemTree = record as NodeTree<ItemData>;
+      else data.globalTemplates = record as GlobalTemplateConfig;
+    }
+  }
+
+  deleteCloudRecord(key: string): void {
+    if (isItemRecordKey(key)) {
+      const id = key.slice(5);
+      GM_deleteValue(itemKey(id));
+      delete this._base.items[id];
+      delete this._data.value.itemConfigs[id];
+    } else if (key === 'tagTree' || key === 'itemTree' || key === 'globalTemplates') {
+      const defaults = createDefaultData();
+      GM_deleteValue(sectionKey(key));
+      this._base.sections[key] = JSON.stringify(defaults[key]);
+      if (key === 'tagTree') this._data.value.tagTree = defaults.tagTree;
+      else if (key === 'itemTree') this._data.value.itemTree = defaults.itemTree;
+      else this._data.value.globalTemplates = defaults.globalTemplates;
+    }
+  }
+
+  backupBeforeCloudSync(): void {
+    this.flushNow();
+    GM_setValue('booth-enhancer-cloud-pre-sync-backup', JSON.stringify(this._data.value));
   }
 
   // === Unity 风格节点操作 ===

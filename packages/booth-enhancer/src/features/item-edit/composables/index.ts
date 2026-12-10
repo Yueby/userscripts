@@ -3,6 +3,7 @@
  */
 
 export { useApiFileIdSet, useApiFiles } from './useApiFiles';
+export { useCloudSync } from './useCloudSync';
 export { createModalHandlers, createTemplateVars, useEditModal } from './useEditModal';
 export { useModal } from './useModal';
 export { itemDataSearchFilter, tagSearchFilter, useSearch } from './useSearch';

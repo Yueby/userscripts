@@ -1,11 +1,12 @@
 <script setup lang="ts">
 import { computed, defineAsyncComponent, onMounted, onUnmounted, ref, watch } from 'vue';
 import type { ItemEditAPI } from '../../api/item-edit';
+import CloudSyncModal from './components/CloudSyncModal.vue';
 import { IconButton, Modal, TabBar, toast } from './components/ui';
 import type { MenuItem } from './components/ui/ContextMenu.vue';
 import ContextMenu from './components/ui/ContextMenu.vue';
 import { icons, withSize } from './components/ui/icons';
-import { useStorage } from './composables';
+import { useCloudSync, useStorage } from './composables';
 import './styles/index.css';
 import { cleanMissingFileIds } from './utils/fileCleanup';
 import { downloadJSON, readJSONFile, triggerFileInput } from './utils/exportHelper';
@@ -59,6 +60,111 @@ const menuPosition = ref({ x: 0, y: 0 });
 // 导入冲突对话框状态
 const showImportConflictDialog = ref(false);
 const pendingImportConfig = ref<any>(null);
+
+// 云端协作同步
+const cloudSync = useCloudSync();
+const showCloudSyncModal = ref(false);
+const dismissedCollisionSignature = ref<string | null>(null);
+let lastRemoteToastAt = 0;
+let lastRemoteUpdateToken = '';
+
+const peersOnCurrentItem = computed(() => {
+  return props.itemId ? cloudSync.getPeersOnItem(props.itemId) : [];
+});
+
+const collisionSignature = computed(() => {
+  return peersOnCurrentItem.value
+    .map(peer => peer.memberId)
+    .sort()
+    .join(',');
+});
+
+watch(collisionSignature, (nextSignature) => {
+  if (!nextSignature || nextSignature !== dismissedCollisionSignature.value) {
+    dismissedCollisionSignature.value = null;
+  }
+});
+
+const showCollisionBanner = computed(() => {
+  return peersOnCurrentItem.value.length > 0
+    && dismissedCollisionSignature.value !== collisionSignature.value;
+});
+
+const collisionBannerText = computed(() => {
+  const peers = peersOnCurrentItem.value;
+  if (peers.length === 0) return '';
+  if (peers.length === 1) {
+    return `${peers[0].name} 正在编辑此商品 · 请避免同时点 BOOTH 保存`;
+  }
+  const names = peers.slice(0, 2).map(peer => peer.name).join('、');
+  const suffix = peers.length > 2 ? ` 等 ${peers.length} 人` : '';
+  return `${names}${suffix} 正在编辑此商品 · 请避免同时点 BOOTH 保存`;
+});
+
+const cloudSyncStatusClass = computed(() => {
+  if (!cloudSync.configured.value) return '';
+  const status = cloudSync.status.value;
+  if (status === 'error') return 'status-error';
+  if (status === 'syncing' || status === 'connecting') return 'status-syncing';
+  if (status === 'connected') return 'status-connected';
+  return 'status-idle';
+});
+
+const cloudSyncOnlineCount = computed(() => {
+  const others = cloudSync.otherOnlinePeers.value.length;
+  return others > 0 ? others + 1 : 0;
+});
+
+const cloudSyncTooltip = computed(() => {
+  if (!cloudSync.configured.value) return '云端协作同步（点击开启）';
+  const status = cloudSync.status.value;
+  if (status === 'error') {
+    return `云同步异常：${cloudSync.error.value || '请点击查看详情'}`;
+  }
+  if (status === 'syncing') return '正在同步云端数据...';
+  if (status === 'connecting') return '正在连接云端同步...';
+  const others = cloudSync.otherOnlinePeers.value;
+  if (others.length > 0) {
+    const names = ['我', ...others.map(peer => peer.name)].join('、');
+    return `云同步已连接（${others.length + 1} 人在线：${names}）`;
+  }
+  const mode = cloudSync.transport.value === 'ws' ? 'WebSocket 实时' : 'HTTP 轮询';
+  return `云同步已连接（${mode}）`;
+});
+
+function getFriendlyRecordName(key: string): string {
+  if (key === 'tagTree') return '标签库';
+  if (key === 'itemTree') return '商品库';
+  if (key === 'globalTemplates') return '全局模板';
+  if (key.startsWith('item:')) {
+    const id = key.slice(5);
+    return id === props.itemId ? '当前商品' : `商品 #${id}`;
+  }
+  return key;
+}
+
+watch(
+  [() => props.itemId, () => data.value.ui.activeTab],
+  ([itemId, activeTab]) => {
+    cloudSync.updateActivity(itemId || null, activeTab);
+  }
+);
+
+watch(
+  cloudSync.lastRemoteUpdate,
+  (update) => {
+    if (!update?.updatedByName) return;
+    const token = `${update.key}:${update.updatedAt}:${update.updatedByName}`;
+    if (token === lastRemoteUpdateToken) return;
+    lastRemoteUpdateToken = token;
+
+    const now = Date.now();
+    if (now - lastRemoteToastAt < 2500) return;
+    lastRemoteToastAt = now;
+
+    toast.info(`已同步 ${update.updatedByName} 更新的「${getFriendlyRecordName(update.key)}」`, 3000);
+  }
+);
 
 // 标签页配置
 const tabs = [
@@ -415,11 +521,13 @@ const menuItems = computed<MenuItem[]>(() => {
   ];
 });
 
-// 设置 Toast 容器
+// 设置 Toast 容器并启动云同步
 onMounted(() => {
   if (sidebarRef.value) {
     toast.setContainer(sidebarRef.value);
   }
+
+  cloudSync.start(props.itemId || null, data.value.ui.activeTab);
 
   // 配置读取失败时原始数据已自动备份，告知用户而不是静默用空配置
   if (storage.loadRecoveryKey) {
@@ -431,6 +539,7 @@ onMounted(() => {
 });
 
 onUnmounted(() => {
+  cloudSync.stop();
   toast.setContainer(null);
 });
 </script>
@@ -447,10 +556,61 @@ onUnmounted(() => {
         <IconButton :icon="icons.folder" title="打开/关闭文件选择面板" @click="toggleFilePanel" />
         <IconButton :icon="icons.lock" title="保存为私密" @click="saveAsPrivate" />
         <IconButton :icon="icons.upload" title="保存并公开" @click="saveAndPublish" />
+        <button
+          type="button"
+          class="cloud-sync-btn"
+          :class="[cloudSyncStatusClass, { configured: cloudSync.configured.value }]"
+          :title="cloudSyncTooltip"
+          :aria-label="cloudSyncTooltip"
+          @click="showCloudSyncModal = true"
+        >
+          <span
+            class="cloud-sync-icon"
+            v-html="cloudSync.status.value === 'error' ? icons.cloudOff : icons.cloud"
+          ></span>
+          <span v-if="cloudSync.configured.value" class="cloud-sync-dot"></span>
+          <span v-if="cloudSyncOnlineCount > 0" class="cloud-sync-badge">
+            {{ cloudSyncOnlineCount > 9 ? '9+' : cloudSyncOnlineCount }}
+          </span>
+        </button>
         <IconButton :icon="icons.moreVertical" title="更多操作" @click="toggleMenu" />
         <IconButton :icon="icons.close" title="关闭" @click="closeSidebar" />
       </template>
     </TabBar>
+
+    <!-- 同商品协作防冲突提醒横幅 -->
+    <Transition name="collab-banner">
+      <div v-if="showCollisionBanner" class="collab-banner" role="status">
+        <div class="collab-banner-dots">
+          <span
+            v-for="peer in peersOnCurrentItem.slice(0, 3)"
+            :key="peer.memberId"
+            class="collab-peer-dot"
+            :style="{ backgroundColor: peer.color }"
+            :title="peer.name"
+          ></span>
+        </div>
+        <span class="collab-banner-text" :title="collisionBannerText">
+          {{ collisionBannerText }}
+        </span>
+        <button
+          type="button"
+          class="collab-banner-detail"
+          @click="showCloudSyncModal = true"
+        >
+          详情
+        </button>
+        <button
+          type="button"
+          class="collab-banner-close"
+          title="暂时收起"
+          aria-label="暂时收起"
+          @click="dismissedCollisionSignature = collisionSignature"
+        >
+          <span v-html="withSize(icons.close, 13)"></span>
+        </button>
+      </div>
+    </Transition>
 
     <!-- 下拉菜单 -->
     <ContextMenu
@@ -482,6 +642,13 @@ onUnmounted(() => {
         </button>
       </template>
     </Modal>
+
+    <!-- 云端协作同步弹窗 -->
+    <CloudSyncModal
+      :show="showCloudSyncModal"
+      :current-item-id="props.itemId"
+      @close="showCloudSyncModal = false"
+    />
 
     <!-- 内容区 -->
     <div class="sidebar-content">
@@ -549,5 +716,214 @@ onUnmounted(() => {
 .sidebar-content > * {
   width: 100%;
   height: 100%;
+}
+
+/* ====== 顶栏云同步按钮 ====== */
+.cloud-sync-btn {
+  position: relative;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--be-color-text-secondary);
+  border-radius: var(--be-radius);
+  cursor: pointer;
+  transition: background var(--be-transition-normal),
+              color var(--be-transition-normal),
+              border-color var(--be-transition-normal),
+              transform var(--be-transition-fast);
+}
+
+.cloud-sync-btn:hover {
+  background: var(--be-color-bg-tertiary);
+  color: var(--be-color-text);
+  border-color: var(--be-color-border);
+  transform: translateY(-1px);
+}
+
+.cloud-sync-btn:active {
+  transform: translateY(0);
+}
+
+.cloud-sync-btn:focus {
+  outline: none;
+}
+
+.cloud-sync-btn:focus-visible {
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+}
+
+.cloud-sync-btn.status-connected {
+  color: #059669;
+}
+
+.cloud-sync-btn.status-syncing {
+  color: var(--be-color-primary);
+}
+
+.cloud-sync-btn.status-error {
+  color: var(--be-color-danger);
+}
+
+.cloud-sync-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cloud-sync-icon :deep(svg) {
+  width: 16px;
+  height: 16px;
+  stroke-width: 2;
+}
+
+.cloud-sync-dot {
+  position: absolute;
+  right: 3px;
+  bottom: 3px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  border: 1.5px solid #ffffff;
+  background: var(--be-color-gray-400);
+  pointer-events: none;
+}
+
+.cloud-sync-btn.status-connected .cloud-sync-dot {
+  background: var(--be-color-success);
+}
+
+.cloud-sync-btn.status-syncing .cloud-sync-dot {
+  background: var(--be-color-primary);
+  animation: cloud-dot-pulse 1.2s ease-in-out infinite;
+}
+
+.cloud-sync-btn.status-error .cloud-sync-dot {
+  background: var(--be-color-danger);
+}
+
+.cloud-sync-badge {
+  position: absolute;
+  top: 1px;
+  right: 1px;
+  min-width: 14px;
+  height: 14px;
+  padding: 0 3px;
+  border-radius: var(--be-radius-full);
+  background: var(--be-color-primary);
+  color: #ffffff;
+  border: 1.5px solid #ffffff;
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+@keyframes cloud-dot-pulse {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.45;
+    transform: scale(0.8);
+  }
+}
+
+/* ====== 同商品协作提醒横幅 ====== */
+.collab-banner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 12px;
+  background: #fffbeb;
+  border-bottom: 1px solid #fde68a;
+  color: #92400e;
+  font-size: 11.5px;
+  line-height: 1.4;
+  flex-shrink: 0;
+}
+
+.collab-banner-dots {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.collab-peer-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  border: 1.5px solid #fffbeb;
+  box-shadow: 0 0 0 1px rgba(146, 64, 14, 0.16);
+}
+
+.collab-peer-dot + .collab-peer-dot {
+  margin-left: -3px;
+}
+
+.collab-banner-text {
+  flex: 1;
+  min-width: 0;
+  font-weight: 500;
+  line-height: 1.35;
+  word-break: break-word;
+}
+
+.collab-banner-detail {
+  border: none;
+  background: rgba(245, 158, 11, 0.16);
+  color: #92400e;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: var(--be-radius-sm);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background var(--be-transition-normal), color var(--be-transition-normal);
+}
+
+.collab-banner-detail:hover {
+  background: rgba(245, 158, 11, 0.28);
+  color: #78350f;
+}
+
+.collab-banner-close {
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: none;
+  border-radius: var(--be-radius-sm);
+  background: transparent;
+  color: #b45309;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background var(--be-transition-normal), color var(--be-transition-normal);
+}
+
+.collab-banner-close:hover {
+  background: rgba(245, 158, 11, 0.2);
+  color: #78350f;
+}
+
+.collab-banner-enter-active,
+.collab-banner-leave-active {
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.collab-banner-enter-from,
+.collab-banner-leave-to {
+  opacity: 0;
+  transform: translateY(-6px);
 }
 </style>

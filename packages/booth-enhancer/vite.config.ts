@@ -28,8 +28,8 @@ export default defineConfig({
 						"增强 Booth 商品页面的功能体验，包括变体序号、标签管理、自动翻译等功能",
 				},
 				author: "Yueby",
-				version: "0.4.0",
-				connect: ["raw.githubusercontent.com", "booth.pm"],
+				version: "0.5.0",
+				connect: ["raw.githubusercontent.com", "booth.pm", "*"],
 				grant: [
 					"GM_xmlhttpRequest",
 					"GM_setClipboard",
